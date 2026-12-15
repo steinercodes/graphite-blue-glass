@@ -19,7 +19,7 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `backup [--list]` | Backup das configurações de aparência e layout, ou a lista dos backups |
 | `install [--mode glass\|solid] [--component ID]...` | Instala ou atualiza os arquivos e aplica na sessão. Padrão: modo Glass, todos os componentes |
 | `mode glass\|solid` | Troca de modo: reaplica os nomes do outro modo e o perfil do Konsole correspondente |
-| `layout apply` | Troca os painéis pela barra superior e pelo dock, põe os widgets na área de trabalho e reinicia o Plasma. Na primeira vez, guarda os painéis atuais num backup |
+| `layout apply` | Troca os painéis pela barra superior e pelo dock e põe os widgets na área de trabalho, sem reiniciar o Plasma. Na primeira vez, guarda os painéis atuais num backup |
 | `layout dock bottom\|left\|right` | Muda o dock de borda na sessão |
 | `layout revert` | Volta aos painéis guardados antes do primeiro `layout apply` (reinicia o Plasma) |
 | `fonts apply` | Usa Inter e JetBrains Mono em todos os aplicativos: grava as chaves de fonte do `kdeglobals` e avisa os apps abertos e o KWin. Na primeira vez, registra os valores atuais |
@@ -46,7 +46,7 @@ Os dois modos são instalados juntos, então trocar de modo não copia temas int
 - troca na área de trabalho só os widgets de relógio, player, Sistema, Rede e clima, sejam os próprios (ADR 0011) ou os padrões do Plasma usados antes;
 - mantém o wallpaper e os outros widgets.
 
-Ele imprime um marcador de conclusão, que o instalador confere. Depois, o instalador reinicia o Plasma, para que os widgets criados por script carreguem (verificado no Plasma 6.8.4). Se os widgets estiverem bloqueados, ou se os widgets do Graphite Blue não estiverem instalados, o script recusa e nada muda. O widget de clima, ainda o padrão do Plasma, pede a cidade na primeira vez.
+O instalador roda o script em duas chamadas. A primeira, com `var gbgClearOnly = true;` na frente, só remove os widgets da área de trabalho. A segunda aplica o layout. O Plasma só descarta um widget removido quando o script termina, e um widget novo no mesmo lugar desviaria dele (verificado no Plasma 6.8.4). Cada chamada imprime um marcador, que o instalador confere. O Plasma não é reiniciado: os widgets próprios carregam direto. Antes, o reinício servia ao monitor do sistema padrão, e um reinício logo depois do script perdia as posições dos widgets, ainda não gravadas. Pelas Configurações do Sistema, o script roda numa chamada só, e os widgets podem desviar dos antigos. Se os widgets estiverem bloqueados, ou se os widgets do Graphite Blue não estiverem instalados, o script recusa e nada muda. O widget de clima, ainda o padrão do Plasma, pede a cidade na primeira vez.
 
 O ponto de retorno é o backup feito antes do primeiro `layout apply`; aplicar de novo não o troca. `layout revert`, `uninstall` e `restore` desses arquivos param o `plasma-plasmashell.service`, gravam os arquivos e iniciam o serviço de novo, porque o plasmashell grava os painéis que tem em memória ao sair. Antes, o layout atual vai para um novo backup. Sem o serviço ativo, os comandos de layout são recusados.
 

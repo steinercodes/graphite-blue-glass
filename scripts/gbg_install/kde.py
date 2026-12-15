@@ -147,10 +147,6 @@ class Kde:
         """Atualiza o cache do fontconfig da pasta de fontes do tema (o fontconfig também detecta sozinho)."""
         self._run(["fc-cache", "-f", directory])
 
-    def restart_shell(self) -> None:
-        """Reinicia o plasmashell; ele grava os painéis ao sair e os relê ao iniciar."""
-        self._run(["systemctl", "--user", "restart", SHELL_SERVICE])
-
     def active(
         self, kdeglobals: str = "kdeglobals", plasmarc: str = "plasmarc", konsolerc: str = "konsolerc"
     ) -> ActiveNames:

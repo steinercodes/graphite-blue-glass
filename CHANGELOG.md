@@ -48,6 +48,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - O componente `global-theme` instala os widgets. O script de layout passa a usá-los e recusa rodar se faltarem.
 - Testes dos widgets: pacotes, `qmllint` e a lógica das views no `qml6`.
 
+### Corrigido
+- `install` apagava o ponto de retorno do layout e as fontes registradas por `fonts apply`.
+- `layout apply` não reinicia mais o Plasma: o reinício logo depois do script perdia as posições dos widgets. O script passa a rodar em duas chamadas (limpeza e layout), para que os widgets novos não desviem dos removidos.
+
 ### Alterado
 - Nova direção visual (ADR 0009), medida na referência 2. Paleta de grafites quase pretos e acentos violeta, ciano, verde, laranja, rosa, amarelo e vermelho. Novos papéis `surface.panel`, `surface.card`, `surface.card_raised`, `surface.input`, `surface.active`, `text.muted` e o grupo `color.tint`, com 14 regras de contraste novas. Raios de 6, 8 e 12 px, controles de 28 px e barra de título de 40 px. O terminal usa a paleta nova. Barra e dock usam `surface.panel`, e widgets usam `surface.card`.
 - Perfil do Konsole gerado (`konsole/GraphiteBlue.profile`) que usa o esquema do modo.

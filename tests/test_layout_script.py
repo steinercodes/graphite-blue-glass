@@ -287,3 +287,34 @@ def test_glass_and_solid_layouts_are_identical(token_data: dict[str, Any]) -> No
     glass = layout_script(token_data, "Glass")
     solid = layout_script(token_data, "Solid")
     assert glass.splitlines()[1:] == solid.splitlines()[1:]
+
+
+CLEAR_ONLY = "var gbgClearOnly = true;\n"
+
+
+def test_clear_only_pass_removes_only_the_desktop_widgets(token_data: dict[str, Any], tmp_path: Path) -> None:
+    setup = {
+        **DEFAULT_SETUP,
+        "desktops": [
+            {"screen": 0, "widgets": ["org.kde.plasma.notes", "org.graphiteblue.clock", "org.kde.plasma.weather"]},
+            {"screen": 1, "widgets": ["org.graphiteblue.clock"]},
+        ],
+    }
+    result = run(CLEAR_ONLY + layout_script(token_data), tmp_path, setup)
+    assert result["prints"] == ["graphite-blue: área de trabalho limpa"]
+    assert [panel["removed"] for panel in result["panels"]] == [False]
+    first, second = result["desktops"]
+    assert types(first["widgets"]) == ["org.kde.plasma.notes"]
+    assert types(second["widgets"]) == ["org.graphiteblue.clock"]
+
+
+@pytest.mark.parametrize("problem", ["locked", "missing"])
+def test_clear_only_pass_refuses_like_the_full_run(token_data: dict[str, Any], tmp_path: Path, problem: str) -> None:
+    setup: dict[str, Any] = {**DEFAULT_SETUP, "desktops": [{"screen": 0, "widgets": ["org.kde.plasma.weather"]}]}
+    if problem == "locked":
+        setup["locked"] = True
+    else:
+        setup["widgetTypes"] = ["org.kde.plasma.kickoff"]
+    result = run(CLEAR_ONLY + layout_script(token_data), tmp_path, setup)
+    assert result["prints"][0].startswith("graphite-blue: erro:")
+    assert all(not w["removed"] for d in result["desktops"] for w in d["widgets"])

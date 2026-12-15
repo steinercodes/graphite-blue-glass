@@ -41,7 +41,12 @@ var DESKTOP_WIDGETS = [
 ];
 // Marcadores lidos pelo instalador.
 var DONE = "graphite-blue: layout aplicado";
+var CLEARED = "graphite-blue: área de trabalho limpa";
 var FAILED = "graphite-blue: erro: ";
+// O Plasma só descarta um widget removido quando o script termina, e um widget novo no mesmo
+// lugar desvia dele (verificado no Plasma 6.8.4). Por isso `gbg-install layout apply` roda
+// antes uma passada só de limpeza, com `var gbgClearOnly = true;` na frente do script.
+var CLEAR_ONLY = typeof gbgClearOnly !== "undefined" && gbgClearOnly === true;
 
 function configure(widget, group, values) {
     widget.currentConfigGroup = group;
@@ -103,15 +108,15 @@ function addDock() {
     dock.addWidget("org.kde.plasma.trash");
 }
 
-function addDesktopWidgets(desktop) {
+function removeDesktopWidgets(desktop) {
     desktop.widgets().forEach(function (widget) {
         if (DESKTOP_WIDGETS.indexOf(widget.type) !== -1) {
             widget.remove();
         }
     });
-    if (!gbg.desktopWidgets) {
-        return;
-    }
+}
+
+function addDesktopWidgets(desktop) {
     var screen = screenGeometry(desktop.screen);
     var dockSpace = gbg.iconSize + 2 * gbg.padding + 40;
     var left = gbg.dockPosition === "left" ? dockSpace : 40;
@@ -139,16 +144,22 @@ function main() {
             + "); instale o componente global-theme");
         return;
     }
+    var desktops = desktopsForActivity(currentActivity()).filter(function (desktop) {
+        return desktop.screen === 0;
+    });
+    desktops.forEach(removeDesktopWidgets);
+    if (CLEAR_ONLY) {
+        print(CLEARED);
+        return;
+    }
     panels().forEach(function (panel) {
         panel.remove();
     });
     addTopbar();
     addDock();
-    desktopsForActivity(currentActivity()).forEach(function (desktop) {
-        if (desktop.screen === 0) {
-            addDesktopWidgets(desktop);
-        }
-    });
+    if (gbg.desktopWidgets) {
+        desktops.forEach(addDesktopWidgets);
+    }
     print(DONE);
 }
 

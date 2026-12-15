@@ -31,6 +31,8 @@ TOOLS = {
 }
 APPLETSRC = "plasma-org.kde.plasma.desktop-appletsrc"
 LAYOUT_MARKER = "graphite-blue: layout aplicado"
+LAYOUT_CLEARED = "graphite-blue: área de trabalho limpa"
+LAYOUT_CLEAR_ONLY = "var gbgClearOnly = true;\n"
 SYSTEM_SCHEMES = {"BreezeDark", "BreezeLight"}
 SYSTEM_THEMES = {"default", "breeze-dark"}
 
@@ -65,7 +67,6 @@ class FakeRunner:
         self.failing: set[str] = set()
         self.blur = "true"
         self.shell = True
-        self.restarts = 0
         self.font_caches: list[str] = []
         self.signals: list[list[str]] = []
         self.kwin_reconfigured = 0
@@ -174,6 +175,8 @@ class FakeRunner:
         if LAYOUT_MARKER in script:
             if self.locked:
                 return CommandResult(0, "graphite-blue: erro: os widgets do Plasma estão bloqueados\n", "")
+            if script.startswith(LAYOUT_CLEAR_ONLY):
+                return CommandResult(0, f"{LAYOUT_CLEARED}\n", "")
             self._remember("[Containments][1]\nplugin=graphite-blue-topbar\n\n[Containments][2]\nlocation=bottom\n")
             return CommandResult(0, f"{LAYOUT_MARKER}\n", "")
         if "graphite-blue: dock" in script:
@@ -198,10 +201,6 @@ class FakeRunner:
             self.shell = True
             self._memory = None
             return CommandResult(0, "", "")
-        if args[:2] == ["--user", "restart"]:
-            self._systemctl(["--user", "stop"])
-            self.restarts += 1
-            return self._systemctl(["--user", "start"])
         raise AssertionError(f"systemctl inesperado: {args}")
 
     def _apply(self, name: str, available: bool, file: str, group: str, key: str) -> CommandResult:
