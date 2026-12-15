@@ -49,6 +49,19 @@ Ambiente da sessão, lido com `qdbus6 org.kde.KWin /KWin supportInformation`: co
 
 Resultado: o tema gerado funciona nos dois caminhos do Plasma (com e sem blur), e a translucidez corresponde à opacidade do nível. O desempenho do blur com `llvmpipe` não foi medido.
 
+### Teste: primeira instalação real pelo instalador (2026-12-15)
+Autorizado pelo usuário. Antes, o teste manual foi desfeito com `plasma-apply-colorscheme BreezeDark` e `plasma-apply-desktoptheme default`, apagando as cópias manuais e o `~/.config/plasmarc` criado por ele. Depois: `scripts/gbg-install install --dry-run` e `scripts/gbg-install install --yes` (commit `9d1dee3`).
+
+| Verificação | Resultado |
+|---|---|
+| Plano | 43 arquivos a criar, backup de 13 configurações, 3 passos na sessão |
+| Backup `20261215-110237-823999` | 9 dos 13 arquivos existiam; `kdeglobals` da cópia com `ColorScheme=BreezeDark` |
+| Registro | Anterior: BreezeDark, `default`, sem perfil do Konsole. Pastas criadas: só `plasma/desktoptheme` e as dos dois temas |
+| Sessão | `status`: esquema e tema GraphiteBlueGlass, perfil `GraphiteBlue.profile` (`konsole --list-profiles` lista `GraphiteBlue`). Captura: lançador e painel com o tema aplicado |
+| `doctor` depois | tudo ok; aviso de blur do KWin desligado (sessão reiniciada desde o teste anterior) |
+
+Não testados no desktop: `mode`, `restore`, `uninstall` e a releitura de um tema regenerado.
+
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.
 

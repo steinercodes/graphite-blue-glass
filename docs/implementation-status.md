@@ -30,9 +30,9 @@ Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão
 | SVG | `xmllint --noout` e `rsvg-convert` nas duas prévias | válidos e renderizados |
 | Sensibilidade dos testes | mutações manuais na composição Glass e na proteção de edição | testes falharam, como esperado |
 | Sensibilidade dos testes do instalador | mutações: sem alternar para recarregar, sem diário, backup sem hash, substituição sem consentimento | as 4 foram pegas |
-| Instalador no desktop real | `scripts/gbg-install doctor` e `install --dry-run` | `doctor`: tudo ok, aviso de blur desligado. `install --dry-run`: recusado, porque o tema do teste manual está aplicado sem registro. Nada criado em `~/.local/state` |
+| Instalador no desktop real | `doctor`, `install --dry-run` e, com autorização, `install --yes` | primeiro `--dry-run` recusado, como esperado, pelo teste manual ainda aplicado; depois de desfeito, instalação concluída com backup (`compatibility.md`) |
 
-O esquema de cores e o tema do Plasma foram aplicados à mão em testes autorizados (`compatibility.md`). O instalador ainda não foi executado de verdade.
+O esquema de cores e o tema do Plasma foram aplicados à mão em testes autorizados (`compatibility.md`). O tema está instalado pelo instalador desde 2026-12-15, no modo Glass.
 
 ## Requisitos
 
@@ -55,7 +55,7 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 | Modos | Glass e Solid com mesma geometria e hierarquia | `design-system.md`, DoD | Implementado nos artefatos gerados (testado) |
 | Editor | Edição de tokens com prévia Glass/Solid e contraste em tempo real | `editor.md` | Não implementado; PySide6 não instalado |
 | Editor | Desfazer/refazer, diff antes de salvar, gravação atômica, recusa de arquivos inválidos | `editor.md` | Não implementado; a validação, a sobreposição e a gravação atômica da biblioteca já existem |
-| Scripts | `doctor`, `backup`, `install`, `mode glass\|solid`, `restore`, `uninstall` | `installation.md` | Implementado e testado com KDE simulado; no desktop real, só `doctor` e `--dry-run` |
+| Scripts | `doctor`, `backup`, `install`, `mode glass\|solid`, `restore`, `uninstall` | `installation.md` | Implementado e testado com KDE simulado; no desktop real, `doctor` e `install` (falta testar `mode`, `restore` e `uninstall`) |
 | Scripts | Manifesto de propriedade dos arquivos, escrita atômica, validação de caminhos | `installation.md` | Implementado (ADR 0007) |
 | Testes | Testes de ambiente (Plasma real) | `testing.md` | Não implementado |
 | Ferramentas | `pyproject.toml` e `make test`, `lint`, `format-check`, `validate`, `check` | `testing.md` | Implementado |
@@ -85,4 +85,4 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 4. **Intensidade máxima do Glass.** Com a política do pior wallpaper (branco), mesmo o nível 1 é discreto (0,82 a 0,90 nas superfícies com texto). Uma translucidez mais visível exige mudar essa política.
 5. **Cores de estado sobre a seleção.** O grupo `Selection` do esquema de cores reutiliza as cores de link, erro, aviso e positivo, que têm contraste baixo sobre o fundo de seleção.
 6. **Ambiente de teste diferente da referência.** A sessão usada nos testes renderiza por software (`llvmpipe`, 1280×800), não na RTX 4060 Ti a 2560×1080 citada em `AGENTS.md`. Sombras, margens e o desempenho do blur ainda precisam ser avaliados no hardware de referência.
-7. **Primeira execução real do instalador.** Exige desfazer antes o teste manual (esquema de cores e tema do Plasma copiados à mão), para que o backup registre o estado original. Também falta confirmar no desktop se a releitura de um tema regenerado funciona sem cache.
+7. **Operações do instalador ainda não usadas no desktop:** `mode`, `restore`, `uninstall` e a releitura de um tema regenerado (possível cache do Plasma).

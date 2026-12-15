@@ -1,6 +1,6 @@
 # Instalação e ciclo de vida
 
-> Implementado em `scripts/gbg_install/` (atalho: `scripts/gbg-install`). Testado com um HOME temporário e um KDE simulado (`tests/test_installer.py`). Ainda não foi executado de verdade no desktop: só `doctor` e `install --dry-run`, que não alteram nada (`implementation-status.md`). Decisões de projeto: ADR 0007.
+> Implementado em `scripts/gbg_install/` (atalho: `scripts/gbg-install`). Testado com um HOME temporário e um KDE simulado (`tests/test_installer.py`). A primeira instalação real foi feita em 2026-12-15 (`compatibility.md`); `mode`, `restore` e `uninstall` ainda não foram usados no desktop. Decisões de projeto: ADR 0007.
 
 ## Uso
 Gere os artefatos e confira o ambiente antes de instalar:
