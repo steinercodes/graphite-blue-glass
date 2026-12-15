@@ -100,6 +100,24 @@ Autorizado pelo usuário.
 | Plasma reiniciado (autorizado) | Barra superior, relógio, data e widgets em Inter |
 | Barras de título | Dependem do KWin, que só muda ao sair e entrar na sessão |
 
+### Widgets QML próprios, 2026-12-15
+Plasma 6.8.4, Wayland, sessão em 1280x800. Autorizado pelo usuário. Commits `cf6930e`, `86ce02b` e `baa9737`.
+
+| Verificação | Resultado |
+|---|---|
+| Registro do instalador | O `install` da paleta nova tinha apagado o ponto de retorno do layout. Corrigido no código (`86ce02b`), e o registro foi reparado com o backup `20261215-134943-924813` ("antes de aplicar o layout") |
+| `install` | 66 arquivos criados (os oito widgets em `~/.local/share/plasma/plasmoids/`) e 2 atualizados |
+| `knownWidgetTypes` | Os widgets recém-instalados já aparecem, sem reiniciar o Plasma |
+| Primeiro `layout apply` (ainda com reinício) | Widgets carregados, mas empilhados no canto no tamanho padrão: o reinício veio antes de o Plasma gravar as posições |
+| Uma chamada só | Posições gravadas, mas os widgets da esquerda desviaram dos removidos (x 240 e 208 em vez de 48): o Plasma só descarta os removidos quando o script termina. A API ignora `widget.geometry = ...` |
+| Duas chamadas (limpeza e layout), sem reinício | Posições exatas: esquerda x 48, direita x 944. `layout apply` passou a fazer isso (`baa9737`) |
+| Barra superior | Aplicativos, Locais, Sistema, pílula "1•" no centro, bandeja, "Ter, 15 de Dez" e a hora em negrito |
+| Sistema e Rede | Dados ao vivo sem reiniciar o Plasma (CPU, memória, disco; "Conexão cabeada 1", taxas e gráfico) |
+| Player sem mídia | "Nada tocando", com os controles desabilitados |
+| Log do plasmashell | Nenhum erro de `org.graphiteblue` |
+
+Não testados no desktop: os popups Locais, Sistema e calendário abertos, a troca de área de trabalho com mais de uma área e o player com mídia tocando.
+
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.
 
