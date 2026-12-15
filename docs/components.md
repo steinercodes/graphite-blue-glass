@@ -1,13 +1,13 @@
 # Componentes do tema
 
-> Estado em 2026-12-15. Os componentes gerados estão declarados em `src/components.toml`. Só o esquema de cores foi aplicado no Plasma (teste autorizado). Os mecanismos listados vêm dos formatos do KDE e de suas aplicações. Cada um precisa ser confirmado no ambiente de referência antes de constar em `compatibility.md`.
+> Estado em 2026-12-15. Os componentes gerados estão declarados em `src/components.toml`. O esquema de cores e o tema do Plasma foram aplicados em testes autorizados. Os mecanismos listados vêm dos formatos do KDE e de suas aplicações. Cada um precisa ser confirmado no ambiente de referência antes de constar em `compatibility.md`.
 
 ## Escopo inicial
 
 | Componente | Afeta | Mecanismo | Solid | Glass | Estado |
 |---|---|---|---|---|---|
 | Esquema de cores | Aplicações KDE/Qt, decoração Breeze, base para GTK | Arquivo `.colors` (KColorScheme) | Opaco | Opaco nos aplicativos (o Breeze ignora o alfa, ver `compatibility.md`) | Gerado; testado no Plasma |
-| Tema do Plasma | Painel, menus e popups do Plasma, dicas, widgets | `desktoptheme`: molduras SVG nas variantes widgets, opaque, solid e translucent, mais `colors`, `plasmarc` e `metadata.json` | Todas as variantes opacas | variante translucent com a opacidade do nível Glass e máscara de blur | Gerado; não aplicado |
+| Tema do Plasma | Painel, menus e popups do Plasma, dicas, widgets | `desktoptheme`: molduras SVG nas variantes widgets, opaque, solid e translucent, mais `colors`, `plasmarc` e `metadata.json` | Todas as variantes opacas | variante translucent com a opacidade do nível Glass e máscara de blur | Gerado; aplicado e testado (`compatibility.md`) |
 | Decoração de janela | Barra de título e bordas | Breeze com as cores do esquema (ADR 0006) | Opaca | Opaca | Sem arquivo próprio |
 | Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios | Opaco | Opacidade do nível Glass, a validar | Gerado; não aplicado |
 | Estilo Kvantum | Aplicações Qt Widgets | Tema Kvantum | — | — | Fora do escopo atual (ADR 0006) |

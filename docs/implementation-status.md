@@ -46,7 +46,7 @@ Nada foi aplicado ao desktop. Não há validação visual no Plasma.
 | Componentes | Esquema de cores do KDE | `components.md` | Gerado, com alfa no cabeçalho em Glass; não validado no Plasma |
 | Glass | Nível ajustável com mínimo e máximo, padrão discreto, faixa inteira legível | pedido de 2026-12-15 | Implementado nos tokens e no gerador; falta o controle no editor |
 | Componentes | Esquema do Konsole | `components.md` | Gerado; não validado no Konsole |
-| Componentes | Tema do Plasma (painel, menus, dicas, widgets) | `components.md`, ADR 0006 | Gerado; não aplicado no Plasma |
+| Componentes | Tema do Plasma (painel, menus, dicas, widgets) | `components.md`, ADR 0006 | Gerado e aplicado no ambiente de teste; translucidez confirmada com blur (`compatibility.md`) |
 | Componentes | Demais elementos do tema do Plasma (botões, campos, barras de rolagem do shell) | `components.md` | Não implementado; vêm do Breeze com as cores do tema |
 | Componentes | Tema global (look-and-feel) | `components.md` | Não implementado |
 | Modos | Glass e Solid com mesma geometria e hierarquia | `design-system.md`, DoD | Implementado nos artefatos gerados (testado) |
@@ -78,6 +78,6 @@ Nada foi aplicado ao desktop. Não há validação visual no Plasma.
 1. **Ícones, cursores, SDDM, splash e tela de bloqueio:** fora do escopo inicial até decisão (`components.md`).
 2. **Versão mínima de Python.** Declarada como 3.11 em `pyproject.toml` (exigência de `tomllib`), mas só o Python 3.14.10 foi testado.
 4. **Intensidade máxima do Glass.** Com a política do pior wallpaper (branco), mesmo o nível 1 é discreto (0,82 a 0,90 nas superfícies com texto). Uma translucidez mais visível exige mudar essa política.
-6. **Validação do tema do Plasma.** As molduras seguem a estrutura do Breeze, mas a aparência real (blur, sombras, margens) só se confirma aplicando o tema.
+6. **Ambiente de teste diferente da referência.** A sessão usada nos testes renderiza por software (`llvmpipe`, 1280×800), não na RTX 4060 Ti a 2560×1080 citada em `AGENTS.md`. Sombras, margens e o desempenho do blur ainda precisam ser avaliados no hardware de referência.
 5. **Cores de estado sobre a seleção.** O grupo `Selection` do esquema de cores reutiliza as cores de link, erro, aviso e positivo, que têm contraste baixo sobre o fundo de seleção.
 3. **Instalação do PySide6.** Aprovada como dependência; a instalação ainda depende de autorização no momento.

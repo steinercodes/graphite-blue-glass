@@ -37,6 +37,18 @@ Autorizado pelo usuário. Esquema `GraphiteBlueGlass` (nível Glass 1, alfa 209 
 
 Resultado: neste ambiente, o Breeze não aplicou o alfa do esquema de cores nem no estilo das aplicações nem na decoração. As cores do tema foram aplicadas normalmente.
 
+### Teste: tema do Plasma Glass (2026-12-15)
+Autorizado pelo usuário. Tema `GraphiteBlueGlass` (nível 0,4) copiado para `~/.local/share/plasma/desktoptheme/` e aplicado com `plasma-apply-desktoptheme`. Antes, `~/.config/plasmarc` não existia (tema padrão).
+
+Ambiente da sessão, lido com `qdbus6 org.kde.KWin /KWin supportInformation`: composição OpenGL ES com o renderizador `llvmpipe` (software, Mesa). Não é a GPU NVIDIA citada em `AGENTS.md`; as capturas saíram em 1280×800.
+
+| Condição | Painel | Lançador | Leitura |
+|---|---|---|---|
+| Blur do KWin não carregado (estado da sessão) | 28,32,42 | 28,32,42 | O Plasma usou as variantes opacas, como previsto |
+| Blur carregado só na sessão (`loadEffect blur`, sem gravar no `kwinrc`) | 25,33,46 sobre wallpaper 2,37,57 | 25,32,44 | Variante `translucent` ativa; esperado cerca de 25,33,44 com opacidade 0,888 |
+
+Resultado: o tema gerado funciona nos dois caminhos do Plasma (com e sem blur), e a translucidez corresponde à opacidade do nível. O desempenho do blur com `llvmpipe` não foi medido.
+
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.
 
