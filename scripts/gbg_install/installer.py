@@ -401,6 +401,9 @@ class Installer:
                 created_dirs=created,
                 replaced=replaced,
                 backups=backups,
+                # Registros de outros comandos: perdê-los apagaria o ponto de retorno do layout e as fontes anteriores.
+                layout=state.layout if state else None,
+                fonts=state.fonts if state else None,
             )
             save_state(self.roots, journal)
             for change in changes:

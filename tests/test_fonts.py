@@ -169,6 +169,16 @@ def test_revert_restores_values_and_removes_added_keys(installed: Harness) -> No
         h.installer.fonts_revert()
 
 
+def test_reinstalling_keeps_the_previous_fonts(installed: Harness) -> None:
+    h = installed
+    h.installer.fonts_apply()
+    assert h.installer.install("solid") == 0
+    state = load_state(h.roots)
+    assert state is not None and state.fonts is not None
+    assert h.installer.fonts_revert() == 0
+    assert kdeglobals(h)["WM"]["activeFont"].startswith("Noto Sans,11")
+
+
 def test_uninstall_restores_the_fonts(installed: Harness) -> None:
     h = installed
     h.installer.fonts_apply()

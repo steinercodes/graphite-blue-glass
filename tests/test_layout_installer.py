@@ -89,6 +89,17 @@ class TestApply:
         assert len(list_backups(h.roots)) == count
         assert len(h.runner.scripts) == 2
 
+    def test_reinstalling_keeps_the_return_point(self, installed: Harness) -> None:
+        h = installed
+        h.installer.layout_apply()
+        first = load_state(h.roots)
+        assert first is not None and first.layout is not None
+        # Troca de modo grava arquivos de novo, como uma atualização do tema.
+        assert h.installer.install("solid") == 0
+        again = load_state(h.roots)
+        assert again is not None and again.layout == first.layout
+        assert h.installer.layout_revert() == 0
+
     def test_requires_the_global_theme_component(self, h: Harness) -> None:
         h.installer.install("glass", ["color-scheme", "plasma-theme", "konsole"])
         with pytest.raises(InstallError, match="--component global-theme"):
