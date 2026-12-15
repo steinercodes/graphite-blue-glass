@@ -55,6 +55,7 @@ LAYOUT_FILES = (
 # Marcadores impressos pelo script de layout (src/plasma/look-and-feel/layout.js.in).
 LAYOUT_DONE = "graphite-blue: layout aplicado"
 LAYOUT_FAILED = "graphite-blue: erro: "
+FONTS_DIR = "fonts/GraphiteBlue"
 DOCK_POSITIONS = {"bottom": "embaixo", "left": "à esquerda", "right": "à direita"}
 
 CREATE = "criar"
@@ -277,6 +278,13 @@ class Installer:
                 any(path.startswith(prefix) for path in written),
                 self.kde.apply_desktop_theme,
             )
+        if (
+            "fonts" in selected
+            and any(path.startswith("fonts/") for path in written)
+            and self.kde.runner.which("fc-cache")
+        ):
+            folder = self.roots.data / FONTS_DIR
+            steps.append(Step("atualizar o cache de fontes (fc-cache)", partial(self.kde.refresh_fonts, str(folder))))
         if "konsole" in selected and active.konsole_profile != names.konsole_profile:
             profile = names.konsole_profile
             steps.append(

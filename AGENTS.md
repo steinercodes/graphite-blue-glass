@@ -14,7 +14,7 @@ Desenvolver e manter o Graphite Blue Glass como um projeto de software e sistema
 Esses dados descrevem o ambiente de referência, não uma promessa de compatibilidade universal. Verifique versões e capacidades antes de declarar suporte.
 
 ## Estado atual do repositório
-Existem tokens (`palette/`), templates (`src/`), o gerador (`generator/gbg/`), o instalador (`scripts/gbg_install/`), testes (`tests/`), `pyproject.toml` e `Makefile`. `editor/` ainda não existe. Testes do instalador usam um HOME temporário e um KDE simulado; nunca rode o instalador de verdade sem autorização. Confira `docs/implementation-status.md` antes de supor que algo está implementado. Rode `make check` antes de concluir qualquer alteração.
+Existem tokens (`palette/`), templates (`src/`), fontes de terceiros (`vendor/`), o gerador (`generator/gbg/`), o instalador (`scripts/gbg_install/`), testes (`tests/`), `pyproject.toml` e `Makefile`. `editor/` ainda não existe. Testes do instalador usam um HOME temporário e um KDE simulado; nunca rode o instalador de verdade sem autorização. Confira `docs/implementation-status.md` antes de supor que algo está implementado. Rode `make check` antes de concluir qualquer alteração.
 
 ## Regras obrigatórias
 1. Trabalhe somente no repositório do projeto, salvo autorização explícita.

@@ -1,9 +1,9 @@
 """Artefatos validados de `build/` e os componentes instaláveis.
 
 O layout de `build/<modo>/` espelha $XDG_DATA_HOME: `color-schemes/`, `konsole/`,
-`plasma/desktoptheme/`, `plasma/look-and-feel/` e `icons/`. Os dois modos são instalados juntos, para que trocar de
-modo seja só reaplicar nomes; quando um caminho existe nos dois modos (o perfil
-do Konsole), vale o do modo ativo.
+`plasma/desktoptheme/`, `plasma/look-and-feel/`, `icons/` e `fonts/`. Os dois
+modos são instalados juntos, para que trocar de modo seja só reaplicar nomes;
+quando um caminho existe nos dois modos (o perfil do Konsole), vale o do modo ativo.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ COMPONENTS = (
     Component("plasma-theme", "Tema do Plasma", ("plasma/desktoptheme/",)),
     Component("konsole", "Konsole (esquema e perfil)", ("konsole/",)),
     Component("global-theme", "Tema global (layout e ícone do lançador)", ("plasma/look-and-feel/", "icons/")),
+    Component("fonts", "Fontes Inter e JetBrains Mono", ("fonts/",)),
 )
 COMPONENT_IDS = tuple(component.id for component in COMPONENTS)
 # Gerados, mas não instalados.

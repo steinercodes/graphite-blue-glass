@@ -38,6 +38,7 @@ def src_copy(tmp_path: Path) -> Path:
     """Cópia de src/ que o teste pode alterar."""
     target = tmp_path / "src"
     shutil.copytree(SRC_DIR, target)
+    shutil.copytree(REPO_ROOT / "vendor", tmp_path / "vendor")
     return target
 
 

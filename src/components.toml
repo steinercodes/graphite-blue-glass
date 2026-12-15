@@ -88,3 +88,43 @@ id = "icon-launcher"
 template = "icons/graphite-blue.svg.in"
 output = "icons/hicolor/scalable/apps/graphite-blue.svg"
 format = "svg"
+
+# --- Fontes (ADR 0010) ---
+# Arquivos de terceiros em vendor/, copiados sem alteração para build/<modo>/ e
+# instalados em $XDG_DATA_HOME/fonts/GraphiteBlue/. O sha256 é conferido a cada
+# build: um arquivo trocado ou corrompido interrompe a geração.
+[[asset]]
+id = "font-inter"
+source = "fonts/InterVariable.ttf"
+output = "fonts/GraphiteBlue/InterVariable.ttf"
+sha256 = "4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf"
+
+[[asset]]
+id = "font-inter-italic"
+source = "fonts/InterVariable-Italic.ttf"
+output = "fonts/GraphiteBlue/InterVariable-Italic.ttf"
+sha256 = "d6f1f6a172d9e588438db9f986fd5cfad7b30f644374080a8a9d4d91e344586f"
+
+[[asset]]
+id = "font-inter-license"
+source = "fonts/Inter-OFL.txt"
+output = "fonts/GraphiteBlue/Inter-OFL.txt"
+sha256 = "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+
+[[asset]]
+id = "font-jetbrains-mono"
+source = "fonts/JetBrainsMono-Variable.ttf"
+output = "fonts/GraphiteBlue/JetBrainsMono-Variable.ttf"
+sha256 = "662a196d58f1183bf2d77428b6d5283fe3f45161ab021bea4036bc98e5cac016"
+
+[[asset]]
+id = "font-jetbrains-mono-italic"
+source = "fonts/JetBrainsMono-Variable-Italic.ttf"
+output = "fonts/GraphiteBlue/JetBrainsMono-Variable-Italic.ttf"
+sha256 = "f115aaa12113718c02ce72864fe6823b87241bc23d3e44cf1220155f861063f2"
+
+[[asset]]
+id = "font-jetbrains-mono-license"
+source = "fonts/JetBrainsMono-OFL.txt"
+output = "fonts/GraphiteBlue/JetBrainsMono-OFL.txt"
+sha256 = "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"

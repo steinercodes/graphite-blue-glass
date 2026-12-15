@@ -95,7 +95,7 @@ Consequência: com a regra do pior wallpaper (branco), o Glass é sempre discret
 ## Tipografia e espaçamento
 Raios: 6 (item ativo, campos, seletor), 8 (cartões do dock, botões), 12 (janelas, widgets, dock, menus). Bordas de 1 px. Controles de 28 px, barra de título de 40 px. Os valores ficam em `[geometry]` e `[layout]` dos tokens; templates não usam números soltos.
 
-A referência usa uma sans geométrica e uma mono semelhante à JetBrains Mono. Elas não estão instaladas no ambiente de referência, e o projeto não instala fontes. Os tokens continuam com Noto Sans e Hack; trocar é uma decisão do usuário (`typography.*`).
+Fontes: Inter Variable na interface e JetBrains Mono no terminal e em números, distribuídas com o tema (componente `fonts`, ADR 0010). A referência não informa as fontes; a escolha é por semelhança visual.
 
 ## Acessibilidade
 - Verificar contraste de texto normal e grande.

@@ -1,9 +1,11 @@
 # {{ meta.name | text }} — perfil do Konsole, modo {{ mode.title | text }}.
 # Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
-# Só define o esquema de cores; fonte e demais opções vêm do perfil padrão.
+# Define o esquema de cores e a fonte (instalada pelo componente fonts); as
+# demais opções vêm do perfil padrão. Fonte no formato de QFont::toString do Qt 6.
 
 [Appearance]
 ColorScheme={{ meta.id | text }}{{ mode.title | text }}
+Font={{ typography.mono_family | text }},{{ typography.mono_size_pt | int }},-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
 [General]
 Name={{ meta.name | text }}

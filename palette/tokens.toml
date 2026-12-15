@@ -171,8 +171,8 @@ shadow_size = 24       # alcance da sombra de painéis e menus
 shadow_opacity = 0.35  # opacidade da sombra junto à borda
 
 [typography]
-ui_family = "Noto Sans"
-mono_family = "Hack"
+ui_family = "Inter Variable"     # vendor/fonts, instalada pelo componente fonts
+mono_family = "JetBrains Mono"
 ui_size_pt = 10
 small_size_pt = 8
 mono_size_pt = 10

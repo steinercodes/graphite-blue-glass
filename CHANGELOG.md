@@ -37,6 +37,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - `layout apply` reinicia o Plasma no fim: os monitores do sistema criados por script ficavam vazios até o reinício (verificado no Plasma 6.8.4).
 - Registro da primeira aplicação real do layout em `compatibility.md`.
 
+- Fontes Inter e JetBrains Mono (OFL) em `vendor/fonts/`, copiadas pelo gerador com sha256 conferido (`[[asset]]`), e componente `fonts` do instalador, com `fc-cache`. Tokens de tipografia e o perfil do Konsole passam a usá-las. ADR 0010.
+
 ### Alterado
 - Nova direção visual (ADR 0009), medida na referência 2. Paleta de grafites quase pretos e acentos violeta, ciano, verde, laranja, rosa, amarelo e vermelho. Novos papéis `surface.panel`, `surface.card`, `surface.card_raised`, `surface.input`, `surface.active`, `text.muted` e o grupo `color.tint`, com 14 regras de contraste novas. Raios de 6, 8 e 12 px, controles de 28 px e barra de título de 40 px. O terminal usa a paleta nova. Barra e dock usam `surface.panel`, e widgets usam `surface.card`.
 - Perfil do Konsole gerado (`konsole/GraphiteBlue.profile`) que usa o esquema do modo.

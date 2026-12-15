@@ -26,6 +26,7 @@ TOOLS = {
     "plasmashell",
     "qdbus6",
     "systemctl",
+    "fc-cache",
 }
 APPLETSRC = "plasma-org.kde.plasma.desktop-appletsrc"
 LAYOUT_MARKER = "graphite-blue: layout aplicado"
@@ -64,6 +65,7 @@ class FakeRunner:
         self.blur = "true"
         self.shell = True
         self.restarts = 0
+        self.font_caches: list[str] = []
         self.locked = False
         self.scripts: list[str] = []
         self.script_output: str | None = None
@@ -128,6 +130,9 @@ class FakeRunner:
             return CommandResult(0, f"{self.blur}\n", "")
         if command == "qdbus6" and call[-2] == "org.kde.PlasmaShell.evaluateScript":
             return self._evaluate(call[-1])
+        if command == "fc-cache":
+            self.font_caches.append(call[-1])
+            return CommandResult(0, "", "")
         if command == "systemctl":
             return self._systemctl(call[1:])
         raise AssertionError(f"comando inesperado: {call}")

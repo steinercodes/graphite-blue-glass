@@ -79,6 +79,17 @@ Plasma 6.8.4, Wayland, sessão em 1280x800. Autorizado pelo usuário. Commit `18
 
 Não testados no desktop: `layout dock`, `layout revert` e o reinício automático depois do `layout apply`.
 
+### Paleta da referência 2 e fontes, 2026-12-15
+Autorizado pelo usuário. Commits `7d0d4d9` (paleta) e seguinte (fontes).
+
+| Verificação | Resultado |
+|---|---|
+| `install` com a paleta nova | 39 arquivos atualizados; esquema de cores e tema do Plasma reaplicados passando pelo Solid. Captura: prisma e traço do app ativo no dock em violeta, barra e dock em `#11121A`, widgets em cartões escuros |
+| `install --component ... --component fonts` | 6 arquivos criados em `~/.local/share/fonts/GraphiteBlue/`, perfil do Konsole atualizado com `Font=JetBrains Mono,10,...`, `fc-cache -f` executado |
+| `fc-list` / `fc-match` | "Inter Variable" e "JetBrains Mono" resolvem para os arquivos instalados |
+
+A fonte global do KDE não foi alterada.
+
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.
 

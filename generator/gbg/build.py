@@ -43,6 +43,16 @@ class Component:
     format: str
 
 
+@dataclass(frozen=True)
+class Asset:
+    """Arquivo de terceiros copiado sem alteração (fontes), conferido por sha256."""
+
+    id: str
+    source: PurePosixPath
+    output: str
+    sha256: str
+
+
 @dataclass
 class Plan:
     """Arquivos a gerar: caminho relativo (POSIX) -> conteúdo."""
@@ -64,7 +74,7 @@ def _sha256(data: bytes) -> str:
 
 def load_components(src_dir: Path) -> list[Component]:
     data = read_toml(src_dir / "components.toml")
-    unknown_tables = sorted(set(data) - {"component", "frameset"})
+    unknown_tables = sorted(set(data) - {"component", "frameset", "asset"})
     if unknown_tables:
         raise ValidationError([Issue("components.toml", f"tabelas desconhecidas: {unknown_tables}")])
     items = data.get("component")
@@ -102,6 +112,49 @@ def load_components(src_dir: Path) -> list[Component]:
     if issues:
         raise ValidationError(issues)
     return components
+
+
+def load_assets(src_dir: Path, vendor_dir: Path) -> tuple[list[Asset], dict[str, bytes], list[Issue]]:
+    """Lê `[[asset]]` de components.toml e o conteúdo de cada um em `vendor_dir`, conferindo o sha256."""
+    items = read_toml(src_dir / "components.toml").get("asset", [])
+    if not isinstance(items, list):
+        return [], {}, [Issue("components.toml", "asset deve ser uma lista de [[asset]]")]
+    assets: list[Asset] = []
+    contents: dict[str, bytes] = {}
+    issues: list[Issue] = []
+    seen: set[str] = set()
+    for index, item in enumerate(items):
+        where = f"components.toml asset[{index}]"
+        if not isinstance(item, dict) or set(item) != {"id", "source", "output", "sha256"}:
+            issues.append(Issue(where, "precisa exatamente de id, source, output e sha256"))
+            continue
+        if not all(isinstance(item[key], str) for key in item):
+            issues.append(Issue(where, "todos os campos devem ser texto"))
+            continue
+        if item["id"] in seen:
+            issues.append(Issue(where, f"id duplicado {item['id']!r}"))
+        seen.add(item["id"])
+        if re.fullmatch(r"[0-9a-f]{64}", item["sha256"]) is None:
+            issues.append(Issue(where, "sha256 deve ter 64 dígitos hexadecimais minúsculos"))
+            continue
+        try:
+            source = safe_relative(item["source"])
+            output = str(safe_relative(item["output"]))
+        except UnsafePathError as exc:
+            issues.append(Issue(where, str(exc)))
+            continue
+        path = vendor_dir / source
+        if path.is_symlink() or not path.is_file():
+            issues.append(Issue(where, f"arquivo inexistente vendor/{source}"))
+            continue
+        data = path.read_bytes()
+        if _sha256(data) != item["sha256"]:
+            message = f"vendor/{source} difere do sha256 registrado; o arquivo mudou ou está corrompido"
+            issues.append(Issue(where, message))
+            continue
+        assets.append(Asset(item["id"], source, output, item["sha256"]))
+        contents[item["id"]] = data
+    return assets, contents, issues
 
 
 def validate_kconfig(text: str, where: str) -> list[Issue]:
@@ -223,10 +276,12 @@ def validate_frame(text: str, where: str, variant: str) -> list[Issue]:
     return issues
 
 
-def plan(tokens: Tokens, src_dir: Path) -> Plan:
-    """Renderiza e valida todos os artefatos em memória."""
+def plan(tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None) -> Plan:
+    """Renderiza e valida todos os artefatos em memória. `vendor_dir` padrão: `vendor/` ao lado de `src/`."""
     issues = contrast.check(tokens)
     components = load_components(src_dir)
+    assets, asset_data, asset_issues = load_assets(src_dir, vendor_dir or src_dir.parent / "vendor")
+    issues.extend(asset_issues)
     raw_framesets = read_toml(src_dir / "components.toml").get("frameset", [])
     if not isinstance(raw_framesets, list):
         raise ValidationError([Issue("components.toml", "frameset deve ser uma lista de [[frameset]]")])
@@ -265,6 +320,11 @@ def plan(tokens: Tokens, src_dir: Path) -> Plan:
             elif component.format == "json":
                 issues.extend(validate_json(text, relative))
             result.files[relative] = text.encode("utf-8")
+        for asset in assets:
+            relative = f"{mode}/{asset.output}"
+            if relative in result.files:
+                issues.append(Issue(f"components.toml asset {asset.id}", f"saída duplicada {relative}"))
+            result.files[relative] = asset_data[asset.id]
     if issues:
         raise ValidationError(issues)
     return result

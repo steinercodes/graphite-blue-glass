@@ -6,7 +6,7 @@ O projeto separa definição visual, geração, artefatos de tema e operações 
 O diagrama descreve a arquitetura decidida no ADR 0003. `editor/` ainda não existe; o instalador (`scripts/`) segue o ADR 0007. Ver `implementation-status.md`.
 
 ```text
-palette/tokens.toml      src/ (templates e assets escritos à mão)
+palette/tokens.toml      src/ (templates e assets escritos à mão)    vendor/ (fontes de terceiros)
           \                 /
            v               v
       generator/ (biblioteca + CLI, inclui generator/validators/)
@@ -25,6 +25,7 @@ palette/tokens.toml      src/ (templates e assets escritos à mão)
 - **Gerador:** transforma tokens e templates em arquivos de saída determinísticos.
 - **Validadores:** verificam esquema, contraste, XML/SVG, referências e consistência entre modos.
 - **src:** arquivos-fonte escritos à mão para os componentes KDE. Só são lidos pelo gerador.
+- **vendor:** arquivos de terceiros (fontes) copiados sem alteração, com origem, licença e sha256 registrados (ADR 0010).
 - **build:** saída do gerador, por modo. Não versionada e descartável.
 - **Editor:** interface para editar tokens com prévia e validação. Não aplica o tema; delega ao instalador (`editor.md`).
 - **Scripts:** operações explícitas no ambiente do usuário; não devem ser executadas durante a geração.

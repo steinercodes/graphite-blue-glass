@@ -33,6 +33,7 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `color-scheme` | `color-schemes/GraphiteBlue{Glass,Solid}.colors` | `plasma-apply-colorscheme` |
 | `plasma-theme` | `plasma/desktoptheme/GraphiteBlue{Glass,Solid}/` | `plasma-apply-desktoptheme` |
 | `konsole` | `konsole/GraphiteBlue{Glass,Solid}.colorscheme` e `konsole/GraphiteBlue.profile` | `DefaultProfile` em `konsolerc`, via `kwriteconfig6`; vale para janelas novas |
+| `fonts` | `fonts/GraphiteBlue/`: Inter e JetBrains Mono (fontes variáveis) e suas licenças | `fc-cache -f` na pasta, se existir; o fontconfig também detecta sozinho. Não troca a fonte global do KDE (ADR 0010) |
 | `global-theme` | `plasma/look-and-feel/GraphiteBlue{Glass,Solid}/` e `icons/hicolor/scalable/apps/graphite-blue.svg` | Nenhuma no `install`. O layout só é aplicado por `layout apply`. O tema global também aparece em Configurações do Sistema > Tema global |
 
 Os dois modos são instalados juntos, então trocar de modo não copia temas inteiros. O perfil do Konsole tem o mesmo nome nos dois modos e recebe o conteúdo do modo ativo. Componentes podem ser acrescentados com `install --component`, listando também os que já estão instalados. Por exemplo, numa instalação anterior ao layout: `install --component color-scheme --component plasma-theme --component konsole --component global-theme`. Para retirar um, use `uninstall` e instale de novo.
@@ -71,4 +72,4 @@ O tema global também pode ser aplicado em Configurações do Sistema > Tema glo
 - Não há rollback perfeito para configurações que o KDE ou os aplicativos reescrevem por conta própria.
 
 ## Dependências
-Obrigatórias: Python 3.11 ou superior, `kreadconfig6`, `kwriteconfig6`, `plasma-apply-colorscheme` e `plasma-apply-desktoptheme`. Para o layout: `qdbus6` e `systemctl`, com o plasmashell rodando como `plasma-plasmashell.service` (padrão do Plasma 6). O `doctor` também usa o `qdbus6` para consultar o blur. Kvantum continua aprovado como dependência potencial, mas não é usado.
+Obrigatórias: Python 3.11 ou superior, `kreadconfig6`, `kwriteconfig6`, `plasma-apply-colorscheme` e `plasma-apply-desktoptheme`. Para o layout: `qdbus6` e `systemctl`, com o plasmashell rodando como `plasma-plasmashell.service` (padrão do Plasma 6). O `doctor` também usa o `qdbus6` para consultar o blur. Opcional: `fc-cache`, para atualizar o cache de fontes na hora. Kvantum continua aprovado como dependência potencial, mas não é usado.
