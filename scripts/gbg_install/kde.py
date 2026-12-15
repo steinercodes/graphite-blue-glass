@@ -1,0 +1,108 @@
+"""Ferramentas oficiais do KDE. Toda chamada externa passa por um `Runner` injetável."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Protocol
+
+from gbg_install.errors import InstallError
+
+REQUIRED_TOOLS = ("kreadconfig6", "kwriteconfig6", "plasma-apply-colorscheme", "plasma-apply-desktoptheme")
+DEFAULT_DESKTOP_THEME = "default"
+_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._ +-]*")
+
+
+@dataclass(frozen=True)
+class CommandResult:
+    returncode: int
+    stdout: str
+    stderr: str
+
+
+class Runner(Protocol):
+    def run(self, args: Sequence[str]) -> CommandResult: ...
+
+    def which(self, name: str) -> str | None: ...
+
+
+class SystemRunner:
+    """Executa comandos sem shell, com tempo-limite."""
+
+    def __init__(self, timeout: float = 60) -> None:
+        self.timeout = timeout
+
+    def run(self, args: Sequence[str]) -> CommandResult:
+        try:
+            done = subprocess.run(list(args), capture_output=True, text=True, timeout=self.timeout, check=False)
+        except FileNotFoundError:
+            raise InstallError(f"{args[0]}: comando não encontrado") from None
+        except subprocess.TimeoutExpired:
+            raise InstallError(f"{args[0]}: sem resposta em {self.timeout:g} s") from None
+        return CommandResult(done.returncode, done.stdout, done.stderr)
+
+    def which(self, name: str) -> str | None:
+        return shutil.which(name)
+
+
+@dataclass(frozen=True)
+class ActiveNames:
+    """O que está aplicado: esquema de cores, tema do Plasma e perfil padrão do Konsole."""
+
+    color_scheme: str | None
+    desktop_theme: str
+    konsole_profile: str | None
+
+
+def check_name(name: str) -> str:
+    """Recusa nomes que uma ferramenta poderia ler como opção ou caminho."""
+    if not _NAME.fullmatch(name):
+        raise InstallError(f"nome de tema inválido: {name!r}")
+    return name
+
+
+class Kde:
+    def __init__(self, runner: Runner) -> None:
+        self.runner = runner
+
+    def _run(self, args: list[str]) -> str:
+        result = self.runner.run(args)
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip() or "sem mensagem"
+            raise InstallError(f"`{' '.join(args)}` falhou (código {result.returncode}): {detail}")
+        return result.stdout
+
+    def missing_tools(self, names: Sequence[str] = REQUIRED_TOOLS) -> list[str]:
+        return [name for name in names if self.runner.which(name) is None]
+
+    def read(self, file: str, group: str, key: str, default: str = "") -> str:
+        """Lê uma chave com o kreadconfig6. `file` é um nome em $XDG_CONFIG_HOME ou um caminho absoluto."""
+        args = ["kreadconfig6", "--file", file, "--group", group, "--key", key]
+        if default:
+            args += ["--default", default]
+        return self._run(args).rstrip("\n")
+
+    def write(self, file: str, group: str, key: str, value: str) -> None:
+        self._run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, "--notify", "--", value])
+
+    def delete(self, file: str, group: str, key: str) -> None:
+        self._run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, "--notify", "--delete", "--", ""])
+
+    def apply_color_scheme(self, name: str) -> None:
+        self._run(["plasma-apply-colorscheme", check_name(name)])
+
+    def apply_desktop_theme(self, name: str) -> None:
+        self._run(["plasma-apply-desktoptheme", check_name(name)])
+
+    def active(
+        self, kdeglobals: str = "kdeglobals", plasmarc: str = "plasmarc", konsolerc: str = "konsolerc"
+    ) -> ActiveNames:
+        """Nomes aplicados na sessão ou, com caminhos absolutos, os gravados em arquivos de backup."""
+        return ActiveNames(
+            color_scheme=self.read(kdeglobals, "General", "ColorScheme") or None,
+            desktop_theme=self.read(plasmarc, "Theme", "name", default=DEFAULT_DESKTOP_THEME),
+            konsole_profile=self.read(konsolerc, "Desktop Entry", "DefaultProfile") or None,
+        )

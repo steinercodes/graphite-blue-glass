@@ -2,7 +2,7 @@
 
 Sistema visual modular para KDE Plasma, com duas apresentações — **Glass** e **Solid** — construídas a partir de um conjunto central de tokens, e um aplicativo editor para ajustar o tema com prévia e validação.
 
-> Estado: em desenvolvimento. Já existem os tokens, o gerador e os primeiros artefatos (esquema de cores do KDE, esquema do Konsole e prévia em SVG), todos sem validação no Plasma real. Ainda não há instalador nem editor.
+> Estado: em desenvolvimento. Já existem os tokens, o gerador, os artefatos (esquema de cores do KDE, tema do Plasma, esquema e perfil do Konsole, prévia em SVG) e o instalador com backup e restauração. O instalador ainda não foi usado de verdade no desktop. Ainda não há editor.
 
 ## Objetivos
 - Identidade escura, sofisticada e minimalista.
@@ -32,10 +32,10 @@ Definida no ADR 0003 (`docs/decisions/0003-repository-layout.md`):
 - `tests/`: testes automatizados.
 - `docs/`: arquitetura, design, componentes, editor, instalação, desenvolvimento e suporte.
 
-Existem hoje `palette/`, `src/`, `generator/`, `tests/` e `docs/`; `build/` é criado por `make build`. `scripts/` e `editor/` ainda não existem.
+Existem hoje `palette/`, `src/`, `generator/`, `scripts/`, `tests/` e `docs/`; `build/` é criado por `make build`. `editor/` ainda não existe.
 
 ## Estado de implementação
-Consulte `CHANGELOG.md` e `docs/implementation-status.md`. Ainda não há validação visual no Plasma. Não presuma que recursos descritos nas especificações já estejam implementados.
+Consulte `CHANGELOG.md` e `docs/implementation-status.md`. O esquema de cores e o tema do Plasma foram testados no Plasma real (`docs/compatibility.md`). Não presuma que recursos descritos nas especificações já estejam implementados.
 
 ## Desenvolvimento
 Leia `AGENTS.md`, `DEFINITION_OF_DONE.md` e `docs/development.md` antes de contribuir.
@@ -44,9 +44,12 @@ Leia `AGENTS.md`, `DEFINITION_OF_DONE.md` e `docs/development.md` antes de contr
 make check      # lint, formatação, tipos, testes e validação dos tokens
 make build      # gera build/glass/ e build/solid/ (não instala nada)
 make contrast   # tabela de contraste por modo
+make doctor     # diagnóstico do ambiente para o instalador (só leitura)
 ```
+
+Instalação: `docs/installation.md`.
 
 Requer Python 3.11 ou superior, sem dependências externas para o núcleo. Ruff, mypy e pytest são usados nas verificações.
 
 ## Segurança
-A fase de desenvolvimento não deve instalar dependências, aplicar temas ou modificar configurações pessoais. A instalação futura deverá apresentar prévia, criar backup e permitir restauração.
+A fase de desenvolvimento não deve instalar dependências, aplicar temas ou modificar configurações pessoais sem autorização. O instalador mostra o plano, pede confirmação, cria backup verificável e permite desinstalar e restaurar (`docs/installation.md`).

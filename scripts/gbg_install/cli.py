@@ -1,0 +1,132 @@
+"""Linha de comando: `python -m gbg_install <operação>` (ou `scripts/gbg-install`).
+
+Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou;
+2 uso incorreto (argparse).
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
+from typing import TextIO
+
+from gbg.errors import GbgError
+from gbg_install.artifacts import COMPONENT_IDS
+from gbg_install.errors import InstallError
+from gbg_install.installer import Installer
+from gbg_install.kde import Kde, Runner, SystemRunner
+from gbg_install.paths import Roots
+from gbg_install.state import MODES
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="gbg-install",
+        description="Instalador do Graphite Blue Glass. Mostra o plano e pede confirmação antes de alterar algo.",
+    )
+    parser.add_argument("--build", type=Path, default=REPO_ROOT / "build", help="artefatos gerados (padrão: build/)")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    commands.add_parser("doctor", help="diagnóstico somente leitura")
+    commands.add_parser("status", help="o que está instalado e aplicado")
+
+    backup = commands.add_parser("backup", help="backup das configurações de aparência e layout")
+    backup.add_argument("--list", action="store_true", help="só lista os backups existentes")
+
+    install = commands.add_parser("install", help="instala ou atualiza o tema e o aplica na sessão")
+    install.add_argument("--mode", choices=MODES, default="glass", help="modo aplicado (padrão: glass)")
+    install.add_argument(
+        "--component",
+        action="append",
+        choices=COMPONENT_IDS,
+        dest="components",
+        help="instala só este componente (repetível; padrão: todos)",
+    )
+    install.add_argument(
+        "--replace-existing", action="store_true", help="substitui arquivos preexistentes (com backup)"
+    )
+    install.add_argument("--force", action="store_true", help="sobrescreve arquivos instalados que foram editados")
+    install.add_argument("--no-apply", dest="apply", action="store_false", help="só copia os arquivos")
+
+    mode = commands.add_parser("mode", help="alterna entre Glass e Solid")
+    mode.add_argument("mode", choices=MODES)
+
+    restore = commands.add_parser("restore", help="restaura um backup (padrão: o mais recente)")
+    restore.add_argument("backup_id", nargs="?", metavar="ID")
+
+    uninstall = commands.add_parser("uninstall", help="volta ao tema anterior e remove os arquivos instalados")
+    uninstall.add_argument("--force", action="store_true", help="remove mesmo sem esquema de cores anterior")
+
+    for sub in (install, mode, restore, uninstall):
+        sub.add_argument("--dry-run", action="store_true", help="mostra o plano e não altera nada")
+        sub.add_argument("--yes", "-y", action="store_true", help="não pede confirmação")
+    return parser
+
+
+def _confirmer(assume_yes: bool, stdin: TextIO, out: TextIO) -> Callable[[str], bool]:
+    def confirm(question: str) -> bool:
+        if assume_yes:
+            return True
+        if not stdin.isatty():
+            raise InstallError("é preciso confirmar, mas a entrada não é um terminal: revise com --dry-run e use --yes")
+        out.write(f"{question} [s/N] ")
+        out.flush()
+        return stdin.readline().strip().lower() in {"s", "sim", "y", "yes"}
+
+    return confirm
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    out: TextIO = sys.stdout,
+    err: TextIO = sys.stderr,
+    stdin: TextIO = sys.stdin,
+    env: Mapping[str, str] | None = None,
+    runner: Runner | None = None,
+) -> int:
+    args = _parser().parse_args(argv)
+    env = os.environ if env is None else env
+    try:
+        installer = Installer(
+            roots=Roots.from_env(env),
+            kde=Kde(runner or SystemRunner()),
+            build_dir=args.build.expanduser().resolve(),
+            out=out,
+            confirm=_confirmer(getattr(args, "yes", False), stdin, out),
+            env=env,
+        )
+        command = args.command
+        if command == "doctor":
+            return installer.doctor()
+        if command == "status":
+            return installer.status()
+        if command == "backup":
+            return installer.show_backups() if args.list else installer.backup()
+        if command == "install":
+            return installer.install(
+                args.mode,
+                args.components,
+                replace_existing=args.replace_existing,
+                force=args.force,
+                apply=args.apply,
+                dry_run=args.dry_run,
+            )
+        if command == "mode":
+            return installer.set_mode(args.mode, dry_run=args.dry_run)
+        if command == "restore":
+            return installer.restore(args.backup_id, dry_run=args.dry_run)
+        return installer.uninstall(force=args.force, dry_run=args.dry_run)
+    except GbgError as exc:
+        print(f"Erro: {exc}", file=err)
+        return 1
+    except OSError as exc:
+        print(
+            f"Erro de sistema: {exc}\nO que já foi feito está registrado; rode `status` e repita a operação.",
+            file=err,
+        )
+        return 1

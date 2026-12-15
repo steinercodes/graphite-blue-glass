@@ -58,3 +58,41 @@ def write_toml_text(path: Path, text: str) -> Path:
 
 
 Mutator = Callable[[dict[str, Any]], None]
+
+
+# --- Instalador ---------------------------------------------------------------
+
+
+@pytest.fixture(scope="session")
+def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """build/ gerado dos tokens e templates reais, numa pasta temporária."""
+    from gbg import build
+    from gbg.tokens import load_tokens
+
+    out = tmp_path_factory.mktemp("repo") / "build"
+    build.write(build.plan(load_tokens(TOKENS_FILE), SRC_DIR), out, REPO_ROOT)
+    return out
+
+
+ORIGINAL_KDEGLOBALS = "[General]\nColorScheme=BreezeDark\n\n[Colors:Window]\nBackgroundNormal=1,2,3\n"
+USER_SCHEME = "[General]\nName=Meu esquema\n"
+
+
+@pytest.fixture
+def user_env(tmp_path: Path) -> dict[str, str]:
+    """HOME temporário com uma configuração realista: BreezeDark, tema padrão, um esquema do usuário."""
+    home = tmp_path / "home"
+    (home / ".config").mkdir(parents=True)
+    (home / ".config" / "kdeglobals").write_text(ORIGINAL_KDEGLOBALS, encoding="utf-8")
+    (home / ".config" / "kwinrc").write_text("[Plugins]\nblurEnabled=true\n", encoding="utf-8")
+    schemes = home / ".local" / "share" / "color-schemes"
+    schemes.mkdir(parents=True)
+    (schemes / "Meu.colors").write_text(USER_SCHEME, encoding="utf-8")
+    return {"HOME": str(home), "XDG_CURRENT_DESKTOP": "KDE", "XDG_SESSION_TYPE": "wayland"}
+
+
+def snapshot(root: Path) -> dict[str, bytes | None]:
+    """Conteúdo de uma árvore inteira (pastas como None), para provar que nada mudou."""
+    return {
+        str(path.relative_to(root)): (path.read_bytes() if path.is_file() else None) for path in sorted(root.rglob("*"))
+    }

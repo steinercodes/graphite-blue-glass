@@ -1,0 +1,10 @@
+# {{ meta.name | text }} — perfil do Konsole, modo {{ mode.title | text }}.
+# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+# Só define o esquema de cores; fonte e demais opções vêm do perfil padrão.
+
+[Appearance]
+ColorScheme={{ meta.id | text }}{{ mode.title | text }}
+
+[General]
+Name={{ meta.name | text }}
+Parent=FALLBACK/

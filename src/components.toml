@@ -13,6 +13,14 @@ template = "konsole/scheme.colorscheme.in"
 output = "konsole/{id}{mode}.colorscheme"
 format = "kconfig"
 
+# Perfil do Konsole que usa o esquema do modo. O nome do arquivo é o mesmo nos
+# dois modos: o instalador grava o do modo ativo.
+[[component]]
+id = "konsole-profile"
+template = "konsole/profile.in"
+output = "konsole/{id}.profile"
+format = "kconfig"
+
 # Prévia ilustrativa (docs, revisão visual e base da prévia do editor).
 [[component]]
 id = "preview"

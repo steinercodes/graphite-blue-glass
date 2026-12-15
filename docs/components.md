@@ -9,7 +9,7 @@
 | Esquema de cores | Aplicações KDE/Qt, decoração Breeze, base para GTK | Arquivo `.colors` (KColorScheme) | Opaco | Opaco nos aplicativos (o Breeze ignora o alfa, ver `compatibility.md`) | Gerado; testado no Plasma |
 | Tema do Plasma | Painel, menus e popups do Plasma, dicas, widgets | `desktoptheme`: molduras SVG nas variantes widgets, opaque, solid e translucent, mais `colors`, `plasmarc` e `metadata.json` | Todas as variantes opacas | variante translucent com a opacidade do nível Glass e máscara de blur | Gerado; aplicado e testado (`compatibility.md`) |
 | Decoração de janela | Barra de título e bordas | Breeze com as cores do esquema (ADR 0006) | Opaca | Opaca | Sem arquivo próprio |
-| Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios | Opaco | Opacidade do nível Glass, a validar | Gerado; não aplicado |
+| Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios, mais o perfil `GraphiteBlue.profile` | Opaco | Opacidade do nível Glass, a validar | Gerado; instalável; não aplicado |
 | Estilo Kvantum | Aplicações Qt Widgets | Tema Kvantum | — | — | Fora do escopo atual (ADR 0006) |
 | Pacote de tema global | Agrupa os componentes | Pacote look-and-feel | Variante Solid | Variante Glass | Não implementado |
 

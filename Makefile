@@ -1,10 +1,10 @@
 # Comandos de desenvolvimento. Nenhum alvo instala pacotes ou escreve fora do repositório.
 PYTHON ?= python3
-export PYTHONPATH := generator
+export PYTHONPATH := generator:scripts
 # Evita __pycache__ nos fontes durante o desenvolvimento.
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: check test lint format-check typecheck validate build build-check contrast clean
+.PHONY: check test lint format-check typecheck validate build build-check contrast doctor clean
 
 check: lint format-check typecheck test validate
 
@@ -12,10 +12,12 @@ test:
 	$(PYTHON) -m pytest
 
 lint:
-	ruff check generator tests
+	ruff check generator scripts tests
+	shellcheck scripts/gbg-install
 
 format-check:
-	ruff format --check generator tests
+	ruff format --check generator scripts tests
+	shfmt -d scripts/gbg-install
 
 typecheck:
 	mypy
@@ -31,6 +33,10 @@ build-check:
 
 contrast:
 	$(PYTHON) -m gbg contrast
+
+# Diagnóstico somente leitura do ambiente (não altera nada).
+doctor:
+	$(PYTHON) -m gbg_install doctor
 
 clean:
 	rm -rf -- ./build

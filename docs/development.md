@@ -7,7 +7,7 @@
 4. Não instale pacotes nem aplique configurações durante a fase de construção dos artefatos.
 
 ## Comandos
-O `Makefile` define `PYTHONPATH=generator`, então nada precisa ser instalado para desenvolver.
+O `Makefile` define `PYTHONPATH=generator:scripts`, então nada precisa ser instalado para desenvolver.
 
 | Comando | O que faz |
 |---|---|
@@ -16,6 +16,7 @@ O `Makefile` define `PYTHONPATH=generator`, então nada precisa ser instalado pa
 | `make build` | Gera `build/glass/` e `build/solid/` com `manifest.json` |
 | `make build-check` | Compara `build/` com o que seria gerado; não escreve nada |
 | `make contrast` | Tabela de contraste por modo |
+| `make doctor` | Diagnóstico do instalador; só leitura |
 | `make clean` | Apaga `build/` |
 
 A CLI também pode ser usada diretamente:
@@ -29,7 +30,7 @@ O gerador recusa destinos dentro das pastas de fonte do repositório, a pasta pe
 
 ## Tokens e templates
 - Os tokens ficam em `palette/tokens.toml`. Cores aceitam `#RRGGBB`, `{referência}` e `mix(a, b, t)`.
-- Os componentes são declarados em `src/components.toml`. Os templates usam `{{ caminho | filtro }}`, com os filtros `rgb`, `hex`, `num`, `int`, `bool` e `text`. Marcador sem filtro é erro.
+- Os componentes são declarados em `src/components.toml`. Os templates usam `{{ caminho | filtro }}`, com os filtros `rgb`, `hex`, `num`, `int`, `bool`, `text` e `json`. Marcador sem filtro é erro.
 - Valores de modo ficam disponíveis como `mode.name`, `mode.title`, `mode.blur` e `mode.opacity.*`.
 
 ## Fluxo recomendado

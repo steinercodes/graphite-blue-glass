@@ -226,7 +226,8 @@ def plan(tokens: Tokens, src_dir: Path) -> Plan:
     return result
 
 
-def _read_manifest(out: Path) -> dict[str, str] | None:
+def read_manifest(out: Path) -> dict[str, str] | None:
+    """Lê o manifesto de um diretório de build; `None` se não houver. Recusa manifestos alheios."""
     path = out / MANIFEST
     if not path.exists():
         return None
@@ -258,7 +259,7 @@ class Difference:
 
 def diff(result: Plan, out: Path) -> list[Difference]:
     """Compara o plano com o conteúdo do diretório de saída, sem escrever nada."""
-    previous = _read_manifest(out) if out.exists() else None
+    previous = read_manifest(out) if out.exists() else None
     differences: list[Difference] = []
     for path, content in sorted(result.files.items()):
         target = join_inside(out, PurePosixPath(path))

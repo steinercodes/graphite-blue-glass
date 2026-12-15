@@ -1,0 +1,649 @@
+"""Operações do instalador: doctor, status, backup, install/mode, restore e uninstall.
+
+Toda operação que altera algo segue o mesmo roteiro: ler o estado, montar o plano
+inteiro (recusando conflitos antes de qualquer escrita), mostrar o plano, pedir
+confirmação, fazer backup e só então alterar arquivos e aplicar na sessão.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping, Sequence
+from contextlib import AbstractContextManager, nullcontext
+from dataclasses import dataclass
+from functools import partial
+from pathlib import Path, PurePosixPath
+from typing import TextIO
+
+from gbg.fsutil import atomic_write
+from gbg_install.artifacts import COMPONENT_IDS, Artifacts, NameSets, load_artifacts, names_in, other_mode
+from gbg_install.backup import (
+    CONFIG_FILES,
+    Backup,
+    Entry,
+    backups_dir,
+    config_locations,
+    create_backup,
+    current_matches,
+    list_backups,
+    load_backup,
+    restore_entry,
+    sha256,
+)
+from gbg_install.errors import InstallError
+from gbg_install.kde import DEFAULT_DESKTOP_THEME, REQUIRED_TOOLS, ActiveNames, Kde
+from gbg_install.paths import Location, Roots
+from gbg_install.state import (
+    IN_PROGRESS,
+    INSTALLED,
+    MODES,
+    Previous,
+    State,
+    load_state,
+    locked,
+    remove_state,
+    save_state,
+)
+
+VERIFIED_PLASMA = "6.8.4"
+
+CREATE = "criar"
+UPDATE = "atualizar"
+UNCHANGED = "idêntico"
+ADOPT = "preexistente idêntico: manter (com backup)"
+REPLACE = "preexistente: substituir (original no backup)"
+OVERWRITE = "instalado e editado: sobrescrever (editado no backup)"
+REMOVE = "remover (não faz mais parte do tema)"
+ABANDON = "editado e fora do tema: deixar como está, sem gerenciar"
+_WRITES = {CREATE, UPDATE, REPLACE, OVERWRITE}
+_BACKUP = {ADOPT, REPLACE, OVERWRITE}
+_PREEXISTING = {ADOPT, REPLACE}
+
+ALREADY_ACTIVE = (
+    "um tema Graphite Blue já está aplicado, mas não foi instalado por este instalador; "
+    "o estado anterior não pode ser registrado. Volte ao tema anterior (por exemplo, em Configurações "
+    "do Sistema) e remova as cópias manuais antes de instalar. Nada foi alterado."
+)
+
+
+@dataclass(frozen=True)
+class FileChange:
+    path: str
+    action: str
+    data: bytes | None = None
+
+    @property
+    def writes(self) -> bool:
+        return self.action in _WRITES
+
+    @property
+    def backup(self) -> bool:
+        return self.action in _BACKUP
+
+    @property
+    def preexisting(self) -> bool:
+        return self.action in _PREEXISTING
+
+
+@dataclass(frozen=True)
+class Step:
+    description: str
+    run: Callable[[], None]
+
+
+def _uses(active: ActiveNames, ours: NameSets) -> bool:
+    return (
+        active.color_scheme in ours.color_schemes
+        or active.desktop_theme in ours.desktop_themes
+        or active.konsole_profile in ours.konsole_profiles
+    )
+
+
+class Installer:
+    def __init__(
+        self,
+        roots: Roots,
+        kde: Kde,
+        build_dir: Path,
+        out: TextIO,
+        confirm: Callable[[str], bool],
+        env: Mapping[str, str] | None = None,
+    ) -> None:
+        self.roots = roots
+        self.kde = kde
+        self.build_dir = build_dir
+        self.out = out
+        self.confirm = confirm
+        self.env = env or {}
+
+    # --- utilitários -------------------------------------------------------
+
+    def _say(self, text: str = "") -> None:
+        print(text, file=self.out)
+
+    def _data(self, path: str) -> Path:
+        return self.roots.locate(Location("data", path))
+
+    def _show(self, path: str) -> str:
+        return self.roots.display(Location("data", path))
+
+    def _require_tools(self, names: Sequence[str] = REQUIRED_TOOLS) -> None:
+        missing = self.kde.missing_tools(names)
+        if missing:
+            raise InstallError(f"ferramentas do KDE ausentes: {', '.join(missing)}; nada foi alterado")
+
+    def _lock(self, dry_run: bool) -> AbstractContextManager[None]:
+        """Simulações só leem: não criam nem a pasta de estado."""
+        return nullcontext() if dry_run else locked(self.roots)
+
+    def _gate(self, dry_run: bool) -> int | None:
+        """`None` para seguir; senão, o código de saída."""
+        if dry_run:
+            self._say("Simulação: nada foi alterado.")
+            return 0
+        if not self.confirm("Continuar?"):
+            self._say("Cancelado: nada foi alterado.")
+            return 1
+        return None
+
+    def _prune(self, created: list[str]) -> list[str]:
+        """Remove, das mais fundas para as mais rasas, as pastas criadas pelo instalador que ficaram vazias."""
+        kept = []
+        for relative in sorted(created, key=lambda p: p.count("/"), reverse=True):
+            directory = self.roots.data / relative
+            if directory.is_dir() and not directory.is_symlink() and not any(directory.iterdir()):
+                directory.rmdir()
+            elif directory.exists():
+                kept.append(relative)
+        return sorted(kept)
+
+    # --- install / mode ----------------------------------------------------
+
+    def _select(self, components: Sequence[str] | None, state: State | None) -> list[str]:
+        if components:
+            unknown = sorted(set(components) - set(COMPONENT_IDS))
+            if unknown:
+                raise InstallError(
+                    f"componentes desconhecidos: {', '.join(unknown)} (válidos: {', '.join(COMPONENT_IDS)})"
+                )
+            selected = [c for c in COMPONENT_IDS if c in components]
+        else:
+            selected = list(state.components) if state else list(COMPONENT_IDS)
+        if state and not set(state.components) <= set(selected):
+            raise InstallError("para retirar componentes, use `uninstall` e instale de novo; nada foi alterado")
+        return selected
+
+    def _file_changes(
+        self, desired: Mapping[str, bytes], state: State | None, *, replace_existing: bool, force: bool
+    ) -> tuple[list[FileChange], list[str]]:
+        owned = state.files if state else {}
+        changes: list[FileChange] = []
+        blocked: list[str] = []
+        for path in sorted(desired):
+            data = desired[path]
+            target = self._data(path)
+            if not target.exists():
+                changes.append(FileChange(path, CREATE, data))
+                continue
+            current = sha256(target.read_bytes())
+            if current == sha256(data):
+                changes.append(FileChange(path, UNCHANGED if path in owned else ADOPT))
+            elif owned.get(path) == current:
+                changes.append(FileChange(path, UPDATE, data))
+            elif path in owned:
+                if force:
+                    changes.append(FileChange(path, OVERWRITE, data))
+                else:
+                    blocked.append(
+                        f"{self._show(path)}: foi editado depois da instalação; use --force para sobrescrever"
+                    )
+            elif replace_existing:
+                changes.append(FileChange(path, REPLACE, data))
+            else:
+                blocked.append(
+                    f"{self._show(path)}: já existe e não foi instalado pelo Graphite Blue Glass; "
+                    "use --replace-existing (o original vai para o backup e volta no uninstall)"
+                )
+        for path in sorted(set(owned) - set(desired)):
+            target = self._data(path)
+            if target.exists():
+                same = sha256(target.read_bytes()) == owned[path]
+                changes.append(FileChange(path, REMOVE if same else ABANDON))
+        return changes, blocked
+
+    def _apply_steps(
+        self, what: str, target: str, sibling: str, active: str | None, changed: bool, apply: Callable[[str], None]
+    ) -> list[Step]:
+        if active != target:
+            return [Step(f"aplicar {what} {target} (atual: {active or 'nenhum'})", partial(apply, target))]
+        if not changed:
+            return []
+
+        # As ferramentas do Plasma ignoram um nome já aplicado: passar pelo outro modo força a releitura.
+        def reapply() -> None:
+            apply(sibling)
+            apply(target)
+
+        return [Step(f"reaplicar {what} {target} (passando por {sibling} para recarregar)", reapply)]
+
+    def _activation(
+        self, mode: str, selected: Sequence[str], artifacts: Artifacts, active: ActiveNames, written: set[str]
+    ) -> list[Step]:
+        names, other = artifacts.names[mode], artifacts.names[other_mode(mode)]
+        steps: list[Step] = []
+        if "color-scheme" in selected:
+            changed = f"color-schemes/{names.color_scheme}.colors" in written
+            steps += self._apply_steps(
+                "esquema de cores",
+                names.color_scheme,
+                other.color_scheme,
+                active.color_scheme,
+                changed,
+                self.kde.apply_color_scheme,
+            )
+        if "plasma-theme" in selected:
+            prefix = f"plasma/desktoptheme/{names.desktop_theme}/"
+            steps += self._apply_steps(
+                "tema do Plasma",
+                names.desktop_theme,
+                other.desktop_theme,
+                active.desktop_theme,
+                any(path.startswith(prefix) for path in written),
+                self.kde.apply_desktop_theme,
+            )
+        if "konsole" in selected and active.konsole_profile != names.konsole_profile:
+            profile = names.konsole_profile
+            steps.append(
+                Step(
+                    f"definir {profile} como perfil padrão do Konsole (vale para novas janelas)",
+                    partial(self.kde.write, "konsolerc", "Desktop Entry", "DefaultProfile", profile),
+                )
+            )
+        return steps
+
+    def _say_changes(self, changes: Sequence[FileChange]) -> None:
+        counts = {action: sum(c.action == action for c in changes) for action in (CREATE, UPDATE, UNCHANGED)}
+        summary = ", ".join(
+            f"{n} a {action}" if action != UNCHANGED else f"{n} idêntico(s)" for action, n in counts.items()
+        )
+        self._say(f"Arquivos em {self.roots.display(Location('data', '.'))}: {summary}")
+        for change in changes:
+            if change.action not in counts:
+                self._say(f"  - {self._show(change.path)}: {change.action}")
+
+    def install(
+        self,
+        mode: str,
+        components: Sequence[str] | None = None,
+        *,
+        replace_existing: bool = False,
+        force: bool = False,
+        apply: bool = True,
+        dry_run: bool = False,
+    ) -> int:
+        if mode not in MODES:
+            raise InstallError(f"modo desconhecido: {mode!r}")
+        with self._lock(dry_run):
+            state = load_state(self.roots)
+            selected = self._select(components, state)
+            artifacts = load_artifacts(self.build_dir)
+            desired = artifacts.desired(mode, selected)
+            self._require_tools(REQUIRED_TOOLS if apply else ("kreadconfig6",))
+            active = self.kde.active()
+            if state is None:
+                if _uses(active, names_in(p for files in artifacts.files.values() for p in files)):
+                    raise InstallError(ALREADY_ACTIVE)
+                previous = Previous(active.color_scheme, active.desktop_theme, active.konsole_profile)
+            else:
+                previous = state.previous
+            changes, blocked = self._file_changes(desired, state, replace_existing=replace_existing, force=force)
+            if blocked:
+                raise InstallError("instalação recusada; nada foi alterado:\n" + "\n".join(f"  - {b}" for b in blocked))
+            replaced_paths = state.replaced if state else {}
+            backups_needed = {bid for c in changes if c.action == REMOVE and (bid := replaced_paths.get(c.path))}
+            originals = {bid: load_backup(self.roots, bid) for bid in backups_needed}
+            written = {c.path for c in changes if c.writes}
+            steps = self._activation(mode, selected, artifacts, active, written) if apply else []
+            to_backup = [Location("data", c.path) for c in changes if c.backup]
+            if state is None:
+                to_backup += config_locations()
+
+            pending = [c for c in changes if c.action != UNCHANGED]
+            settled = state is not None and state.status == INSTALLED and state.mode == mode
+            if settled and state is not None and state.components == selected and not pending and not steps:
+                self._say(f"Nada a fazer: Graphite Blue {mode.title()} já está instalado e atualizado.")
+                return 0
+
+            self._say(f"{'Atualizar' if state else 'Instalar'} Graphite Blue {mode.title()}: {', '.join(selected)}")
+            self._say_changes(changes)
+            if to_backup:
+                first = " (inclui as configurações de aparência e layout)" if state is None else ""
+                self._say(f"Backup de {len(to_backup)} arquivo(s){first} em {backups_dir(self.roots)}")
+            if steps:
+                self._say("Na sessão do Plasma:")
+                for step in steps:
+                    self._say(f"  - {step.description}")
+            elif not apply:
+                self._say("Na sessão do Plasma: nada (--no-apply).")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+
+            backups = list(state.backups) if state else []
+            replaced = dict(replaced_paths)
+            if to_backup:
+                reason = "antes da instalação" if state is None else "antes de atualizar a instalação"
+                made = create_backup(self.roots, to_backup, reason)
+                backups.append(made.id)
+                self._say(f"Backup criado: {made.id}")
+                for change in changes:
+                    if change.preexisting:
+                        replaced.setdefault(change.path, made.id)
+            created = list(state.created_dirs) if state else []
+            for change in changes:
+                if change.writes:
+                    for parent in reversed(PurePosixPath(change.path).parents):
+                        name = str(parent)
+                        if name != "." and name not in created and not (self.roots.data / parent).exists():
+                            created.append(name)
+            owned = dict(state.files) if state else {}
+            # Diário: se a execução parar no meio, a próxima reconhece o que já foi gravado.
+            journal = State(
+                status=IN_PROGRESS,
+                mode=mode,
+                components=selected,
+                previous=previous,
+                files={**owned, **{c.path: sha256(desired[c.path]) for c in changes if c.action in {CREATE, ADOPT}}},
+                created_dirs=created,
+                replaced=replaced,
+                backups=backups,
+            )
+            save_state(self.roots, journal)
+            for change in changes:
+                if change.writes:
+                    assert change.data is not None
+                    atomic_write(self._data(change.path), change.data)
+                elif change.action == REMOVE:
+                    self._remove_owned(change.path, replaced, originals)
+            journal.files = {path: sha256(data) for path, data in desired.items()}
+            journal.replaced = {p: b for p, b in replaced.items() if p in journal.files}
+            journal.created_dirs = self._prune(created)
+            save_state(self.roots, journal)
+
+            try:
+                for step in steps:
+                    self._say(f"Aplicando: {step.description}")
+                    step.run()
+            except InstallError as exc:
+                journal.status = INSTALLED
+                save_state(self.roots, journal)
+                raise InstallError(
+                    f"arquivos instalados, mas a aplicação na sessão falhou: {exc}\n"
+                    "Repita `install` para tentar de novo ou use `uninstall` para desfazer."
+                ) from None
+            journal.status = INSTALLED
+            save_state(self.roots, journal)
+            self._say(f"Concluído: Graphite Blue {mode.title()} instalado.")
+            if "konsole" in selected:
+                self._say("Konsole: o perfil vale para janelas novas.")
+            return 0
+
+    def _remove_owned(self, path: str, replaced: Mapping[str, str], originals: Mapping[str, Backup]) -> None:
+        """Remove um arquivo instalado; se ele substituiu um original, devolve o original."""
+        backup_id = replaced.get(path)
+        if backup_id is None:
+            self._data(path).unlink(missing_ok=True)
+            return
+        backup = originals[backup_id]
+        entry = backup.entry(Location("data", path))
+        if entry is None or not entry.present:
+            raise InstallError(f"backup {backup_id} não contém o original de {self._show(path)}")
+        restore_entry(self.roots, backup, entry)
+
+    def set_mode(self, mode: str, *, dry_run: bool = False) -> int:
+        state = load_state(self.roots)
+        if state is None:
+            raise InstallError("Graphite Blue Glass não está instalado; use `install --mode`")
+        return self.install(mode, state.components, dry_run=dry_run)
+
+    # --- uninstall ---------------------------------------------------------
+
+    def _revert_steps(self, previous: Previous, active: ActiveNames, ours: NameSets, force: bool) -> list[Step]:
+        steps: list[Step] = []
+        if active.color_scheme in ours.color_schemes:
+            target = previous.color_scheme
+            if target is None or target in ours.color_schemes:
+                if not force:
+                    raise InstallError(
+                        "não há esquema de cores anterior registrado. Escolha outro em Configurações do Sistema, "
+                        "use `restore`, ou repita com --force para remover sem trocar o esquema. Nada foi alterado."
+                    )
+            else:
+                steps.append(Step(f"aplicar esquema de cores {target}", partial(self.kde.apply_color_scheme, target)))
+        if active.desktop_theme in ours.desktop_themes:
+            theme = previous.desktop_theme
+            theme = DEFAULT_DESKTOP_THEME if theme in ours.desktop_themes else theme
+            steps.append(Step(f"aplicar tema do Plasma {theme}", partial(self.kde.apply_desktop_theme, theme)))
+        if active.konsole_profile in ours.konsole_profiles:
+            profile = previous.konsole_profile
+            if profile:
+                steps.append(
+                    Step(
+                        f"voltar o perfil padrão do Konsole para {profile}",
+                        partial(self.kde.write, "konsolerc", "Desktop Entry", "DefaultProfile", profile),
+                    )
+                )
+            else:
+                steps.append(
+                    Step(
+                        "voltar o Konsole ao perfil padrão de fábrica",
+                        partial(self.kde.delete, "konsolerc", "Desktop Entry", "DefaultProfile"),
+                    )
+                )
+        return steps
+
+    def uninstall(self, *, force: bool = False, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = load_state(self.roots)
+            if state is None:
+                raise InstallError("Graphite Blue Glass não está instalado; nada a remover")
+            self._require_tools()
+            steps = self._revert_steps(state.previous, self.kde.active(), names_in(state.files), force)
+            originals = {bid: load_backup(self.roots, bid) for bid in set(state.replaced.values())}
+            remove: list[str] = []
+            keep: list[str] = []
+            for path, digest in sorted(state.files.items()):
+                target = self._data(path)
+                if not target.exists():
+                    if path in state.replaced:
+                        remove.append(path)
+                elif sha256(target.read_bytes()) == digest:
+                    remove.append(path)
+                else:
+                    keep.append(path)
+
+            self._say(f"Remover Graphite Blue ({state.mode}): {', '.join(state.components)}")
+            if steps:
+                self._say("Na sessão do Plasma:")
+                for step in steps:
+                    self._say(f"  - {step.description}")
+            restored = sum(path in state.replaced for path in remove)
+            self._say(f"Arquivos: {len(remove) - restored} a remover, {restored} original(is) a devolver")
+            for path in keep:
+                self._say(f"  - {self._show(path)}: editado depois da instalação; será mantido")
+            self._say("Os backups são mantidos.")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+
+            for step in steps:
+                self._say(f"Aplicando: {step.description}")
+                try:
+                    step.run()
+                except InstallError as exc:
+                    raise InstallError(f"{exc}\nNenhum arquivo foi removido.") from None
+            for path in remove:
+                self._remove_owned(path, state.replaced, originals)
+            self._prune(state.created_dirs)
+            remove_state(self.roots)
+            self._say(f"Concluído: Graphite Blue removido. Backups em {backups_dir(self.roots)}.")
+            return 0
+
+    # --- backup / restore --------------------------------------------------
+
+    def backup(self) -> int:
+        with locked(self.roots):
+            made = create_backup(self.roots, config_locations(), "backup manual")
+        present = sum(entry.present for entry in made.entries)
+        self._say(f"Backup criado: {made.id} ({present} de {len(CONFIG_FILES)} arquivos existem) em {made.directory}")
+        return 0
+
+    def show_backups(self) -> int:
+        items = list_backups(self.roots)
+        if not items:
+            self._say(f"Nenhum backup em {backups_dir(self.roots)}.")
+        for backup_id, item in items:
+            if isinstance(item, Backup):
+                present = sum(entry.present for entry in item.entries)
+                self._say(f"{backup_id}  {item.created}  {item.reason}  ({present} arquivo(s))")
+            else:
+                self._say(f"{backup_id}  INVÁLIDO: {item}")
+        return 0
+
+    def _restore_steps(self, backup: Backup, pending: Sequence[Entry]) -> list[Step]:
+        active = self.kde.active()
+        steps: list[Step] = []
+        for entry in pending:
+            copy = str(backup.copy_of(entry))
+            if entry.location == Location("config", "kdeglobals") and entry.present:
+                scheme = self.kde.read(copy, "General", "ColorScheme")
+                if scheme and scheme != active.color_scheme:
+                    steps.append(
+                        Step(f"aplicar esquema de cores {scheme}", partial(self.kde.apply_color_scheme, scheme))
+                    )
+            if entry.location == Location("config", "plasmarc"):
+                theme = (
+                    self.kde.read(copy, "Theme", "name", default=DEFAULT_DESKTOP_THEME)
+                    if entry.present
+                    else DEFAULT_DESKTOP_THEME
+                )
+                if theme != active.desktop_theme:
+                    steps.append(Step(f"aplicar tema do Plasma {theme}", partial(self.kde.apply_desktop_theme, theme)))
+        return steps
+
+    def restore(self, backup_id: str | None = None, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            if backup_id is None:
+                valid = [item for _, item in list_backups(self.roots) if isinstance(item, Backup)]
+                if not valid:
+                    raise InstallError(f"nenhum backup válido em {backups_dir(self.roots)}")
+                backup = valid[-1]
+            else:
+                backup = load_backup(self.roots, backup_id)
+            pending = [entry for entry in backup.entries if not current_matches(self.roots, entry)]
+            if not pending:
+                self._say(f"Nada a restaurar: os arquivos já estão como no backup {backup.id}.")
+                return 0
+            self._require_tools()
+            steps = self._restore_steps(backup, pending)
+
+            self._say(f"Restaurar o backup {backup.id} ({backup.created}, {backup.reason}):")
+            for entry in pending:
+                where = self.roots.display(entry.location)
+                self._say(f"  - {where}: " + ("restaurar" if entry.present else "remover (não existia no backup)"))
+            for step in steps:
+                self._say(f"  - sessão: {step.description}")
+            self._say("O estado atual desses arquivos vai antes para um novo backup.")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+
+            before = create_backup(self.roots, [entry.location for entry in pending], f"antes de restaurar {backup.id}")
+            self._say(f"Backup do estado atual: {before.id}")
+            warnings: list[str] = []
+            for step in steps:
+                self._say(f"Aplicando: {step.description}")
+                try:
+                    step.run()
+                except InstallError as exc:
+                    warnings.append(str(exc))
+            for entry in pending:
+                restore_entry(self.roots, backup, entry)
+            for warning in warnings:
+                self._say(f"Aviso: {warning}")
+            self._say(f"Concluído. Para desfazer: restore {before.id}")
+            self._say("Painéis, atalhos e efeitos do KWin podem exigir sair e entrar na sessão.")
+            return 0
+
+    # --- leitura -----------------------------------------------------------
+
+    def status(self) -> int:
+        state = load_state(self.roots)
+        if state is None:
+            self._say("Graphite Blue Glass: não instalado.")
+        else:
+            self._say(
+                f"Graphite Blue Glass: {state.status}, modo {state.mode}, "
+                f"{len(state.files)} arquivo(s); componentes: {', '.join(state.components)}"
+            )
+            if state.status == IN_PROGRESS:
+                self._say("A última operação foi interrompida: repita `install` para concluir ou use `uninstall`.")
+        if not self.kde.missing_tools(("kreadconfig6",)):
+            active = self.kde.active()
+            self._say(
+                f"Aplicado agora: esquema {active.color_scheme or '(padrão)'}, tema do Plasma {active.desktop_theme}, "
+                f"perfil do Konsole {active.konsole_profile or '(padrão)'}"
+            )
+        valid = [item for _, item in list_backups(self.roots) if isinstance(item, Backup)]
+        self._say(f"Backups: {len(valid)}" + (f" (mais recente: {valid[-1].id})" if valid else ""))
+        return 0
+
+    def doctor(self) -> int:
+        """Diagnóstico somente leitura. Sai com 1 se algo impede a instalação."""
+        results: list[tuple[str, str]] = []
+        desktop = self.env.get("XDG_CURRENT_DESKTOP", "")
+        session = self.env.get("XDG_SESSION_TYPE", "") or "desconhecida"
+        results.append(("ok" if "KDE" in desktop.split(":") else "aviso", f"desktop: {desktop or 'desconhecido'}"))
+        results.append(("ok" if session in {"wayland", "x11"} else "aviso", f"sessão: {session}"))
+        if self.kde.runner.which("plasmashell"):
+            version = self.kde.runner.run(["plasmashell", "--version"]).stdout.strip().rpartition(" ")[2]
+            verified = version == VERIFIED_PLASMA
+            note = "" if verified else f" (verificado só no {VERIFIED_PLASMA})"
+            results.append(("ok" if verified else "aviso", f"Plasma {version or 'desconhecido'}{note}"))
+        else:
+            results.append(("erro", "plasmashell não encontrado"))
+        for tool in REQUIRED_TOOLS:
+            found = self.kde.runner.which(tool)
+            results.append(("ok" if found else "erro", f"{tool}: {found or 'ausente'}"))
+        try:
+            artifacts = load_artifacts(self.build_dir)
+            names = ", ".join(f"{mode}: {artifacts.names[mode].color_scheme}" for mode in MODES)
+            results.append(("ok", f"build verificado ({names})"))
+        except InstallError as exc:
+            results.append(("erro", str(exc)))
+        for location in config_locations():
+            try:
+                self.roots.locate(location)
+            except InstallError as exc:
+                results.append(("erro", f"{exc} (o backup não pode copiá-lo)"))
+        try:
+            state = load_state(self.roots)
+            if state is None:
+                results.append(("ok", "instalação: nenhuma registrada"))
+            else:
+                level = "aviso" if state.status == IN_PROGRESS else "ok"
+                results.append((level, f"instalação: {state.status}, modo {state.mode}"))
+        except InstallError as exc:
+            results.append(("erro", str(exc)))
+        invalid = [backup_id for backup_id, item in list_backups(self.roots) if not isinstance(item, Backup)]
+        if invalid:
+            results.append(("aviso", f"backups inválidos: {', '.join(invalid)}"))
+        if self.kde.runner.which("qdbus6"):
+            blur = self.kde.runner.run(
+                ["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.isEffectLoaded", "blur"]
+            )
+            if blur.returncode == 0 and blur.stdout.strip() == "true":
+                results.append(("ok", "blur do KWin ativo"))
+            elif blur.returncode == 0:
+                results.append(("aviso", "blur do KWin desligado: no modo Glass o Plasma usa as variantes opacas"))
+            else:
+                results.append(("info", "blur do KWin: não foi possível consultar"))
+        for level, text in results:
+            self._say(f"[{level}] {text}")
+        return 1 if any(level == "erro" for level, _ in results) else 0

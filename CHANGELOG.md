@@ -27,6 +27,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Tokens `geometry.frame_padding`, `geometry.shadow_size`, `effects.shadow_opacity` e `color.shadow.base`; filtro de template `json`.
 - ADR 0006: Glass no shell do Plasma e decoração Breeze.
 
+- Instalador (`scripts/gbg_install/`, atalho `scripts/gbg-install`): `doctor`, `status`, `backup`, `install`, `mode`, `restore` e `uninstall`, com plano e confirmação, backup verificável, propriedade por sha256, diário contra interrupções, trava e recusa de links simbólicos. ADR 0007 e `make doctor`.
+- Perfil do Konsole gerado (`konsole/GraphiteBlue.profile`) que usa o esquema do modo.
+
 ### Alterado
 - Padrão do Glass discreto (nível 0,4); `opacity_strong` de cada superfície é a menor opacidade legível.
 - ADR 0005 (Aurorae) substituído pelo ADR 0006: decoração Breeze, Glass restrito ao shell do Plasma.

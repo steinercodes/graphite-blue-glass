@@ -3,7 +3,7 @@
 ## Visão geral
 O projeto separa definição visual, geração, artefatos de tema e operações no sistema.
 
-O diagrama descreve a arquitetura decidida no ADR 0003. `scripts/` e `editor/` ainda não existem; ver `implementation-status.md`.
+O diagrama descreve a arquitetura decidida no ADR 0003. `editor/` ainda não existe; o instalador (`scripts/`) segue o ADR 0007. Ver `implementation-status.md`.
 
 ```text
 palette/tokens.toml      src/ (templates e assets escritos à mão)
@@ -45,7 +45,7 @@ Os modos compartilham identidade, geometria, tipografia, ícones, espaçamento e
 Não prometer transparência em aplicações que não respeitam o mecanismo utilizado. A área de conteúdo do Dolphin deve permanecer altamente legível.
 
 ## Instalação e restauração
-A instalação futura deve:
+Implementada em `scripts/gbg_install/` (`installation.md`, ADR 0007). A instalação:
 1. Detectar ambiente e dependências.
 2. Mostrar o plano de alterações.
 3. Criar backup dos arquivos que serão alterados.
