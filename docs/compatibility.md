@@ -161,9 +161,12 @@ Compilado sem instalar nada: cabeçalhos do Qt 6.12.1 e do KF 6.33 (vêm nos pr�
 | Verificação | Resultado |
 |---|---|
 | Janela no Wayland real (Plasma 6.8.4) | Abre sem nenhuma mensagem no log. Locais do `KFilePlacesModel` (Locais, Rede, Dispositivos), contagens, lixeira e espaço livre. Capturada com o Spectacle (só a janela do app) |
-| Testes (QtTest, `offscreen`) | 34 passam. Lixeira, desfazer, colar e excluir rodam nos workers reais do KIO, com o HOME temporário do teste. A lixeira real do usuário foi conferida depois: nada de teste nela |
+| Testes (QtTest, `offscreen`) | 46 passam. Lixeira, desfazer, colar e excluir rodam nos workers reais do KIO, com o HOME temporário do teste. A lixeira real do usuário foi conferida depois: nada de teste nela |
 | Progresso dos jobs | Nos testes, sem `desktopFileName`, os jobs não se registram nas notificações do Plasma (aviso `kf.jobwidgets`). O app define `org.graphiteblue.vitral` e registra |
 | Blur do KWin | O efeito não está carregado no desktop de referência (`isEffectLoaded blur` = false), então o Vitral não pede o blur. O pedido usa `KWindowEffects::enableBlurBehind` (KWindowSystem 6.33) |
+| Busca em subpastas | O worker `filenamesearch` do KIO (kio-extras do sistema) aceita `search`, `url` e `checkContent=yes`. Com `checkContent`, só os arquivos com o texto dentro voltam, não os que só têm no nome. Os resultados trazem a URL real do arquivo (`file://`). Verificado com `kioclient ls` e nos testes |
+| Estado do Git | `git rev-parse --show-prefix` e `git status --porcelain=v1 -z --branch --ignored=matching`, git 2.56.1, com `GIT_OPTIONAL_LOCKS=0` (a leitura não grava o índice). Sem o git instalado, o Vitral só não mostra estado |
+| Símbolos em listas roladas | No Qt 6.12.1, um `Shape` (com o `CurveRenderer` e com o `GeometryRenderer`) dentro de uma `ListView` com `clip: true` continuava visível fora dela; o texto ao lado era recortado. Os símbolos passaram a ser uma `Image` de um SVG feito do caminho (`Glyph.qml`), que respeita o recorte e usa o cache de imagens |
 | Clipboard na saída | O problema do PySide6 6.12.1 (sinal 11 com um `QMimeData` do app no clipboard ao sair, visto no app Python do ADR 0013) não se aplica ao C++: o Qt é dono do `QMimeData` |
 
 ## Política de suporte

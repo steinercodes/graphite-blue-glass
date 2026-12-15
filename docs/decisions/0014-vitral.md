@@ -31,7 +31,7 @@
   - **Janela:** sem a moldura do sistema, como na referência. O blur atrás da janela vem da API C++ do KWindowSystem (`KWindowEffects::enableBlurBehind`), pedido só se o efeito estiver carregado.
   - **Fases:**
     1. Base: listagem, locais, operações com desfazer, menu de contexto completo, miniaturas, propriedades, terminal, tema e testes.
-    2. Abas, painel dividido, barra de endereço editável com migalhas, visão em colunas, arrastar e soltar, seleção por retângulo, visualização rápida, busca recursiva e por conteúdo (Baloo), renomear em lote, zoom e status do Git.
+    2. Abas, painel dividido, barra de endereço editável com migalhas, visão em colunas, arrastar e soltar, seleção por retângulo, visualização rápida, busca recursiva e por conteúdo (pelo worker `filenamesearch` do KIO, o mesmo do Dolphin; ele não depende do índice do Baloo), renomear em lote, zoom e status do Git.
     3. Substituir o Dolphin:
        - instalar o binário e o `.desktop`;
        - `vitral apply`/`revert` (associação `inode/directory` e atalho Meta+E, com registro para reverter);

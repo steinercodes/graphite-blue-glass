@@ -42,4 +42,12 @@ QString uniqueName(const QString &base, bool isFile, const std::function<bool(co
 // Nome válido para um item dentro de uma pasta; vazio se válido, senão o motivo em português.
 QString nameProblem(const QString &name);
 
+// Renomear em lote: o novo nome (sem extensão) do item na posição `position` da lista, a partir
+// do nome atual sem extensão (`stem`). Modos:
+// - "number": `first` é o modelo; a primeira sequência de '#' vira o número (com zeros à
+//   esquerda: "Foto ###" -> "Foto 007"), começando em `start`; sem '#', o número vai no fim;
+// - "replace": troca toda ocorrência de `first` por `second`;
+// - "lower", "upper", "title": muda a caixa.
+QString renameStem(const QString &stem, int position, const QString &mode, const QString &first, const QString &second, int start);
+
 } // namespace Vitral

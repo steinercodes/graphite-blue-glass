@@ -172,3 +172,40 @@ QString nameProblem(const QString &name)
 }
 
 } // namespace Vitral
+
+QString Vitral::renameStem(const QString &stem, int position, const QString &mode, const QString &first, const QString &second, int start)
+{
+    if (mode == QLatin1String("number")) {
+        const QString number = QString::number(start + position);
+        const qsizetype from = first.indexOf(QLatin1Char('#'));
+        if (from < 0) {
+            return first + number;
+        }
+        qsizetype to = from;
+        while (to < first.size() && first.at(to) == QLatin1Char('#')) {
+            ++to;
+        }
+        return first.left(from) + number.rightJustified(to - from, QLatin1Char('0')) + first.mid(to);
+    }
+    if (mode == QLatin1String("replace")) {
+        return first.isEmpty() ? stem : QString(stem).replace(first, second);
+    }
+    if (mode == QLatin1String("lower")) {
+        return stem.toLower();
+    }
+    if (mode == QLatin1String("upper")) {
+        return stem.toUpper();
+    }
+    if (mode == QLatin1String("title")) {
+        QString result = stem.toLower();
+        bool wordStart = true;
+        for (QChar &c : result) {
+            if (wordStart && c.isLetter()) {
+                c = c.toUpper();
+            }
+            wordStart = !c.isLetterOrNumber();
+        }
+        return result;
+    }
+    return stem;
+}

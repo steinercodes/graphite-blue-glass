@@ -2,6 +2,7 @@
 #include "foldermodel.h"
 #include "operations.h"
 #include "placesmodel.h"
+#include "tabmodel.h"
 #include "theme.h"
 #include "thumbnails.h"
 
@@ -15,6 +16,7 @@
 #include <QPainterPath>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQmlEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QRegion>
@@ -50,11 +52,12 @@ int main(int argc, char **argv)
 
     QCommandLineParser parser;
     about.setupCommandLine(&parser);
-    parser.addPositionalArgument(QStringLiteral("url"), QStringLiteral("Pasta a abrir (padrão: a pasta pessoal)."), QStringLiteral("[url]"));
+    parser.addPositionalArgument(QStringLiteral("urls"), QStringLiteral("Pastas a abrir, uma aba para cada (padrão: a pasta pessoal)."), QStringLiteral("[url...]"));
     const QCommandLineOption themeOption(QStringLiteral("theme"), QStringLiteral("Arquivo do tema (padrão: vitral/theme.json nas pastas de dados)."), QStringLiteral("arquivo"));
-    const QCommandLineOption viewOption(QStringLiteral("view"), QStringLiteral("grid ou list."), QStringLiteral("modo"), QStringLiteral("grid"));
+    const QCommandLineOption viewOption(QStringLiteral("view"), QStringLiteral("grid, list ou columns."), QStringLiteral("modo"), QStringLiteral("grid"));
     const QCommandLineOption shotOption(QStringLiteral("screenshot"), QStringLiteral("Salva uma captura da janela e sai (verificação)."), QStringLiteral("arquivo"));
-    parser.addOptions({themeOption, viewOption, shotOption});
+    const QCommandLineOption splitOption(QStringLiteral("split"), QStringLiteral("Abre com o painel dividido."));
+    parser.addOptions({themeOption, viewOption, shotOption, splitOption});
     parser.process(app);
     about.processCommandLine(&parser);
 
@@ -68,38 +71,75 @@ int main(int argc, char **argv)
         qCritical("Erro: %s", qPrintable(theme.error()));
         return 1;
     }
-    const QStringList args = parser.positionalArguments();
-    const QUrl start = args.isEmpty() ? QUrl::fromLocalFile(QDir::homePath()) : QUrl::fromUserInput(args.first(), QDir::currentPath(), QUrl::AssumeLocalFile);
+    QList<QUrl> starts;
+    for (const QString &arg : parser.positionalArguments()) {
+        starts.append(QUrl::fromUserInput(arg, QDir::currentPath(), QUrl::AssumeLocalFile));
+    }
+    if (starts.isEmpty()) {
+        starts.append(QUrl::fromLocalFile(QDir::homePath()));
+    }
 
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
         QQuickStyle::setStyle(QStringLiteral("Basic")); // controles desenhados pelo app, com o tema
     }
 
     PlacesModel places;
-    FolderModel folder;
     Operations operations;
-    folder.setPlaceLabel([&places](const QUrl &url) {
-        return places.labelFor(url);
+    // Cada painel (abas e painel dividido) é um FolderModel ligado aos locais e às operações.
+    TabModel tabs([&places, &operations](QObject *parent) {
+        auto *folder = new FolderModel(parent);
+        folder->setPlaceLabel([&places](const QUrl &url) {
+            return places.labelFor(url);
+        });
+        QObject::connect(folder, &FolderModel::openRequested, &operations, &Operations::openItem);
+        return folder;
     });
-    QObject::connect(&folder, &FolderModel::openRequested, &operations, &Operations::openItem);
-    QObject::connect(&places, &PlacesModel::ready, &folder, &FolderModel::setUrl);
+    QObject::connect(&places, &PlacesModel::ready, &tabs, [&tabs](const QUrl &url) {
+        if (FolderModel *folder = tabs.activeFolder()) {
+            folder->setUrl(url);
+        }
+    });
     QObject::connect(&places, &PlacesModel::message, &operations, &Operations::message);
-    // Um item criado aparece selecionado, já pedindo o nome; um renomeado, só selecionado.
-    QObject::connect(&operations, &Operations::created, &folder, [&folder](const QUrl &url) {
-        folder.selectWhenListed(url, true);
+    // Um item criado aparece selecionado nos painéis que mostram a pasta dele; o painel
+    // ativo (onde foi pedido) já pede o nome. Um renomeado só fica selecionado.
+    auto selectNew = [&tabs](const QUrl &url, bool rename) {
+        const QUrl parent = url.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash);
+        FolderModel *active = tabs.activeFolder();
+        for (FolderModel *folder : tabs.folders()) {
+            if (folder->url() == parent) {
+                folder->selectWhenListed(url, rename && folder == active);
+            }
+        }
+    };
+    QObject::connect(&operations, &Operations::created, &tabs, [selectNew](const QUrl &url) {
+        selectNew(url, true);
     });
-    QObject::connect(&operations, &Operations::renamed, &folder, [&folder](const QUrl &url) {
-        folder.selectWhenListed(url, false);
+    QObject::connect(&operations, &Operations::renamed, &tabs, [selectNew](const QUrl &url) {
+        selectNew(url, false);
     });
-    QObject::connect(&folder, &FolderModel::urlChanged, &operations, [&] {
-        operations.updateSpace(folder.url().isLocalFile() ? folder.url() : QUrl::fromLocalFile(QDir::homePath()));
+    QObject::connect(&operations, &Operations::newTabRequested, &tabs, [&tabs](const QUrl &url) {
+        tabs.openTab(url, false);
     });
+    QObject::connect(&tabs, &TabModel::activeUrlChanged, &operations, [&] {
+        const FolderModel *folder = tabs.activeFolder();
+        const QUrl url = folder ? folder->searchRoot() : QUrl();
+        operations.updateSpace(url.isLocalFile() ? url : QUrl::fromLocalFile(QDir::homePath()));
+    });
+    for (const QUrl &url : std::as_const(starts)) {
+        tabs.openTab(url, true); // cada uma entra depois da anterior
+    }
+    tabs.setCurrent(0);
+    if (parser.isSet(splitOption)) {
+        tabs.toggleSplit();
+    }
+    // Painéis extras criados pela QML (a visão em colunas).
+    qmlRegisterType<FolderModel>("Vitral", 1, 0, "FolderModel");
 
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("thumb"), new ThumbnailProvider);
     engine.setInitialProperties({
         {QStringLiteral("theme"), QVariant::fromValue(&theme)},
-        {QStringLiteral("folder"), QVariant::fromValue(&folder)},
+        {QStringLiteral("tabs"), QVariant::fromValue(&tabs)},
         {QStringLiteral("places"), QVariant::fromValue(&places)},
         {QStringLiteral("operations"), QVariant::fromValue(&operations)},
         {QStringLiteral("initialView"), parser.value(viewOption)},
@@ -111,7 +151,7 @@ int main(int argc, char **argv)
     }
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     operations.setWindow(window);
-    folder.setUrl(start);
+    QObject::connect(&tabs, &TabModel::lastTabClosed, window, &QWindow::close);
 
     if (QGuiApplication::platformName() == QLatin1String("wayland") || QGuiApplication::platformName() == QLatin1String("xcb")) {
         auto blur = [window, &theme] {

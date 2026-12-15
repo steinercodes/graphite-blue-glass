@@ -56,6 +56,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
   - menu de contexto com "Abrir com", ações de serviço e propriedades; miniaturas;
   - janela com a cara da referência 2, tema gerado dos tokens e trocado ao vivo com o modo;
   - `make vitral`, `make vitral-test` e `make vitral-run`.
+- Vitral, fase 2:
+  - abas e painel dividido, cada lado com a própria pasta, histórico e seleção;
+  - caminho clicável e editável, visão em colunas, zoom;
+  - seleção por retângulo, arrastar e soltar (painéis, locais, outros apps) com o menu mover/copiar/vincular;
+  - visualização rápida (Espaço), renomear em lote com prévia e desfazer;
+  - busca em subpastas por nome ou conteúdo, estado do Git nos itens e o ramo na barra de status.
 - Tema de aplicativo gerado (`[[apptheme]]`, `gbg/apptheme.py`): `build/<modo>/vitral/theme.json`, instalado pelo novo componente `vitral`.
 - Símbolos de tipos de arquivo em `src/icons/places.toml` e da interface do Vitral em `src/vitral/glyphs.toml`; `gbg.icons.parse_glyphs` passou a ser público.
 - Instalador: componentes `kvantum` e `icons`, e `gbg-install style apply` e `style revert` (estilo Kvantum e ícones, com registro e reversão; a troca de modo troca o tema do Kvantum). ADR 0012, que adota o Kvantum por decisão do usuário.

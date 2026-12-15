@@ -25,8 +25,10 @@ set(CMAKE_AUTORCC ON)
 add_library(vitralcore STATIC
     src/dircounter.cpp
     src/foldermodel.cpp
+    src/gitstatus.cpp
     src/operations.cpp
     src/placesmodel.cpp
+    src/tabmodel.cpp
     src/text.cpp
     src/theme.cpp
     src/thumbnails.cpp

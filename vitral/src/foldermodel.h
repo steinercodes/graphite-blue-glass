@@ -13,6 +13,7 @@
 
 class KDirModel;
 class DirCounter;
+class GitStatus;
 
 namespace KIO
 {
@@ -25,6 +26,13 @@ class FolderModel : public KDirSortFilterProxyModel
     Q_PROPERTY(QUrl url READ url WRITE setUrl NOTIFY urlChanged)
     Q_PROPERTY(QString title READ title NOTIFY urlChanged)
     Q_PROPERTY(QString location READ location NOTIFY urlChanged)
+    // Como `location`, com "~" no lugar da pasta pessoal.
+    Q_PROPERTY(QString shortLocation READ shortLocation NOTIFY urlChanged)
+    Q_PROPERTY(QVariantList crumbs READ crumbs NOTIFY urlChanged)
+    Q_PROPERTY(bool isSearch READ isSearch NOTIFY urlChanged)
+    Q_PROPERTY(QString searchText READ searchText NOTIFY urlChanged)
+    Q_PROPERTY(bool searchContent READ searchContent NOTIFY urlChanged)
+    Q_PROPERTY(QUrl searchRoot READ searchRoot NOTIFY urlChanged)
     Q_PROPERTY(bool isTrash READ isTrash NOTIFY urlChanged)
     Q_PROPERTY(bool canBack READ canBack NOTIFY urlChanged)
     Q_PROPERTY(bool canForward READ canForward NOTIFY urlChanged)
@@ -40,6 +48,8 @@ class FolderModel : public KDirSortFilterProxyModel
     Q_PROPERTY(int currentRow READ currentRow NOTIFY selectionChanged)
     Q_PROPERTY(QString statusText READ statusText NOTIFY selectionChanged)
     Q_PROPERTY(QVariantMap details READ details NOTIFY selectionChanged)
+    // Ramo do Git da pasta (vazio fora de um repositório).
+    Q_PROPERTY(QString branch READ branch NOTIFY vcsChanged)
 
 public:
     enum Roles {
@@ -58,6 +68,7 @@ public:
         SelectedRole,
         PreviewableRole,
         PreviewKeyRole,
+        VcsRole,
     };
     Q_ENUM(Roles)
 
@@ -68,9 +79,20 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
 
     QUrl url() const { return m_url; }
-    void setUrl(const QUrl &url);
+    // Navega para `url` (entra no histórico). Também chamado da QML (caminho, colunas).
+    Q_INVOKABLE void setUrl(const QUrl &url);
     QString title() const;
     QString location() const;
+    QString shortLocation() const;
+    // Partes do caminho para a barra de endereço: [{label, url, place}], da pasta de um local
+    // conhecido (ou da raiz) até a atual. `place` marca a primeira, mostrada com o símbolo.
+    QVariantList crumbs() const;
+    // Busca em subpastas pelo worker filenamesearch do KIO (o mesmo do Dolphin).
+    bool isSearch() const { return m_url.scheme() == QLatin1String("filenamesearch"); }
+    QString searchText() const;
+    bool searchContent() const;
+    // Pasta onde a busca começa (a atual, fora de uma busca).
+    QUrl searchRoot() const;
     bool isTrash() const { return m_url.scheme() == QLatin1String("trash"); }
     bool canBack() const { return !m_back.isEmpty(); }
     bool canForward() const { return !m_forward.isEmpty(); }
@@ -88,6 +110,7 @@ public:
     int currentRow() const;
     QString statusText() const;
     QVariantMap details() const;
+    QString branch() const;
 
     // Rótulo dos locais conhecidos ("Pasta Pessoal") para o título; dado pelo PlacesModel.
     void setPlaceLabel(std::function<QString(const QUrl &)> label) { m_placeLabel = std::move(label); }
@@ -106,11 +129,23 @@ public:
     Q_INVOKABLE void goHome();
     Q_INVOKABLE void reload();
     Q_INVOKABLE void activate(int row);
+    // Endereço digitado: caminho absoluto ou relativo à pasta atual, "~", ou uma URL (sftp:,
+    // smb: etc.). Um arquivo abre a pasta dele com o arquivo selecionado.
+    Q_INVOKABLE void openLocation(const QString &text);
+    // Busca `text` nos nomes (ou, com `content`, dentro dos arquivos) desta pasta e das
+    // subpastas. Texto vazio sai da busca.
+    Q_INVOKABLE void search(const QString &text, bool content);
+    // Pede uma aba nova com `url` (botão do meio, "Abrir em nova aba"); o TabModel atende.
+    Q_INVOKABLE void openInNewTab(const QUrl &url) { Q_EMIT newTabRequested(url); }
     Q_INVOKABLE void setSort(const QString &key);
     Q_INVOKABLE void toggleHidden() { setShowHidden(!showHidden()); }
     // how: "single" (clique), "toggle" (Ctrl+clique), "range" (Shift+clique), "extend" (Shift+setas)
     Q_INVOKABLE void select(int row, const QString &how);
     Q_INVOKABLE void selectUrls(const QList<QUrl> &urls);
+    // Seleção por retângulo: as linhas dadas, somadas à seleção atual com `add` (Ctrl).
+    Q_INVOKABLE void selectRows(const QList<int> &rows, bool add);
+    Q_INVOKABLE bool isDirAt(int row) const;
+    Q_INVOKABLE QList<int> selectedRows() const;
     Q_INVOKABLE void selectAll();
     Q_INVOKABLE void clearSelection();
     Q_INVOKABLE void invertSelection();
@@ -125,8 +160,10 @@ Q_SIGNALS:
     void countChanged();
     void viewChanged();
     void selectionChanged();
+    void vcsChanged();
     void openRequested(const KFileItem &item);
     void renameRequested(int row);
+    void newTabRequested(const QUrl &url);
 
 protected:
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
@@ -137,9 +174,11 @@ private:
     void onSelection(const QItemSelection &selected, const QItemSelection &deselected);
     void checkPending();
     QString subtitle(const KFileItem &item) const;
+    QString countText(const KFileItem &item) const;
 
     KDirModel *m_dirModel;
     DirCounter *m_counter;
+    GitStatus *m_git;
     QItemSelectionModel m_selection;
     QUrl m_url;
     QList<QUrl> m_back;

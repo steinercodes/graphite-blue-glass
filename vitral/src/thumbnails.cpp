@@ -28,15 +28,13 @@ public:
                     self->m_image = pixmap.toImage();
                 }
             });
-            QObject::connect(job, &KIO::PreviewJob::failed, job, [self](const KFileItem &) {
-                if (self) {
-                    self->m_error = QStringLiteral("sem miniatura");
-                }
-            });
+            // Sem plugin para o tipo, ou o arquivo não abriu: não é erro do app. Devolve uma
+            // imagem de 1 px, e a QML mostra o símbolo do tipo no lugar (Image.implicitWidth 1).
             QObject::connect(job, &KJob::finished, job, [self] {
                 if (self) {
-                    if (self->m_image.isNull() && self->m_error.isEmpty()) {
-                        self->m_error = QStringLiteral("sem miniatura");
+                    if (self->m_image.isNull()) {
+                        self->m_image = QImage(1, 1, QImage::Format_ARGB32_Premultiplied);
+                        self->m_image.fill(Qt::transparent);
                     }
                     Q_EMIT self->finished();
                 }
@@ -47,11 +45,6 @@ public:
     QQuickTextureFactory *textureFactory() const override
     {
         return QQuickTextureFactory::textureFactoryForImage(m_image);
-    }
-
-    QString errorString() const override
-    {
-        return m_error;
     }
 
     void cancel() override
@@ -66,7 +59,6 @@ public:
 private:
     QPointer<KIO::PreviewJob> m_job;
     QImage m_image;
-    QString m_error;
 };
 } // namespace
 

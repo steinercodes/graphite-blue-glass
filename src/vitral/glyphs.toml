@@ -65,3 +65,24 @@ path = "M6,6 L18,18 M18,6 L6,18"
 [[glyph]]
 id = "restore"
 path = "M5,9 H15 V19 H5 Z M9,9 V5 H19 V15 H15"
+
+# Fase 2: abas, painel dividido, caminho, colunas e o ramo do Git.
+[[glyph]]
+id = "split"
+path = "M4,5 H20 V19 H4 Z M12,5 V19"
+
+[[glyph]]
+id = "plus"
+path = "M12,5 V19 M5,12 H19"
+
+[[glyph]]
+id = "chevron"
+path = "M10,7 L15,12 L10,17"
+
+[[glyph]]
+id = "columns"
+path = "M4,5 H20 V19 H4 Z M9.5,5 V19 M14.5,5 V19"
+
+[[glyph]]
+id = "branch"
+path = "M7,4 V20 M7,9 C7,13 17,11 17,15 M7,6 a1.6,1.6 0 1,0 0.01,0 M17,16.5 a1.6,1.6 0 1,0 0.01,0"

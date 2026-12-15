@@ -44,6 +44,10 @@ public:
     Q_INVOKABLE void paste(const QUrl &folder);
     Q_INVOKABLE void copyTo(const QList<QUrl> &urls, const QUrl &folder);
     Q_INVOKABLE void moveTo(const QList<QUrl> &urls, const QUrl &folder);
+    Q_INVOKABLE void linkTo(const QList<QUrl> &urls, const QUrl &folder);
+    // Itens soltos numa pasta (arrastar e soltar): Shift move, Ctrl copia, Ctrl+Shift vincula;
+    // sem modificador, pergunta num menu, como o Dolphin. Na lixeira, manda para a lixeira.
+    Q_INVOKABLE void drop(const QList<QUrl> &urls, const QUrl &folder);
     Q_INVOKABLE void trash(const QList<QUrl> &urls);
     Q_INVOKABLE void deletePermanently(const QList<QUrl> &urls);
     Q_INVOKABLE void restore(const QList<QUrl> &urls);
@@ -51,6 +55,10 @@ public:
     Q_INVOKABLE void newFolder(const QUrl &folder);
     Q_INVOKABLE void newFile(const QUrl &folder);
     Q_INVOKABLE void rename(const QUrl &url, const QString &name);
+    // Renomear em lote (F2 com vários itens; modos em Vitral::renameStem). A prévia devolve
+    // {names: novos nomes na ordem de `urls`, error: motivo se não der para renomear}.
+    Q_INVOKABLE static QVariantMap batchPreview(const QList<QUrl> &urls, const QString &mode, const QString &first, const QString &second, int start);
+    Q_INVOKABLE void batchRename(const QList<QUrl> &urls, const QString &mode, const QString &first, const QString &second, int start);
     Q_INVOKABLE void undo();
     Q_INVOKABLE void open(const QUrl &url);
     Q_INVOKABLE void openWith(const QList<QUrl> &urls);
@@ -58,6 +66,9 @@ public:
     Q_INVOKABLE void openTerminal(const QUrl &folder);
     Q_INVOKABLE void updateSpace(const QUrl &folder);
     Q_INVOKABLE void copyLocation(const QList<QUrl> &urls);
+    // Começo de um arquivo de texto local para a visualização rápida (até `limit` bytes);
+    // vazio se não for local, não abrir ou não for UTF-8 válido.
+    Q_INVOKABLE static QString readText(const QUrl &url, int limit = 65536);
 
     // Menu de contexto completo: ações do Vitral, "Abrir com" e as ações de serviço dos
     // outros aplicativos (Ark, Kate etc.), como no Dolphin. `row` < 0: menu da pasta.

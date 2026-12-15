@@ -3,18 +3,23 @@
 // lixeira, locais e cache ficam na pasta do teste, nunca no perfil do usuário.
 #include "dircounter.h"
 #include "foldermodel.h"
+#include "gitstatus.h"
 #include "operations.h"
 #include "placesmodel.h"
+#include "tabmodel.h"
 #include "text.h"
 #include "theme.h"
 
+#include <QApplication>
 #include <QClipboard>
+#include <QMenu>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMimeData>
+#include <QProcess>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -31,6 +36,23 @@ void touch(const QString &path, const QByteArray &content = {})
     QFile file(path);
     QVERIFY2(file.open(QIODevice::WriteOnly), qPrintable(path));
     file.write(content);
+}
+
+bool git(const QString &dir, const QStringList &args)
+{
+    QProcess process;
+    process.setWorkingDirectory(dir);
+    process.start(QStringLiteral("git"),
+                  QStringList{QStringLiteral("-c"), QStringLiteral("user.name=Teste"), QStringLiteral("-c"), QStringLiteral("user.email=teste@exemplo.invalid"),
+                              QStringLiteral("-c"), QStringLiteral("commit.gpgsign=false"), QStringLiteral("-c"), QStringLiteral("core.hooksPath=/dev/null")}
+                      + args);
+    return process.waitForFinished(20000) && process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+}
+
+QByteArray readAll(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray("<não abriu>");
 }
 
 QStringList names(const FolderModel &model)
@@ -396,12 +418,14 @@ private Q_SLOTS:
         touch(path, "x");
         Operations ops;
         QSignalSpy messages(&ops, &Operations::message);
+        QSignalSpy undoChanged(&ops, &Operations::undoChanged);
         ops.trash({QUrl::fromLocalFile(path)});
         QTRY_VERIFY_WITH_TIMEOUT(!QFile::exists(path), Timeout);
         const QString trashFiles = m_home + QStringLiteral("/.local/share/Trash/files");
         QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(trashFiles + QStringLiteral("/lixo.txt")), Timeout);
-        // Desfazer (Ctrl+Z) devolve o arquivo.
-        QTRY_VERIFY_WITH_TIMEOUT(ops.canUndo(), Timeout);
+        // Desfazer (Ctrl+Z) devolve o arquivo, depois que o KIO registrar a ida para a lixeira
+        // (o registro chega com o fim do job, depois do arquivo já ter saído).
+        QTRY_VERIFY_WITH_TIMEOUT(!undoChanged.isEmpty(), Timeout);
         ops.undo();
         QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(path), Timeout);
         // Lixeira de novo, e restaurar pela URL trash:/.
@@ -453,6 +477,394 @@ private Q_SLOTS:
         ops.deletePermanently({QUrl::fromLocalFile(path)});
         QTRY_VERIFY_WITH_TIMEOUT(!QFile::exists(path), Timeout);
         QVERIFY(!QFile::exists(m_home + QStringLiteral("/.local/share/Trash/files/apagar.txt")));
+    }
+
+    // --- Fase 2: abas e painel dividido --------------------------------------------
+
+    void tabsOpenCloseAndReopen()
+    {
+        for (const char *dir : {"a", "b", "c", "d"}) {
+            QVERIFY(QDir(m_dir).mkdir(QLatin1String(dir)));
+        }
+        auto url = [this](const char *name) {
+            return QUrl::fromLocalFile(m_dir + QLatin1Char('/') + QLatin1String(name));
+        };
+        TabModel tabs([](QObject *parent) {
+            return new FolderModel(parent);
+        });
+        QSignalSpy last(&tabs, &TabModel::lastTabClosed);
+        tabs.openTab(url("a"));
+        tabs.openTab(url("b"));
+        QCOMPARE(tabs.count(), 2);
+        QCOMPARE(tabs.current(), 1);
+        QCOMPARE(tabs.activeFolder()->url(), url("b"));
+        // Aba em segundo plano entra logo depois da atual.
+        tabs.setCurrent(0);
+        tabs.openTab(url("c"), false);
+        QCOMPARE(tabs.current(), 0);
+        QCOMPARE(tabs.data(tabs.index(1), TabModel::TitleRole).toString(), QStringLiteral("c"));
+        QCOMPARE(tabs.data(tabs.index(2), TabModel::TitleRole).toString(), QStringLiteral("b"));
+        // Botão do meio / "Abrir em nova aba" de um painel.
+        tabs.activeFolder()->openInNewTab(url("d"));
+        QCOMPARE(tabs.count(), 4);
+        QCOMPARE(tabs.data(tabs.index(1), TabModel::TitleRole).toString(), QStringLiteral("d"));
+        QCOMPARE(tabs.current(), 0);
+
+        tabs.moveTab(0, 2);
+        QCOMPARE(tabs.current(), 2);
+        QCOMPARE(tabs.activeFolder()->url(), url("a"));
+        tabs.next();
+        QCOMPARE(tabs.current(), 3);
+        tabs.next();
+        QCOMPARE(tabs.current(), 0); // dá a volta
+        tabs.previous();
+        QCOMPARE(tabs.current(), 3);
+
+        tabs.closeTab(3);
+        QCOMPARE(tabs.count(), 3);
+        QCOMPARE(tabs.current(), 2);
+        QVERIFY(tabs.canReopen());
+        tabs.reopenClosed();
+        QCOMPARE(tabs.count(), 4);
+        QCOMPARE(tabs.activeFolder()->url(), url("b"));
+        QVERIFY(!tabs.canReopen());
+        while (tabs.count() > 1) {
+            tabs.closeTab(0);
+        }
+        QCOMPARE(last.size(), 0);
+        tabs.closeTab(0); // a última: a janela é que fecha
+        QCOMPARE(last.size(), 1);
+        QCOMPARE(tabs.count(), 1);
+    }
+
+    void splitPanes()
+    {
+        QVERIFY(QDir(m_dir).mkdir(QStringLiteral("a")));
+        QVERIFY(QDir(m_dir).mkdir(QStringLiteral("b")));
+        const QUrl a = QUrl::fromLocalFile(m_dir + QStringLiteral("/a"));
+        const QUrl b = QUrl::fromLocalFile(m_dir + QStringLiteral("/b"));
+        TabModel tabs([](QObject *parent) {
+            return new FolderModel(parent);
+        });
+        tabs.openTab(a);
+        FolderModel *first = tabs.activeFolder();
+        QVERIFY(!tabs.split() && !tabs.otherFolder());
+        tabs.toggleSplit();
+        QVERIFY(tabs.split());
+        FolderModel *second = tabs.activeFolder();
+        QVERIFY(second != first);
+        QCOMPARE(second->url(), a); // o lado novo abre a mesma pasta e fica ativo
+        QCOMPARE(tabs.otherFolder(), first);
+        QSignalSpy titles(&tabs, &QAbstractItemModel::dataChanged);
+        second->setUrl(b);
+        QVERIFY(!titles.isEmpty());
+        QCOMPARE(tabs.data(tabs.index(0), TabModel::TitleRole).toString(), QStringLiteral("b"));
+        QCOMPARE(tabs.folders().size(), 2);
+        // Ativar o primeiro lado e fechar: fica o segundo, com a pasta dele.
+        tabs.setActive(first);
+        QCOMPARE(tabs.activeFolder(), first);
+        tabs.toggleSplit();
+        QVERIFY(!tabs.split());
+        QCOMPARE(tabs.activeFolder(), second);
+        QCOMPARE(tabs.activeFolder()->url(), b);
+        // Aba fechada com dois lados volta com os dois.
+        tabs.toggleSplit();
+        tabs.openTab(a);
+        tabs.closeTab(0);
+        tabs.reopenClosed();
+        QVERIFY(tabs.split());
+        QCOMPARE(tabs.folders().size(), 3);
+    }
+
+    // --- Fase 2: Git -----------------------------------------------------------------
+
+    void gitParse()
+    {
+        static const char raw[] = "## main...origin/main [ahead 1]\0 M README.md\0?? notas.txt\0A  src/novo.js\0 M src/app.js\0"
+                                  "!! build/\0R  src/b.js\0src/a.js\0UU conflito.txt\0MM misto.txt\0";
+        const QByteArray output(raw, sizeof(raw) - 1);
+        GitStatus::Result root = GitStatus::parse(output, QString());
+        QCOMPARE(root.branch, QStringLiteral("main"));
+        QCOMPARE(root.states.value(QStringLiteral("README.md")), QStringLiteral("modified"));
+        QCOMPARE(root.states.value(QStringLiteral("notas.txt")), QStringLiteral("untracked"));
+        QCOMPARE(root.states.value(QStringLiteral("src")), QStringLiteral("modified")); // o mais grave de dentro
+        QCOMPARE(root.states.value(QStringLiteral("build")), QStringLiteral("ignored"));
+        QCOMPARE(root.states.value(QStringLiteral("conflito.txt")), QStringLiteral("conflict"));
+        QCOMPARE(root.states.value(QStringLiteral("misto.txt")), QStringLiteral("modified"));
+        // Exatamente estes: a linha com a origem do renomeado ("src/a.js") não vira item.
+        QStringList keys = root.states.keys();
+        keys.sort();
+        QCOMPARE(keys, (QStringList{QStringLiteral("README.md"), QStringLiteral("build"), QStringLiteral("conflito.txt"), QStringLiteral("misto.txt"),
+                                    QStringLiteral("notas.txt"), QStringLiteral("src")}));
+        static const char renamed[] = " M a.txt\0R  novo.md\0antigo.md\0";
+        QCOMPARE(GitStatus::parse(QByteArray(renamed, sizeof(renamed) - 1), QString()).states.size(), 2);
+        GitStatus::Result sub = GitStatus::parse(output, QStringLiteral("src/"));
+        QCOMPARE(sub.states.value(QStringLiteral("novo.js")), QStringLiteral("added"));
+        QCOMPARE(sub.states.value(QStringLiteral("app.js")), QStringLiteral("modified"));
+        QCOMPARE(sub.states.value(QStringLiteral("b.js")), QStringLiteral("staged"));
+        QVERIFY(!sub.states.contains(QStringLiteral("a.js"))); // origem do renomeado, não é item
+        QVERIFY(!sub.states.contains(QStringLiteral("README.md")));
+        QCOMPARE(GitStatus::parse(QByteArrayLiteral("## No commits yet on dev\0"), QString()).branch, QStringLiteral("dev"));
+    }
+
+    void gitStatusInFolder()
+    {
+        if (QStandardPaths::findExecutable(QStringLiteral("git")).isEmpty()) {
+            QFAIL("o git é necessário para este teste");
+        }
+        QVERIFY(git(m_dir, {QStringLiteral("init"), QStringLiteral("-q"), QStringLiteral("-b"), QStringLiteral("main")}));
+        touch(m_dir + QStringLiteral("/README.md"), "a");
+        QVERIFY(git(m_dir, {QStringLiteral("add"), QStringLiteral("-A")}));
+        QVERIFY(git(m_dir, {QStringLiteral("commit"), QStringLiteral("-qm"), QStringLiteral("início")}));
+        touch(m_dir + QStringLiteral("/README.md"), "b");
+        FolderModel model;
+        model.setUrl(QUrl::fromLocalFile(m_dir));
+        waitListed(model);
+        QTRY_COMPARE_WITH_TIMEOUT(model.branch(), QStringLiteral("main"), Timeout);
+        const int row = model.rowForUrl(QUrl::fromLocalFile(m_dir + QStringLiteral("/README.md")));
+        QTRY_COMPARE_WITH_TIMEOUT(model.data(model.index(row, 0), FolderModel::VcsRole).toString(), QStringLiteral("modified"), Timeout);
+        // Arquivo novo na pasta: a leitura se refaz sozinha.
+        touch(m_dir + QStringLiteral("/novo.txt"), "c");
+        QTRY_VERIFY_WITH_TIMEOUT(model.rowForUrl(QUrl::fromLocalFile(m_dir + QStringLiteral("/novo.txt"))) >= 0, Timeout);
+        QTRY_COMPARE_WITH_TIMEOUT(model.data(model.index(model.rowForUrl(QUrl::fromLocalFile(m_dir + QStringLiteral("/novo.txt"))), 0), FolderModel::VcsRole)
+                                      .toString(),
+                                  QStringLiteral("untracked"), Timeout);
+        // Fora de um repositório: sem ramo e sem estado.
+        model.setUrl(QUrl::fromLocalFile(m_home));
+        waitListed(model);
+        QTRY_COMPARE_WITH_TIMEOUT(model.branch(), QString(), Timeout);
+    }
+
+    // --- Fase 2: endereço, busca e seleção ----------------------------------------
+
+    void crumbsAndLocation()
+    {
+        QVERIFY(QDir().mkpath(m_dir + QStringLiteral("/um/dois")));
+        touch(m_dir + QStringLiteral("/um/arquivo.txt"));
+        FolderModel model;
+        model.setPlaceLabel([this](const QUrl &url) {
+            return url == QUrl::fromLocalFile(m_home) ? QStringLiteral("Casa") : QString();
+        });
+        model.setUrl(QUrl::fromLocalFile(m_dir + QStringLiteral("/um/dois")));
+        const QVariantList crumbs = model.crumbs();
+        QStringList labels;
+        for (const QVariant &crumb : crumbs) {
+            labels.append(crumb.toMap().value(QStringLiteral("label")).toString());
+        }
+        QCOMPARE(labels, (QStringList{QStringLiteral("Casa"), QFileInfo(m_dir).fileName(), QStringLiteral("um"), QStringLiteral("dois")}));
+        QCOMPARE(crumbs.first().toMap().value(QStringLiteral("place")).toBool(), true);
+        QCOMPARE(crumbs.first().toMap().value(QStringLiteral("glyph")).toString(), QStringLiteral("home"));
+        QCOMPARE(crumbs.at(2).toMap().value(QStringLiteral("url")).toUrl(), QUrl::fromLocalFile(m_dir + QStringLiteral("/um")));
+        // Fora de um local conhecido, o caminho começa na raiz.
+        model.setPlaceLabel({});
+        QCOMPARE(model.crumbs().first().toMap().value(QStringLiteral("label")).toString(), QStringLiteral("Raiz"));
+
+        model.openLocation(QStringLiteral(".."));
+        QCOMPARE(model.url(), QUrl::fromLocalFile(m_dir + QStringLiteral("/um")));
+        model.openLocation(QStringLiteral("  dois  "));
+        QCOMPARE(model.url(), QUrl::fromLocalFile(m_dir + QStringLiteral("/um/dois")));
+        model.openLocation(QStringLiteral("~"));
+        QCOMPARE(model.url(), QUrl::fromLocalFile(m_home));
+        model.openLocation(QStringLiteral("~/") + QFileInfo(m_dir).fileName() + QStringLiteral("/um/arquivo.txt"));
+        QCOMPARE(model.url(), QUrl::fromLocalFile(m_dir + QStringLiteral("/um")));
+        QTRY_COMPARE_WITH_TIMEOUT(model.selectedCount(), 1, Timeout);
+        QCOMPARE(model.nameAt(model.currentRow()), QStringLiteral("arquivo.txt"));
+        model.openLocation(QStringLiteral("sftp://exemplo.invalid/srv"));
+        QCOMPARE(model.url(), QUrl(QStringLiteral("sftp://exemplo.invalid/srv")));
+    }
+
+    void searchInSubfolders()
+    {
+        QVERIFY(QDir().mkpath(m_dir + QStringLiteral("/a/b")));
+        touch(m_dir + QStringLiteral("/a/b/nota.txt"), "olá, uma agulha aqui");
+        touch(m_dir + QStringLiteral("/a/Agulha.md"), "nada");
+        touch(m_dir + QStringLiteral("/outro.txt"), "nada");
+        FolderModel model;
+        const QUrl root = QUrl::fromLocalFile(m_dir);
+        model.setUrl(root);
+        waitListed(model);
+        model.search(QStringLiteral("agulha"), false);
+        QVERIFY(model.isSearch());
+        QCOMPARE(model.searchText(), QStringLiteral("agulha"));
+        QCOMPARE(model.searchRoot(), root);
+        QCOMPARE(model.title(), QStringLiteral("Busca: “agulha”"));
+        QCOMPARE(model.location(), m_dir);
+        waitListed(model);
+        QTRY_COMPARE_WITH_TIMEOUT(names(model), QStringList{QStringLiteral("Agulha.md")}, Timeout);
+        // Os resultados apontam para o arquivo real, e dizem onde estão.
+        QCOMPARE(model.urlAt(0), QUrl::fromLocalFile(m_dir + QStringLiteral("/a/Agulha.md")));
+        QCOMPARE(model.data(model.index(0, 0), FolderModel::SubtitleRole).toString(), QStringLiteral("Em: ~/") + QFileInfo(m_dir).fileName() + QStringLiteral("/a"));
+        model.search(QStringLiteral("agulha"), true);
+        QVERIFY(model.searchContent());
+        waitListed(model);
+        QTRY_COMPARE_WITH_TIMEOUT(names(model), QStringList{QStringLiteral("nota.txt")}, Timeout);
+        // Refinar a busca não enche o histórico; voltar sai dela de uma vez.
+        model.back();
+        QCOMPARE(model.url(), root);
+        model.search(QStringLiteral("agulha"), false);
+        model.up();
+        QCOMPARE(model.url(), root);
+        model.search(QStringLiteral("agulha"), false);
+        model.search(QStringLiteral("  "), false);
+        QCOMPARE(model.url(), root);
+    }
+
+    void rubberBandSelection()
+    {
+        for (const char *file : {"a", "b", "c", "d", "e"}) {
+            touch(m_dir + QLatin1Char('/') + QLatin1String(file));
+        }
+        FolderModel model;
+        model.setUrl(QUrl::fromLocalFile(m_dir));
+        waitListed(model);
+        model.selectRows({1, 3, 99, -1}, false);
+        QCOMPARE(model.selectedRows(), (QList<int>{1, 3}));
+        model.selectRows({0}, true);
+        QCOMPARE(model.selectedRows(), (QList<int>{0, 1, 3}));
+        model.selectRows({4}, false);
+        QCOMPARE(model.selectedRows(), QList<int>{4});
+        QVERIFY(!model.isDirAt(4));
+    }
+
+    // --- Fase 2: renomear em lote ----------------------------------------------------
+
+    void renameStems()
+    {
+        QCOMPARE(renameStem(QStringLiteral("x"), 0, QStringLiteral("number"), QStringLiteral("Foto ###"), {}, 7), QStringLiteral("Foto 007"));
+        QCOMPARE(renameStem(QStringLiteral("x"), 5, QStringLiteral("number"), QStringLiteral("Foto ##"), {}, 98), QStringLiteral("Foto 103"));
+        QCOMPARE(renameStem(QStringLiteral("x"), 1, QStringLiteral("number"), QStringLiteral("Viagem"), {}, 1), QStringLiteral("Viagem2"));
+        QCOMPARE(renameStem(QStringLiteral("x"), 0, QStringLiteral("number"), QStringLiteral("#-a-#"), {}, 1), QStringLiteral("1-a-#"));
+        QCOMPARE(renameStem(QStringLiteral("IMG_IMG"), 0, QStringLiteral("replace"), QStringLiteral("IMG"), QStringLiteral("Foto"), 0), QStringLiteral("Foto_Foto"));
+        QCOMPARE(renameStem(QStringLiteral("abc"), 0, QStringLiteral("replace"), QString(), QStringLiteral("z"), 0), QStringLiteral("abc"));
+        QCOMPARE(renameStem(QStringLiteral("éLAN vital"), 0, QStringLiteral("title"), {}, {}, 0), QStringLiteral("Élan Vital"));
+        QCOMPARE(renameStem(QStringLiteral("Ação"), 0, QStringLiteral("upper"), {}, {}, 0), QStringLiteral("AÇÃO"));
+        QCOMPARE(renameStem(QStringLiteral("AÇÃO"), 0, QStringLiteral("lower"), {}, {}, 0), QStringLiteral("ação"));
+    }
+
+    void batchRenameWithUndo()
+    {
+        const QStringList original{QStringLiteral("a.txt"), QStringLiteral("b.tar.gz"), QStringLiteral("c"), QStringLiteral("pasta.d")};
+        QList<QUrl> urls;
+        for (const QString &name : original) {
+            const QString path = m_dir + QLatin1Char('/') + name;
+            if (name == QLatin1String("pasta.d")) {
+                QVERIFY(QDir().mkdir(path));
+            } else {
+                touch(path, name.toUtf8());
+            }
+            urls.append(QUrl::fromLocalFile(path));
+        }
+        const QVariantMap preview = Operations::batchPreview(urls, QStringLiteral("number"), QStringLiteral("Foto ##"), {}, 1);
+        QCOMPARE(preview.value(QStringLiteral("error")).toString(), QString());
+        const QStringList expected{QStringLiteral("Foto 01.txt"), QStringLiteral("Foto 02.tar.gz"), QStringLiteral("Foto 03"), QStringLiteral("Foto 04")};
+        QCOMPARE(preview.value(QStringLiteral("names")).toStringList(), expected);
+
+        Operations ops;
+        ops.batchRename(urls, QStringLiteral("number"), QStringLiteral("Foto ##"), {}, 1);
+        // O KIO dá os mesmos nomes que a prévia mostrou.
+        for (const QString &name : expected) {
+            QTRY_VERIFY2_WITH_TIMEOUT(QFileInfo::exists(m_dir + QLatin1Char('/') + name), qPrintable(name), Timeout);
+        }
+        QCOMPARE(readAll(m_dir + QStringLiteral("/Foto 02.tar.gz")), QByteArray("b.tar.gz"));
+        QVERIFY(QFileInfo(m_dir + QStringLiteral("/Foto 04")).isDir());
+        QTRY_VERIFY_WITH_TIMEOUT(ops.canUndo(), Timeout);
+        ops.undo();
+        for (const QString &name : original) {
+            QTRY_VERIFY2_WITH_TIMEOUT(QFileInfo::exists(m_dir + QLatin1Char('/') + name), qPrintable(name), Timeout);
+        }
+    }
+
+    void batchRenameRefusesCollisions()
+    {
+        touch(m_dir + QStringLiteral("/a.txt"));
+        touch(m_dir + QStringLiteral("/b.txt"));
+        touch(m_dir + QStringLiteral("/fora.txt"));
+        const QList<QUrl> both{QUrl::fromLocalFile(m_dir + QStringLiteral("/a.txt")), QUrl::fromLocalFile(m_dir + QStringLiteral("/b.txt"))};
+        // Os dois ficariam "b.txt".
+        QVERIFY(Operations::batchPreview(both, QStringLiteral("replace"), QStringLiteral("a"), QStringLiteral("b"), 0)
+                    .value(QStringLiteral("error"))
+                    .toString()
+                    .contains(QStringLiteral("Dois itens")));
+        // "a.txt" -> "fora.txt", que existe e não está na seleção.
+        QVERIFY(Operations::batchPreview({both.first()}, QStringLiteral("replace"), QStringLiteral("a"), QStringLiteral("fora"), 0)
+                    .value(QStringLiteral("error"))
+                    .toString()
+                    .contains(QStringLiteral("Já existe")));
+        // Trocar os nomes entre si dentro da seleção é permitido pela prévia (o KIO resolve a ordem).
+        QVERIFY(Operations::batchPreview(both, QStringLiteral("replace"), QStringLiteral("/"), QStringLiteral("x"), 0)
+                    .value(QStringLiteral("error"))
+                    .toString()
+                    .isEmpty());
+        QVERIFY(!Operations::batchPreview({both.first()}, QStringLiteral("replace"), QStringLiteral("a"), QStringLiteral("x/y"), 0)
+                     .value(QStringLiteral("error"))
+                     .toString()
+                     .isEmpty());
+        Operations ops;
+        QSignalSpy messages(&ops, &Operations::message);
+        ops.batchRename(both, QStringLiteral("replace"), QStringLiteral("a"), QStringLiteral("b"), 0);
+        QCOMPARE(messages.size(), 1);
+        QVERIFY(messages.first().at(1).toBool());
+        QVERIFY(QFileInfo::exists(m_dir + QStringLiteral("/a.txt")));
+    }
+
+    // --- Fase 2: visualização rápida, vincular e soltar ------------------------------
+
+    void readTextForPreview()
+    {
+        touch(m_dir + QStringLiteral("/texto.txt"), "olá\nmundo");
+        QCOMPARE(Operations::readText(QUrl::fromLocalFile(m_dir + QStringLiteral("/texto.txt"))), QStringLiteral("olá\nmundo"));
+        touch(m_dir + QStringLiteral("/binario.bin"), QByteArray("abc\0def", 7));
+        QCOMPARE(Operations::readText(QUrl::fromLocalFile(m_dir + QStringLiteral("/binario.bin"))), QString());
+        touch(m_dir + QStringLiteral("/latin1.txt"), QByteArray("ol\xe1"));
+        QCOMPARE(Operations::readText(QUrl::fromLocalFile(m_dir + QStringLiteral("/latin1.txt"))), QString());
+        // Corte no meio de "é" (2 bytes): recua para não quebrar o caractere.
+        touch(m_dir + QStringLiteral("/longo.txt"), "aé" + QByteArray(10, 'x'));
+        QCOMPARE(Operations::readText(QUrl::fromLocalFile(m_dir + QStringLiteral("/longo.txt")), 2), QStringLiteral("a\n…"));
+        QCOMPARE(Operations::readText(QUrl::fromLocalFile(m_dir + QStringLiteral("/longo.txt")), 3), QStringLiteral("aé\n…"));
+        QCOMPARE(Operations::readText(QUrl(QStringLiteral("sftp://exemplo.invalid/a.txt"))), QString());
+        QCOMPARE(Operations::readText(QUrl::fromLocalFile(m_dir + QStringLiteral("/sumiu.txt"))), QString());
+    }
+
+    void linkAndDropToTrash()
+    {
+        touch(m_dir + QStringLiteral("/alvo.txt"), "conteúdo");
+        QVERIFY(QDir(m_dir).mkdir(QStringLiteral("dentro")));
+        Operations ops;
+        ops.linkTo({QUrl::fromLocalFile(m_dir + QStringLiteral("/alvo.txt"))}, QUrl::fromLocalFile(m_dir + QStringLiteral("/dentro")));
+        QTRY_VERIFY_WITH_TIMEOUT(QFileInfo(m_dir + QStringLiteral("/dentro/alvo.txt")).isSymLink(), Timeout);
+        QCOMPARE(QFileInfo(m_dir + QStringLiteral("/dentro/alvo.txt")).symLinkTarget(), m_dir + QStringLiteral("/alvo.txt"));
+        auto openMenus = [] {
+            QList<QMenu *> menus;
+            for (QWidget *widget : QApplication::topLevelWidgets()) {
+                if (auto *menu = qobject_cast<QMenu *>(widget); menu && menu->isVisible()) {
+                    menus.append(menu);
+                }
+            }
+            return menus;
+        };
+        // Soltar sem modificador pergunta o que fazer; "Copiar aqui" copia.
+        ops.drop({QUrl::fromLocalFile(m_dir + QStringLiteral("/alvo.txt"))}, QUrl::fromLocalFile(m_dir + QStringLiteral("/dentro")));
+        QCOMPARE(openMenus().size(), 1);
+        QMenu *menu = openMenus().first();
+        QStringList choices;
+        for (QAction *action : menu->actions()) {
+            if (!action->isSeparator()) {
+                choices.append(action->text());
+            }
+        }
+        QCOMPARE(choices, (QStringList{QStringLiteral("Mover aqui"), QStringLiteral("Copiar aqui"), QStringLiteral("Vincular aqui"), QStringLiteral("Cancelar")}));
+        QVERIFY(QFile::remove(m_dir + QStringLiteral("/dentro/alvo.txt"))); // o vínculo de antes
+        menu->actions().at(1)->trigger();
+        menu->close();
+        QTRY_VERIFY_WITH_TIMEOUT(QFileInfo(m_dir + QStringLiteral("/dentro/alvo.txt")).isFile(), Timeout);
+        QVERIFY(!QFileInfo(m_dir + QStringLiteral("/dentro/alvo.txt")).isSymLink());
+        QVERIFY(QFileInfo::exists(m_dir + QStringLiteral("/alvo.txt")));
+        // Soltar na própria pasta não faz nada (nem pergunta); na lixeira, manda para a lixeira.
+        ops.drop({QUrl::fromLocalFile(m_dir + QStringLiteral("/alvo.txt"))}, QUrl::fromLocalFile(m_dir));
+        QCOMPARE(openMenus().size(), 0);
+        ops.drop({QUrl::fromLocalFile(m_dir + QStringLiteral("/alvo.txt"))}, QUrl(QStringLiteral("trash:/")));
+        QTRY_VERIFY_WITH_TIMEOUT(!QFileInfo::exists(m_dir + QStringLiteral("/alvo.txt")), Timeout);
+        QVERIFY(QFileInfo::exists(m_home + QStringLiteral("/.local/share/Trash/files/alvo.txt")));
     }
 
     // --- Locais --------------------------------------------------------------------

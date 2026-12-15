@@ -25,14 +25,21 @@ Rectangle {
         property string count: ""
         property bool current: false
         property bool ejectable: false
+        // Pasta onde soltar itens arrastados (vazio: não aceita).
+        property string dropUrl: ""
+        property bool dropHover: false
         signal clicked
+        signal middleClicked
         signal menuRequested
         signal ejectClicked
 
         implicitHeight: root.ui.geometry.control_height + 4
         radius: root.ui.geometry.radius_medium
-        color: current ? root.ui.color("color.surface.active")
+        color: dropHover ? root.ui.alpha("color.selection.background", 0.3)
+             : current ? root.ui.color("color.surface.active")
              : area.containsMouse ? root.ui.alpha("color.surface.active", 0.5) : "transparent"
+        border.width: dropHover ? root.ui.geometry.border_width : 0
+        border.color: root.ui.color("color.selection.background")
 
         RowLayout {
             anchors.fill: parent
@@ -64,8 +71,28 @@ Rectangle {
             id: area
             anchors.fill: parent
             hoverEnabled: true
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onClicked: mouse => mouse.button === Qt.RightButton ? row.menuRequested() : row.clicked()
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+            onClicked: mouse => {
+                if (mouse.button === Qt.RightButton)
+                    row.menuRequested();
+                else if (mouse.button === Qt.MiddleButton)
+                    row.middleClicked();
+                else
+                    row.clicked();
+            }
+        }
+        DropArea {
+            anchors.fill: parent
+            enabled: row.dropUrl !== ""
+            onEntered: row.dropHover = true
+            onExited: row.dropHover = false
+            onDropped: drop => {
+                row.dropHover = false;
+                if (drop.hasUrls) {
+                    root.operations.drop(drop.urls, row.dropUrl);
+                    drop.accept(Qt.CopyAction);
+                }
+            }
         }
         IconButton {
             visible: row.ejectable
@@ -86,10 +113,19 @@ Rectangle {
         anchors.margins: 10
         spacing: 2
 
-        ListView {
-            id: list
+        // Soltar uma pasta no espaço livre da lista a acrescenta aos locais, como no Dolphin.
+        DropArea {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            onDropped: drop => {
+                for (const url of drop.urls)
+                    root.places.addPlace(url);
+                drop.accept(Qt.LinkAction);
+            }
+
+        ListView {
+            id: list
+            anchors.fill: parent
             clip: true
             spacing: 2
             boundsBehavior: Flickable.StopAtBounds
@@ -118,8 +154,10 @@ Rectangle {
                 tint: model.tint
                 count: model.count
                 ejectable: model.ejectable
+                dropUrl: model.setupNeeded ? "" : String(model.url)
                 current: root.sameUrl(model.url, root.folder.url)
                 onClicked: root.places.activate(index)
+                onMiddleClicked: root.folder.openInNewTab(model.url)
                 onEjectClicked: root.places.eject(index)
                 onMenuRequested: {
                     placeMenu.row = index;
@@ -129,6 +167,7 @@ Rectangle {
                 }
             }
         }
+        }
 
         PlaceRow {
             Layout.fillWidth: true
@@ -137,7 +176,9 @@ Rectangle {
             tint: "color.text.secondary"
             count: root.places.trashCount > 0 ? String(root.places.trashCount) : ""
             current: root.folder.isTrash
+            dropUrl: "trash:/"
             onClicked: root.folder.url = "trash:/"
+            onMiddleClicked: root.folder.openInNewTab("trash:/")
             onMenuRequested: trashMenu.popup()
         }
 
@@ -197,6 +238,7 @@ Rectangle {
         property bool removable: true
         ui: root.ui
         Action { text: "Abrir"; onTriggered: root.places.activate(placeMenu.row) }
+        Action { text: "Abrir em nova aba"; onTriggered: root.folder.openInNewTab(placeMenu.url) }
         Action { text: "Abrir terminal aqui"; onTriggered: root.operations.openTerminal(placeMenu.url) }
         Action { text: "Propriedades"; onTriggered: root.operations.properties([placeMenu.url]) }
         Action { text: "Remover dos locais"; enabled: placeMenu.removable; onTriggered: root.places.removePlace(placeMenu.row) }

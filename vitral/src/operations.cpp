@@ -12,6 +12,7 @@
 #include <KIO/FileSystemFreeSpaceJob>
 #include <KIO/FileUndoManager>
 #include <KIO/JobUiDelegateFactory>
+#include <KIO/BatchRenameJob>
 #include <KIO/MkdirJob>
 #include <KIO/OpenUrlJob>
 #include <KIO/Paste>
@@ -24,9 +25,16 @@
 #include <QClipboard>
 #include <QCursor>
 #include <QFileInfo>
+#include <QFile>
+#include <QStringDecoder>
+
+#include <algorithm>
+#include <memory>
 #include <QGuiApplication>
 #include <QMenu>
 #include <QMimeData>
+#include <QMimeDatabase>
+#include <QSet>
 #include <QWindow>
 
 using namespace Vitral;
@@ -146,6 +154,56 @@ void Operations::moveTo(const QList<QUrl> &urls, const QUrl &folder)
     watch(job);
 }
 
+void Operations::linkTo(const QList<QUrl> &urls, const QUrl &folder)
+{
+    if (urls.isEmpty()) {
+        return;
+    }
+    KIO::CopyJob *job = KIO::link(urls, folder);
+    KIO::FileUndoManager::self()->recordCopyJob(job);
+    watch(job);
+}
+
+void Operations::drop(const QList<QUrl> &urls, const QUrl &folder)
+{
+    if (urls.isEmpty() || !folder.isValid()) {
+        return;
+    }
+    // Tudo já está nesta pasta (soltou de volta onde estava): nada a fazer.
+    const bool alreadyHere = std::all_of(urls.cbegin(), urls.cend(), [&folder](const QUrl &url) {
+        return url.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash) == folder.adjusted(QUrl::StripTrailingSlash) || url == folder;
+    });
+    if (alreadyHere) {
+        return;
+    }
+    if (folder.scheme() == QLatin1String("trash")) {
+        trash(urls);
+        return;
+    }
+    const Qt::KeyboardModifiers modifiers = QGuiApplication::queryKeyboardModifiers();
+    const bool shift = modifiers & Qt::ShiftModifier;
+    const bool control = modifiers & Qt::ControlModifier;
+    if (shift && control) {
+        linkTo(urls, folder);
+    } else if (shift) {
+        moveTo(urls, folder);
+    } else if (control) {
+        copyTo(urls, folder);
+    } else {
+        auto *menu = new QMenu;
+        auto add = [menu](const QString &text, const QString &shortcut, auto slot) {
+            QAction *action = menu->addAction(text, slot);
+            action->setShortcut(QKeySequence(shortcut));
+        };
+        add(QStringLiteral("Mover aqui"), QStringLiteral("Shift"), [this, urls, folder] { moveTo(urls, folder); });
+        add(QStringLiteral("Copiar aqui"), QStringLiteral("Ctrl"), [this, urls, folder] { copyTo(urls, folder); });
+        add(QStringLiteral("Vincular aqui"), QStringLiteral("Ctrl+Shift"), [this, urls, folder] { linkTo(urls, folder); });
+        menu->addSeparator();
+        add(QStringLiteral("Cancelar"), QStringLiteral("Esc"), [] {});
+        popup(menu);
+    }
+}
+
 // --- Lixeira -------------------------------------------------------------------------
 
 void Operations::trash(const QList<QUrl> &urls)
@@ -252,6 +310,84 @@ void Operations::rename(const QUrl &url, const QString &name)
     });
 }
 
+namespace
+{
+// Nome sem extensão e extensão (com o ponto), como o KIO separa ao renomear em lote: pastas
+// não têm extensão; arquivos usam a extensão conhecida do tipo ("foto.tar.gz" -> ".tar.gz").
+std::pair<QString, QString> splitName(const QUrl &url)
+{
+    const QString name = url.fileName();
+    if (url.isLocalFile() && QFileInfo(url.toLocalFile()).isDir()) {
+        return {name, QString()};
+    }
+    const QString suffix = QMimeDatabase().suffixForFileName(name);
+    if (!suffix.isEmpty() && name.size() > suffix.size() + 1) {
+        return {name.left(name.size() - suffix.size() - 1), name.right(suffix.size() + 1)};
+    }
+    const qsizetype dot = name.lastIndexOf(QLatin1Char('.'));
+    if (dot > 0) {
+        return {name.left(dot), name.mid(dot)};
+    }
+    return {name, QString()};
+}
+} // namespace
+
+QVariantMap Operations::batchPreview(const QList<QUrl> &urls, const QString &mode, const QString &first, const QString &second, int start)
+{
+    QStringList names;
+    QString error;
+    QSet<QString> seen;
+    QSet<QString> sources;
+    for (const QUrl &url : urls) {
+        sources.insert(url.toString());
+    }
+    for (int i = 0; i < urls.size(); ++i) {
+        const auto [stem, extension] = splitName(urls.at(i));
+        const QString name = renameStem(stem, i, mode, first, second, start) + extension;
+        names.append(name);
+        if (!error.isEmpty()) {
+            continue;
+        }
+        const QString problem = nameProblem(name);
+        if (!problem.isEmpty()) {
+            error = QStringLiteral("“%1”: %2").arg(name, problem);
+        } else if (seen.contains(name)) {
+            error = QStringLiteral("Dois itens ficariam com o nome “%1”.").arg(name);
+        } else {
+            // Um item de fora da seleção já tem o nome novo.
+            QUrl target = urls.at(i).adjusted(QUrl::RemoveFilename);
+            target.setPath(target.path() + name);
+            if (target.isLocalFile() && QFileInfo::exists(target.toLocalFile()) && !sources.contains(target.toString())) {
+                error = QStringLiteral("Já existe um item chamado “%1”.").arg(name);
+            }
+        }
+        seen.insert(name);
+    }
+    return {{QStringLiteral("names"), names}, {QStringLiteral("error"), error}};
+}
+
+void Operations::batchRename(const QList<QUrl> &urls, const QString &mode, const QString &first, const QString &second, int start)
+{
+    if (urls.isEmpty()) {
+        return;
+    }
+    const QString error = batchPreview(urls, mode, first, second, start).value(QStringLiteral("error")).toString();
+    if (!error.isEmpty()) {
+        Q_EMIT message(error, true);
+        return;
+    }
+    // O KIO chama a função uma vez por item, na ordem da lista.
+    auto position = std::make_shared<int>(0);
+    KIO::BatchRenameJob *job = KIO::batchRenameWithFunction(
+        urls,
+        [position, mode, first, second, start](QStringView stem) {
+            return renameStem(stem.toString(), (*position)++, mode, first, second, start);
+        },
+        KIO::HideProgressInfo);
+    KIO::FileUndoManager::self()->recordJob(KIO::FileUndoManager::BatchRename, urls, QUrl(), job);
+    watch(job, countLabel(urls.size(), QStringLiteral("item renomeado"), QStringLiteral("itens renomeados")));
+}
+
 void Operations::undo()
 {
     if (canUndo()) {
@@ -310,6 +446,41 @@ void Operations::copyLocation(const QList<QUrl> &urls)
     }
     QGuiApplication::clipboard()->setText(lines.join(QLatin1Char('\n')));
     Q_EMIT message(QStringLiteral("Caminho copiado"), false);
+}
+
+QString Operations::readText(const QUrl &url, int limit)
+{
+    if (!url.isLocalFile()) {
+        return {};
+    }
+    QFile file(url.toLocalFile());
+    if (!file.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    QByteArray data = file.read(limit);
+    const bool truncated = !file.atEnd();
+    if (truncated) {
+        // Não corta um caractere de vários bytes ao meio: se o último ficou incompleto, sai.
+        qsizetype lead = data.size() - 1;
+        while (lead > 0 && (quint8(data.at(lead)) & 0xC0) == 0x80) {
+            --lead;
+        }
+        const quint8 first = lead >= 0 ? quint8(data.at(lead)) : 0;
+        const qsizetype length = first >= 0xF0 ? 4 : first >= 0xE0 ? 3 : first >= 0xC0 ? 2 : 1;
+        if (lead >= 0 && data.size() - lead < length) {
+            data.truncate(lead);
+        }
+    }
+    // Sem estado: uma sequência incompleta no fim é erro, não "continua no próximo pedaço".
+    QStringDecoder decoder(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+    QString text = decoder.decode(data);
+    if (decoder.hasError() || text.contains(QChar(0))) {
+        return {}; // binário ou outra codificação
+    }
+    if (truncated) {
+        text += QStringLiteral("\n…");
+    }
+    return text;
 }
 
 void Operations::updateSpace(const QUrl &folder)

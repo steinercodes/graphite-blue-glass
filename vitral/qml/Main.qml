@@ -1,5 +1,7 @@
 // Vitral (ADR 0014): janela sem moldura do sistema, como na referência 2.
 // Cores, raios, fontes e símbolos vêm de `theme.data` (build/<modo>/vitral/theme.json).
+// Abas e painel dividido vêm do TabModel; barra de ferramentas, detalhes, barra lateral e
+// atalhos agem sobre o painel ativo (`folder`).
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
@@ -9,20 +11,26 @@ import QtQuick.Window
 Window {
     id: window
     required property var theme
-    required property var folder
+    required property var tabs
     required property var places
     required property var operations
     required property string initialView
 
-    property string viewMode: initialView === "list" ? "list" : "grid"
+    readonly property var folder: tabs.activeFolder
+    property var activeView: null
+    property string viewMode: ["grid", "list", "columns"].indexOf(initialView) >= 0 ? initialView : "grid"
     property bool detailsVisible: true
+    property bool sidebarVisible: true
+    property int zoom: 1
+    // O tema para os delegates (lá dentro, `ui: ui` apontaria para a propriedade do próprio item).
+    readonly property QtObject themeUi: ui
 
     width: 1100
     height: 660
     minimumWidth: 760
     minimumHeight: 440
     visible: true
-    title: folder.title + " — Vitral"
+    title: (folder ? folder.title : "") + " — Vitral"
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
 
@@ -60,8 +68,25 @@ Window {
             showMaximized();
     }
 
+    function focusView() {
+        if (activeView)
+            activeView.forceActiveFocus();
+    }
+
+    function zoomBy(step) {
+        zoom = Math.max(0, Math.min(4, zoom + step));
+    }
+
+    // F2: um item abre o diálogo de nome; vários, o de renomear em lote.
     function startRename(row) {
-        if (row < 0 || folder.isTrash)
+        if (folder.isTrash)
+            return;
+        if (folder.selectedCount > 1) {
+            batchDialog.urls = folder.selectedUrls();
+            batchDialog.open();
+            return;
+        }
+        if (row < 0)
             return;
         renameDialog.url = folder.urlAt(row);
         renameDialog.original = folder.nameAt(row);
@@ -73,6 +98,19 @@ Window {
         toast.isError = isError;
         toastTimer.restart();
     }
+
+    // Copiar ou mover a seleção para o painel do outro lado (painel dividido).
+    function toOtherPane(move) {
+        const other = tabs.otherFolder();
+        if (!other || folder.selectedCount === 0)
+            return;
+        if (move)
+            operations.moveTo(folder.selectedUrls(), other.url);
+        else
+            operations.copyTo(folder.selectedUrls(), other.url);
+    }
+
+    onFolderChanged: Qt.callLater(focusView)
 
     // --- Moldura -----------------------------------------------------------------
     Rectangle {
@@ -162,6 +200,7 @@ Window {
                 spacing: 0
 
                 Sidebar {
+                    visible: window.sidebarVisible
                     Layout.preferredWidth: 210
                     Layout.fillHeight: true
                     ui: ui
@@ -171,12 +210,13 @@ Window {
                 }
 
                 Rectangle {
+                    visible: window.sidebarVisible
                     Layout.fillHeight: true
                     Layout.preferredWidth: ui.geometry.border_width
                     color: ui.color("color.border.subtle")
                 }
 
-                // Coluna de conteúdo: barra de ferramentas, arquivos e detalhes, barra de status.
+                // Coluna de conteúdo: barra de ferramentas, abas, painéis e detalhes, status.
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -192,34 +232,27 @@ Window {
                         IconButton { ui: ui; glyph: "back"; tip: "Voltar (Alt+←)"; enabled: folder.canBack; onClicked: folder.back() }
                         IconButton { ui: ui; glyph: "forward"; tip: "Avançar (Alt+→)"; enabled: folder.canForward; onClicked: folder.forward() }
                         IconButton { ui: ui; glyph: "up"; tip: "Subir (Alt+↑)"; enabled: folder.canUp; onClicked: folder.up() }
-                        Text {
-                            Layout.leftMargin: 12
+
+                        AddressBar {
+                            id: address
+                            Layout.leftMargin: 6
                             Layout.fillWidth: true
-                            text: folder.title
-                            elide: Text.ElideRight
-                            color: ui.color("color.text.primary")
-                            font.family: ui.typography.ui_family
-                            font.pointSize: ui.typography.ui_size_pt
-                            font.weight: Font.DemiBold
-                            ToolTip.visible: titleArea.containsMouse
-                            ToolTip.delay: 600
-                            ToolTip.text: folder.location
-                            MouseArea {
-                                id: titleArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                acceptedButtons: Qt.NoButton
-                            }
+                            ui: ui
+                            folder: window.folder
+                            onFinished: window.focusView()
                         }
 
-                        // Busca na pasta atual
+                        // Busca: digitar filtra a pasta; Enter busca também nas subpastas.
                         Rectangle {
+                            Layout.leftMargin: 6
                             Layout.preferredWidth: 180
                             Layout.preferredHeight: ui.geometry.control_height
                             radius: ui.geometry.radius_medium
                             color: ui.alpha("color.surface.input", 0.6)
                             border.width: ui.geometry.border_width
                             border.color: search.activeFocus ? ui.color("color.state.focus") : ui.color("color.border.strong")
+                            ToolTip.visible: search.activeFocus && search.text !== "" && !folder.isSearch
+                            ToolTip.text: "Enter: buscar também nas subpastas"
                             Glyph {
                                 id: searchGlyph
                                 anchors.left: parent.left
@@ -241,13 +274,20 @@ Window {
                                 selectionColor: ui.color("color.selection.background")
                                 font.family: ui.typography.ui_family
                                 font.pointSize: ui.typography.ui_size_pt
-                                text: folder.query
-                                onTextEdited: folder.query = text
+                                text: folder.isSearch && folder.query === "" ? folder.searchText : folder.query
+                                onTextEdited: {
+                                    if (!folder.isSearch)
+                                        folder.query = text;
+                                }
+                                onAccepted: {
+                                    folder.search(text, folder.searchContent);
+                                    window.focusView();
+                                }
                                 Keys.onEscapePressed: {
                                     folder.query = "";
-                                    view.forceActiveFocus();
+                                    window.focusView();
                                 }
-                                Keys.onDownPressed: view.forceActiveFocus()
+                                Keys.onDownPressed: window.focusView()
                                 Text {
                                     visible: !search.text && !search.activeFocus
                                     text: "Buscar..."
@@ -257,9 +297,9 @@ Window {
                             }
                         }
                         Item { Layout.preferredWidth: 8 }
-                        IconButton { ui: ui; glyph: "folder-new"; tip: "Nova pasta (Ctrl+Shift+N)"; enabled: !folder.isTrash; onClicked: operations.newFolder(folder.url) }
-                        IconButton { ui: ui; glyph: "file-new"; tip: "Novo arquivo"; enabled: !folder.isTrash; onClicked: operations.newFile(folder.url) }
-                        IconButton { ui: ui; glyph: "import"; tip: "Copiar arquivos para cá"; enabled: !folder.isTrash; onClicked: importDialog.open() }
+                        IconButton { ui: ui; glyph: "folder-new"; tip: "Nova pasta (Ctrl+Shift+N)"; enabled: !folder.isTrash && !folder.isSearch; onClicked: operations.newFolder(folder.url) }
+                        IconButton { ui: ui; glyph: "file-new"; tip: "Novo arquivo"; enabled: !folder.isTrash && !folder.isSearch; onClicked: operations.newFile(folder.url) }
+                        IconButton { ui: ui; glyph: "import"; tip: "Copiar arquivos para cá"; enabled: !folder.isTrash && !folder.isSearch; onClicked: importDialog.open() }
                         IconButton {
                             id: sortButton
                             ui: ui
@@ -267,9 +307,9 @@ Window {
                             tip: "Ordenar"
                             onClicked: sortMenu.popup(sortButton, 0, sortButton.height + 4)
                         }
-                        // Grade e lista, num par como na referência.
+                        // Grade, lista e colunas, num grupo como na referência.
                         Rectangle {
-                            Layout.preferredWidth: 2 * ui.geometry.control_height + 4
+                            Layout.preferredWidth: 3 * ui.geometry.control_height + 4
                             Layout.preferredHeight: ui.geometry.control_height
                             radius: ui.geometry.radius_small
                             color: ui.alpha("color.surface.input", 0.6)
@@ -293,7 +333,23 @@ Window {
                                     implicitHeight: ui.geometry.control_height - 4
                                     onClicked: window.viewMode = "list"
                                 }
+                                IconButton {
+                                    ui: ui
+                                    glyph: "columns"
+                                    tip: "Colunas (Ctrl+3)"
+                                    active: window.viewMode === "columns"
+                                    implicitWidth: ui.geometry.control_height
+                                    implicitHeight: ui.geometry.control_height - 4
+                                    onClicked: window.viewMode = "columns"
+                                }
                             }
+                        }
+                        IconButton {
+                            ui: ui
+                            glyph: "split"
+                            tip: tabs.split ? "Fechar este painel (F3)" : "Dividir (F3)"
+                            active: tabs.split
+                            onClicked: tabs.toggleSplit()
                         }
                         IconButton {
                             ui: ui
@@ -310,37 +366,119 @@ Window {
                         color: ui.color("color.border.subtle")
                     }
 
+                    TabStrip {
+                        visible: tabs.count > 1
+                        Layout.fillWidth: true
+                        ui: ui
+                        tabs: window.tabs
+                    }
+
+                    // Busca nas subpastas: onde, por nome ou conteúdo, e sair.
+                    Rectangle {
+                        visible: folder.isSearch
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 40
+                        color: ui.alpha("color.surface.active", 0.35)
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 16
+                            anchors.rightMargin: 12
+                            spacing: 8
+                            Glyph {
+                                path: ui.glyph("search")
+                                color: ui.color("color.tint.cyan")
+                                size: 14
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: "Resultados em " + folder.shortLocation + (folder.loading ? " — buscando..." : "")
+                                elide: Text.ElideMiddle
+                                color: ui.color("color.text.secondary")
+                                font.family: ui.typography.ui_family
+                                font.pointSize: ui.typography.small_size_pt + 1
+                            }
+                            ActionButton {
+                                ui: ui
+                                text: "Nomes"
+                                role: folder.searchContent ? "neutral" : "accent"
+                                implicitHeight: ui.geometry.control_height - 4
+                                onClicked: folder.search(folder.searchText, false)
+                            }
+                            ActionButton {
+                                ui: ui
+                                text: "Conteúdo"
+                                role: folder.searchContent ? "accent" : "neutral"
+                                implicitHeight: ui.geometry.control_height - 4
+                                onClicked: folder.search(folder.searchText, true)
+                            }
+                            IconButton {
+                                ui: ui
+                                glyph: "close"
+                                tip: "Sair da busca"
+                                onClicked: folder.up()
+                            }
+                        }
+                    }
+
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         spacing: 0
 
-                        // Área de arquivos
-                        Rectangle {
+                        // Abas: cada uma com um ou dois painéis; só a atual aparece.
+                        StackLayout {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            color: ui.surface("color.surface.view", "view")
+                            currentIndex: tabs.current
 
-                            FileView {
-                                id: view
-                                anchors.fill: parent
-                                ui: ui
-                                folder: window.folder
-                                operations: window.operations
-                                viewMode: window.viewMode
-                            }
-                            Text {
-                                anchors.centerIn: parent
-                                visible: view.count === 0 && !folder.loading
-                                width: parent.width - 48
-                                horizontalAlignment: Text.AlignHCenter
-                                wrapMode: Text.WordWrap
-                                text: folder.error !== "" ? folder.error
-                                    : folder.query !== "" ? "Nada encontrado para “" + folder.query + "”"
-                                    : folder.isTrash ? "A lixeira está vazia" : "Pasta vazia"
-                                color: folder.error !== "" ? ui.color("color.state.negative") : ui.color("color.text.muted")
-                                font.family: ui.typography.ui_family
-                                font.pointSize: ui.typography.ui_size_pt
+                            Repeater {
+                                model: window.tabs
+                                delegate: SplitView {
+                                    id: tabView
+                                    required property var primary
+                                    required property var secondary
+                                    orientation: Qt.Horizontal
+                                    handle: Rectangle {
+                                        implicitWidth: 3
+                                        color: SplitHandle.pressed || SplitHandle.hovered ? ui.color("color.state.focus") : ui.color("color.border.subtle")
+                                    }
+
+                                    FolderPane {
+                                        id: firstPane
+                                        SplitView.fillWidth: true
+                                        SplitView.minimumWidth: 220
+                                        ui: window.themeUi
+                                        folder: tabView.primary
+                                        tabs: window.tabs
+                                        operations: window.operations
+                                        viewMode: window.viewMode
+                                        zoom: window.zoom
+                                        showHeader: tabView.secondary !== null
+                                        onZoomRequested: step => window.zoomBy(step)
+                                        onActiveChanged: if (active) window.activeView = view
+                                        onViewChanged: if (active) window.activeView = view
+                                        Component.onCompleted: if (active) window.activeView = view
+                                    }
+                                    Loader {
+                                        active: tabView.secondary !== null
+                                        visible: active
+                                        SplitView.preferredWidth: tabView.width / 2
+                                        SplitView.minimumWidth: 220
+                                        sourceComponent: FolderPane {
+                                            ui: window.themeUi
+                                            folder: tabView.secondary
+                                            tabs: window.tabs
+                                            operations: window.operations
+                                            viewMode: window.viewMode
+                                            zoom: window.zoom
+                                            showHeader: true
+                                            onZoomRequested: step => window.zoomBy(step)
+                                            onActiveChanged: if (active) window.activeView = view
+                                            onViewChanged: if (active) window.activeView = view
+                                            Component.onCompleted: if (active) window.activeView = view
+                                        }
+                                    }
+                                }
                             }
                         }
 
@@ -369,23 +507,41 @@ Window {
                         color: ui.color("color.border.subtle")
                     }
 
-                    // Barra de status, com as mensagens das operações à direita.
+                    // Barra de status: itens e seleção, ramo do Git, mensagens e zoom.
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 36
                         Layout.leftMargin: 16
-                        Layout.rightMargin: 16
+                        Layout.rightMargin: 12
+                        spacing: 10
                         Text {
-                            text: folder.loading ? "Carregando..." : folder.statusText
+                            text: folder.loading && !folder.isSearch ? "Carregando..." : folder.statusText
                             color: ui.color("color.text.secondary")
                             font.family: ui.typography.ui_family
                             font.pointSize: ui.typography.small_size_pt + 1
+                        }
+                        Row {
+                            visible: folder.branch !== ""
+                            spacing: 4
+                            Glyph {
+                                anchors.verticalCenter: parent.verticalCenter
+                                path: ui.glyph("branch")
+                                color: ui.color("color.tint.violet")
+                                size: 13
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: folder.branch
+                                color: ui.color("color.text.secondary")
+                                font.family: ui.typography.mono_family
+                                font.pointSize: ui.typography.small_size_pt
+                            }
                         }
                         Item { Layout.fillWidth: true }
                         Text {
                             id: toast
                             property bool isError: false
-                            Layout.maximumWidth: 460
+                            Layout.maximumWidth: 420
                             elide: Text.ElideRight
                             color: isError ? ui.color("color.state.negative") : ui.color("color.text.secondary")
                             font.family: ui.typography.ui_family
@@ -394,6 +550,30 @@ Window {
                                 id: toastTimer
                                 interval: 5000
                                 onTriggered: toast.text = ""
+                            }
+                        }
+                        // Zoom: cinco tamanhos (Ctrl+roda, Ctrl+= e Ctrl+-).
+                        Row {
+                            spacing: 3
+                            ToolTip.visible: zoomHover.hovered
+                            ToolTip.delay: 600
+                            ToolTip.text: "Tamanho dos ícones (Ctrl+roda)"
+                            HoverHandler { id: zoomHover }
+                            Repeater {
+                                model: 5
+                                delegate: Rectangle {
+                                    required property int index
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 6 + index * 2
+                                    height: width
+                                    radius: 2
+                                    color: index <= window.zoom ? ui.color("color.accent.base") : ui.color("color.surface.active")
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        anchors.margins: -3
+                                        onClicked: window.zoom = parent.index
+                                    }
+                                }
                             }
                         }
                     }
@@ -428,6 +608,12 @@ Window {
         target: window.places
         function onMessage(text, isError) {
             window.notify(text, isError);
+        }
+    }
+    Connections {
+        target: window.activeView
+        function onPreviewRequested() {
+            preview.open();
         }
     }
 
@@ -476,6 +662,26 @@ Window {
         onAccepted: operations.copyTo(selectedFiles, folder.url)
     }
 
+    QuickPreview {
+        id: preview
+        ui: ui
+        folder: window.folder
+        operations: window.operations
+        onClosed: window.focusView()
+        onStepRequested: step => {
+            if (window.activeView)
+                window.activeView.stepSelection(step);
+        }
+    }
+
+    BatchRenameDialog {
+        id: batchDialog
+        ui: ui
+        operations: window.operations
+        anchors.centerIn: parent
+        onClosed: window.focusView()
+    }
+
     ThemedDialog {
         id: renameDialog
         property url url
@@ -490,7 +696,7 @@ Window {
             const dot = original.lastIndexOf(".");
             nameField.select(0, dot > 0 ? dot : original.length);
         }
-        onClosed: view.forceActiveFocus()
+        onClosed: window.focusView()
         onAccepted: operations.rename(url, nameField.text)
         TextField {
             id: nameField
@@ -518,7 +724,7 @@ Window {
         acceptText: "Excluir"
         destructive: true
         anchors.centerIn: parent
-        onClosed: view.forceActiveFocus()
+        onClosed: window.focusView()
         onAccepted: operations.deletePermanently(urls)
         Text {
             width: 340
@@ -538,7 +744,7 @@ Window {
         acceptText: "Esvaziar"
         destructive: true
         anchors.centerIn: parent
-        onClosed: view.forceActiveFocus()
+        onClosed: window.focusView()
         onAccepted: operations.emptyTrash()
         Text {
             width: 340
@@ -551,11 +757,11 @@ Window {
         }
     }
 
-    // --- Atalhos (os mesmos do Dolphin) --------------------------------------------
-    readonly property bool typing: search.activeFocus || renameDialog.opened
+    // --- Atalhos (os do Dolphin, mais os de abas de navegador) ----------------------
+    readonly property bool typing: search.activeFocus || address.editing || renameDialog.opened || batchDialog.opened
     Shortcut { sequences: [StandardKey.Copy]; enabled: !window.typing; onActivated: operations.copy(folder.selectedUrls()) }
     Shortcut { sequences: [StandardKey.Cut]; enabled: !window.typing; onActivated: operations.cut(folder.selectedUrls()) }
-    Shortcut { sequences: [StandardKey.Paste]; enabled: !window.typing && !folder.isTrash; onActivated: operations.paste(folder.url) }
+    Shortcut { sequences: [StandardKey.Paste]; enabled: !window.typing && !folder.isTrash && !folder.isSearch; onActivated: operations.paste(folder.url) }
     Shortcut { sequences: [StandardKey.Undo]; enabled: !window.typing; onActivated: operations.undo() }
     Shortcut { sequences: [StandardKey.SelectAll]; enabled: !window.typing; onActivated: folder.selectAll() }
     Shortcut { sequence: "Ctrl+Shift+A"; enabled: !window.typing; onActivated: folder.invertSelection() }
@@ -563,19 +769,42 @@ Window {
     Shortcut { sequence: "Del"; enabled: !window.typing; onActivated: folder.isTrash ? (deleteDialog.urls = folder.selectedUrls(), deleteDialog.open()) : operations.trash(folder.selectedUrls()) }
     Shortcut { sequence: "Shift+Del"; enabled: !window.typing && folder.selectedCount > 0; onActivated: { deleteDialog.urls = folder.selectedUrls(); deleteDialog.open(); } }
     Shortcut { sequence: "Ctrl+H"; onActivated: folder.toggleHidden() }
-    Shortcut { sequences: [StandardKey.Find, "Ctrl+L"]; onActivated: search.forceActiveFocus() }
+    Shortcut { sequences: [StandardKey.Find]; onActivated: search.forceActiveFocus() }
+    Shortcut { sequences: ["Ctrl+L", "F6"]; onActivated: address.edit() }
     Shortcut { sequences: ["F5", "Ctrl+R"]; onActivated: folder.reload() }
     Shortcut { sequences: ["Alt+Left", "Backspace"]; enabled: !window.typing; onActivated: folder.back() }
     Shortcut { sequence: "Alt+Right"; onActivated: folder.forward() }
     Shortcut { sequence: "Alt+Up"; onActivated: folder.up() }
     Shortcut { sequence: "Alt+Home"; onActivated: folder.goHome() }
-    Shortcut { sequence: "Ctrl+Shift+N"; enabled: !folder.isTrash; onActivated: operations.newFolder(folder.url) }
-    Shortcut { sequence: "Alt+Return"; onActivated: operations.properties(folder.selectedCount > 0 ? folder.selectedUrls() : [folder.url]) }
-    Shortcut { sequence: "Shift+F4"; onActivated: operations.openTerminal(folder.url) }
+    Shortcut { sequence: "Ctrl+Shift+N"; enabled: !folder.isTrash && !folder.isSearch; onActivated: operations.newFolder(folder.url) }
+    Shortcut { sequence: "Alt+Return"; onActivated: operations.properties(folder.selectedCount > 0 ? folder.selectedUrls() : [folder.searchRoot]) }
+    Shortcut { sequence: "Shift+F4"; onActivated: operations.openTerminal(folder.searchRoot) }
     Shortcut { sequence: "Ctrl+1"; onActivated: window.viewMode = "grid" }
     Shortcut { sequence: "Ctrl+2"; onActivated: window.viewMode = "list" }
+    Shortcut { sequence: "Ctrl+3"; onActivated: window.viewMode = "columns" }
+    Shortcut { sequences: ["Ctrl++", "Ctrl+="]; onActivated: window.zoomBy(1) }
+    Shortcut { sequence: "Ctrl+-"; onActivated: window.zoomBy(-1) }
+    Shortcut { sequence: "Ctrl+0"; onActivated: window.zoom = 1 }
+    Shortcut { sequence: "F3"; onActivated: tabs.toggleSplit() }
+    Shortcut { sequence: "Shift+F5"; enabled: tabs.split; onActivated: window.toOtherPane(false) }
+    Shortcut { sequence: "Shift+F6"; enabled: tabs.split; onActivated: window.toOtherPane(true) }
+    Shortcut { sequence: "F9"; onActivated: window.sidebarVisible = !window.sidebarVisible }
     Shortcut { sequence: "F11"; onActivated: window.detailsVisible = !window.detailsVisible }
-    Shortcut { sequences: [StandardKey.Quit, "Ctrl+W"]; onActivated: window.close() }
+    Shortcut { sequence: "Ctrl+T"; onActivated: tabs.openTab(folder.searchRoot, true) }
+    Shortcut { sequence: "Ctrl+W"; onActivated: tabs.closeTab(tabs.current) }
+    Shortcut { sequence: "Ctrl+Shift+T"; enabled: tabs.canReopen; onActivated: tabs.reopenClosed() }
+    Shortcut { sequences: ["Ctrl+Tab", "Ctrl+PgDown"]; onActivated: tabs.next() }
+    Shortcut { sequences: ["Ctrl+Shift+Tab", "Ctrl+PgUp"]; onActivated: tabs.previous() }
+    Shortcut { sequence: "Ctrl+Shift+PgDown"; onActivated: tabs.moveTab(tabs.current, tabs.current + 1) }
+    Shortcut { sequence: "Ctrl+Shift+PgUp"; onActivated: tabs.moveTab(tabs.current, tabs.current - 1) }
+    Repeater {
+        model: 9
+        delegate: Item {
+            required property int index
+            Shortcut { sequence: "Alt+" + (index + 1); onActivated: tabs.current = index < 8 ? index : tabs.count - 1 }
+        }
+    }
+    Shortcut { sequences: [StandardKey.Quit]; onActivated: window.close() }
 
-    Component.onCompleted: view.forceActiveFocus()
+    Component.onCompleted: focusView()
 }

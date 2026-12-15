@@ -1,5 +1,7 @@
 #include "placesmodel.h"
 
+#include <QFileInfo>
+
 #include "dircounter.h"
 
 #include <KCoreDirLister>
@@ -215,6 +217,14 @@ void PlacesModel::eject(int row)
 
 void PlacesModel::addPlace(const QUrl &url)
 {
+    if (url.isLocalFile() && !QFileInfo(url.toLocalFile()).isDir()) {
+        Q_EMIT message(QStringLiteral("Só pastas podem entrar nos locais."), true);
+        return;
+    }
+    if (!labelFor(url).isEmpty()) {
+        Q_EMIT message(QStringLiteral("“%1” já está nos locais").arg(labelFor(url)), false);
+        return;
+    }
     m_places->addPlace(url.fileName().isEmpty() ? url.toDisplayString() : url.fileName(), url);
     Q_EMIT message(QStringLiteral("“%1” adicionado aos locais").arg(url.fileName()), false);
 }

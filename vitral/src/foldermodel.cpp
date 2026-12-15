@@ -1,6 +1,7 @@
 #include "foldermodel.h"
 
 #include "dircounter.h"
+#include "gitstatus.h"
 #include "text.h"
 
 #include <KDirLister>
@@ -10,7 +11,9 @@
 #include <KIO/UDSEntry>
 
 #include <QDir>
+#include <QFileInfo>
 #include <QMimeDatabase>
+#include <QUrlQuery>
 
 using namespace Vitral;
 
@@ -29,6 +32,47 @@ const QSet<QString> &previewMimeTypes()
         return QSet<QString>(list.cbegin(), list.cend());
     }();
     return types;
+}
+
+// "~/Projetos/site" no lugar de "/home/fulano/Projetos/site".
+QString shortPath(const QString &path)
+{
+    const QString home = QDir::homePath();
+    if (path == home) {
+        return QStringLiteral("~");
+    }
+    return path.startsWith(home + QLatin1Char('/')) ? QLatin1Char('~') + path.mid(home.size()) : path;
+}
+
+bool isRoot(const QUrl &url)
+{
+    const QUrl up = KIO::upUrl(url);
+    return up.isEmpty() || up.adjusted(QUrl::StripTrailingSlash) == url.adjusted(QUrl::StripTrailingSlash);
+}
+
+QString rootLabel(const QUrl &url)
+{
+    if (url.scheme() == QLatin1String("trash")) {
+        return QStringLiteral("Lixeira");
+    }
+    if (url.isLocalFile()) {
+        return QStringLiteral("Raiz");
+    }
+    return url.host().isEmpty() ? url.scheme() : url.host();
+}
+
+QString crumbGlyph(const QUrl &url)
+{
+    if (url.scheme() == QLatin1String("trash")) {
+        return QStringLiteral("trash");
+    }
+    if (!url.isLocalFile()) {
+        return QStringLiteral("network");
+    }
+    if (url.toLocalFile() == QDir::homePath()) {
+        return QStringLiteral("home");
+    }
+    return isRoot(url) ? QStringLiteral("drive") : QStringLiteral("folder");
 }
 
 bool previewable(const KFileItem &item)
@@ -51,6 +95,7 @@ FolderModel::FolderModel(QObject *parent)
     : KDirSortFilterProxyModel(parent)
     , m_dirModel(new KDirModel(this))
     , m_counter(new DirCounter(this))
+    , m_git(new GitStatus(this))
     , m_selection(this)
 {
     KDirLister *lister = m_dirModel->dirLister();
@@ -95,6 +140,16 @@ FolderModel::FolderModel(QObject *parent)
         }
     });
     connect(m_counter, &DirCounter::counted, this, &FolderModel::onCounted);
+    // Arquivos criados, apagados ou alterados mudam o estado no Git.
+    connect(lister, &KCoreDirLister::itemsAdded, m_git, &GitStatus::refresh);
+    connect(lister, &KCoreDirLister::itemsDeleted, m_git, &GitStatus::refresh);
+    connect(lister, &KCoreDirLister::refreshItems, m_git, &GitStatus::refresh);
+    connect(m_git, &GitStatus::changed, this, [this] {
+        if (rowCount() > 0) {
+            Q_EMIT dataChanged(index(0, 0), index(rowCount() - 1, 0), {VcsRole});
+        }
+        Q_EMIT vcsChanged();
+    });
     connect(&m_selection, &QItemSelectionModel::selectionChanged, this, &FolderModel::onSelection);
     for (auto signal : {&QAbstractItemModel::rowsInserted, &QAbstractItemModel::rowsRemoved}) {
         connect(this, signal, this, [this] {
@@ -130,6 +185,7 @@ QHash<int, QByteArray> FolderModel::roleNames() const
         {SelectedRole, "selected"},
         {PreviewableRole, "previewable"},
         {PreviewKeyRole, "previewKey"},
+        {VcsRole, "vcs"},
     };
 }
 
@@ -147,14 +203,20 @@ QString FolderModel::subtitle(const KFileItem &item) const
             return QStringLiteral("De: ") + (folder.startsWith(home + QLatin1Char('/')) ? QLatin1Char('~') + folder.mid(home.size()) : folder);
         }
     }
-    if (item.isDir()) {
-        if (!item.isLocalFile()) {
-            return {};
-        }
-        const int count = m_counter->count(item.localPath(), showHidden());
-        return count < 0 ? QString() : countLabel(count);
+    if (isSearch()) {
+        const QUrl parent = item.url().adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash);
+        return QStringLiteral("Em: ") + (parent.isLocalFile() ? shortPath(parent.toLocalFile()) : parent.toDisplayString());
     }
-    return formatSize(qint64(item.size()));
+    return item.isDir() ? countText(item) : formatSize(qint64(item.size()));
+}
+
+QString FolderModel::countText(const KFileItem &item) const
+{
+    if (!item.isLocalFile()) {
+        return {};
+    }
+    const int count = m_counter->count(item.localPath(), showHidden());
+    return count < 0 ? QString() : countLabel(count);
 }
 
 QVariant FolderModel::data(const QModelIndex &index, int role) const
@@ -188,7 +250,7 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const
     case SubtitleRole:
         return subtitle(item);
     case SizeTextRole:
-        return item.isDir() ? subtitle(item) : formatSize(qint64(item.size()));
+        return item.isDir() ? countText(item) : formatSize(qint64(item.size()));
     case ModifiedTextRole: {
         const QDateTime time = item.time(KFileItem::ModificationTime);
         return time.isValid() ? formatDate(time) : QString();
@@ -202,6 +264,8 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const
         // arquivo muda, e a QML refaz a miniatura em vez de usar a do cache dela.
         return QString::number(item.time(KFileItem::ModificationTime).toSecsSinceEpoch()) + QLatin1Char('/')
             + QString::fromLatin1(QUrl::toPercentEncoding(item.url().toString()));
+    case VcsRole:
+        return isSearch() ? QString() : m_git->stateOf(item.name());
     }
     return {};
 }
@@ -286,6 +350,7 @@ void FolderModel::go(const QUrl &target, bool remember)
     beginFilterChange();
     endFilterChange(Direction::Rows);
     m_dirModel->openUrl(url);
+    m_git->setFolder(url.isLocalFile() ? url.toLocalFile() : QString());
     Q_EMIT urlChanged();
     Q_EMIT viewChanged();
     Q_EMIT selectionChanged();
@@ -293,6 +358,9 @@ void FolderModel::go(const QUrl &target, bool remember)
 
 bool FolderModel::canUp() const
 {
+    if (isSearch()) {
+        return true; // subir sai da busca, de volta à pasta onde ela começou
+    }
     return !KIO::upUrl(m_url).isEmpty() && KIO::upUrl(m_url) != m_url && !(isTrash() && m_url.path().length() <= 1);
 }
 
@@ -314,7 +382,9 @@ void FolderModel::forward()
 
 void FolderModel::up()
 {
-    if (canUp()) {
+    if (isSearch()) {
+        go(searchRoot(), true);
+    } else if (canUp()) {
         go(KIO::upUrl(m_url), true);
     }
 }
@@ -327,6 +397,7 @@ void FolderModel::goHome()
 void FolderModel::reload()
 {
     m_counter->clear();
+    m_git->refresh();
     m_dirModel->dirLister()->updateDirectory(m_url);
 }
 
@@ -354,13 +425,106 @@ QString FolderModel::title() const
     if (isTrash() && m_url.path().length() <= 1) {
         return QStringLiteral("Lixeira");
     }
+    if (isSearch()) {
+        return QStringLiteral("Busca: “%1”").arg(searchText());
+    }
     const QString name = m_url.fileName();
     return name.isEmpty() ? m_url.toDisplayString(QUrl::PreferLocalFile) : name;
 }
 
 QString FolderModel::location() const
 {
-    return m_url.toDisplayString(QUrl::PreferLocalFile);
+    return (isSearch() ? searchRoot() : m_url).toDisplayString(QUrl::PreferLocalFile);
+}
+
+QString FolderModel::shortLocation() const
+{
+    const QUrl url = searchRoot();
+    return url.isLocalFile() ? shortPath(url.toLocalFile()) : url.toDisplayString();
+}
+
+QString FolderModel::searchText() const
+{
+    return isSearch() ? QUrlQuery(m_url).queryItemValue(QStringLiteral("search"), QUrl::FullyDecoded) : QString();
+}
+
+bool FolderModel::searchContent() const
+{
+    return isSearch() && QUrlQuery(m_url).queryItemValue(QStringLiteral("checkContent")) == QLatin1String("yes");
+}
+
+QUrl FolderModel::searchRoot() const
+{
+    if (!isSearch()) {
+        return m_url;
+    }
+    return QUrl(QUrlQuery(m_url).queryItemValue(QStringLiteral("url"), QUrl::FullyDecoded));
+}
+
+QVariantList FolderModel::crumbs() const
+{
+    QVariantList chain;
+    QUrl url = searchRoot();
+    // Sobe até um local conhecido (Pasta Pessoal, Documentos, um pendrive...) ou até a raiz.
+    for (int guard = 0; guard < 256 && url.isValid(); ++guard) {
+        const QString label = m_placeLabel ? m_placeLabel(url) : QString();
+        const bool root = isRoot(url) || (url.scheme() == QLatin1String("trash") && url.path().length() <= 1);
+        const bool place = !label.isEmpty() || root;
+        chain.prepend(QVariantMap{
+            {QStringLiteral("label"), !label.isEmpty() ? label : root ? rootLabel(url) : url.fileName()},
+            {QStringLiteral("url"), url},
+            {QStringLiteral("place"), place},
+            {QStringLiteral("glyph"), place ? crumbGlyph(url) : QStringLiteral("folder")},
+        });
+        if (place) {
+            break;
+        }
+        url = KIO::upUrl(url).adjusted(QUrl::StripTrailingSlash);
+    }
+    if (isSearch()) {
+        chain.append(QVariantMap{{QStringLiteral("label"), title()}, {QStringLiteral("url"), m_url}, {QStringLiteral("place"), false}});
+    }
+    return chain;
+}
+
+void FolderModel::openLocation(const QString &text)
+{
+    QString input = text.trimmed();
+    if (input.isEmpty()) {
+        return;
+    }
+    if (input == QLatin1String("~") || input.startsWith(QLatin1String("~/"))) {
+        input = QDir::homePath() + input.mid(1);
+    }
+    const QString base = searchRoot().isLocalFile() ? searchRoot().toLocalFile() : QDir::homePath();
+    const QUrl url = QUrl::fromUserInput(input, base, QUrl::AssumeLocalFile);
+    if (url.isLocalFile() && QFileInfo(url.toLocalFile()).isFile()) {
+        go(url.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash), true);
+        selectWhenListed(url, false);
+        return;
+    }
+    go(url, true);
+}
+
+void FolderModel::search(const QString &text, bool content)
+{
+    const QUrl root = searchRoot();
+    if (text.trimmed().isEmpty()) {
+        if (isSearch()) {
+            go(root, true);
+        }
+        return;
+    }
+    QUrlQuery query;
+    query.addQueryItem(QStringLiteral("search"), text.trimmed());
+    if (content) {
+        query.addQueryItem(QStringLiteral("checkContent"), QStringLiteral("yes"));
+    }
+    query.addQueryItem(QStringLiteral("url"), QString::fromLatin1(root.toEncoded()));
+    QUrl url(QStringLiteral("filenamesearch:"));
+    url.setQuery(query);
+    // Refinar uma busca não enche o histórico: só a entrada nela conta.
+    go(url, !isSearch());
 }
 
 // --- Exibição ------------------------------------------------------------------------
@@ -490,6 +654,38 @@ void FolderModel::selectUrls(const QList<QUrl> &urls)
     }
 }
 
+void FolderModel::selectRows(const QList<int> &rows, bool add)
+{
+    QItemSelection selection;
+    for (int row : rows) {
+        if (row >= 0 && row < rowCount()) {
+            selection.select(index(row, 0), index(row, 0));
+        }
+    }
+    m_selection.select(selection, add ? QItemSelectionModel::Select : QItemSelectionModel::ClearAndSelect);
+}
+
+QList<int> FolderModel::selectedRows() const
+{
+    QList<int> rows;
+    for (const QModelIndex &chosen : m_selection.selectedIndexes()) {
+        rows.append(chosen.row());
+    }
+    std::sort(rows.begin(), rows.end());
+    return rows;
+}
+
+QString FolderModel::branch() const
+{
+    return m_git->branch();
+}
+
+bool FolderModel::isDirAt(int row) const
+{
+    const KFileItem item = itemAt(row);
+    return !item.isNull() && item.isDir();
+}
+
 void FolderModel::selectAll()
 {
     if (rowCount() > 0) {
@@ -607,7 +803,7 @@ QVariantMap FolderModel::details() const
         const KFileItem &item = chosen.first();
         const Kind kind = kindOf(item.text(), item.currentMimeType().name(), item.isDir());
         QVariantList rows{row(QStringLiteral("Tipo"), item.isDir() ? kind.label : item.mimeComment())};
-        const QString size = subtitle(item);
+        const QString size = item.isDir() ? countText(item) : formatSize(qint64(item.size()));
         if (!size.isEmpty() && !isTrash()) {
             rows.append(row(item.isDir() ? QStringLiteral("Conteúdo") : QStringLiteral("Tamanho"), size));
         }
@@ -641,6 +837,8 @@ QVariantMap FolderModel::details() const
             {QStringLiteral("url"), item.url()},
             {QStringLiteral("previewable"), previewable(item)},
             {QStringLiteral("previewKey"), data(index(currentRow(), 0), PreviewKeyRole)},
+            {QStringLiteral("textual"), !item.isDir() && item.currentMimeType().inherits(QStringLiteral("text/plain"))},
+            {QStringLiteral("kind"), item.isDir() ? kind.label : item.mimeComment()},
             {QStringLiteral("rows"), rows},
             {QStringLiteral("hint"), false},
         };

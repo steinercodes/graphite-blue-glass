@@ -9,6 +9,7 @@ Popup {
     property string title: ""
     property string acceptText: "OK"
     property bool destructive: false
+    property bool acceptEnabled: true
     default property alias content: body.data
 
     signal accepted
@@ -60,6 +61,7 @@ Popup {
                 ui: dialog.ui
                 text: dialog.acceptText
                 role: dialog.destructive ? "destructive" : "accent"
+                enabled: dialog.acceptEnabled
                 onClicked: dialog.accept()
             }
         }
