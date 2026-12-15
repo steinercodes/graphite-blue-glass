@@ -33,10 +33,12 @@
     1. Base: listagem, locais, operações com desfazer, menu de contexto completo, miniaturas, propriedades, terminal, tema e testes.
     2. Abas, painel dividido, barra de endereço editável com migalhas, visão em colunas, arrastar e soltar, seleção por retângulo, visualização rápida, busca recursiva e por conteúdo (pelo worker `filenamesearch` do KIO, o mesmo do Dolphin; ele não depende do índice do Baloo), renomear em lote, zoom e status do Git.
     3. Substituir o Dolphin:
-       - instalar o binário e o `.desktop`;
-       - `vitral apply`/`revert` (associação `inode/directory` e atalho Meta+E, com registro para reverter);
+       - instalar o binário e o `.desktop` (`make vitral-install`, em `~/.local`);
+       - `vitral apply`/`revert` (associação `inode/directory` e serviço D-Bus, com registro para reverter);
        - interface D-Bus `org.freedesktop.FileManager1`, que é o "mostrar na pasta" dos navegadores e outros apps;
        - medição de desempenho contra o Dolphin.
+
+       Implementada em 2026-12-15, menos o atalho Meta+E: no Plasma 6.8.4 ele vem do próprio `.desktop` do Dolphin (`X-KDE-Shortcuts=Meta+E`). Trocá-lo é mexer nos atalhos globais do usuário; fica para quando o Vitral for aplicado no desktop.
 - Consequências:
   - O Vitral herda do KIO a compatibilidade com tudo o que o Dolphin abre. A interface e o comportamento ficam por conta do projeto.
   - Dependências de build: CMake e extra-cmake-modules (pacotes `cmake` e `extra-cmake-modules`), mais os cabeçalhos do Qt 6 e do KF6, que no Arch e no CachyOS vêm nos próprios pacotes. Dependências de execução: só bibliotecas que o Plasma já instala.

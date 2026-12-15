@@ -15,6 +15,8 @@ Window {
     required property var places
     required property var operations
     required property string initialView
+    // Modo --daemon: a janela só aparece no primeiro pedido do D-Bus.
+    required property bool startHidden
 
     readonly property var folder: tabs.activeFolder
     property var activeView: null
@@ -29,7 +31,7 @@ Window {
     height: 660
     minimumWidth: 760
     minimumHeight: 440
-    visible: true
+    visible: !startHidden
     title: (folder ? folder.title : "") + " — Vitral"
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint

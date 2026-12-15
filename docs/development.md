@@ -20,6 +20,7 @@ O `Makefile` define `PYTHONPATH=generator:scripts:editor`, então nada precisa s
 | `make vitral` | Compila o Vitral (ADR 0014) em `build-vitral/`; exige `cmake` e `extra-cmake-modules` |
 | `make vitral-test` | Compila e roda os testes do Vitral (QtTest, fora da tela, com HOME temporário criado pelo teste) |
 | `make vitral-run` | Gera o tema e abre o Vitral com ele. `PASTA=` escolhe a pasta inicial e `MODE=solid`, o modo |
+| `make vitral-install` | Instala o Vitral em `~/.local` (`bin/vitral` e o `.desktop`); `make vitral-uninstall` remove o que foi instalado. Tornar padrão é `gbg-install vitral apply` |
 | `make clean` | Apaga `build/` |
 
 A CLI também pode ser usada diretamente:

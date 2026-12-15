@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import configparser
 import json
+import re
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
@@ -100,6 +101,16 @@ STYLE_KEYS = (
 STYLE_MODE_KEYS = (("Kvantum/kvantum.kvconfig", "General", "theme"),)
 # O pacote kvantum traz o plugin de estilo e este programa; o plugin não tem comando próprio.
 KVANTUM_TOOL = "kvantummanager"
+VITRAL_SETTINGS = "installer/vitral.kconfig"
+VITRAL_KEYS = (("mimeapps.list", "Default Applications", "inode/directory"),)
+VITRAL_DESKTOP = "org.graphiteblue.vitral.desktop"
+# Em $XDG_DATA_HOME, que vem antes de /usr/share: o dbus-broker e o dbus-daemon ficam com o
+# primeiro arquivo de um nome, então este passa à frente do serviço do Dolphin.
+VITRAL_SERVICE = "dbus-1/services/org.graphiteblue.vitral.FileManager1.service"
+# Marca do serviço D-Bus criado por `vitral apply`: só um arquivo com ela é trocado ou removido.
+SERVICE_HEADER = "# Criado por gbg-install (`vitral apply`); `vitral revert` e `uninstall` o removem.\n"
+# Caminho do programa no Exec= do serviço: absoluto, sem espaços nem aspas.
+SAFE_EXEC = re.compile(r"/[A-Za-z0-9._/+-]+")
 DOCK_POSITIONS = {"bottom": "embaixo", "left": "à esquerda", "right": "à direita"}
 
 CREATE = "criar"
@@ -140,7 +151,11 @@ class SettingsSet:
     reconfigure_kwin: bool  # o KWin precisa reler (decoração das janelas)
     components: tuple[str, ...] = ()  # componentes que precisam estar instalados
     tools: tuple[str, ...] = ()  # programas que precisam existir
+    tools_source: str = ""  # de onde vêm esses programas
+    tools_fix: str = ""  # o que fazer quando faltam
     mode_keys: tuple[tuple[str, str, str], ...] = ()  # chaves regravadas na troca de modo
+    desktop_file: str = ""  # .desktop que precisa estar instalado (nas pastas applications do XDG)
+    dbus_service: str = ""  # arquivo de serviço D-Bus criado (relativo a $XDG_DATA_HOME) e removido no revert
 
 
 DECORATION = SettingsSet(
@@ -177,9 +192,28 @@ STYLE = SettingsSet(
     reconfigure_kwin=False,
     components=("icons", "kvantum"),
     tools=(KVANTUM_TOOL,),
+    tools_source="pacote kvantum",
+    tools_fix="instale-o pelo gerenciador de pacotes e tente de novo",
     mode_keys=STYLE_MODE_KEYS,
 )
-SETTINGS_SETS = {s.name: s for s in (DECORATION, DOLPHIN, STYLE)}
+VITRAL = SettingsSet(
+    name="vitral",
+    build_file=VITRAL_SETTINGS,
+    keys=VITRAL_KEYS,
+    label="Gerenciador de arquivos",
+    applying='Usar o Vitral como gerenciador de arquivos padrão (pastas e "mostrar na pasta" dos aplicativos):',
+    applied="Concluído: o Vitral é o gerenciador de arquivos padrão.",
+    reverted="Concluído: o gerenciador de arquivos anterior voltou a ser o padrão.",
+    status="Gerenciador de arquivos: Vitral; `vitral revert` volta ao anterior.",
+    reconfigure_kwin=False,
+    components=("vitral",),
+    tools=("vitral",),
+    tools_source="o próprio Vitral",
+    tools_fix="compile e instale com `make vitral vitral-install` (~/.local/bin precisa estar no PATH)",
+    desktop_file=VITRAL_DESKTOP,
+    dbus_service=VITRAL_SERVICE,
+)
+SETTINGS_SETS = {s.name: s for s in (DECORATION, DOLPHIN, STYLE, VITRAL)}
 
 
 @dataclass(frozen=True)
@@ -520,6 +554,7 @@ class Installer:
                 decoration=state.decoration if state else None,
                 dolphin=state.dolphin if state else None,
                 style=state.style if state else None,
+                vitral=state.vitral if state else None,
             )
             save_state(self.roots, journal)
             for change in changes:
@@ -811,9 +846,60 @@ class Installer:
         absent = self.kde.missing_tools(settings.tools)
         if absent:
             raise InstallError(
-                f"`{settings.name} apply` precisa de {', '.join(absent)} (pacote kvantum), que não foi encontrado; "
-                "instale-o pelo gerenciador de pacotes e tente de novo. Nada foi alterado."
+                f"`{settings.name} apply` precisa de {', '.join(absent)} ({settings.tools_source}), "
+                f"que não foi encontrado; {settings.tools_fix}. Nada foi alterado."
             )
+        if settings.desktop_file and self._desktop_file(settings.desktop_file) is None:
+            raise InstallError(
+                f"`{settings.name} apply`: {settings.desktop_file} não está em nenhuma pasta applications; "
+                f"{settings.tools_fix}. Nada foi alterado."
+            )
+        if "kvantum" in settings.components and self.roots.data != self.roots.home / ".local/share":
+            # O Kvantum 1.1.9 procura temas em ~/.local/share/themes fixo, sem ler $XDG_DATA_HOME.
+            raise InstallError(
+                f"o Kvantum só procura temas em {self.roots.home / '.local/share/themes'}, e $XDG_DATA_HOME aponta "
+                f"para {self.roots.data}; o tema instalado não seria encontrado. Nada foi alterado."
+            )
+        if settings.dbus_service:
+            target = self._data(settings.dbus_service)
+            if target.exists() and not target.read_text(encoding="utf-8").startswith(SERVICE_HEADER):
+                raise InstallError(f"{target}: existe e não foi criado por este instalador. Nada foi alterado.")
+
+    def _desktop_file(self, name: str) -> Path | None:
+        """O .desktop nas pastas applications do XDG, na ordem de precedência; None se não houver."""
+        dirs = [
+            self.roots.data,
+            *(Path(d) for d in self.env.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d),
+        ]
+        return next((d / "applications" / name for d in dirs if (d / "applications" / name).is_file()), None)
+
+    def _service_text(self, settings: SettingsSet) -> str:
+        """Serviço D-Bus que inicia o programa (o primeiro de `tools`) em modo --daemon."""
+        program = self.kde.runner.which(settings.tools[0])
+        if program is None or not SAFE_EXEC.fullmatch(program):
+            raise InstallError(
+                f"caminho de {settings.tools[0]} inaceitável num serviço D-Bus: {program!r}. Nada foi alterado."
+            )
+        return f"{SERVICE_HEADER}[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec={program} --daemon\n"
+
+    def _write_service(self, state: State, settings: SettingsSet) -> None:
+        target = self._data(settings.dbus_service)
+        parts = PurePosixPath(settings.dbus_service).parents
+        for parent in reversed([p.as_posix() for p in parts if p.as_posix() != "."]):
+            directory = self.roots.data / parent
+            if not directory.exists():
+                directory.mkdir()
+                state.created_dirs = sorted({*state.created_dirs, parent})
+        save_state(self.roots, state)
+        atomic_write(target, self._service_text(settings).encode("utf-8"))
+
+    def _remove_service(self, settings: SettingsSet) -> None:
+        """Remove o serviço criado por `apply` (só se ainda for o do instalador)."""
+        target = self._data(settings.dbus_service)
+        if target.exists():
+            if not target.read_text(encoding="utf-8").startswith(SERVICE_HEADER):
+                raise InstallError(f"{target}: foi trocado por outro arquivo; remova-o à mão se quiser")
+            target.unlink()
         if "kvantum" in settings.components and self.roots.data != self.roots.home / ".local/share":
             # O Kvantum 1.1.9 procura temas em ~/.local/share/themes fixo, sem ler $XDG_DATA_HOME.
             raise InstallError(
@@ -831,6 +917,11 @@ class Installer:
             self._say(settings.applying)
             for (file, group, key), value in values.items():
                 self._say(f"  - {file} [{group}] {key} = {value}")
+            if settings.dbus_service:
+                self._say(
+                    f"  - criar {self._show(settings.dbus_service)}: o D-Bus inicia o {settings.tools[0]} "
+                    'para os pedidos de "mostrar na pasta" (org.freedesktop.FileManager1)'
+                )
             if first:
                 self._say(f"Os valores atuais ficam registrados; `{name} revert` e `uninstall` voltam a eles.")
             if (code := self._gate(dry_run)) is not None:
@@ -848,6 +939,8 @@ class Installer:
                 save_state(self.roots, state)
             for (file, group, key), value in values.items():
                 self.kde.write(file, group, key, value)
+            if settings.dbus_service:
+                self._write_service(state, settings)
             self._after_settings(settings)
             self._say(settings.applied)
             return 0
@@ -863,6 +956,8 @@ class Installer:
                 self.kde.delete(file, group, key)
             else:
                 self.kde.write(file, group, key, value)
+        if settings.dbus_service:
+            self._remove_service(settings)
         self._after_settings(settings)
 
     def settings_revert(self, name: str, *, dry_run: bool = False) -> int:
@@ -875,10 +970,16 @@ class Installer:
             self._say(f"Voltar ao que havia antes do `{name} apply`:")
             for key, value in previous.items():
                 self._say(f"  - {key}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
+            if settings.dbus_service:
+                self._say(f"  - remover {self._show(settings.dbus_service)}")
             if (code := self._gate(dry_run)) is not None:
                 return code
             self._revert_settings(settings, previous)
             setattr(state, name, None)
+            if settings.dbus_service:
+                # Só as pastas do serviço que o instalador criou, e só se ficaram vazias.
+                ours = [d for d in state.created_dirs if settings.dbus_service.startswith(d + "/")]
+                state.created_dirs = sorted({*(d for d in state.created_dirs if d not in ours), *self._prune(ours)})
             save_state(self.roots, state)
             self._say(settings.reverted)
             return 0

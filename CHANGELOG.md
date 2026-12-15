@@ -62,6 +62,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
   - seleção por retângulo, arrastar e soltar (painéis, locais, outros apps) com o menu mover/copiar/vincular;
   - visualização rápida (Espaço), renomear em lote com prévia e desfazer;
   - busca em subpastas por nome ou conteúdo, estado do Git nos itens e o ramo na barra de status.
+- Vitral, fase 3:
+  - interface D-Bus `org.freedesktop.FileManager1` ("mostrar na pasta" dos aplicativos: abre a pasta com os itens selecionados) e modo `--daemon`, iniciado pelo D-Bus;
+  - uma janela só: outra execução do `vitral` vira abas na janela aberta;
+  - `make vitral-install` e `vitral-uninstall` (em `~/.local`, sem sudo);
+  - `gbg-install vitral apply`/`revert`: o Vitral como gerenciador de arquivos padrão (`mimeapps.list` e serviço D-Bus), com registro para voltar ao anterior;
+  - medição contra o Dolphin 26.12.0 (`compatibility.md`).
 - Tema de aplicativo gerado (`[[apptheme]]`, `gbg/apptheme.py`): `build/<modo>/vitral/theme.json`, instalado pelo novo componente `vitral`.
 - Símbolos de tipos de arquivo em `src/icons/places.toml` e da interface do Vitral em `src/vitral/glyphs.toml`; `gbg.icons.parse_glyphs` passou a ser público.
 - Instalador: componentes `kvantum` e `icons`, e `gbg-install style apply` e `style revert` (estilo Kvantum e ícones, com registro e reversão; a troca de modo troca o tema do Kvantum). ADR 0012, que adota o Kvantum por decisão do usuário.
@@ -72,6 +78,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Token `geometry.card_padding` (16 px), recuo do conteúdo dos cartões, e a escala de espaçamento dos widgets (4, 8, 12 e 16 px) em `design-system.md`.
 
 ### Corrigido
+- Vitral: com vários itens selecionados, ou nas linhas depois de "Tipo" de um item, o painel de detalhes mostrava letras soltas: `QVariantList::append` com outra lista juntava os elementos, em vez de acrescentar a linha.
+- Vitral: contagens com separador de milhar ("20.200 itens") e o campo "Local" dos detalhes com `~`.
+- O validador de KConfig recusava chaves de tipos MIME (`inode/directory`, `image/svg+xml`).
 - `install` apagava o ponto de retorno do layout e as fontes registradas por `fonts apply`.
 - Espaçamento interno dos widgets: todos os cartões usam o mesmo recuo (16 px até a borda) e a mesma escala. As alturas acompanham a grade de 16 px do Plasma, e os cartões ficam a 16 px uns dos outros. O título "Locais" saiu do menu, como no menu Sistema.
 - Posição dos cartões da área de trabalho: o script de layout calculava na tela inteira, mas o Plasma posiciona os widgets na área útil, abaixo da barra superior. Em telas baixas, o player encostava no dock e era encolhido.

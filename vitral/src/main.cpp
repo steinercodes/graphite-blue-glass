@@ -1,4 +1,5 @@
 // Vitral: gerenciador de arquivos do Graphite Blue Glass (ADR 0014).
+#include "filemanagerservice.h"
 #include "foldermodel.h"
 #include "operations.h"
 #include "placesmodel.h"
@@ -7,10 +8,16 @@
 #include "thumbnails.h"
 
 #include <KAboutData>
+#include <KApplicationTrader>
+#include <KDBusService>
 #include <KWindowEffects>
+#include <KWindowSystem>
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusError>
 #include <QDir>
 #include <QIcon>
 #include <QPainterPath>
@@ -47,6 +54,7 @@ int main(int argc, char **argv)
                      QStringLiteral("Gerenciador de arquivos do Graphite Blue Glass"),
                      KAboutLicense::GPL_V3);
     about.setDesktopFileName(QStringLiteral("org.graphiteblue.vitral"));
+    about.setOrganizationDomain(QByteArrayLiteral("graphiteblue.org")); // D-Bus: org.graphiteblue.vitral
     KAboutData::setApplicationData(about);
     QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("system-file-manager")));
 
@@ -57,7 +65,9 @@ int main(int argc, char **argv)
     const QCommandLineOption viewOption(QStringLiteral("view"), QStringLiteral("grid, list ou columns."), QStringLiteral("modo"), QStringLiteral("grid"));
     const QCommandLineOption shotOption(QStringLiteral("screenshot"), QStringLiteral("Salva uma captura da janela e sai (verificação)."), QStringLiteral("arquivo"));
     const QCommandLineOption splitOption(QStringLiteral("split"), QStringLiteral("Abre com o painel dividido."));
-    parser.addOptions({themeOption, viewOption, shotOption, splitOption});
+    const QCommandLineOption daemonOption(QStringLiteral("daemon"),
+                                          QStringLiteral("Espera, sem janela, pelos pedidos do D-Bus (org.freedesktop.FileManager1)."));
+    parser.addOptions({themeOption, viewOption, shotOption, splitOption, daemonOption});
     parser.process(app);
     about.processCommandLine(&parser);
 
@@ -71,9 +81,23 @@ int main(int argc, char **argv)
         qCritical("Erro: %s", qPrintable(theme.error()));
         return 1;
     }
+    // Uma janela só: outra execução do vitral (com pastas ou não) vira abas nesta, pelo D-Bus.
+    // A verificação por captura (--screenshot) roda sozinha, sem D-Bus.
+    const bool screenshot = parser.isSet(shotOption);
+    const bool daemon = parser.isSet(daemonOption) && !screenshot;
+    if (daemon) {
+        // Sem janela visível, o fim de um job do KIO (que segura o app com um QEventLoopLocker)
+        // encerraria o app no Qt 6. Fechar a janela, depois que ela aparecer, ainda encerra.
+        app.setQuitLockEnabled(false);
+    }
+    std::unique_ptr<KDBusService> unique;
+    if (!screenshot) {
+        unique = std::make_unique<KDBusService>(KDBusService::Unique); // sai aqui se já houver um Vitral
+    }
+
     QList<QUrl> starts;
     for (const QString &arg : parser.positionalArguments()) {
-        starts.append(QUrl::fromUserInput(arg, QDir::currentPath(), QUrl::AssumeLocalFile));
+        starts.append(FileManagerService::urlFromArgument(arg, QDir::currentPath()));
     }
     if (starts.isEmpty()) {
         starts.append(QUrl::fromLocalFile(QDir::homePath()));
@@ -143,6 +167,7 @@ int main(int argc, char **argv)
         {QStringLiteral("places"), QVariant::fromValue(&places)},
         {QStringLiteral("operations"), QVariant::fromValue(&operations)},
         {QStringLiteral("initialView"), parser.value(viewOption)},
+        {QStringLiteral("startHidden"), daemon},
     });
     engine.load(QUrl(QStringLiteral("qrc:/vitral/qml/Main.qml")));
     if (engine.rootObjects().isEmpty()) {
@@ -152,6 +177,51 @@ int main(int argc, char **argv)
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     operations.setWindow(window);
     QObject::connect(&tabs, &TabModel::lastTabClosed, window, &QWindow::close);
+
+    // Mostra e ativa a janela. No Wayland, a ativação precisa do token de quem pediu: vem no
+    // pedido do D-Bus, ou no ambiente (XDG_ACTIVATION_TOKEN) quando é outra execução do vitral.
+    auto raise = [window](const QString &token) {
+        if (token.isEmpty()) {
+            KWindowSystem::updateStartupId(window);
+        } else {
+            KWindowSystem::setCurrentXdgActivationToken(token);
+        }
+        window->show();
+        KWindowSystem::activateWindow(window);
+    };
+    FileManagerService fileManager(&tabs, &operations, raise);
+    fileManager.setPlaceholder(daemon);
+    if (unique) {
+        QObject::connect(unique.get(), &KDBusService::activateRequested, &fileManager,
+                         [&fileManager, &parser](const QStringList &arguments, const QString &workingDirectory) {
+                             QList<QUrl> folders;
+                             if (parser.parse(arguments)) {
+                                 for (const QString &arg : parser.positionalArguments()) {
+                                     folders.append(FileManagerService::urlFromArgument(arg, workingDirectory));
+                                 }
+                             }
+                             if (folders.isEmpty()) {
+                                 folders.append(QUrl::fromLocalFile(QDir::homePath()));
+                             }
+                             fileManager.openFolders(folders, QString());
+                         });
+        // org.freedesktop.FileManager1 é do gerenciador de arquivos padrão: o Vitral só atende se
+        // for ele (ou se o D-Bus o iniciou para isso, com --daemon). Com o Dolphin como padrão,
+        // os pedidos continuam indo para o Dolphin.
+        const KService::Ptr preferred = KApplicationTrader::preferredService(QStringLiteral("inode/directory"));
+        const bool isDefault = preferred && preferred->desktopEntryName() == QLatin1String("org.graphiteblue.vitral");
+        if (daemon || isDefault) {
+            QDBusConnection bus = QDBusConnection::sessionBus();
+            if (!bus.registerObject(QStringLiteral("/org/freedesktop/FileManager1"), &fileManager, QDBusConnection::ExportScriptableSlots)) {
+                qWarning("Vitral: não deu para exportar /org/freedesktop/FileManager1: %s", qPrintable(bus.lastError().message()));
+            } else if (bus.interface()->registerService(QStringLiteral("org.freedesktop.FileManager1"),
+                                                        QDBusConnectionInterface::DontQueueService,
+                                                        QDBusConnectionInterface::DontAllowReplacement)
+                       != QDBusConnectionInterface::ServiceRegistered) {
+                qInfo("Vitral: org.freedesktop.FileManager1 já tem dono (outro gerenciador de arquivos aberto); os pedidos seguem para ele.");
+            }
+        }
+    }
 
     if (QGuiApplication::platformName() == QLatin1String("wayland") || QGuiApplication::platformName() == QLatin1String("xcb")) {
         auto blur = [window, &theme] {

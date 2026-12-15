@@ -4,7 +4,7 @@ export PYTHONPATH := generator:scripts:editor
 # Evita __pycache__ nos fontes durante o desenvolvimento.
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: check test lint format-check typecheck validate build build-check contrast doctor editor vitral vitral-test vitral-run clean
+.PHONY: check test lint format-check typecheck validate build build-check contrast doctor editor vitral vitral-test vitral-run vitral-install vitral-uninstall clean
 
 check: lint format-check typecheck test validate
 
@@ -54,6 +54,17 @@ vitral-test: vitral
 
 vitral-run: vitral build
 	$(VITRAL_BUILD)/bin/vitral --theme build/$(or $(MODE),glass)/vitral/theme.json $(if $(PASTA),"$(PASTA)")
+
+# Instala o programa e o .desktop em ~/.local (bin/ e share/applications/), sem sudo. Tornar
+# o Vitral o padrão é outro passo, reversível: `scripts/gbg-install vitral apply`.
+# `make vitral-uninstall` remove exatamente os arquivos que a instalação listou.
+VITRAL_PREFIX := $(HOME)/.local
+vitral-install: vitral
+	cmake --install $(VITRAL_BUILD) --prefix "$(VITRAL_PREFIX)"
+
+vitral-uninstall:
+	@test -f $(VITRAL_BUILD)/install_manifest.txt || { echo 'Vitral: nada instalado por este build (sem install_manifest.txt).' >&2; exit 2; }
+	xargs -d '\n' -r rm -v -- < $(VITRAL_BUILD)/install_manifest.txt
 
 # Diagnóstico somente leitura do ambiente (não altera nada).
 doctor:

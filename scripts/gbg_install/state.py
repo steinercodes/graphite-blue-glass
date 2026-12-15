@@ -53,6 +53,8 @@ class State:
     dolphin: dict[str, str | None] | None = None
     # Estilo dos aplicativos e ícones antes de `style apply`, no mesmo formato.
     style: dict[str, str | None] | None = None
+    # Gerenciador de arquivos padrão antes de `vitral apply`, no mesmo formato.
+    vitral: dict[str, str | None] | None = None
 
 
 def _fail(roots: Roots, detail: str) -> InstallError:
@@ -97,6 +99,8 @@ def _parse(roots: Roots, data: Any) -> State:
         "decoration": _settings_or_none(data.get("decoration")),
         "dolphin": _settings_or_none(data.get("dolphin")),
         "style": _settings_or_none(data.get("style")),
+        # Ausente em registros anteriores ao `vitral apply` (2026-12-15).
+        "vitral": _settings_or_none(data.get("vitral")),
     }
     invalid = [name for name, ok in checks.items() if not ok]
     if invalid:
@@ -116,6 +120,7 @@ def _parse(roots: Roots, data: Any) -> State:
         decoration=None if data.get("decoration") is None else dict(data["decoration"]),
         dolphin=None if data.get("dolphin") is None else dict(data["dolphin"]),
         style=None if data.get("style") is None else dict(data["style"]),
+        vitral=None if data.get("vitral") is None else dict(data["vitral"]),
     )
 
 

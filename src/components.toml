@@ -117,6 +117,13 @@ template = "installer/style.kconfig.in"
 output = "installer/style.kconfig"
 format = "kconfig"
 
+# Vitral como gerenciador de arquivos padrão: lido pelo instalador (`vitral apply`), não instalado.
+[[component]]
+id = "vitral-settings"
+template = "installer/vitral.kconfig.in"
+output = "installer/vitral.kconfig"
+format = "kconfig"
+
 # --- Fontes (ADR 0010) ---
 # Arquivos de terceiros em vendor/, copiados sem alteração para build/<modo>/ e
 # instalados em $XDG_DATA_HOME/fonts/GraphiteBlue/. O sha256 é conferido a cada

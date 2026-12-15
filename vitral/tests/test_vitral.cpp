@@ -2,6 +2,7 @@
 // aqui antes de qualquer uso do KIO: os workers (file:, trash:) herdam o ambiente, então
 // lixeira, locais e cache ficam na pasta do teste, nunca no perfil do usuário.
 #include "dircounter.h"
+#include "filemanagerservice.h"
 #include "foldermodel.h"
 #include "gitstatus.h"
 #include "operations.h"
@@ -24,6 +25,8 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+
+#include <algorithm>
 
 using namespace Vitral;
 
@@ -162,6 +165,7 @@ private Q_SLOTS:
     {
         QCOMPARE(countLabel(1), QStringLiteral("1 item"));
         QCOMPARE(countLabel(2), QStringLiteral("2 itens"));
+        QCOMPARE(countLabel(20200), QStringLiteral("20.200 itens"));
         QCOMPARE(countLabel(0), QStringLiteral("0 itens"));
         const QDateTime now(QDate(2026, 12, 15), QTime(18, 0));
         QCOMPARE(formatDate(QDateTime(QDate(2026, 12, 15), QTime(9, 5)), now), QStringLiteral("Hoje, 09:05"));
@@ -321,9 +325,21 @@ private Q_SLOTS:
         model.select(3, QStringLiteral("single"));
         QCOMPARE(model.statusText(), QStringLiteral("4 itens · 1 selecionado, 5 B"));
         QCOMPARE(model.details().value(QStringLiteral("title")).toString(), QStringLiteral("d.txt"));
+        // Cada linha dos metadados é um par [rótulo, valor].
+        const QVariantList one = model.details().value(QStringLiteral("rows")).toList();
+        QVERIFY(one.size() >= 3);
+        QCOMPARE(one[1].toList(), (QVariantList{QStringLiteral("Tamanho"), QStringLiteral("5 B")}));
+        // A pasta do item, com ~ no lugar da pasta pessoal.
+        const QVariantList local{QStringLiteral("Local"), QLatin1Char('~') + m_dir.mid(m_home.size())};
+        QVERIFY(one.contains(QVariant(local)));
+        QVERIFY(std::all_of(one.cbegin(), one.cend(), [](const QVariant &row) {
+            return row.toList().size() == 2;
+        }));
         model.selectAll();
         QCOMPARE(model.selectedCount(), 4);
         QCOMPARE(model.details().value(QStringLiteral("title")).toString(), QStringLiteral("4 itens selecionados"));
+        QCOMPARE(model.details().value(QStringLiteral("rows")).toList(),
+                 (QVariantList{QVariant(QVariantList{QStringLiteral("Arquivos"), QStringLiteral("4 (20 B)")})}));
         model.invertSelection();
         QCOMPARE(model.selectedCount(), 0);
         QCOMPARE(model.currentRow(), -1);
@@ -823,6 +839,80 @@ private Q_SLOTS:
         QCOMPARE(Operations::readText(QUrl::fromLocalFile(m_dir + QStringLiteral("/longo.txt")), 3), QStringLiteral("aé\n…"));
         QCOMPARE(Operations::readText(QUrl(QStringLiteral("sftp://exemplo.invalid/a.txt"))), QString());
         QCOMPARE(Operations::readText(QUrl::fromLocalFile(m_dir + QStringLiteral("/sumiu.txt"))), QString());
+    }
+
+    void fileManagerGroupsItems()
+    {
+        const auto groups = FileManagerService::groupByFolder({
+            QStringLiteral("file:///x/a.txt"),
+            QStringLiteral("file:///y/c"),
+            QStringLiteral("file:///x/b/"),
+            QStringLiteral("sem esquema"),
+            QStringLiteral("file:///x/a.txt"),
+        });
+        QCOMPARE(groups.size(), 2);
+        QCOMPARE(groups[0].first, QUrl(QStringLiteral("file:///x")));
+        QCOMPARE(groups[0].second, (QList<QUrl>{QUrl(QStringLiteral("file:///x/a.txt")), QUrl(QStringLiteral("file:///x/b"))}));
+        QCOMPARE(groups[1].first, QUrl(QStringLiteral("file:///y")));
+        QCOMPARE(groups[1].second, (QList<QUrl>{QUrl(QStringLiteral("file:///y/c"))}));
+
+        QCOMPARE(FileManagerService::urlFromArgument(QStringLiteral("docs"), QStringLiteral("/srv")), QUrl::fromLocalFile(QStringLiteral("/srv/docs")));
+        QCOMPARE(FileManagerService::urlFromArgument(QStringLiteral("sftp://host/x"), QStringLiteral("/srv")), QUrl(QStringLiteral("sftp://host/x")));
+    }
+
+    void fileManagerShowsItems()
+    {
+        QVERIFY(QDir(m_dir).mkpath(QStringLiteral("um")));
+        QVERIFY(QDir(m_dir).mkpath(QStringLiteral("dois")));
+        for (const char *name : {"um/a.txt", "um/b.txt", "um/c.txt", "dois/d.txt"}) {
+            touch(m_dir + QLatin1Char('/') + QLatin1String(name));
+        }
+        auto url = [this](const char *name) {
+            return QUrl::fromLocalFile(m_dir + QLatin1Char('/') + QLatin1String(name));
+        };
+        TabModel tabs([](QObject *parent) {
+            return new FolderModel(parent);
+        });
+        Operations operations;
+        QStringList raised;
+        FileManagerService service(&tabs, &operations, [&raised](const QString &token) {
+            raised.append(token);
+        });
+        tabs.openTab(QUrl::fromLocalFile(m_home)); // a aba do modo --daemon
+        service.setPlaceholder(true);
+
+        service.ShowItems({url("um/a.txt").toString(), url("dois/d.txt").toString(), url("um/c.txt").toString()}, QStringLiteral("token-1"));
+        QCOMPARE(raised, QStringList{QStringLiteral("token-1")});
+        // A aba provisória saiu; uma aba por pasta, a última ativa.
+        QCOMPARE(tabs.count(), 2);
+        QCOMPARE(tabs.current(), 1);
+        FolderModel *first = qobject_cast<FolderModel *>(tabs.data(tabs.index(0), TabModel::PrimaryRole).value<QObject *>());
+        QVERIFY(first);
+        QCOMPARE(first->url(), url("um"));
+        QCOMPARE(tabs.activeFolder()->url(), url("dois"));
+        QTRY_COMPARE(first->selectedUrls(), (QList<QUrl>{url("um/a.txt"), url("um/c.txt")}));
+        QTRY_COMPARE(tabs.activeFolder()->selectedUrls(), QList<QUrl>{url("dois/d.txt")});
+
+        // Depois do primeiro pedido, as abas que já existem ficam.
+        service.ShowFolders({url("um").toString(), QStringLiteral("sem esquema")}, QString());
+        QCOMPARE(tabs.count(), 3);
+        QCOMPARE(tabs.activeFolder()->url(), url("um"));
+        QCOMPARE(raised.size(), 2);
+        service.ShowItems({url("um/b.txt").toString()}, QString());
+        QCOMPARE(tabs.count(), 4);
+        QTRY_COMPARE(tabs.activeFolder()->selectedUrls(), QList<QUrl>{url("um/b.txt")});
+        // Numa pasta já listada, a seleção vale na hora, sem esperar outra listagem.
+        QTRY_VERIFY(!tabs.activeFolder()->loading());
+        QSignalSpy reveal(tabs.activeFolder(), &FolderModel::revealRequested);
+        tabs.activeFolder()->showItems({url("um/c.txt"), url("um/a.txt")});
+        QCOMPARE(tabs.activeFolder()->selectedUrls(), (QList<QUrl>{url("um/a.txt"), url("um/c.txt")}));
+        // A visão rola até o primeiro selecionado.
+        QCOMPARE(reveal.size(), 1);
+        QCOMPARE(reveal.first().first().toInt(), tabs.activeFolder()->selectedRows().first());
+        // Pedido vazio: só traz a janela.
+        service.ShowFolders({}, QStringLiteral("token-2"));
+        QCOMPARE(tabs.count(), 4);
+        QCOMPARE(raised.last(), QStringLiteral("token-2"));
     }
 
     void linkAndDropToTrash()

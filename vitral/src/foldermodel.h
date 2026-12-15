@@ -122,6 +122,8 @@ public:
     // Seleciona `url` assim que o KDirLister a mostrar (um item recém-criado chega depois do
     // fim do job); com `rename`, emite renameRequested com a linha.
     void selectWhenListed(const QUrl &url, bool rename);
+    // Seleciona `items` (da pasta atual) assim que a listagem os mostrar ("mostrar na pasta").
+    void showItems(const QList<QUrl> &items);
 
     Q_INVOKABLE void back();
     Q_INVOKABLE void forward();
@@ -163,6 +165,8 @@ Q_SIGNALS:
     void vcsChanged();
     void openRequested(const KFileItem &item);
     void renameRequested(int row);
+    // Uma seleção feita pelo app (não pelo usuário) quer a linha à vista.
+    void revealRequested(int row);
     void newTabRequested(const QUrl &url);
 
 protected:

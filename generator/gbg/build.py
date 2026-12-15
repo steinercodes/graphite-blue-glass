@@ -236,7 +236,8 @@ def validate_kconfig(text: str, where: str) -> list[Issue]:
             continue
         if re.fullmatch(r"\[[^\[\]]+\](\[[^\[\]]+\])*", stripped):
             continue
-        if re.fullmatch(r"[A-Za-z0-9_\-\[\]@.]+=.*", stripped):
+        # "/" e "+" aparecem nas chaves de tipos MIME (mimeapps.list: inode/directory, image/svg+xml).
+        if re.fullmatch(r"[A-Za-z0-9_\-\[\]@./+]+=.*", stripped):
             continue
         issues.append(Issue(f"{where}:{number}", f"linha KConfig inválida: {stripped!r}"))
     parser = configparser.ConfigParser(interpolation=None, strict=True, delimiters=("=",), comment_prefixes=("#",))

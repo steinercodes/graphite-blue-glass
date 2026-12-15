@@ -30,10 +30,12 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `dolphin revert` | Volta aos ajustes do Dolphin registrados antes do primeiro `dolphin apply` |
 | `style apply` | Usa o estilo Kvantum do modo e os ícones de pastas do tema em todos os aplicativos Qt. Precisa do pacote `kvantum` e dos componentes `kvantum` e `icons`. Vale ao reabrir os aplicativos. Na primeira vez, registra os valores atuais |
 | `style revert` | Volta ao estilo e aos ícones registrados antes do primeiro `style apply` |
+| `vitral apply` | Torna o Vitral o gerenciador de arquivos padrão: pastas abertas por outros aplicativos e o "mostrar na pasta" (D-Bus `org.freedesktop.FileManager1`). Precisa do Vitral instalado (`make vitral vitral-install`) e do componente `vitral`. Na primeira vez, registra o padrão atual |
+| `vitral revert` | Volta ao gerenciador de arquivos registrado antes do primeiro `vitral apply` e remove o serviço D-Bus do Vitral |
 | `restore [ID]` | Restaura um backup (padrão: o mais recente) |
 | `uninstall` | Volta ao que estava aplicado antes da instalação e remove os arquivos instalados |
 
-`install`, `mode`, `layout apply|dock|revert`, `fonts apply|revert`, `decoration apply|revert`, `dolphin apply|revert`, `style apply|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
+`install`, `mode`, `layout apply|dock|revert`, `fonts apply|revert`, `decoration apply|revert`, `dolphin apply|revert`, `style apply|revert`, `vitral apply|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
 
 ## Componentes
 | Id | Arquivos em `$XDG_DATA_HOME` | Aplicação na sessão |
@@ -86,6 +88,17 @@ O pacote `kvantum` precisa estar instalado (no CachyOS: `sudo pacman -S --needed
 
 O tema global também pode ser aplicado em Configurações do Sistema > Tema global. Com a opção de layout marcada, o próprio Plasma troca os painéis e volta o wallpaper ao padrão, sem o backup do instalador. Prefira `layout apply`.
 
+## Vitral como gerenciador de arquivos padrão
+O programa é instalado à parte, sem sudo: `make vitral vitral-install` compila com o CMake e instala `~/.local/bin/vitral` e `~/.local/share/applications/org.graphiteblue.vitral.desktop`. `make vitral-uninstall` remove exatamente os arquivos que a instalação listou (`build-vitral/install_manifest.txt`). O tema do Vitral vem do componente `vitral` do instalador.
+
+`vitral apply` então:
+- grava `inode/directory=org.graphiteblue.vitral.desktop` em `[Default Applications]` do `mimeapps.list`, com `kwriteconfig6 --notify` (a mesma chave que "Aplicativos padrão > Gerenciador de arquivos" das Configurações do Sistema grava);
+- cria `$XDG_DATA_HOME/dbus-1/services/org.graphiteblue.vitral.FileManager1.service`, que inicia `vitral --daemon` quando um aplicativo pede `org.freedesktop.FileManager1` e o Vitral não está aberto. O arquivo leva uma linha de marca; um arquivo com esse nome sem a marca não é trocado nem removido.
+
+Os valores vêm de `build/<modo>/installer/vitral.kconfig`. O comando recusa, sem mudar nada, se o `vitral` não estiver no PATH, se o `.desktop` não estiver em nenhuma pasta `applications` do XDG ou se o caminho do programa tiver espaços ou aspas (ele vai no `Exec=` do serviço). Como nos outros conjuntos, `vitral revert` e `uninstall` voltam ao padrão anterior; também removem o serviço e as pastas `dbus-1/services` que o apply criou, se ficarem vazias.
+
+O Vitral só atende `org.freedesktop.FileManager1` quando é o padrão (ou quando o D-Bus o inicia com `--daemon`). Com o Dolphin ainda como padrão, os pedidos continuam indo para o Dolphin. Por que o serviço do Vitral passa à frente do serviço do Dolphin, em `/usr/share`: ver `compatibility.md`.
+
 ## Garantias
 - **Plano antes de agir.** Toda operação que altera algo monta o plano inteiro, recusa conflitos antes de qualquer escrita, mostra o plano e pede confirmação.
 - **Backup verificável.** A primeira instalação copia as configurações de aparência e layout (`kdeglobals`, `plasmarc`, `plasmashellrc`, `plasma-org.kde.plasma.desktop-appletsrc`, `kwinrc`, `kwinrulesrc`, `kglobalshortcutsrc`, `kcminputrc`, `ksplashrc`, `kscreenlockerrc`, `breezerc`, `konsolerc`, `dolphinrc`). Ficam em `$XDG_STATE_HOME/graphite-blue-glass/backups/<id>/`, com sha256, permissões e a ausência dos arquivos que não existiam. O backup é montado numa pasta temporária e só recebe o nome final completo; um backup corrompido é recusado inteiro.
@@ -97,7 +110,7 @@ O tema global também pode ser aplicado em Configurações do Sistema > Tema glo
 
 ## Desinstalar e restaurar
 - `uninstall` é cirúrgico. Reaplica o esquema de cores e o tema do Plasma que estavam ativos antes da instalação, devolve o perfil anterior do Konsole (ou apaga a chave, se não havia) e remove os arquivos instalados. Outras mudanças feitas depois em `kdeglobals` ou `konsolerc` são preservadas. Se a reaplicação falhar, nenhum arquivo é removido.
-- `uninstall` também volta os painéis ao backup de antes do layout, as fontes às de antes do `fonts apply`, a decoração à de antes do `decoration apply` e o Dolphin aos ajustes de antes do `dolphin apply` e o estilo e os ícones aos de antes do `style apply`, quando foram aplicados.
+- `uninstall` também volta os painéis ao backup de antes do layout, as fontes às de antes do `fonts apply`, a decoração à de antes do `decoration apply` o Dolphin aos ajustes de antes do `dolphin apply`, o estilo e os ícones aos de antes do `style apply` e o gerenciador de arquivos ao de antes do `vitral apply`, quando foram aplicados.
 - `restore` devolve arquivos inteiros. Antes, guarda o estado atual num novo backup, então todo restore pode ser desfeito. Também reaplica o esquema de cores e o tema do Plasma registrados no backup. Se o backup inclui os painéis, o Plasma é parado e iniciado de novo. Atalhos e efeitos do KWin podem exigir sair e entrar na sessão.
 - O instalador nunca apaga backups.
 

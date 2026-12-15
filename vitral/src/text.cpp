@@ -124,7 +124,9 @@ QString formatSize(qint64 bytes)
 
 QString countLabel(qint64 count, const QString &one, const QString &many)
 {
-    return QStringLiteral("%1 %2").arg(count).arg(count == 1 ? one : many);
+    // Separador de milhar do português, como a vírgula decimal de formatSize: "20.200 itens".
+    static const QLocale brazil(QLocale::Portuguese, QLocale::Brazil);
+    return QStringLiteral("%1 %2").arg(brazil.toString(count), count == 1 ? one : many);
 }
 
 QString formatDate(const QDateTime &moment, const QDateTime &now)

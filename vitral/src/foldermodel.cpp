@@ -294,6 +294,19 @@ void FolderModel::selectWhenListed(const QUrl &url, bool rename)
     checkPending();
 }
 
+void FolderModel::showItems(const QList<QUrl> &items)
+{
+    const bool listed = std::all_of(items.cbegin(), items.cend(), [this](const QUrl &url) {
+        return rowForUrl(url) >= 0;
+    });
+    if (listed && !m_loading) {
+        selectUrls(items);
+        m_restoreSelection.clear();
+    } else {
+        m_restoreSelection = items; // aplicada no fim da listagem
+    }
+}
+
 void FolderModel::checkPending()
 {
     if (m_pendingUrl.isEmpty()) {
@@ -651,6 +664,7 @@ void FolderModel::selectUrls(const QList<QUrl> &urls)
     if (first >= 0) {
         m_anchor = first;
         m_selection.setCurrentIndex(index(first, 0), QItemSelectionModel::NoUpdate);
+        Q_EMIT revealRequested(first);
     }
 }
 
@@ -796,8 +810,10 @@ QString FolderModel::statusText() const
 QVariantMap FolderModel::details() const
 {
     const KFileItemList chosen = selectedItems();
+    // Uma linha [rótulo, valor] como um item só: QVariantList::append(QVariantList) juntaria
+    // os dois na lista de linhas, em vez de acrescentar a linha.
     auto row = [](const QString &label, const QString &value) {
-        return QVariantList{label, value};
+        return QVariant(QVariantList{label, value});
     };
     if (chosen.size() == 1) {
         const KFileItem &item = chosen.first();
@@ -826,7 +842,7 @@ QVariantMap FolderModel::details() const
             rows.append(row(QStringLiteral("Aponta para"), item.linkDest()));
         }
         if (!isTrash()) {
-            rows.append(row(QStringLiteral("Local"), item.url().adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash).toDisplayString(QUrl::PreferLocalFile)));
+            rows.append(row(QStringLiteral("Local"), shortPath(item.url().adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash).toDisplayString(QUrl::PreferLocalFile))));
         }
         rows.append(row(QStringLiteral("Permissões"), item.permissionsString()));
         return {

@@ -608,9 +608,14 @@ FocusScope {
         z: 10
     }
 
-    // A pasta mudou: volta ao topo e esquece o item atual.
+    // A pasta mudou: volta ao topo e esquece o item atual. Seleção feita pelo app (voltar para
+    // a pasta de cima, item criado, "mostrar na pasta"): rola até ela.
     Connections {
         target: root.folder
+        function onRevealRequested(row) {
+            root.view.currentIndex = row;
+            root.view.positionViewAtIndex(row, ListView.Contain);
+        }
         function onUrlChanged() {
             grid.currentIndex = -1;
             list.currentIndex = -1;

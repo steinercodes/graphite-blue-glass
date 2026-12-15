@@ -193,6 +193,8 @@ def test_component_paths_are_validated(tokens: Tokens, src_copy: Path) -> None:
         ("[A]\nKey=1\nKey=2\n", False),
         ("[A]\nKey=1\n[A]\nOther=2\n", False),
         ("[A]\nlinha solta\n", False),
+        ("[Default Applications]\ninode/directory=a.desktop\nimage/svg+xml=b.desktop\n", True),
+        ("[A]\nchave com espaço=1\n", False),
     ],
 )
 def test_kconfig_validator(text: str, ok: bool) -> None:

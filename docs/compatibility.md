@@ -161,13 +161,38 @@ Compilado sem instalar nada: cabeçalhos do Qt 6.12.1 e do KF 6.33 (vêm nos pr�
 | Verificação | Resultado |
 |---|---|
 | Janela no Wayland real (Plasma 6.8.4) | Abre sem nenhuma mensagem no log. Locais do `KFilePlacesModel` (Locais, Rede, Dispositivos), contagens, lixeira e espaço livre. Capturada com o Spectacle (só a janela do app) |
-| Testes (QtTest, `offscreen`) | 46 passam. Lixeira, desfazer, colar e excluir rodam nos workers reais do KIO, com o HOME temporário do teste. A lixeira real do usuário foi conferida depois: nada de teste nela |
+| Testes (QtTest, `offscreen`) | 48 passam. Lixeira, desfazer, colar e excluir rodam nos workers reais do KIO, com o HOME temporário do teste. A lixeira real do usuário foi conferida depois: nada de teste nela |
 | Progresso dos jobs | Nos testes, sem `desktopFileName`, os jobs não se registram nas notificações do Plasma (aviso `kf.jobwidgets`). O app define `org.graphiteblue.vitral` e registra |
 | Blur do KWin | O efeito não está carregado no desktop de referência (`isEffectLoaded blur` = false), então o Vitral não pede o blur. O pedido usa `KWindowEffects::enableBlurBehind` (KWindowSystem 6.33) |
 | Busca em subpastas | O worker `filenamesearch` do KIO (kio-extras do sistema) aceita `search`, `url` e `checkContent=yes`. Com `checkContent`, só os arquivos com o texto dentro voltam, não os que só têm no nome. Os resultados trazem a URL real do arquivo (`file://`). Verificado com `kioclient ls` e nos testes |
 | Estado do Git | `git rev-parse --show-prefix` e `git status --porcelain=v1 -z --branch --ignored=matching`, git 2.56.1, com `GIT_OPTIONAL_LOCKS=0` (a leitura não grava o índice). Sem o git instalado, o Vitral só não mostra estado |
 | Símbolos em listas roladas | No Qt 6.12.1, um `Shape` (com o `CurveRenderer` e com o `GeometryRenderer`) dentro de uma `ListView` com `clip: true` continuava visível fora dela; o texto ao lado era recortado. Os símbolos passaram a ser uma `Image` de um SVG feito do caminho (`Glyph.qml`), que respeita o recorte e usa o cache de imagens |
+| `org.freedesktop.FileManager1` | Verificado num barramento isolado (`dbus-run-session`, dbus 1.16.6), com o Vitral do build manual e um HOME de teste: `ShowItems` abre uma aba por pasta, com os itens selecionados; `ShowFolders` abre abas; uma segunda execução do `vitral` vira aba na janela aberta e sai em 59 ms. A interface é a mesma do Dolphin 26.12.0 (`ShowFolders`, `ShowItems`, `ShowItemProperties`) |
+| Ativação pelo D-Bus | Com o serviço do Vitral em `$XDG_DATA_HOME/dbus-1/services` e o do Dolphin em `/usr/share/dbus-1/services`, um `ShowItems` sem nenhum gerenciador aberto iniciou o Vitral (`--daemon`), não o Dolphin: verificado no dbus-daemon 1.16.6 isolado. A sessão do desktop usa o dbus-broker 37, que não pôde ser testado isolado. O binário dele traz "Ignoring duplicate name" (fica com o primeiro arquivo de um nome, e a pasta do usuário vem antes) e "Noticed file-system modification, trigger reload" (relê as pastas sozinho). A confirmação fica para o `vitral apply` no desktop |
+| Modo `--daemon` no Qt 6.12.1 | Sem janela visível, o fim de um job do KIO (que segura o app com um `QEventLoopLocker`) encerrava o processo. O modo `--daemon` desliga `quitLockEnabled`; fechar a janela ainda encerra |
+| `QVariantList::append` | No Qt 6, `append` de uma `QVariantList` numa `QVariantList` junta os elementos (sobrecarga de lista), em vez de acrescentar um item. As linhas `[rótulo, valor]` dos detalhes passam como `QVariant` |
 | Clipboard na saída | O problema do PySide6 6.12.1 (sinal 11 com um `QMimeData` do app no clipboard ao sair, visto no app Python do ADR 0013) não se aplica ao C++: o Qt é dono do `QMimeData` |
+
+### Vitral x Dolphin, 2026-12-15
+Vitral do build manual (`-O2`) e Dolphin 26.12.0 do sistema, nas mesmas condições:
+- cada execução num barramento D-Bus próprio, com um HOME limpo (cache de miniaturas frio);
+- `QT_QPA_PLATFORM=offscreen`: sem janela na tela, então sem a GPU; o Vitral desenha o QML em software, o que pesa na memória dele;
+- 5 execuções por caso.
+
+Medido pela árvore de processos (o app e os workers do KIO) em `/proc`:
+- **Pronto:** do início até o último uso de CPU antes de 1,5 s parado.
+- **CPU:** usuário mais sistema.
+- **Memória:** pico da soma do RSS.
+
+Os valores são medianas. Ferramenta: `bench_one.py`, fora do repositório.
+
+| Pasta | Vitral: pronto, CPU, memória | Dolphin: pronto, CPU, memória |
+|---|---|---|
+| 40 arquivos e 8 pastas | 0,43 s, 0,18 s, 115 MB | 0,58 s, 0,19 s, 95 MB |
+| 20.000 arquivos e 200 pastas | 0,27 s, 0,28 s, 146 MB | 0,74 s, 0,41 s, 130 MB |
+| 400 imagens | 0,30 s, 0,22 s, 120 MB | 0,64 s, 0,55 s, 106 MB |
+
+O trabalho não é idêntico. Nas imagens, o Dolphin gerou as 400 miniaturas, e o Vitral só as 40 que estavam à vista: ele pede miniaturas conforme a lista rola. Na tela de verdade, com a GPU, a memória do Vitral deve ser outra; essa medição ainda não foi feita.
 
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.

@@ -91,6 +91,15 @@ def _parser() -> argparse.ArgumentParser:
     )
     style_revert = style_commands.add_parser("revert", help="volta ao estilo e aos ícones de antes do `style apply`")
 
+    vitral = commands.add_parser("vitral", help="Vitral como gerenciador de arquivos padrão")
+    vitral_commands = vitral.add_subparsers(dest="vitral_command", required=True)
+    vitral_apply = vitral_commands.add_parser(
+        "apply", help='abre pastas e "mostrar na pasta" no Vitral (registra o gerenciador atual)'
+    )
+    vitral_revert = vitral_commands.add_parser(
+        "revert", help="volta ao gerenciador de arquivos de antes do `vitral apply`"
+    )
+
     restore = commands.add_parser("restore", help="restaura um backup (padrão: o mais recente)")
     restore.add_argument("backup_id", nargs="?", metavar="ID")
 
@@ -111,6 +120,8 @@ def _parser() -> argparse.ArgumentParser:
         dolphin_revert,
         style_apply,
         style_revert,
+        vitral_apply,
+        vitral_revert,
         restore,
         uninstall,
     ):
@@ -179,7 +190,7 @@ def main(
             if args.fonts_command == "apply":
                 return installer.fonts_apply(dry_run=args.dry_run)
             return installer.fonts_revert(dry_run=args.dry_run)
-        if command in {"decoration", "dolphin", "style"}:
+        if command in {"decoration", "dolphin", "style", "vitral"}:
             if getattr(args, f"{command}_command") == "apply":
                 return installer.settings_apply(command, dry_run=args.dry_run)
             return installer.settings_revert(command, dry_run=args.dry_run)
