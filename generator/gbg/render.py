@@ -7,6 +7,7 @@ texto vazio.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable, Mapping
 
@@ -56,6 +57,12 @@ def _f_text(value: object) -> str:
     return value
 
 
+def _f_json(value: object) -> str:
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        raise TypeError("o filtro json exige texto ou número")
+    return json.dumps(value, ensure_ascii=False)
+
+
 FILTERS: Mapping[str, Callable[[object], str]] = {
     "rgb": _f_rgb,
     "hex": _f_hex,
@@ -63,6 +70,7 @@ FILTERS: Mapping[str, Callable[[object], str]] = {
     "num": _f_num,
     "int": _f_int,
     "text": _f_text,
+    "json": _f_json,
 }
 
 

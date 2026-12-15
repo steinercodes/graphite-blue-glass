@@ -33,6 +33,7 @@ def test_num_formatting_is_stable(value: float, expected: str) -> None:
         ("{{ t | rgb }}", "exige uma cor"),
         ("{{ b | num }}", "exige um número"),
         ("{{ bad | text }}", "quebra de linha"),
+        ("{{ c | json }}", "exige texto ou número"),
         ("x={{ c | rgb", "malformado"),
         ("x= c | rgb }}", "malformado"),
     ],
@@ -51,3 +52,7 @@ def test_errors_carry_line_numbers() -> None:
 def test_preserves_text_without_placeholders() -> None:
     text = "[Section]\nKey=value\n\n# comentário\n"
     assert render(text, NS, "t") == text
+
+
+def test_json_filter_escapes() -> None:
+    assert render('{"a": {{ q | json }}}', {"q": 'diz "oi"'}, "t") == '{"a": "diz \\"oi\\""}'

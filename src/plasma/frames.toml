@@ -1,0 +1,31 @@
+# Molduras do tema do Plasma (gbg/frames.py). Cada uma gera as variantes
+# widgets/, opaque/, solid/ e translucent/ nos dois modos.
+# surface: chave de opacidade do modo (só a variante translucent do Glass a usa).
+
+[[frame]]
+file = "widgets/panel-background.svg"
+surface = "panel"
+fill = "color.surface.window"
+border = "color.border.strong"
+radius = "geometry.radius_large"
+
+[[frame]]
+file = "dialogs/background.svg"
+surface = "popup"
+fill = "color.surface.window"
+border = "color.border.strong"
+radius = "geometry.radius_large"
+
+[[frame]]
+file = "widgets/background.svg"
+surface = "popup"
+fill = "color.surface.window"
+border = "color.border.strong"
+radius = "geometry.radius_large"
+
+[[frame]]
+file = "widgets/tooltip.svg"
+surface = "tooltip"
+fill = "color.surface.tooltip"
+border = "color.border.strong"
+radius = "geometry.radius_medium"

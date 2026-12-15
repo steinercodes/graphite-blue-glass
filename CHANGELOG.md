@@ -23,9 +23,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Alfa no cabeçalho e na barra de título do esquema de cores Glass, para translucidez com o Breeze.
 - Regras de contraste para o texto de menus e do painel.
 
+- Tema do Plasma gerado (`desktoptheme`) para Glass e Solid: molduras do painel, menus, dicas e widgets nas quatro variantes, com máscara de blur e sombra, mais `colors`, `plasmarc` e `metadata.json`.
+- Tokens `geometry.frame_padding`, `geometry.shadow_size`, `effects.shadow_opacity` e `color.shadow.base`; filtro de template `json`.
+- ADR 0006: Glass no shell do Plasma e decoração Breeze.
+
 ### Alterado
 - Padrão do Glass discreto (nível 0,4); `opacity_strong` de cada superfície é a menor opacidade legível.
-- ADR 0005 (Aurorae) reavaliado e mantido: no teste real, o Breeze 6.8.4 ignorou o alfa do esquema de cores.
+- ADR 0005 (Aurorae) substituído pelo ADR 0006: decoração Breeze, Glass restrito ao shell do Plasma.
 - Texto secundário, texto desabilitado e preto brilhante do terminal ficaram mais claros, e a barra lateral do Glass passou a 0,88 de opacidade, para atender às regras de contraste.
 - ADR 0001 passou de "Proposto" para "Aceito".
 - Validadores definidos em `generator/gbg/validators/`; `src/` passa a ser só fonte, com a saída do gerador em `build/`.

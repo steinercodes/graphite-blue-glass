@@ -1,17 +1,17 @@
 # Componentes do tema
 
-> Planejamento. O esquema de cores e o esquema do Konsole já são gerados (`src/components.toml`), mas nenhum componente foi aplicado ou validado no Plasma. Os mecanismos listados vêm dos formatos do KDE e de suas aplicações. Cada um precisa ser confirmado no ambiente de referência antes de constar em `compatibility.md`.
+> Estado em 2026-12-15. Os componentes gerados estão declarados em `src/components.toml`. Só o esquema de cores foi aplicado no Plasma (teste autorizado). Os mecanismos listados vêm dos formatos do KDE e de suas aplicações. Cada um precisa ser confirmado no ambiente de referência antes de constar em `compatibility.md`.
 
 ## Escopo inicial
 
-| Componente | Afeta | Mecanismo | Solid | Glass |
-|---|---|---|---|---|
-| Esquema de cores | Aplicações KDE/Qt, base para GTK; com o Breeze, também barra de título e cabeçalho | Arquivo `.colors` (KColorScheme) | Cores opacas (alfa 255) | Cabeçalho e barra de título com alfa do nível Glass; as demais cores são opacas |
-| Tema do Plasma | Painel, menus, widgets, diálogos do shell | Tema em SVG (`desktoptheme`), com variantes para superfícies translúcidas e opacas | Superfícies opacas | Superfícies translúcidas com blur do KWin, a validar |
-| Estilo Kvantum | Aplicações Qt Widgets (Dolphin, interface do Konsole) | Tema Kvantum (SVG + `.kvconfig`) | Janelas opacas | Translucidez e blur das janelas pelo Kvantum, a validar no Wayland |
-| Decoração de janela | Barra de título e bordas | Aurorae (SVG + `themerc`), ADR 0005 | Opaca | Translucidez pelo Aurorae, a validar; sem promessa de cantos inferiores arredondados |
-| Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios | Opaco | Opacidade leve, a validar com blur no Wayland |
-| Pacote de tema global | Agrupa os componentes acima | Pacote look-and-feel | Variante Solid | Variante Glass |
+| Componente | Afeta | Mecanismo | Solid | Glass | Estado |
+|---|---|---|---|---|---|
+| Esquema de cores | Aplicações KDE/Qt, decoração Breeze, base para GTK | Arquivo `.colors` (KColorScheme) | Opaco | Opaco nos aplicativos (o Breeze ignora o alfa, ver `compatibility.md`) | Gerado; testado no Plasma |
+| Tema do Plasma | Painel, menus e popups do Plasma, dicas, widgets | `desktoptheme`: molduras SVG nas variantes widgets, opaque, solid e translucent, mais `colors`, `plasmarc` e `metadata.json` | Todas as variantes opacas | variante translucent com a opacidade do nível Glass e máscara de blur | Gerado; não aplicado |
+| Decoração de janela | Barra de título e bordas | Breeze com as cores do esquema (ADR 0006) | Opaca | Opaca | Sem arquivo próprio |
+| Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios | Opaco | Opacidade do nível Glass, a validar | Gerado; não aplicado |
+| Estilo Kvantum | Aplicações Qt Widgets | Tema Kvantum | — | — | Fora do escopo atual (ADR 0006) |
+| Pacote de tema global | Agrupa os componentes | Pacote look-and-feel | Variante Solid | Variante Glass | Não implementado |
 
 Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/preview/`), gerada dos mesmos tokens, para revisão visual. Ela não substitui a validação no Plasma.
 
@@ -22,5 +22,6 @@ Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/previ
 
 ## Regras
 - Todo valor visual vem de `palette/tokens.toml`. Os templates em `src/` referenciam tokens, nunca valores literais.
-- Glass e Solid compartilham geometria e hierarquia. A única diferença é o material das superfícies.
+- Glass e Solid compartilham geometria e hierarquia. A única diferença é o material das superfícies do shell do Plasma.
+- Molduras do tema do Plasma são geradas por `generator/gbg/frames.py` a partir de `src/plasma/frames.toml`. Elementos que o tema não fornece vêm do Breeze padrão e seguem as cores do tema pelo arquivo `colors`.
 - A área de conteúdo do Dolphin e a área de texto do Konsole permanecem legíveis em Glass. A transparência se concentra na periferia.

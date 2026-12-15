@@ -110,6 +110,7 @@ COLOR_ROLES: dict[str, tuple[str, ...]] = {
     "state": ("positive", "neutral", "negative", "link", "visited", "focus", "hover"),
     "border": ("subtle", "strong"),
     "window_button": ("close", "minimize", "maximize"),
+    "shadow": ("base",),
 }
 ANSI_NAMES = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
 TERMINAL_KEYS = (
@@ -156,7 +157,10 @@ SCHEMA: dict[str, Any] = {
         "control_height": _pos_int,
         "titlebar_height": _pos_int,
         "window_button_size": _pos_int,
+        "frame_padding": _nonneg_int,
+        "shadow_size": _nonneg_int,
     },
+    "effects": {"shadow_opacity": _opacity},
     "typography": {
         "ui_family": _text,
         "mono_family": _text,

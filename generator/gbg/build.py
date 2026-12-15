@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from gbg import __version__
+from gbg import __version__, frames
 from gbg.errors import GbgError, Issue, UnsafePathError, ValidationError
 from gbg.fsutil import atomic_write, check_output_dir, join_inside, safe_relative
 from gbg.render import render
@@ -29,7 +29,7 @@ from gbg.validators import contrast
 
 MANIFEST = "manifest.json"
 MANIFEST_GENERATOR = "graphite-blue-glass/gbg"
-FORMATS = ("kconfig", "svg")
+FORMATS = ("kconfig", "svg", "json")
 _SVG_NS = "{http://www.w3.org/2000/svg}"
 _XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
 _OUTPUT_FIELDS = re.compile(r"\{(\w+)\}")
@@ -64,6 +64,9 @@ def _sha256(data: bytes) -> str:
 
 def load_components(src_dir: Path) -> list[Component]:
     data = read_toml(src_dir / "components.toml")
+    unknown_tables = sorted(set(data) - {"component", "frameset"})
+    if unknown_tables:
+        raise ValidationError([Issue("components.toml", f"tabelas desconhecidas: {unknown_tables}")])
     items = data.get("component")
     issues: list[Issue] = []
     if not isinstance(items, list) or not items:
@@ -158,12 +161,46 @@ def validate_svg(text: str, where: str) -> list[Issue]:
     return issues
 
 
+def validate_json(text: str, where: str) -> list[Issue]:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        return [Issue(where, f"JSON inválido: {exc}")]
+    return [] if isinstance(data, dict) else [Issue(where, "a raiz do JSON deve ser um objeto")]
+
+
+def validate_frame(text: str, where: str, variant: str) -> list[Issue]:
+    """SVG válido e com todos os elementos que o Plasma procura numa moldura."""
+    issues = validate_svg(text, where)
+    if issues:
+        return issues
+    ids = {element.get("id") for element in ET.fromstring(text).iter()}
+    missing = sorted(frames.required_ids(variant) - ids)
+    if missing:
+        issues.append(Issue(where, f"elementos ausentes: {', '.join(missing)}"))
+    return issues
+
+
 def plan(tokens: Tokens, src_dir: Path) -> Plan:
     """Renderiza e valida todos os artefatos em memória."""
     issues = contrast.check(tokens)
     components = load_components(src_dir)
+    raw_framesets = read_toml(src_dir / "components.toml").get("frameset", [])
+    if not isinstance(raw_framesets, list):
+        raise ValidationError([Issue("components.toml", "frameset deve ser uma lista de [[frameset]]")])
+    framesets = frames.load_framesets(src_dir, raw_framesets, tokens)
     result = Plan()
     for mode in sorted(tokens.modes):
+        for frameset in framesets:
+            for relative_output, text in frames.render_frameset(frameset, tokens, mode).items():
+                relative = f"{mode}/{safe_relative(relative_output)}"
+                variant = next(
+                    (v for v, p in frames.VARIANTS.items() if p and f"/{p}" in f"/{relative_output}"), "base"
+                )
+                issues.extend(validate_frame(text, relative, variant))
+                if relative in result.files:
+                    issues.append(Issue(relative, "saída duplicada"))
+                result.files[relative] = text.encode("utf-8")
         namespace = tokens.namespace(mode)
         for component in components:
             source = f"src/{component.template}"
@@ -181,6 +218,8 @@ def plan(tokens: Tokens, src_dir: Path) -> Plan:
                 issues.extend(validate_kconfig(text, relative))
             elif component.format == "svg":
                 issues.extend(validate_svg(text, relative))
+            elif component.format == "json":
+                issues.extend(validate_json(text, relative))
             result.files[relative] = text.encode("utf-8")
     if issues:
         raise ValidationError(issues)

@@ -72,6 +72,9 @@ hover = "{color.accent.hover}"
 subtle = "mix({palette.graphite}, {palette.slate}, 0.5)"
 strong = "{palette.slate}"
 
+[color.shadow]
+base = "#05060A"
+
 [color.window_button]
 close = "{palette.rose}"
 minimize = "{palette.amber}"
@@ -127,6 +130,11 @@ spacing_unit = 4
 control_height = 32
 titlebar_height = 38
 window_button_size = 14
+frame_padding = 8      # espaço interno de painéis, menus e dicas do Plasma
+shadow_size = 24       # alcance da sombra de painéis e menus
+
+[effects]
+shadow_opacity = 0.35  # opacidade da sombra junto à borda
 
 [typography]
 ui_family = "Noto Sans"

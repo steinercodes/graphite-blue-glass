@@ -34,7 +34,11 @@ def plan(tokens: Tokens) -> build.Plan:
 
 
 def test_plan_contains_both_modes(plan: build.Plan) -> None:
-    assert set(plan.files) == EXPECTED
+    assert set(plan.files) >= EXPECTED
+    assert {path.split("/", 1)[0] for path in plan.files} == {"glass", "solid"}
+    glass = {path.split("/", 1)[1] for path in plan.files if path.startswith("glass/")}
+    solid = {path.split("/", 1)[1].replace("Solid", "Glass") for path in plan.files if path.startswith("solid/")}
+    assert glass == solid, "os dois modos geram os mesmos arquivos"
 
 
 def test_color_scheme_maps_tokens(plan: build.Plan, tokens: Tokens) -> None:
@@ -94,14 +98,14 @@ def test_build_is_deterministic(tokens: Tokens) -> None:
 def test_write_then_check_is_clean_and_idempotent(plan: build.Plan, tmp_path: Path) -> None:
     out = tmp_path / "out"
     changes = build.write(plan, out, REPO_ROOT)
-    assert {c.path for c in changes} == EXPECTED
+    assert {c.path for c in changes} == set(plan.files)
     snapshot = {p: p.stat().st_mtime_ns for p in out.rglob("*") if p.is_file()}
     assert build.diff(plan, out) == []
     assert build.write(plan, out, REPO_ROOT) == []
     assert {p: p.stat().st_mtime_ns for p in out.rglob("*") if p.is_file()} == snapshot
 
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-    assert set(manifest["files"]) == EXPECTED
+    assert set(manifest["files"]) == set(plan.files)
     assert not list(out.rglob("*.tmp")), "nenhum temporário pode sobrar"
 
 

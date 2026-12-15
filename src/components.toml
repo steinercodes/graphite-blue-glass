@@ -19,3 +19,30 @@ id = "preview"
 template = "preview/preview.svg.in"
 output = "preview/{id}{mode}.svg"
 format = "svg"
+
+# --- Tema do Plasma (desktoptheme) ---
+# O diretório e o Id do tema são {id}{mode}, por exemplo GraphiteBlueGlass.
+
+[[component]]
+id = "plasma-metadata"
+template = "plasma/metadata.json.in"
+output = "plasma/desktoptheme/{id}{mode}/metadata.json"
+format = "json"
+
+[[component]]
+id = "plasma-plasmarc"
+template = "plasma/plasmarc.in"
+output = "plasma/desktoptheme/{id}{mode}/plasmarc"
+format = "kconfig"
+
+# Cores do próprio tema do Plasma: as mesmas do esquema de cores do KDE.
+[[component]]
+id = "plasma-colors"
+template = "color-scheme/scheme.colors.in"
+output = "plasma/desktoptheme/{id}{mode}/colors"
+format = "kconfig"
+
+[[frameset]]
+id = "plasma-frames"
+spec = "plasma/frames.toml"
+output = "plasma/desktoptheme/{id}{mode}"
