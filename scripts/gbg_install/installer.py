@@ -70,6 +70,17 @@ FONT_KEYS = (
     ("General", "fixed"),
     ("WM", "activeFont"),
 )
+DECORATION_SETTINGS = "installer/decoration.kconfig"
+# Chaves que `decoration apply` pode gravar, na ordem: (arquivo, grupo, chave).
+DECORATION_KEYS = (
+    ("breezerc", "Windeco", "TitleAlignment"),
+    ("breezerc", "Windeco", "ButtonSize"),
+    ("breezerc", "Common", "OutlineEnabled"),
+    ("kwinrc", "org.kde.kdecoration2", "library"),
+    ("kwinrc", "org.kde.kdecoration2", "theme"),
+    ("kwinrc", "org.kde.kdecoration2", "BorderSize"),
+    ("kwinrc", "org.kde.kdecoration2", "BorderSizeAuto"),
+)
 DOCK_POSITIONS = {"bottom": "embaixo", "left": "à esquerda", "right": "à direita"}
 
 CREATE = "criar"
@@ -409,6 +420,7 @@ class Installer:
                 # Registros de outros comandos: perdê-los apagaria o ponto de retorno do layout e as fontes anteriores.
                 layout=state.layout if state else None,
                 fonts=state.fonts if state else None,
+                decoration=state.decoration if state else None,
             )
             save_state(self.roots, journal)
             for change in changes:
@@ -585,12 +597,7 @@ class Installer:
         ]
         if broken:
             raise InstallError(f"{self._show(broken[0])}: ausente ou editado; repita `install`. Nada foi alterado.")
-        data = load_artifacts(self.build_dir).files[state.mode].get(FONT_SETTINGS)
-        if data is None:
-            raise InstallError(f"build sem {FONT_SETTINGS}; rode `make build`. Nada foi alterado.")
-        parser = configparser.ConfigParser(interpolation=None, delimiters=("=",))
-        parser.optionxform = str  # type: ignore[assignment,method-assign]
-        parser.read_string(data.decode("utf-8"))
+        parser = self._build_settings(state, FONT_SETTINGS)
         values: dict[tuple[str, str], str] = {}
         for group, key in FONT_KEYS:
             value = parser.get(group, key, fallback="")
@@ -598,6 +605,16 @@ class Installer:
                 raise InstallError(f"{FONT_SETTINGS}: falta [{group}] {key}; rode `make build`. Nada foi alterado.")
             values[(group, key)] = value
         return values
+
+    def _build_settings(self, state: State, name: str) -> configparser.ConfigParser:
+        """Lê um arquivo de configurações gerado (installer/*.kconfig) do build do modo instalado."""
+        data = load_artifacts(self.build_dir).files[state.mode].get(name)
+        if data is None:
+            raise InstallError(f"build sem {name}; rode `make build`. Nada foi alterado.")
+        parser = configparser.ConfigParser(interpolation=None, delimiters=("=",))
+        parser.optionxform = str  # type: ignore[assignment,method-assign]
+        parser.read_string(data.decode("utf-8"))
+        return parser
 
     def _notify_fonts(self) -> None:
         """Pede aos apps abertos e ao KWin que releiam as fontes; sem as ferramentas, valem ao reabrir."""
@@ -661,6 +678,79 @@ class Installer:
             state.fonts = None
             save_state(self.roots, state)
             self._say("Concluído: fontes anteriores restauradas.")
+            return 0
+
+    # --- Decoração das janelas (Breeze) ---------------------------------------------
+
+    def _decoration_settings(self, state: State) -> dict[tuple[str, str, str], str]:
+        parser = self._build_settings(state, DECORATION_SETTINGS)
+        values: dict[tuple[str, str, str], str] = {}
+        for file, group, key in DECORATION_KEYS:
+            value = parser.get(f"{file}:{group}", key, fallback="")
+            if not value or "\n" in value:
+                raise InstallError(
+                    f"{DECORATION_SETTINGS}: falta [{file}:{group}] {key}; rode `make build`. Nada foi alterado."
+                )
+            values[(file, group, key)] = value
+        return values
+
+    def _reconfigure_decoration(self) -> None:
+        """O KWin relê a decoração; sem o qdbus6, as janelas mudam ao entrar de novo na sessão."""
+        if self.kde.runner.which("qdbus6"):
+            self.kde.reconfigure_kwin()
+
+    def decoration_apply(self, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = self._require_state()
+            values = self._decoration_settings(state)
+            first = state.decoration is None
+            self._say("Usar a decoração Breeze do tema nas janelas:")
+            for (file, group, key), value in values.items():
+                self._say(f"  - {file} [{group}] {key} = {value}")
+            if first:
+                self._say("Os valores atuais ficam registrados; `decoration revert` e `uninstall` voltam a eles.")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+
+            if first:
+                state.decoration = {
+                    f"{file}/{group}/{key}": (self.kde.read(file, group, key) or None)
+                    for file, group, key in DECORATION_KEYS
+                }
+                save_state(self.roots, state)
+            for (file, group, key), value in values.items():
+                self.kde.write(file, group, key, value)
+            self._reconfigure_decoration()
+            self._say("Concluído: decoração aplicada.")
+            return 0
+
+    def _revert_decoration(self, previous: dict[str, str | None]) -> None:
+        known = {"/".join(entry): entry for entry in DECORATION_KEYS}
+        unknown = [name for name in previous if name not in known]
+        if unknown:
+            raise InstallError(f"registro: chave de decoração inesperada {unknown[0]!r}; nada foi alterado")
+        for name, value in previous.items():
+            file, group, key = known[name]
+            if value is None:
+                self.kde.delete(file, group, key)
+            else:
+                self.kde.write(file, group, key, value)
+        self._reconfigure_decoration()
+
+    def decoration_revert(self, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = self._require_state()
+            if state.decoration is None:
+                raise InstallError("a decoração do tema não foi aplicada por `decoration apply`; nada a desfazer")
+            self._say("Voltar à decoração de antes do `decoration apply`:")
+            for name, value in state.decoration.items():
+                self._say(f"  - {name}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+            self._revert_decoration(state.decoration)
+            state.decoration = None
+            save_state(self.roots, state)
+            self._say("Concluído: decoração anterior restaurada.")
             return 0
 
     def layout_dock(self, position: str, *, dry_run: bool = False) -> int:
@@ -768,6 +858,8 @@ class Installer:
                 self._say(f"Painéis: voltar ao backup {layout_backup.id} (o Plasma é reiniciado)")
             if state.fonts is not None:
                 self._say("Fontes: voltar às de antes do `fonts apply`")
+            if state.decoration is not None:
+                self._say("Decoração: voltar à de antes do `decoration apply`")
             if steps:
                 self._say("Na sessão do Plasma:")
                 for step in steps:
@@ -789,6 +881,10 @@ class Installer:
             if state.fonts is not None:
                 self._revert_fonts(state.fonts)
                 state.fonts = None
+                save_state(self.roots, state)
+            if state.decoration is not None:
+                self._revert_decoration(state.decoration)
+                state.decoration = None
                 save_state(self.roots, state)
             for step in steps:
                 self._say(f"Aplicando: {step.description}")
@@ -913,6 +1009,8 @@ class Installer:
                 self._say("Layout: não aplicado por este instalador.")
             if state.fonts is not None:
                 self._say("Fontes: Inter e JetBrains Mono em todos os aplicativos; `fonts revert` volta às anteriores.")
+            if state.decoration is not None:
+                self._say("Decoração: Breeze do tema; `decoration revert` volta à anterior.")
         if not self.kde.missing_tools(("kreadconfig6",)):
             active = self.kde.active()
             self._say(

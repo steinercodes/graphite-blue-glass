@@ -215,6 +215,13 @@ SCHEMA: dict[str, Any] = {
         "mono_size_pt": _pos_int,
         "title_weight": _int_range(100, 900),
     },
+    # Nomes das opções do Breeze e do KWin 6.8.4 (breeze-decoration.kcfg, kwindecorationsettings.kcfg).
+    "decoration": {
+        "title_alignment": _choice("AlignLeft", "AlignCenter", "AlignCenterFullWidth", "AlignRight"),
+        "button_size": _choice("ButtonTiny", "ButtonSmall", "ButtonDefault", "ButtonLarge", "ButtonVeryLarge"),
+        "border_size": _choice("None", "NoSides", "Tiny", "Normal", "Large", "VeryLarge"),
+        "outline": _bool,
+    },
     "layout": {
         "topbar": {"height": _int_range(24, 64), "launcher_label": _label},
         "dock": {

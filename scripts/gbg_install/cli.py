@@ -68,13 +68,34 @@ def _parser() -> argparse.ArgumentParser:
     fonts_apply = font_commands.add_parser("apply", help="usa Inter e JetBrains Mono no KDE (registra as atuais)")
     fonts_revert = font_commands.add_parser("revert", help="volta às fontes de antes do `fonts apply`")
 
+    decoration = commands.add_parser("decoration", help="decoração Breeze do tema nas janelas")
+    decoration_commands = decoration.add_subparsers(dest="decoration_command", required=True)
+    decoration_apply = decoration_commands.add_parser(
+        "apply", help="título à esquerda, botões e contorno do tema (registra os atuais)"
+    )
+    decoration_revert = decoration_commands.add_parser(
+        "revert", help="volta à decoração de antes do `decoration apply`"
+    )
+
     restore = commands.add_parser("restore", help="restaura um backup (padrão: o mais recente)")
     restore.add_argument("backup_id", nargs="?", metavar="ID")
 
     uninstall = commands.add_parser("uninstall", help="volta ao tema anterior e remove os arquivos instalados")
     uninstall.add_argument("--force", action="store_true", help="remove mesmo sem esquema de cores anterior")
 
-    for sub in (install, mode, layout_apply, layout_dock, layout_revert, fonts_apply, fonts_revert, restore, uninstall):
+    for sub in (
+        install,
+        mode,
+        layout_apply,
+        layout_dock,
+        layout_revert,
+        fonts_apply,
+        fonts_revert,
+        decoration_apply,
+        decoration_revert,
+        restore,
+        uninstall,
+    ):
         sub.add_argument("--dry-run", action="store_true", help="mostra o plano e não altera nada")
         sub.add_argument("--yes", "-y", action="store_true", help="não pede confirmação")
     return parser
@@ -140,6 +161,10 @@ def main(
             if args.fonts_command == "apply":
                 return installer.fonts_apply(dry_run=args.dry_run)
             return installer.fonts_revert(dry_run=args.dry_run)
+        if command == "decoration":
+            if args.decoration_command == "apply":
+                return installer.decoration_apply(dry_run=args.dry_run)
+            return installer.decoration_revert(dry_run=args.dry_run)
         if command == "restore":
             return installer.restore(args.backup_id, dry_run=args.dry_run)
         return installer.uninstall(force=args.force, dry_run=args.dry_run)

@@ -49,6 +49,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Testes dos widgets: pacotes, `qmllint` e a lógica das views no `qml6`.
 - Widget Clima próprio, pelo motor `weather` do Plasma: condição, temperatura, máxima e mínima e a previsão de três dias, com glifos de nuvem, chuva, tempestade, neve e névoa. A cidade é buscada em todos os provedores na configuração.
 - Dock próprio: apps fixos e abertos em cartões tingidos pela cor do ícone, ponto para janela aberta, traço violeta para a ativa e laranja para quem pede atenção, mais botão de aplicativos e lixeira. Funciona nas três bordas.
+- `gbg-install decoration apply` e `decoration revert`: decoração Breeze com título à esquerda, botões e barra maiores, sem borda e com contorno de 1 px, a partir dos novos tokens `decoration.*`. Os valores anteriores ficam registrados, e o `uninstall` também volta a eles.
 - Token `geometry.card_padding` (16 px), recuo do conteúdo dos cartões, e a escala de espaçamento dos widgets (4, 8, 12 e 16 px) em `design-system.md`.
 
 ### Corrigido

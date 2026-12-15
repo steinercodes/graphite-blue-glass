@@ -13,3 +13,4 @@
   - Desempenho próximo ao do Breeze: só o shell usa blur.
   - Glass e Solid diferem só nas superfícies do shell; nos aplicativos, os dois modos são iguais.
   - A barra de título não é translúcida.
+- Ajustes do Breeze (2026-12-15): para chegar perto da referência 2 (ADR 0009), `decoration apply` muda só opções do próprio Breeze e do KWin, a partir dos tokens `decoration.*`: título à esquerda, botões grandes (a altura da barra de título acompanha o tamanho dos botões), borda `None` com o contorno de 1 px. O raio dos cantos e o ícone do app num quadrado tingido não são configuráveis no Breeze 6.8.4 e ficam como diferença conhecida.

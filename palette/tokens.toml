@@ -179,6 +179,17 @@ small_size_pt = 8
 mono_size_pt = 10
 title_weight = 500     # barra de título (100 a 900; 400 é o normal)
 
+# --- Decoração das janelas (Breeze, ADR 0006) --------------------------------------
+# Não é instalada: `gbg-install decoration apply` grava estes valores em breezerc e
+# kwinrc, depois de registrar os atuais para `decoration revert`. Os valores são os
+# nomes das opções do Breeze e do KWin 6.8.4. O Breeze não deixa mudar o raio dos
+# cantos nem desenhar botões próprios.
+[decoration]
+title_alignment = "AlignLeft"  # AlignLeft | AlignCenter | AlignCenterFullWidth | AlignRight
+button_size = "ButtonLarge"    # define a altura da barra; ButtonTiny a ButtonVeryLarge
+border_size = "None"           # None | NoSides | Tiny | Normal | Large | VeryLarge
+outline = true                 # contorno de 1 px em volta da janela, no lugar da borda
+
 # --- Layout da área de trabalho (ADR 0008) -----------------------------------------
 # Usado pelo tema global e por `gbg-install layout apply`, que guarda os painéis
 # atuais no backup antes de trocá-los. O editor ajusta estes valores pela

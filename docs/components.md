@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|
 | Esquema de cores | Aplicações KDE/Qt, decoração Breeze, base para GTK | Arquivo `.colors` (KColorScheme) | Opaco | Opaco nos aplicativos (o Breeze ignora o alfa, ver `compatibility.md`) | Gerado; testado no Plasma |
 | Tema do Plasma | Painel, menus e popups do Plasma, dicas, widgets | `desktoptheme`: molduras SVG nas variantes widgets, opaque, solid e translucent, mais `colors`, `plasmarc` e `metadata.json` | Todas as variantes opacas | variante translucent com a opacidade do nível Glass e máscara de blur | Gerado; aplicado e testado (`compatibility.md`) |
-| Decoração de janela | Barra de título e bordas | Breeze com as cores do esquema (ADR 0006) | Opaca | Opaca | Sem arquivo próprio |
+| Decoração de janela | Barra de título e bordas | Breeze com as cores do esquema (ADR 0006); título à esquerda, botões grandes, sem borda e com contorno, por `decoration apply` | Opaca | Opaca | `installer/decoration.kconfig`, gravado em `breezerc` e `kwinrc`, não instalado |
 | Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios, mais o perfil `GraphiteBlue.profile` | Opaco | Opacidade do nível Glass, a validar | Gerado; instalável; não aplicado |
 | Estilo Kvantum | Aplicações Qt Widgets | Tema Kvantum | — | — | Fora do escopo atual (ADR 0006) |
 | Tema global e layout | Barra superior, dock, lançador (tecla Meta) e widgets da área de trabalho; agrupa esquema, tema do Plasma e decoração | Pacote look-and-feel com `defaults` e script de layout da API de scripts do Plasma 6, mais o ícone do lançador (ADR 0008) | Variante Solid | Variante Glass (mesmo layout) | Gerado; aplicado no desktop em 2026-12-15 (`compatibility.md`) |

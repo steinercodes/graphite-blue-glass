@@ -96,6 +96,13 @@ template = "installer/fonts.kconfig.in"
 output = "installer/fonts.kconfig"
 format = "kconfig"
 
+# Decoração das janelas: lida pelo instalador (`decoration apply`), não instalada.
+[[component]]
+id = "kde-decoration"
+template = "installer/decoration.kconfig.in"
+output = "installer/decoration.kconfig"
+format = "kconfig"
+
 # --- Fontes (ADR 0010) ---
 # Arquivos de terceiros em vendor/, copiados sem alteração para build/<modo>/ e
 # instalados em $XDG_DATA_HOME/fonts/GraphiteBlue/. O sha256 é conferido a cada

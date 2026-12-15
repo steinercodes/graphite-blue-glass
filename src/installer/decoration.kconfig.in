@@ -1,0 +1,19 @@
+# {{ meta.name | text }} — decoração das janelas (Breeze), modo {{ mode.title | text }}.
+# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+# Não é instalado: `gbg-install decoration apply` grava estas chaves (com
+# kwriteconfig6 --notify), depois de registrar os valores atuais para
+# `decoration revert` e `uninstall`. Cada seção é "arquivo:grupo".
+
+[breezerc:Windeco]
+TitleAlignment={{ decoration.title_alignment | text }}
+ButtonSize={{ decoration.button_size | text }}
+
+[breezerc:Common]
+OutlineEnabled={{ decoration.outline | bool }}
+
+# Sem a escolha automática, o tamanho da borda é o dos tokens.
+[kwinrc:org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+BorderSize={{ decoration.border_size | text }}
+BorderSizeAuto=false

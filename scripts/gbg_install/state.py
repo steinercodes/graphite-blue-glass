@@ -47,6 +47,8 @@ class State:
     layout: str | None = None
     # Fontes globais antes de `fonts apply` ("Grupo/chave" -> valor; None = chave ausente). None = não aplicadas.
     fonts: dict[str, str | None] | None = None
+    # Decoração antes de `decoration apply` ("arquivo/grupo/chave" -> valor; None = chave ausente).
+    decoration: dict[str, str | None] | None = None
 
 
 def _fail(roots: Roots, detail: str) -> InstallError:
@@ -55,6 +57,13 @@ def _fail(roots: Roots, detail: str) -> InstallError:
 
 def _str_or_none(value: Any) -> bool:
     return value is None or isinstance(value, str)
+
+
+def _settings_or_none(value: Any) -> bool:
+    """Valores anteriores de configurações: None ou {nome: valor ou None}."""
+    return value is None or (
+        isinstance(value, dict) and all(isinstance(k, str) and _str_or_none(v) for k, v in value.items())
+    )
 
 
 def _parse(roots: Roots, data: Any) -> State:
@@ -79,12 +88,9 @@ def _parse(roots: Roots, data: Any) -> State:
         "backups": isinstance(data.get("backups"), list) and all(isinstance(item, str) for item in data["backups"]),
         # Ausente em registros anteriores ao layout (2026-12-15).
         "layout": _str_or_none(data.get("layout")),
-        # Ausente em registros anteriores às fontes globais (2026-12-15).
-        "fonts": data.get("fonts") is None
-        or (
-            isinstance(data["fonts"], dict)
-            and all(isinstance(k, str) and _str_or_none(v) for k, v in data["fonts"].items())
-        ),
+        # Ausentes em registros anteriores às fontes globais e à decoração (2026-12-15).
+        "fonts": _settings_or_none(data.get("fonts")),
+        "decoration": _settings_or_none(data.get("decoration")),
     }
     invalid = [name for name, ok in checks.items() if not ok]
     if invalid:
@@ -101,6 +107,7 @@ def _parse(roots: Roots, data: Any) -> State:
         backups=list(data["backups"]),
         layout=data.get("layout"),
         fonts=None if data.get("fonts") is None else dict(data["fonts"]),
+        decoration=None if data.get("decoration") is None else dict(data["decoration"]),
     )
 
 

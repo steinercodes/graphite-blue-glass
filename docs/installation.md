@@ -24,10 +24,12 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `layout revert` | Volta aos painéis guardados antes do primeiro `layout apply` (reinicia o Plasma) |
 | `fonts apply` | Usa Inter e JetBrains Mono em todos os aplicativos: grava as chaves de fonte do `kdeglobals` e avisa os apps abertos e o KWin. Na primeira vez, registra os valores atuais |
 | `fonts revert` | Volta às fontes registradas antes do primeiro `fonts apply` |
+| `decoration apply` | Ajusta a decoração Breeze das janelas: título à esquerda, botões e barra maiores, sem borda e com contorno de 1 px. Grava no `breezerc` e no `kwinrc` e pede ao KWin que releia. Na primeira vez, registra os valores atuais |
+| `decoration revert` | Volta à decoração registrada antes do primeiro `decoration apply` |
 | `restore [ID]` | Restaura um backup (padrão: o mais recente) |
 | `uninstall` | Volta ao que estava aplicado antes da instalação e remove os arquivos instalados |
 
-`install`, `mode`, `layout apply|dock|revert`, `fonts apply|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
+`install`, `mode`, `layout apply|dock|revert`, `fonts apply|revert`, `decoration apply|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
 
 ## Componentes
 | Id | Arquivos em `$XDG_DATA_HOME` | Aplicação na sessão |
@@ -55,6 +57,9 @@ O ponto de retorno é o backup feito antes do primeiro `layout apply`; aplicar d
 
 Depois de gravar, o instalador emite com `dbus-send` os mesmos sinais do módulo de fontes das Configurações do Sistema: `org.kde.KDEPlatformTheme.refreshFonts`, que a integração do Plasma escuta, e `org.kde.KGlobalSettings.notifyChange`. Também pede ao KWin, com `qdbus6`, que releia a configuração. Um aplicativo Qt só conhece as fontes que existiam quando ele abriu. Por isso, na primeira vez, os aplicativos abertos só mudam ao reabrir, e os painéis e as barras de título ao sair e entrar na sessão (verificado no Plasma 6.8.4).
 
+## Decoração das janelas
+`decoration apply` grava, com `kwriteconfig6 --notify`, `TitleAlignment` e `ButtonSize` de `[Windeco]` e `OutlineEnabled` de `[Common]` em `breezerc`, e `library`, `theme`, `BorderSize` e `BorderSizeAuto` de `[org.kde.kdecoration2]` em `kwinrc`. Os valores vêm de `build/<modo>/installer/decoration.kconfig`, gerado dos tokens `decoration.*`. Os nomes são os das opções do Breeze e do KWin 6.8.4 (`/usr/share/config.kcfg/breeze-decoration.kcfg` e `kwindecorationsettings.kcfg`). Como nas fontes, os valores atuais ficam registrados antes, e `decoration revert` e `uninstall` voltam a eles. Depois de gravar, o instalador pede ao KWin, com `qdbus6`, que releia a configuração. As outras chaves de decoração, como os botões de cada lado, não são tocadas.
+
 O tema global também pode ser aplicado em Configurações do Sistema > Tema global. Com a opção de layout marcada, o próprio Plasma troca os painéis e volta o wallpaper ao padrão, sem o backup do instalador. Prefira `layout apply`.
 
 ## Garantias
@@ -68,7 +73,7 @@ O tema global também pode ser aplicado em Configurações do Sistema > Tema glo
 
 ## Desinstalar e restaurar
 - `uninstall` é cirúrgico. Reaplica o esquema de cores e o tema do Plasma que estavam ativos antes da instalação, devolve o perfil anterior do Konsole (ou apaga a chave, se não havia) e remove os arquivos instalados. Outras mudanças feitas depois em `kdeglobals` ou `konsolerc` são preservadas. Se a reaplicação falhar, nenhum arquivo é removido.
-- `uninstall` também volta os painéis ao backup de antes do layout e as fontes às de antes do `fonts apply`, quando foram aplicados.
+- `uninstall` também volta os painéis ao backup de antes do layout, as fontes às de antes do `fonts apply` e a decoração à de antes do `decoration apply`, quando foram aplicados.
 - `restore` devolve arquivos inteiros. Antes, guarda o estado atual num novo backup, então todo restore pode ser desfeito. Também reaplica o esquema de cores e o tema do Plasma registrados no backup. Se o backup inclui os painéis, o Plasma é parado e iniciado de novo. Atalhos e efeitos do KWin podem exigir sair e entrar na sessão.
 - O instalador nunca apaga backups.
 
