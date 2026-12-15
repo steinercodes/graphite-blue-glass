@@ -36,6 +36,17 @@ QtObject {
     readonly property int radiusLarge: {{ geometry.radius_large | int }}
     readonly property int spacing: {{ geometry.spacing_unit | int }}
     readonly property int controlHeight: {{ geometry.control_height | int }}
+    readonly property int framePadding: {{ geometry.frame_padding | int }}
+    readonly property int cardPadding: {{ geometry.card_padding | int }}
+    // Altura útil do dock (layout.dock.icon_size): cartão do app mais a faixa do indicador.
+    readonly property int dockSize: {{ layout.dock.icon_size | int }}
+
+    // Escala de espaçamento: todo espaço interno dos widgets é um destes.
+    readonly property int gapTight: spacing          // texto e seu complemento
+    readonly property int gap: spacing * 2           // itens de uma lista
+    readonly property int gapWide: spacing * 3       // blocos de um cartão
+    // O cartão do Plasma já recua frame_padding; o widget soma o resto até card_padding.
+    readonly property int cardInset: cardPadding - framePadding
 
     readonly property string uiFamily: {{ typography.ui_family | json }}
     readonly property string monoFamily: {{ typography.mono_family | json }}

@@ -46,7 +46,7 @@ Os `main.qml` usam módulos do Plasma e são verificados à mão, sem instalar n
 
 ```sh
 D=$(mktemp -d); mkdir -p "$D/data/plasma"; cp -r build/glass/plasma/plasmoids "$D/data/plasma/"
-for w in clock player system network places session workspaces topclock; do
+for w in clock player system network weather places session workspaces topclock dock; do
   XDG_DATA_HOME="$D/data" XDG_CONFIG_HOME="$D/config" XDG_CACHE_HOME="$D/cache" XDG_STATE_HOME="$D/state" \
     QT_QPA_PLATFORM=offscreen plasmawindowed --smoke-test "org.graphiteblue.$w" 2>&1 | grep graphiteblue
 done

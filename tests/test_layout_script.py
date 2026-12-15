@@ -8,6 +8,7 @@ verificado no desktop (docs/compatibility.md).
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import shutil
@@ -19,6 +20,7 @@ import pytest
 
 from gbg import build
 from gbg.tokens import parse_tokens
+from gbg_install.installer import dock_script
 from tests.conftest import SRC_DIR
 
 LAYOUT = "plasma/look-and-feel/GraphiteBlue{mode}/contents/layouts/org.kde.plasma.desktop-layout.js"
@@ -49,6 +51,9 @@ QtObject {
         }
         Panel.prototype.addWidget = function (type) { var w = new Widget(type); this.items.push(w); return w; };
         Panel.prototype.remove = function () { this.removed = true; };
+        Panel.prototype.widgets = function (type) {
+            return this.items.filter(function (w) { return !w.removed && (!type || w.type === type); });
+        };
         function Desktop(screen, types) {
             this.screen = screen; this.items = types.map(function (t) { return new Widget(t); });
         }
@@ -111,10 +116,20 @@ DEFAULT_SETUP: dict[str, Any] = {
     "installed": ["org.kde.konsole.desktop", "systemsettings.desktop"],
     "widgetTypes": [
         "org.kde.plasma.kickoff",
-        "org.kde.plasma.weather",
         *(
             f"org.graphiteblue.{name}"
-            for name in ("places", "session", "workspaces", "topclock", "clock", "player", "system", "network")
+            for name in (
+                "places",
+                "session",
+                "workspaces",
+                "topclock",
+                "clock",
+                "player",
+                "system",
+                "network",
+                "weather",
+                "dock",
+            )
         ),
     ],
     "locked": False,
@@ -178,12 +193,7 @@ def test_replaces_panels_with_topbar_and_dock(token_data: dict[str, Any], tmp_pa
         "center",
         "dodgewindows",
     )
-    assert types(dock["widgets"]) == [
-        "org.kde.plasma.kickerdash",
-        "org.kde.plasma.icontasks",
-        "org.kde.plasma.marginsseparator",
-        "org.kde.plasma.trash",
-    ]
+    assert types(dock["widgets"]) == ["org.graphiteblue.dock"]
 
 
 def test_only_the_topbar_launcher_answers_meta(token_data: dict[str, Any], tmp_path: Path) -> None:
@@ -194,7 +204,7 @@ def test_only_the_topbar_launcher_answers_meta(token_data: dict[str, Any], tmp_p
 
 def test_dock_skips_apps_that_are_not_installed(token_data: dict[str, Any], tmp_path: Path) -> None:
     result = run(layout_script(token_data), tmp_path)
-    tasks = live_panels(result)[1]["widgets"][1]
+    tasks = live_panels(result)[1]["widgets"][0]
     assert tasks["config"]["General/launchers"] == [
         "preferred://filemanager",
         "preferred://browser",
@@ -214,7 +224,7 @@ def test_desktop_widgets_replace_only_their_own_kind_on_the_first_screen(
         "org.graphiteblue.player",
         "org.graphiteblue.system",
         "org.graphiteblue.network",
-        "org.kde.plasma.weather",
+        "org.graphiteblue.weather",
     ]
     assert first["widgets"][1]["removed"] is True
     assert types(second["widgets"]) == ["org.kde.plasma.digitalclock"]
@@ -250,7 +260,12 @@ def test_tokens_move_the_dock_and_turn_off_desktop_widgets(token_data: dict[str,
 @pytest.mark.parametrize(
     "existing",
     [
-        ["org.kde.plasma.systemmonitor", "org.kde.plasma.mediacontroller", "org.kde.plasma.systemmonitor.net"],
+        [
+            "org.kde.plasma.systemmonitor",
+            "org.kde.plasma.mediacontroller",
+            "org.kde.plasma.systemmonitor.net",
+            "org.kde.plasma.weather",
+        ],
         ["org.graphiteblue.system", "org.graphiteblue.clock", "org.graphiteblue.player", "org.graphiteblue.network"],
     ],
 )
@@ -296,7 +311,7 @@ def test_clear_only_pass_removes_only_the_desktop_widgets(token_data: dict[str, 
     setup = {
         **DEFAULT_SETUP,
         "desktops": [
-            {"screen": 0, "widgets": ["org.kde.plasma.notes", "org.graphiteblue.clock", "org.kde.plasma.weather"]},
+            {"screen": 0, "widgets": ["org.kde.plasma.notes", "org.graphiteblue.clock", "org.graphiteblue.weather"]},
             {"screen": 1, "widgets": ["org.graphiteblue.clock"]},
         ],
     }
@@ -318,3 +333,35 @@ def test_clear_only_pass_refuses_like_the_full_run(token_data: dict[str, Any], t
     result = run(CLEAR_ONLY + layout_script(token_data), tmp_path, setup)
     assert result["prints"][0].startswith("graphite-blue: erro:")
     assert all(not w["removed"] for d in result["desktops"] for w in d["widgets"])
+
+
+@pytest.mark.parametrize("position", ["bottom", "left", "right"])
+def test_desktop_cards_sit_on_the_grid_without_overlapping(
+    token_data: dict[str, Any], tmp_path: Path, position: str
+) -> None:
+    result = run(layout_script(token_data, dock={"position": position}), tmp_path)
+    added = [w for w in result["desktops"][0]["widgets"] if w["geometry"] and not w["removed"]]
+    rects = [tuple(w["geometry"]) for w in added]
+    assert len(rects) == 5
+    # O Plasma arredonda para 16 px; geometria fora da grade mudaria o espaçamento planejado.
+    assert all(value % 16 == 0 for rect in rects for value in rect), rects
+    for index, (x, y, w, h) in enumerate(rects):
+        assert x >= 0 and y >= 0 and x + w <= 2560 and y + h <= 1080
+        for ox, oy, ow, oh in rects[index + 1 :]:
+            assert x + w <= ox or ox + ow <= x or y + h <= oy or oy + oh <= y, "cartões sobrepostos"
+    columns: dict[int, list[tuple[int, int]]] = {}
+    for x, y, _, h in rects:
+        columns.setdefault(x, []).append((y, h))
+    for cards in columns.values():
+        cards.sort()
+        assert [b[0] - (a[0] + a[1]) for a, b in itertools.pairwise(cards)] == [16] * (len(cards) - 1)
+
+
+def test_dock_command_moves_panels_with_either_dock(tmp_path: Path) -> None:
+    setup = {
+        **DEFAULT_SETUP,
+        "panels": [["org.kde.plasma.kickoff"], ["org.graphiteblue.dock"], ["org.kde.plasma.icontasks"]],
+    }
+    result = run(dock_script("left"), tmp_path, setup)
+    assert result["prints"] == ["graphite-blue: dock 2"]
+    assert [panel["location"] for panel in result["panels"]] == ["floating", "left", "left"]

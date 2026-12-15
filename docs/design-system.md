@@ -95,6 +95,17 @@ Consequência: com a regra do pior wallpaper (branco), o Glass é sempre discret
 ## Tipografia e espaçamento
 Raios: 6 (item ativo, campos, seletor), 8 (cartões do dock, botões), 12 (janelas, widgets, dock, menus). Bordas de 1 px. Controles de 28 px, barra de título de 40 px. Os valores ficam em `[geometry]` e `[layout]` dos tokens; templates não usam números soltos.
 
+Espaçamento dos widgets: múltiplos de `geometry.spacing_unit` (4 px).
+
+| Nome no `Style.qml` | Valor | Uso |
+|---|---|---|
+| `gapTight` | 4 | texto e seu complemento (temperatura e condição, título e artista) |
+| `gap` | 8 | ícone e rótulo, itens de uma lista, linhas da previsão |
+| `gapWide` | 12 | blocos de um cartão (cabeçalho, conteúdo, controles) |
+| `card_padding` | 16 | do conteúdo à borda do cartão, nos quatro lados |
+
+`card_padding` inclui os 8 px de `frame_padding` da moldura do Plasma; o componente `Card` soma o resto. O Plasma arredonda posição e tamanho dos widgets da área de trabalho para uma grade de 16 px (verificado no Plasma 6.8.4). Por isso as alturas dos cartões são múltiplos de 16 (144, 160 e 208), os cartões ficam a 16 px uns dos outros, e o conteúdo foi ajustado para sobrar no máximo 4 px, divididos igualmente em cima e embaixo. O conteúdo nunca estica: a sobra não vai para os espaços entre os itens.
+
 Fontes: Inter Variable na interface e JetBrains Mono no terminal e em números, distribuídas com o tema (componente `fonts`, ADR 0010). A referência não informa as fontes; a escolha é por semelhança visual.
 
 ## Acessibilidade

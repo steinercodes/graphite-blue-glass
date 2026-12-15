@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.graphiteblue.weather",
+        "Name": "Graphite Blue: Clima",
+        "Description": "Temperatura, condição e previsão de três dias pelo motor de clima do Plasma",
+        "Icon": "weather-few-clouds",
+        "Category": "Environment and Weather",
+        "Authors": [
+            {
+                "Name": "Graphite Blue Glass"
+            }
+        ],
+        "License": "LGPL-2.1-or-later",
+        "Version": "0.1.0"
+    }
+}

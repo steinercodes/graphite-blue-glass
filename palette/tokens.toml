@@ -165,6 +165,7 @@ control_height = 28
 titlebar_height = 40
 window_button_size = 14
 frame_padding = 8      # espaço interno de painéis, menus e dicas do Plasma
+card_padding = 16      # recuo do conteúdo dos widgets até a borda do cartão (inclui frame_padding)
 shadow_size = 24       # alcance da sombra de painéis e menus
 
 [effects]

@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.graphiteblue.dock",
+        "Name": "Graphite Blue: Dock",
+        "Description": "Apps fixos e abertos em cartões tingidos, com indicadores de janela aberta e ativa",
+        "Icon": "preferences-system-windows",
+        "Category": "Windows and Tasks",
+        "Authors": [
+            {
+                "Name": "Graphite Blue Glass"
+            }
+        ],
+        "License": "LGPL-2.1-or-later",
+        "Version": "0.1.0"
+    }
+}

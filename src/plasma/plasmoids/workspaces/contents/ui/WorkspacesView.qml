@@ -18,7 +18,7 @@ Rectangle {
         return (view.current + direction + view.count) % view.count;
     }
 
-    implicitWidth: row.implicitWidth + 8
+    implicitWidth: row.implicitWidth + 2 * style.gapTight
     implicitHeight: 26
     radius: style.radiusSmall
     color: style.card
@@ -28,7 +28,7 @@ Rectangle {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 2
+        spacing: view.style.gapTight / 2
 
         Repeater {
             model: view.count
@@ -37,14 +37,14 @@ Rectangle {
                 required property int index
                 readonly property bool isCurrent: index === view.current
 
-                implicitWidth: label.implicitWidth + (isCurrent ? 22 : 16)
+                implicitWidth: label.implicitWidth + 2 * view.style.gap + (isCurrent ? dot.implicitWidth + view.style.gapTight : 0)
                 implicitHeight: 20
                 radius: view.style.radiusSmall - 2
                 color: isCurrent ? view.style.active : (mouse.containsMouse ? view.style.cardRaised : "transparent")
 
                 RowLayout {
                     anchors.centerIn: parent
-                    spacing: 4
+                    spacing: view.style.gapTight
 
                     Text {
                         id: label
@@ -55,6 +55,7 @@ Rectangle {
                         font.weight: item.isCurrent ? Font.DemiBold : Font.Normal
                     }
                     Rectangle {
+                        id: dot
                         visible: item.isCurrent
                         implicitWidth: 4
                         implicitHeight: 4

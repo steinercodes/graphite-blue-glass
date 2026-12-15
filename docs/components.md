@@ -12,7 +12,7 @@
 | Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios, mais o perfil `GraphiteBlue.profile` | Opaco | Opacidade do nível Glass, a validar | Gerado; instalável; não aplicado |
 | Estilo Kvantum | Aplicações Qt Widgets | Tema Kvantum | — | — | Fora do escopo atual (ADR 0006) |
 | Tema global e layout | Barra superior, dock, lançador (tecla Meta) e widgets da área de trabalho; agrupa esquema, tema do Plasma e decoração | Pacote look-and-feel com `defaults` e script de layout da API de scripts do Plasma 6, mais o ícone do lançador (ADR 0008) | Variante Solid | Variante Glass (mesmo layout) | Gerado; aplicado no desktop em 2026-12-15 (`compatibility.md`) |
-| Widgets QML | Barra superior (Locais, Sistema, áreas de trabalho, data e hora) e cartões da área de trabalho (relógio, player, Sistema, Rede) | Plasmoids `org.graphiteblue.*` em QML, com estilo gerado dos tokens (`[[bundle]]`), instalados com o tema global (ADR 0011) | Mesmo widget; o fundo do cartão vem do tema do Plasma | Idem | Gerados; lint, views e `plasmawindowed --smoke-test` sem erros; ainda não aplicados no desktop |
+| Widgets QML | Barra superior (Locais, Sistema, áreas de trabalho, data e hora), cartões da área de trabalho (relógio, player, Sistema, Rede, Clima) e dock | Plasmoids `org.graphiteblue.*` em QML, com estilo gerado dos tokens (`[[bundle]]`), instalados com o tema global (ADR 0011) | Mesmo widget; o fundo do cartão vem do tema do Plasma | Idem | Gerados; lint, views e `plasmawindowed --smoke-test` sem erros; ainda não aplicados no desktop |
 
 Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/preview/`), gerada dos mesmos tokens, para revisão visual. Ela não substitui a validação no Plasma.
 

@@ -22,16 +22,8 @@ ColumnLayout {
         { glyph: "trash", color: style.textMuted, label: "Lixeira", location: "trash:/" }
     ]
 
-    spacing: 2
+    spacing: style.gapTight / 2
 
-    Text {
-        text: "Locais"
-        color: view.style.textMuted
-        font.family: view.style.uiFamily
-        font.pointSize: view.style.smallSize
-        Layout.leftMargin: 10
-        Layout.bottomMargin: 4
-    }
     Repeater {
         model: view.places
         delegate: MenuRow {

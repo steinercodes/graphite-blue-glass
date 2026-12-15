@@ -16,7 +16,7 @@ RowLayout {
 
     readonly property Style style: Style {}
 
-    spacing: 8
+    spacing: style.gap
 
     Glyph {
         name: header.glyph

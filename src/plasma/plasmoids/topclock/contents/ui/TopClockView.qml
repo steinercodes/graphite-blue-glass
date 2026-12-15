@@ -23,7 +23,7 @@ Item {
         }).join(" ");
     }
 
-    implicitWidth: row.implicitWidth + 16
+    implicitWidth: row.implicitWidth + 2 * style.gap
     implicitHeight: 24
 
     Rectangle {
@@ -34,7 +34,7 @@ Item {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 8
+        spacing: view.style.gap
 
         Text {
             text: view.tidy(view.now.toLocaleDateString(view.locale, view.dateFormat))

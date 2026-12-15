@@ -25,7 +25,9 @@ var OWN = {
     clock: "org.graphiteblue.clock",
     player: "org.graphiteblue.player",
     system: "org.graphiteblue.system",
-    network: "org.graphiteblue.network"
+    network: "org.graphiteblue.network",
+    weather: "org.graphiteblue.weather",
+    dock: "org.graphiteblue.dock"
 };
 // Tipos que o layout troca na área de trabalho: os próprios e os padrões que eles substituíram.
 var DESKTOP_WIDGETS = [
@@ -33,6 +35,7 @@ var DESKTOP_WIDGETS = [
     OWN.player,
     OWN.system,
     OWN.network,
+    OWN.weather,
     "org.kde.plasma.digitalclock",
     "org.kde.plasma.mediacontroller",
     "org.kde.plasma.systemmonitor",
@@ -101,11 +104,9 @@ function addDock() {
     dock.alignment = "center";
     dock.hiding = HIDING[gbg.visibility];
 
-    dock.addWidget("org.kde.plasma.kickerdash");
-    var tasks = dock.addWidget("org.kde.plasma.icontasks");
+    // O dock próprio já traz o botão de aplicativos, o separador e a lixeira.
+    var tasks = dock.addWidget(OWN.dock);
     configure(tasks, ["General"], { launchers: installedLaunchers(gbg.apps) });
-    dock.addWidget("org.kde.plasma.marginsseparator");
-    dock.addWidget("org.kde.plasma.trash");
 }
 
 function removeDesktopWidgets(desktop) {
@@ -116,20 +117,52 @@ function removeDesktopWidgets(desktop) {
     });
 }
 
+// O Plasma arredonda posição e tamanho dos widgets da área de trabalho para uma grade de
+// 16 px (verificado no Plasma 6.8.4). Os cartões próprios têm o conteúdo ajustado para
+// alturas múltiplas de 16, então a sobra dentro deles fica em poucos pixels.
+var GRID = 16;
+var CARDS = {
+    clock: { width: 448, height: 144 },
+    player: { width: 384, height: 144 },
+    system: { width: 304, height: 144 },
+    network: { width: 304, height: 160 },
+    weather: { width: 304, height: 208 }
+};
+
+function snap(value) {
+    return Math.round(value / GRID) * GRID;
+}
+
+// Empilha cartões de cima para baixo a partir de `top`, com GRID entre eles.
+function stack(desktop, x, top, items) {
+    var y = snap(top);
+    items.forEach(function (item) {
+        var size = CARDS[item.card];
+        desktop.addWidget(item.type, snap(x), y, size.width, size.height);
+        y += size.height + GRID;
+    });
+}
+
 function addDesktopWidgets(desktop) {
     var screen = screenGeometry(desktop.screen);
     var dockSpace = gbg.iconSize + 2 * gbg.padding + 40;
-    var left = gbg.dockPosition === "left" ? dockSpace : 40;
-    var right = screen.width - 340 - (gbg.dockPosition === "right" ? dockSpace : 0);
-    var top = gbg.topbarHeight + 24;
+    var margin = 3 * GRID;
+    var left = gbg.dockPosition === "left" ? dockSpace : margin;
+    var right = screen.width - CARDS.system.width - margin - (gbg.dockPosition === "right" ? dockSpace : 0);
+    var bottom = screen.height - (gbg.dockPosition === "bottom" ? dockSpace : margin);
 
-    desktop.addWidget(OWN.clock, left, screen.height - 520, 440, 170);
-    desktop.addWidget(OWN.player, left, screen.height - 330, 380, 190);
-
-    desktop.addWidget(OWN.system, right, top, 300, 190);
-    desktop.addWidget(OWN.network, right, top + 210, 300, 210);
-    // Clima: ainda o widget padrão do Plasma (precisa de uma localidade configurada).
-    desktop.addWidget("org.kde.plasma.weather", right, top + 440, 300, 240);
+    // Esquerda: relógio e player alinhados por baixo, acima do dock.
+    var leftHeight = CARDS.clock.height + GRID + CARDS.player.height;
+    stack(desktop, left, bottom - leftHeight, [
+        { type: OWN.clock, card: "clock" },
+        { type: OWN.player, card: "player" }
+    ]);
+    // Direita: Sistema, Rede e Clima abaixo da barra superior.
+    stack(desktop, right, gbg.topbarHeight + 2 * GRID, [
+        { type: OWN.system, card: "system" },
+        { type: OWN.network, card: "network" },
+        { type: OWN.weather, card: "weather" }
+    ]);
 }
 
 function main() {

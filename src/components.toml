@@ -179,3 +179,13 @@ output = "plasma/plasmoids/org.graphiteblue.workspaces"
 id = "plasmoid-topclock"
 sources = ["plasma/plasmoids/topclock", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.topclock"
+
+[[bundle]]
+id = "plasmoid-weather"
+sources = ["plasma/plasmoids/weather", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.weather"
+
+[[bundle]]
+id = "plasmoid-dock"
+sources = ["plasma/plasmoids/dock", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.dock"

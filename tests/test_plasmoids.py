@@ -21,7 +21,7 @@ from gbg import build
 from gbg.tokens import parse_tokens
 from tests.conftest import SRC_DIR
 
-WIDGETS = ("clock", "player", "system", "network", "places", "session", "workspaces", "topclock")
+WIDGETS = ("clock", "player", "system", "network", "weather", "places", "session", "workspaces", "topclock", "dock")
 PLASMOIDS = "plasma/plasmoids"
 QML = next((path for path in (shutil.which("qml6"), "/usr/lib/qt6/bin/qml") if path and Path(path).exists()), None)
 QMLLINT_CANDIDATES = (shutil.which("qmllint6"), shutil.which("qmllint"), "/usr/lib/qt6/bin/qmllint")
@@ -86,7 +86,8 @@ def test_every_glyph_used_by_a_widget_exists() -> None:
     for path in (SRC_DIR / PLASMOIDS).rglob("*.qml"):
         text = path.read_text(encoding="utf-8")
         used |= set(re.findall(r'\b(?:glyph|name): "([a-z-]+)"', text))
-        used |= {name for pair in re.findall(r'\? "([a-z-]+)" : "([a-z-]+)"', text) for name in pair}
+        ternaries = re.findall(r'\b(?:glyph|name): [^\n]*\? "([a-z-]+)" : "([a-z-]+)"', text)
+        used |= {name for pair in ternaries for name in pair}
     assert used, "nenhum glifo encontrado: o padrão de busca está desatualizado"
     assert used <= defined, sorted(used - defined)
 
@@ -111,6 +112,8 @@ import "__ROOT__/org.graphiteblue.system/contents/ui" as Sys
 import "__ROOT__/org.graphiteblue.network/contents/ui" as Net
 import "__ROOT__/org.graphiteblue.workspaces/contents/ui" as Ws
 import "__ROOT__/org.graphiteblue.topclock/contents/ui" as Top
+import "__ROOT__/org.graphiteblue.weather/contents/ui" as Weather
+import "__ROOT__/org.graphiteblue.dock/contents/ui" as Dock
 
 Item {
     Clock.ClockView { id: noon; now: new Date(2026, 11, 15, 12, 0, 0) }
@@ -121,6 +124,22 @@ Item {
     Ws.WorkspacesView { id: last; count: 4; current: 3 }
     Ws.WorkspacesView { id: first; count: 4; current: 0 }
     Top.TopClockView { id: top }
+    Weather.WeatherData { id: weather }
+    Dock.Tile { id: bottomTile; edge: "bottom"; glyph: "trash" }
+    Dock.Tile { id: leftTile; edge: "left"; glyph: "trash" }
+    // Resposta real do motor de clima (bbcukmet, Plasma 6.8.4), reduzida.
+    property var report: ({
+        "Condition Icon": "weather-none-available",
+        "Place": "London, Greater London, GB",
+        "Short Forecast Day 0": "Hoje|weather-overcast|nuvens finas|15|11|8",
+        "Short Forecast Day 1": "qua.|weather-clouds|nuvens fracas|13|6|37",
+        "Short Forecast Day 2": "qui.|weather-few-clouds|com períodos de Sol|11|N/A|26",
+        "Short Forecast Day 3": "sex.|weather-showers-scattered|chuva fraca|10|7|33",
+        "Short Forecast Day 4": "sáb.|weather-snow|neve|1|-2|80",
+        "Temperature": 14,
+        "Temperature Unit": 6001,
+        "Total Weather Days": 5
+    })
 
     Component.onCompleted: {
         var result = {
@@ -130,7 +149,21 @@ Item {
             rate: [network.rate(NaN), network.rate(2048), network.rate(1572864)],
             spark: spark.points.map(function (p) { return [p.x, p.y]; }),
             neighbour: [last.neighbour(1), last.neighbour(-1), first.neighbour(-1), first.neighbour(1)],
-            tidy: [top.tidy("ter., 15 de dez."), top.tidy("seg, 1 de jan")]
+            tidy: [top.tidy("ter., 15 de dez."), top.tidy("seg, 1 de jan")],
+            glyphs: ["weather-clear", "weather-clear-night", "weather-few-clouds-night", "weather-overcast",
+                     "weather-showers-scattered-day", "weather-storm", "weather-snow-rain", "weather-mist",
+                     "weather-none-available"].map(weather.glyphFor),
+            convert: [weather.convert(68, 6002, false), weather.convert(20, 6001, true),
+                      weather.convert(273.15, 6000, false), weather.convert("N/A", 6001, false)],
+            summary: weather.summary(report, false),
+            empty: weather.summary({}, false),
+            places: weather.places("bbcukmet|valid|multiple|place|London, Canada, CA|extra|6058560"
+                                   + "|place|London, Greater London, GB|extra|2643743", "BBC Weather"),
+            noaa: weather.places("noaa|valid|single|place|Paris, Cox Field, TX|extra|", "NOAA"),
+            tiles: [[bottomTile.implicitWidth, bottomTile.implicitHeight, bottomTile.tileSize],
+                    [leftTile.implicitWidth, leftTile.implicitHeight, leftTile.vertical]],
+            invalid: [weather.places("bbcukmet|invalid|single|xyz", "BBC Weather"),
+                      weather.places("wettercom|invalid|multiple|place|Lugar|extra|1", "wetter.com")]
         };
         console.log("RESULT " + JSON.stringify(result));
         Qt.quit();
@@ -160,3 +193,39 @@ def test_view_logic(token_data: dict[str, Any], tmp_path: Path) -> None:
     assert result["spark"] == [[0, 38], [50, 20], [100, 2]]
     assert result["neighbour"] == [0, 2, 3, 1]
     assert result["tidy"] == ["Ter, 15 de Dez", "Seg, 1 de Jan"]
+    assert result["glyphs"] == ["sun", "moon", "cloud-sun", "cloud", "rain", "storm", "snow", "fog", ""]
+    assert result["convert"][:3] == [20, 68, 0]
+    assert result["convert"][3] is None  # NaN vira null no JSON
+    summary = result["summary"]
+    assert {k: summary[k] for k in ("place", "temperature", "condition", "glyph", "high", "low")} == {
+        "place": "London",
+        "temperature": 14,
+        "condition": "Nuvens finas",
+        "glyph": "cloud",
+        "high": 15,
+        "low": 11,
+    }
+    assert [(d["day"], d["glyph"], d["high"], d["low"]) for d in summary["days"]] == [
+        ("Qua", "cloud", 13, 6),
+        ("Qui", "cloud-sun", 11, None),
+        ("Sex", "rain", 10, 7),
+    ]
+    assert result["empty"] is None
+    assert result["places"] == [
+        {
+            "place": "London, Canada, CA",
+            "provider": "BBC Weather",
+            "source": "bbcukmet|weather|London, Canada, CA|6058560",
+        },
+        {
+            "place": "London, Greater London, GB",
+            "provider": "BBC Weather",
+            "source": "bbcukmet|weather|London, Greater London, GB|2643743",
+        },
+    ]
+    assert result["noaa"] == [
+        {"place": "Paris, Cox Field, TX", "provider": "NOAA", "source": "noaa|weather|Paris, Cox Field, TX"}
+    ]
+    assert result["invalid"] == [[], []]
+    # Dock de 48 (layout.dock.icon_size): cartão de 40 e faixa de 8 do lado da borda.
+    assert result["tiles"] == [[40, 48, 40], [48, 40, True]]

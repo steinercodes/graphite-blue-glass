@@ -13,7 +13,7 @@ Item {
 
     readonly property Style style: Style {}
 
-    implicitWidth: row.implicitWidth + 12
+    implicitWidth: row.implicitWidth + 2 * style.gap
     implicitHeight: 24
 
     Rectangle {
@@ -24,7 +24,7 @@ Item {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 4
+        spacing: label.style.gapTight
 
         Text {
             text: label.text

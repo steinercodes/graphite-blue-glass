@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 
 // Cartão do player: capa, faixa e artista, barra de progresso e cinco controles.
-ColumnLayout {
+Card {
     id: view
 
     property bool hasPlayer: false
@@ -28,17 +28,13 @@ ColumnLayout {
     signal toggleRepeat()
     signal raise()
 
-    readonly property Style style: Style {}
-
-    spacing: 12
-
     RowLayout {
-        spacing: 12
+        spacing: view.style.gapWide
         Layout.fillWidth: true
 
         Item {
-            Layout.preferredWidth: 46
-            Layout.preferredHeight: 46
+            Layout.preferredWidth: 52
+            Layout.preferredHeight: 52
 
             Rectangle {
                 id: coverFrame
@@ -88,7 +84,7 @@ ColumnLayout {
         }
 
         ColumnLayout {
-            spacing: 2
+            spacing: view.style.gapTight
             Layout.fillWidth: true
 
             Text {
@@ -126,9 +122,12 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
-        spacing: 0
+    // Controles distribuídos de borda a borda: o primeiro e o último alinham com a capa e a barra.
+    Item {
+        id: controls
+        readonly property int size: 32
         Layout.fillWidth: true
+        Layout.preferredHeight: size
 
         Repeater {
             model: [
@@ -141,16 +140,16 @@ ColumnLayout {
             delegate: Item {
                 id: button
                 required property var modelData
+                required property int index
                 readonly property bool main: modelData.action === "play"
 
-                Layout.fillWidth: true
-                Layout.preferredHeight: 32
+                x: index * (controls.width - controls.size) / 4
+                width: controls.size
+                height: controls.size
 
                 Rectangle {
-                    anchors.centerIn: parent
-                    width: 32
-                    height: 32
-                    radius: 16
+                    anchors.fill: parent
+                    radius: width / 2
                     color: button.main ? view.style.active : (mouse.containsMouse && button.modelData.enabled ? view.style.cardRaised : "transparent")
                 }
                 Glyph {

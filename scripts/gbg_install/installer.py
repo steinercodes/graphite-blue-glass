@@ -117,13 +117,15 @@ class Step:
 
 
 def dock_script(position: str) -> str:
-    """Move o dock (o painel com a lista de tarefas que não é a barra superior) para outra borda."""
+    """Move o dock (o painel com o dock próprio ou, em layouts antigos, a lista de tarefas) para outra borda."""
     if position not in DOCK_POSITIONS:
         raise InstallError(f"posição do dock desconhecida: {position!r}")
     return (
         "var moved = 0;\n"
         "panels().forEach(function (panel) {\n"
-        '    if (panel.location !== "top" && panel.widgets("org.kde.plasma.icontasks").length > 0) {\n'
+        '    var docks = panel.widgets("org.graphiteblue.dock").length\n'
+        '        + panel.widgets("org.kde.plasma.icontasks").length;\n'
+        '    if (panel.location !== "top" && docks > 0) {\n'
         f"        panel.location = {json.dumps(position)};\n"
         "        moved += 1;\n"
         "    }\n"
@@ -551,7 +553,7 @@ class Installer:
                 ) from None
             if LAYOUT_DONE in output:
                 self._say("Concluído: layout aplicado. A tecla Meta abre o lançador da barra superior.")
-                self._say("O widget de clima pede a cidade na primeira vez (botão direito > Configurar).")
+                self._say("O Clima pede a cidade na primeira vez (botão Configurar no cartão).")
                 return 0
             lines = output.splitlines()
             refused = [line.removeprefix(LAYOUT_FAILED) for line in lines if line.startswith(LAYOUT_FAILED)]

@@ -211,3 +211,10 @@ def test_layout_values_are_validated(
 def test_layout_can_be_changed_by_overrides(token_data: dict[str, Any]) -> None:
     merged = merge_overrides(token_data, {"layout": {"dock": {"position": "left"}}})
     assert parse_tokens(merged).values["layout.dock.position"] == "left"
+
+
+def test_card_padding_cannot_be_smaller_than_the_frame(token_data: dict[str, Any]) -> None:
+    token_data["geometry"]["card_padding"] = token_data["geometry"]["frame_padding"] - 1
+    with pytest.raises(ValidationError) as caught:
+        parse_tokens(token_data)
+    assert [issue.where for issue in caught.value.issues] == ["geometry.card_padding"]

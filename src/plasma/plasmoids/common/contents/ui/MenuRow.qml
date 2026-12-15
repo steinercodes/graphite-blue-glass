@@ -15,7 +15,7 @@ Rectangle {
 
     readonly property Style style: Style {}
 
-    implicitWidth: content.implicitWidth + 24
+    implicitWidth: content.implicitWidth + 2 * style.gapWide
     implicitHeight: 32
     radius: style.radiusSmall
     color: mouse.containsMouse || activeFocus ? style.active : "transparent"
@@ -28,9 +28,9 @@ Rectangle {
     RowLayout {
         id: content
         anchors.fill: parent
-        anchors.leftMargin: 10
-        anchors.rightMargin: 12
-        spacing: 10
+        anchors.leftMargin: row.style.gapWide
+        anchors.rightMargin: row.style.gapWide
+        spacing: row.style.gap
 
         Glyph {
             name: row.glyph

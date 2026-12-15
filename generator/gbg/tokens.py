@@ -203,6 +203,7 @@ SCHEMA: dict[str, Any] = {
         "titlebar_height": _pos_int,
         "window_button_size": _pos_int,
         "frame_padding": _nonneg_int,
+        "card_padding": _nonneg_int,
         "shadow_size": _nonneg_int,
     },
     "effects": {"shadow_opacity": _opacity},
@@ -546,6 +547,13 @@ def _deep_copy(data: Any) -> Any:
 # --- Entrada pública ----------------------------------------------------------
 
 
+def _check_geometry(geometry: Mapping[str, Any], issues: list[Issue]) -> None:
+    frame, card = geometry.get("frame_padding"), geometry.get("card_padding")
+    if isinstance(frame, int) and isinstance(card, int) and card < frame:
+        # O cartão do Plasma já recua o conteúdo em frame_padding; o widget só pode somar.
+        issues.append(Issue("geometry.card_padding", f"deve ser pelo menos frame_padding ({frame})"))
+
+
 def parse_tokens(data: Mapping[str, Any]) -> Tokens:
     """Valida e resolve tokens já lidos. Levanta `ValidationError`."""
     issues: list[Issue] = []
@@ -555,6 +563,8 @@ def parse_tokens(data: Mapping[str, Any]) -> Tokens:
     modes_raw = data.get("modes")
     if isinstance(modes_raw, dict):
         _check_mode_rules(modes_raw, issues)
+    if isinstance(data.get("geometry"), dict):
+        _check_geometry(data["geometry"], issues)
     if issues:
         raise ValidationError(issues)
 

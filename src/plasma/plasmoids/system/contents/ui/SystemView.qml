@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 
 // Cartão "Sistema": CPU, memória e disco em anéis, com o valor no centro e o nome embaixo.
-ColumnLayout {
+Card {
     id: view
 
     // Percentuais de 0 a 100; NaN enquanto o sensor não responde.
@@ -13,13 +13,9 @@ ColumnLayout {
     property real disk: NaN
     signal openMonitor()
 
-    readonly property Style style: Style {}
-
     function percent(value) {
         return isNaN(value) ? "–" : Math.round(value) + "%";
     }
-
-    spacing: 14
 
     CardHeader {
         glyph: "pulse"
@@ -44,7 +40,7 @@ ColumnLayout {
             delegate: ColumnLayout {
                 id: gauge
                 required property var modelData
-                spacing: 8
+                spacing: view.style.gap
                 Layout.fillWidth: true
 
                 Ring {
@@ -52,8 +48,8 @@ ColumnLayout {
                     color: view.style.accent
                     track: view.style.borderStrong
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 50
-                    Layout.preferredHeight: 50
+                    Layout.preferredWidth: 58
+                    Layout.preferredHeight: 58
 
                     Text {
                         anchors.centerIn: parent

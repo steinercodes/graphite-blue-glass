@@ -5,13 +5,12 @@ import QtQuick.Layouts
 
 // Relógio da área de trabalho: hora grande e fina, data por extenso e uma linha
 // de progresso do dia. Sem fundo; o texto tem sombra para ler sobre o wallpaper.
-ColumnLayout {
+Card {
     id: view
 
     property date now: new Date()
     property var locale: Qt.locale()
 
-    readonly property Style style: Style {}
     readonly property real dayProgress: (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) / 86400
 
     // "terça-feira, 15 de dezembro de 2026" -> "Terça-feira, 15 de Dezembro de 2026"
@@ -21,7 +20,9 @@ ColumnLayout {
         }).join(" ");
     }
 
-    spacing: 6
+    // Sem cartão: o texto fica direto sobre o wallpaper.
+    inset: 0
+    spacing: style.gapTight
 
     Text {
         text: view.now.toLocaleTimeString(view.locale, "HH:mm")
@@ -41,7 +42,7 @@ ColumnLayout {
         styleColor: "#40000000"
     }
     Rectangle {
-        Layout.topMargin: 6
+        Layout.topMargin: view.style.gap
         Layout.preferredWidth: 128
         Layout.preferredHeight: 2
         radius: 1

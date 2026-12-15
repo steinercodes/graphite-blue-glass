@@ -47,9 +47,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - `[[bundle]]` no gerador: pastas de `src/` com arquivos renderizados ou copiados e validados por extensão (QML, JS, JSON, XML, SVG).
 - O componente `global-theme` instala os widgets. O script de layout passa a usá-los e recusa rodar se faltarem.
 - Testes dos widgets: pacotes, `qmllint` e a lógica das views no `qml6`.
+- Widget Clima próprio, pelo motor `weather` do Plasma: condição, temperatura, máxima e mínima e a previsão de três dias, com glifos de nuvem, chuva, tempestade, neve e névoa. A cidade é buscada em todos os provedores na configuração.
+- Dock próprio: apps fixos e abertos em cartões tingidos pela cor do ícone, ponto para janela aberta, traço violeta para a ativa e laranja para quem pede atenção, mais botão de aplicativos e lixeira. Funciona nas três bordas.
+- Token `geometry.card_padding` (16 px), recuo do conteúdo dos cartões, e a escala de espaçamento dos widgets (4, 8, 12 e 16 px) em `design-system.md`.
 
 ### Corrigido
 - `install` apagava o ponto de retorno do layout e as fontes registradas por `fonts apply`.
+- Espaçamento interno dos widgets: todos os cartões usam o mesmo recuo (16 px até a borda) e a mesma escala. As alturas acompanham a grade de 16 px do Plasma, e os cartões ficam a 16 px uns dos outros. O título "Locais" saiu do menu, como no menu Sistema.
 - `layout apply` não reinicia mais o Plasma: o reinício logo depois do script perdia as posições dos widgets. O script passa a rodar em duas chamadas (limpeza e layout), para que os widgets novos não desviem dos removidos.
 
 ### Alterado

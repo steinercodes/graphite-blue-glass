@@ -11,7 +11,7 @@ ColumnLayout {
 
     readonly property Style style: Style {}
 
-    spacing: 2
+    spacing: style.gapTight / 2
 
     Repeater {
         model: [
@@ -32,8 +32,8 @@ ColumnLayout {
         color: view.style.borderSubtle
         Layout.fillWidth: true
         Layout.preferredHeight: 1
-        Layout.topMargin: 4
-        Layout.bottomMargin: 4
+        Layout.topMargin: view.style.gapTight
+        Layout.bottomMargin: view.style.gapTight
     }
     Repeater {
         model: [
