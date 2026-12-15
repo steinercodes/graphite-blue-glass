@@ -1,0 +1,13 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/vitral">
+    <file>qml/ActionButton.qml</file>
+    <file>qml/DetailsPanel.qml</file>
+    <file>qml/FileView.qml</file>
+    <file>qml/Glyph.qml</file>
+    <file>qml/IconButton.qml</file>
+    <file>qml/Main.qml</file>
+    <file>qml/Sidebar.qml</file>
+    <file>qml/ThemedDialog.qml</file>
+    <file>qml/ThemedMenu.qml</file>
+</qresource>
+</RCC>

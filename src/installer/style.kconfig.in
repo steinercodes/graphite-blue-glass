@@ -1,0 +1,17 @@
+# {{ meta.name | text }} — estilo dos aplicativos Qt e ícones, modo {{ mode.title | text }}.
+# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+# Não é instalado: `gbg-install style apply` grava estas chaves (com
+# kwriteconfig6 --notify), depois de registrar os valores atuais para
+# `style revert` e `uninstall`. Cada seção é "arquivo:grupo".
+
+# Estilo dos widgets Qt: o plugin do Kvantum (pacote kvantum), que lê o tema abaixo.
+[kdeglobals:KDE]
+widgetStyle=kvantum
+
+# Tema de ícones de pastas e lixeira; herda o Breeze Dark no resto.
+[kdeglobals:Icons]
+Theme={{ meta.id | text }}
+
+# Tema do Kvantum, instalado em $XDG_DATA_HOME/themes/<tema>/Kvantum/.
+[Kvantum/kvantum.kvconfig:General]
+theme={{ meta.id | text }}{{ mode.title | text }}

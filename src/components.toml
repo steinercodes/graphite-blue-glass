@@ -110,6 +110,13 @@ template = "installer/dolphin.kconfig.in"
 output = "installer/dolphin.kconfig"
 format = "kconfig"
 
+# Estilo Kvantum e ícones: lidos pelo instalador (`style apply`), não instalados.
+[[component]]
+id = "style-settings"
+template = "installer/style.kconfig.in"
+output = "installer/style.kconfig"
+format = "kconfig"
+
 # --- Fontes (ADR 0010) ---
 # Arquivos de terceiros em vendor/, copiados sem alteração para build/<modo>/ e
 # instalados em $XDG_DATA_HOME/fonts/GraphiteBlue/. O sha256 é conferido a cada
@@ -203,3 +210,31 @@ output = "plasma/plasmoids/org.graphiteblue.weather"
 id = "plasmoid-dock"
 sources = ["plasma/plasmoids/dock", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.dock"
+
+# --- Estilo Kvantum dos aplicativos Qt (ADR 0012) ---
+# SVG gerado de src/kvantum/theme.toml e .kvconfig do template, lado a lado em
+# $XDG_DATA_HOME/themes/<tema>/Kvantum/, uma das pastas que o Kvantum procura.
+[[kvantum]]
+id = "kvantum-svg"
+spec = "kvantum/theme.toml"
+output = "themes/{id}{mode}/Kvantum/{id}{mode}.svg"
+
+[[component]]
+id = "kvantum-config"
+template = "kvantum/theme.kvconfig.in"
+output = "themes/{id}{mode}/Kvantum/{id}{mode}.kvconfig"
+format = "kconfig"
+
+# --- Tema de ícones de pastas e lixeira (ADR 0012) ---
+# Herda o Breeze Dark; instalado em $XDG_DATA_HOME/icons/<id>/.
+[[icontheme]]
+id = "icon-theme"
+spec = "icons/places.toml"
+output = "icons/{id}"
+
+# Tema do Vitral (ADR 0014): cores, medidas, fontes e símbolos resolvidos do modo, num JSON
+# que o app lê e recarrega quando o modo muda.
+[[apptheme]]
+id = "vitral-theme"
+glyphs = ["icons/places.toml", "vitral/glyphs.toml"]
+output = "vitral/theme.json"

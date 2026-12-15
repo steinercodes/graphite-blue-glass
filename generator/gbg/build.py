@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from gbg import __version__, frames
+from gbg import __version__, apptheme, frames, icons, kvantum
 from gbg.errors import GbgError, Issue, UnsafePathError, ValidationError
 from gbg.fsutil import atomic_write, check_output_dir, join_inside, safe_relative
 from gbg.render import render
@@ -74,7 +74,8 @@ def _sha256(data: bytes) -> str:
 
 def load_components(src_dir: Path) -> list[Component]:
     data = read_toml(src_dir / "components.toml")
-    unknown_tables = sorted(set(data) - {"component", "frameset", "asset", "bundle"})
+    known = {"component", "frameset", "asset", "bundle", "kvantum", "icontheme", "apptheme"}
+    unknown_tables = sorted(set(data) - known)
     if unknown_tables:
         raise ValidationError([Issue("components.toml", f"tabelas desconhecidas: {unknown_tables}")])
     items = data.get("component")
@@ -370,6 +371,18 @@ def plan(tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None) -> Plan:
     if not isinstance(raw_framesets, list):
         raise ValidationError([Issue("components.toml", "frameset deve ser uma lista de [[frameset]]")])
     framesets = frames.load_framesets(src_dir, raw_framesets, tokens)
+    raw_kvantum = read_toml(src_dir / "components.toml").get("kvantum", [])
+    if not isinstance(raw_kvantum, list):
+        raise ValidationError([Issue("components.toml", "kvantum deve ser uma lista de [[kvantum]]")])
+    kvantum_specs = kvantum.load_kvantum(src_dir, raw_kvantum, tokens)
+    raw_icons = read_toml(src_dir / "components.toml").get("icontheme", [])
+    if not isinstance(raw_icons, list):
+        raise ValidationError([Issue("components.toml", "icontheme deve ser uma lista de [[icontheme]]")])
+    icon_themes = icons.load_icon_themes(src_dir, raw_icons, tokens)
+    raw_apps = read_toml(src_dir / "components.toml").get("apptheme", [])
+    if not isinstance(raw_apps, list):
+        raise ValidationError([Issue("components.toml", "apptheme deve ser uma lista de [[apptheme]]")])
+    app_themes = apptheme.load_app_themes(src_dir, raw_apps)
     result = Plan()
     for mode in sorted(tokens.modes):
         for frameset in framesets:
@@ -383,6 +396,33 @@ def plan(tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None) -> Plan:
                     issues.append(Issue(relative, "saída duplicada"))
                 result.files[relative] = text.encode("utf-8")
         namespace = tokens.namespace(mode)
+        kvantum_svgs: dict[str, str] = {}
+        for spec in kvantum_specs:
+            namespace.update(kvantum.namespace(spec, tokens))
+            for relative_output, text in kvantum.render_kvantum(spec, tokens, mode).items():
+                relative = f"{mode}/{safe_relative(relative_output)}"
+                issues.extend(validate_svg(text, relative))
+                if relative in result.files:
+                    issues.append(Issue(relative, "saída duplicada"))
+                result.files[relative] = text.encode("utf-8")
+                kvantum_svgs[relative] = text
+        for theme in icon_themes:
+            for relative_output, text in icons.render_icon_theme(theme, tokens).items():
+                relative = f"{mode}/{safe_relative(relative_output)}"
+                if relative.endswith(".svg"):
+                    issues.extend(validate_svg(text, relative))
+                else:
+                    issues.extend(validate_kconfig(text, relative))
+                if relative in result.files:
+                    issues.append(Issue(relative, "saída duplicada"))
+                result.files[relative] = text.encode("utf-8")
+        for app in app_themes:
+            for relative_output, text in apptheme.render_app_theme(app, tokens, mode).items():
+                relative = f"{mode}/{safe_relative(relative_output)}"
+                issues.extend(validate_json(text, relative))
+                if relative in result.files:
+                    issues.append(Issue(relative, "saída duplicada"))
+                result.files[relative] = text.encode("utf-8")
         for component in components:
             source = f"src/{component.template}"
             template = (src_dir / component.template).read_text(encoding="utf-8")
@@ -430,6 +470,14 @@ def plan(tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None) -> Plan:
                 if relative in result.files:
                     issues.append(Issue(source, f"saída duplicada {relative}"))
                 result.files[relative] = text.encode("utf-8")
+        # O .kvconfig ao lado de cada SVG do Kvantum só pode citar elementos que o SVG tem.
+        for relative, svg_text in kvantum_svgs.items():
+            config_path = relative.removesuffix(".svg") + ".kvconfig"
+            config = result.files.get(config_path)
+            if config is None:
+                issues.append(Issue(relative, f"falta {config_path}, gerado por um [[component]]"))
+            else:
+                issues.extend(kvantum.validate_theme(config.decode("utf-8"), svg_text, config_path))
         for asset in assets:
             relative = f"{mode}/{asset.output}"
             if relative in result.files:

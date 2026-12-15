@@ -1,0 +1,34 @@
+# ADR 0013 — Aplicativo Arquivos próprio
+
+- Status: Substituído pelo ADR 0014 (2026-12-15): o app foi refeito em C++ com KDE Frameworks, com o nome Vitral, e o código Python saiu do repositório. Antes: aceito (2026-12-15). Não substituía o ADR 0012: o estilo Kvantum e os ícones continuam valendo para o Dolphin e os outros aplicativos Qt Widgets.
+- Contexto:
+  - Com o estilo Kvantum, os ícones e o `dolphin apply` (ADR 0012), o Dolphin chega perto da referência 2, mas não fica igual. O usuário mandou um recorte da referência com o gerenciador de arquivos e pediu: "Ele deverá ter essa cara e funcionalidades."
+  - O Dolphin 26.12 não permite:
+    - barra de título própria;
+    - barra de ferramentas só sobre a coluna de conteúdo;
+    - contagem de itens ao lado de cada local;
+    - cartão de armazenamento na barra lateral;
+    - painel de detalhes no formato da referência;
+    - subtítulo "N itens" nas pastas sem mexer em atributos estendidos da pasta pessoal (`compatibility.md`).
+  - Opções apresentadas: (1) continuar ajustando o Dolphin; (2) aplicativo próprio. O usuário escolheu o aplicativo próprio.
+- Decisão:
+  - Aplicativo "Arquivos" em `filemanager/gbg_files/`, em PySide6 + QML, na mesma estrutura do editor (ADR 0004):
+    - núcleo sem interface, testado sem PySide6:
+      - `listing`: itens, tipos, ordenação, busca, textos;
+      - `places`: locais do `user-dirs.dirs`, lixeira freedesktop, espaço em disco;
+      - `operations`: criar, renomear e os comandos do KDE;
+    - ponte (`bridge`) e interface (`qml/`).
+  - Nada de cor, raio, fonte ou símbolo próprio. O tema vem em tempo de execução de `palette/tokens.toml` (modo Glass ou Solid). Os símbolos vêm de `src/icons/places.toml`, os mesmos do tema de ícones, e de `src/files/glyphs.toml`, os da interface.
+  - Janela sem a moldura do sistema, como na referência: barra de título própria, cantos de `geometry.radius_window`, borda de 1 px e bordas de redimensionar. Mover e redimensionar usam `startSystemMove`/`startSystemResize`, feitos pelo próprio KWin.
+  - Blur atrás da janela, só no Glass: pela API do KWindowSystem (`KWindowEffects::enableBlurBehind`, chamada pelo nome exportado, porque não há ligação Python). Só é pedido se o KWin disser que o efeito está disponível. Sem ele, a janela fica só translúcida.
+  - Operações:
+    - Rápidas e locais, feitas pelo próprio app: nova pasta, novo arquivo e renomear. Nunca sobrescrevem: um nome que já existe é recusado, e um item novo recebe "Nova pasta 2", "Novo arquivo 2.txt" e assim por diante.
+    - Copiar, mover, mandar para a lixeira, restaurar e esvaziar a lixeira usam as ferramentas do KDE: `kioclient` e `ktrash6`. Elas rodam sem bloquear a janela, e o KIO mostra o progresso e pergunta o que fazer em conflitos.
+    - Excluir é sempre mover para a lixeira. Esvaziar a lixeira pede confirmação.
+    - A área de transferência usa o formato do KDE, com as URLs e `application/x-kde-cutselection`. Assim, copiar no Dolphin e colar no Arquivos funciona, e vice-versa.
+  - O Dolphin continua instalado e é o gerenciador padrão. Tornar o Arquivos o padrão (arquivo `.desktop` e associação `inode/directory`) muda configurações do usuário e fica para depois, com autorização.
+- Consequências:
+  - O visual da referência é alcançável por inteiro. Em troca, o projeto passa a manter um gerenciador de arquivos.
+  - Fica de fora o que o KIO dá ao Dolphin: pastas remotas (`sftp:`, `smb:`), abas, painel de terminal, miniaturas, ações de serviço e Git, e arrastar e soltar entre janelas. O Dolphin continua disponível para isso.
+  - O PySide6 6.12.1 derruba o processo na saída se um `QMimeData` do app ainda estiver no clipboard. O app libera, ao sair, só o que ele mesmo copiou. Há um teste de regressão.
+  - No ambiente de referência (2026-12-15), o efeito de blur do KWin não está carregado (`org.kde.KWin /Effects isEffectLoaded blur` = false). O Glass do Arquivos fica translúcido sem blur até o efeito ser ligado, o que muda a configuração do KWin e exige autorização.

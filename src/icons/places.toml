@@ -1,0 +1,187 @@
+# Tema de ícones GraphiteBlue (gbg/icons.py, ADR 0012): pastas, lixeira e locais.
+# Herda o Breeze Dark em todo o resto. Cores sempre por referência a tokens.
+#
+# Tudo em traço, como na referência 2 (ADR 0009):
+# - grandes (places/scalable): as pastas são o contorno de pasta na cor das
+#   pastas; os demais (lixeira, recentes, discos), o próprio símbolo na cor do tipo;
+# - pequenos (places/16 e places/22, barra lateral): o símbolo na cor do tipo.
+
+[style]
+folder = "color.tint.cyan"       # cor das pastas grandes ("Pastas, arquivos" na paleta)
+stroke = 1.6                     # traço dos pequenos, em px do quadro de 24
+large_stroke = 1.2               # traço dos grandes, em px do quadro de 24 (2,4 px num ícone de 48)
+
+# Símbolos em um quadro de 24 x 24, desenhados só com traço.
+[[glyph]]
+id = "folder"
+path = "M3.5,7 a1.5,1.5 0 0 1 1.5,-1.5 h4 l2,2 h8 a1.5,1.5 0 0 1 1.5,1.5 v9 a1.5,1.5 0 0 1 -1.5,1.5 h-14 a1.5,1.5 0 0 1 -1.5,-1.5 z"
+
+[[glyph]]
+id = "home"
+path = "M4.5,11 L12,4.5 L19.5,11 M6.5,9.5 V19 H17.5 V9.5 M10,19 V14 H14 V19"
+
+[[glyph]]
+id = "desktop"
+path = "M4,5.5 H20 V15.5 H4 Z M9,19.5 H15 M12,15.5 V19.5"
+
+[[glyph]]
+id = "documents"
+path = "M6.5,3.5 H14 L18.5,8 V20.5 H6.5 Z M14,3.5 V8 H18.5 M9.5,12.5 H15.5 M9.5,16 H15.5"
+
+[[glyph]]
+id = "download"
+path = "M12,4 V15 M7,10 L12,15 L17,10 M5,19.5 H19"
+
+[[glyph]]
+id = "pictures"
+path = "M4,5.5 H20 V18.5 H4 Z M4,15.5 L9,10.5 L13,14.5 L15.5,12 L20,16.5 M14.5,8.5 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0"
+
+[[glyph]]
+id = "music"
+path = "M9.5,17 V6 L19,4 V15 M4.5,17 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0 M14,15 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0"
+
+[[glyph]]
+id = "videos"
+path = "M4,6 H20 V18 H4 Z M10,9.5 L14.5,12 L10,14.5 Z"
+
+[[glyph]]
+id = "templates"
+path = "M5,5 H19 V19 H5 Z M5,10 H19 M10,10 V19"
+
+[[glyph]]
+id = "public"
+path = "M9,8.5 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M5.5,19.5 C5.5,14 18.5,14 18.5,19.5"
+
+[[glyph]]
+id = "network"
+path = "M4,12 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 M4,12 H20 M12,4 C8.5,8 8.5,16 12,20 M12,4 C15.5,8 15.5,16 12,20"
+
+[[glyph]]
+id = "recent"
+path = "M4,12 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 M12,7.5 V12 L15,14"
+
+[[glyph]]
+id = "drive"
+path = "M4,13.5 L6.5,6 H17.5 L20,13.5 V18.5 H4 Z M4,13.5 H20 M15.5,16 H16.5"
+
+[[glyph]]
+id = "trash-full"
+path = "M4.5,7 H19.5 M9.5,7 V4.5 H14.5 V7 M6.5,7 L7.5,20 H16.5 L17.5,7 M9.5,11 H14.5 M10,14.5 H14"
+
+[[glyph]]
+id = "trash"
+path = "M4.5,7 H19.5 M9.5,7 V4.5 H14.5 V7 M6.5,7 L7.5,20 H16.5 L17.5,7 M10,10.5 V16.5 M14,10.5 V16.5"
+
+# Tipos de arquivo: usados pelo Vitral (vitral/, ADR 0014).
+[[glyph]]
+id = "file"
+path = "M6.5,3.5 H14 L18.5,8 V20.5 H6.5 Z M14,3.5 V8 H18.5"
+
+[[glyph]]
+id = "archive"
+path = "M6.5,3.5 H17.5 V20.5 H6.5 Z M11,3.5 V5 M13,5 V6.5 M11,6.5 V8 M13,8 V9.5 M10.5,11.5 H13.5 V14.5 H10.5 Z"
+
+[[glyph]]
+id = "code"
+path = "M8.5,8 L4.5,12 L8.5,16 M15.5,8 L19.5,12 L15.5,16 M13.5,6 L10.5,18"
+
+[[glyph]]
+id = "terminal"
+path = "M4,5 H20 V19 H4 Z M7.5,10 L10,12.5 L7.5,15 M12,15 H16"
+
+# Ícones: nomes do padrão freedesktop e do Breeze que levam o mesmo desenho.
+[[icon]]
+names = ["folder", "folder-open", "inode-directory"]
+kind = "folder"
+glyph = "folder"
+tint = "color.tint.cyan"
+
+[[icon]]
+names = ["user-home", "folder-home"]
+kind = "folder"
+glyph = "home"
+tint = "color.tint.cyan"
+
+[[icon]]
+names = ["user-desktop", "folder-desktop", "desktop"]
+kind = "folder"
+glyph = "desktop"
+tint = "color.tint.violet"
+
+[[icon]]
+names = ["folder-documents", "folder-text"]
+kind = "folder"
+glyph = "documents"
+tint = "color.tint.orange"
+
+[[icon]]
+names = ["folder-download", "folder-downloads"]
+kind = "folder"
+glyph = "download"
+tint = "color.text.secondary"
+
+[[icon]]
+names = ["folder-pictures", "folder-picture", "folder-images", "folder-image"]
+kind = "folder"
+glyph = "pictures"
+tint = "color.tint.pink"
+
+[[icon]]
+names = ["folder-music", "folder-sound"]
+kind = "folder"
+glyph = "music"
+tint = "color.tint.green"
+
+[[icon]]
+names = ["folder-videos", "folder-video"]
+kind = "folder"
+glyph = "videos"
+tint = "color.tint.red"
+
+[[icon]]
+names = ["folder-templates"]
+kind = "folder"
+glyph = "templates"
+tint = "color.tint.yellow"
+
+[[icon]]
+names = ["folder-publicshare", "folder-public"]
+kind = "folder"
+glyph = "public"
+tint = "color.tint.green"
+
+[[icon]]
+names = ["folder-network", "folder-remote", "network-workgroup"]
+kind = "folder"
+glyph = "network"
+tint = "color.tint.cyan"
+
+[[icon]]
+names = ["folder-recent", "folder-open-recent"]
+kind = "folder"
+glyph = "recent"
+tint = "color.tint.violet"
+
+[[icon]]
+names = ["document-open-recent"]
+kind = "symbol"
+glyph = "recent"
+tint = "color.tint.violet"
+
+[[icon]]
+names = ["drive-harddisk", "drive-harddisk-root"]
+kind = "symbol"
+glyph = "drive"
+tint = "color.text.secondary"
+
+[[icon]]
+names = ["user-trash"]
+kind = "symbol"
+glyph = "trash"
+tint = "color.text.secondary"
+
+[[icon]]
+names = ["user-trash-full"]
+kind = "symbol"
+glyph = "trash-full"
+tint = "color.tint.orange"

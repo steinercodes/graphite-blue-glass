@@ -10,6 +10,9 @@ ShowStatusBar={{ dolphin.status_bar | text }}
 
 [dolphinrc:IconsMode]
 MaximumTextLines={{ dolphin.label_lines | int }}
+# Com prévias ligadas (padrão), as pastas usam PreviewSize; sem prévias, IconSize.
+IconSize={{ dolphin.icon_size | int }}
+PreviewSize={{ dolphin.icon_size | int }}
 
 # Barra de ferramentas principal (KToolBar, salva pela janela do Dolphin).
 [dolphinrc:MainWindow][Toolbar mainToolBar]

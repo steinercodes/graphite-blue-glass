@@ -24,6 +24,7 @@ from tests.fakes import FakeRunner, read_ini
 
 GLASS_SCHEME = "color-schemes/GraphiteBlueGlass.colors"
 PROFILE = "konsole/GraphiteBlue.profile"
+VITRAL = "vitral/theme.json"
 
 
 class Harness:
@@ -160,6 +161,14 @@ class TestInstall:
         assert b"ColorScheme=GraphiteBlueSolid" in h.data(PROFILE).read_bytes()
         state = load_state(h.roots)
         assert state is not None and state.mode == "solid" and len(state.backups) == 1
+
+    def test_vitral_theme_follows_the_mode(self, h: Harness) -> None:
+        """O tema do Vitral fica em $XDG_DATA_HOME/vitral/theme.json, onde o app procura, no modo ativo."""
+        h.installer.install("glass")
+        assert json.loads(h.data(VITRAL).read_bytes())["mode"] == "glass"
+        assert h.installer.set_mode("solid") == 0
+        assert h.data(VITRAL).read_bytes() == (h.build_dir / "solid" / VITRAL).read_bytes()
+        assert json.loads(h.data(VITRAL).read_bytes())["mode"] == "solid"
 
     def test_new_glass_level_is_reapplied_through_the_other_mode(self, h: Harness, tmp_path: Path) -> None:
         h.installer.install("glass")

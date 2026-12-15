@@ -26,12 +26,14 @@ from tests.test_installer import Harness
 KCFG = Path("/usr/share/config.kcfg")
 TOOLBAR = "MainWindow][Toolbar mainToolBar"
 EXPECTED = {
-    ("dolphinrc", "General", "ShowStatusBar"): "Small",
+    ("dolphinrc", "General", "ShowStatusBar"): "FullWidth",
     ("dolphinrc", "IconsMode", "MaximumTextLines"): "2",
+    ("dolphinrc", "IconsMode", "IconSize"): "48",
+    ("dolphinrc", "IconsMode", "PreviewSize"): "48",
     ("dolphinrc", TOOLBAR, "ToolButtonStyle"): "IconOnly",
 }
 # Configuração do usuário antes do `dolphin apply`: uma chave do tema já definida, outras alheias.
-BEFORE = "[General]\nShowStatusBar=FullWidth\nVersion=202\n\n[MainWindow]\nMenuBar=Disabled\n"
+BEFORE = "[General]\nShowStatusBar=Small\nVersion=202\n\n[MainWindow]\nMenuBar=Disabled\n"
 
 
 def generated(token_data: dict[str, Any], mode: str = "glass") -> configparser.ConfigParser:
@@ -46,16 +48,24 @@ def test_generated_file_has_every_key_from_the_tokens(token_data: dict[str, Any]
     for mode in ("glass", "solid"):
         parser = generated(token_data, mode)
         assert {(f, g, k): parser.get(f"{f}:{g}", k) for f, g, k in DOLPHIN_KEYS} == EXPECTED
-    token_data["dolphin"].update(toolbar_style="TextUnderIcon", status_bar="Disabled", label_lines=4)
+    token_data["dolphin"].update(toolbar_style="TextUnderIcon", status_bar="Disabled", label_lines=4, icon_size=32)
     parser = generated(token_data)
     assert parser.get(f"dolphinrc:{TOOLBAR}", "ToolButtonStyle") == "TextUnderIcon"
     assert parser.get("dolphinrc:General", "ShowStatusBar") == "Disabled"
     assert parser.get("dolphinrc:IconsMode", "MaximumTextLines") == "4"
+    assert parser.get("dolphinrc:IconsMode", "IconSize") == parser.get("dolphinrc:IconsMode", "PreviewSize") == "32"
 
 
 @pytest.mark.parametrize(
     ("key", "value"),
-    [("toolbar_style", "icononly"), ("status_bar", "Hidden"), ("label_lines", 0), ("label_lines", 6)],
+    [
+        ("toolbar_style", "icononly"),
+        ("status_bar", "Hidden"),
+        ("label_lines", 0),
+        ("label_lines", 6),
+        ("icon_size", 8),
+        ("icon_size", 300),
+    ],
 )
 def test_unknown_values_are_refused(token_data: dict[str, Any], key: str, value: object) -> None:
     token_data["dolphin"][key] = value
@@ -72,6 +82,7 @@ def test_keys_and_choices_exist_in_the_installed_dolphin(token_data: dict[str, A
     assert status is not None
     assert f'<choice name="{token_data["dolphin"]["status_bar"]}"' in status.group(0)
     assert '<group name="IconsMode">' in icons and '<entry name="MaximumTextLines"' in icons
+    assert '<entry name="IconSize"' in icons and '<entry name="PreviewSize"' in icons
 
 
 def test_kde_passes_one_group_option_per_nesting_level() -> None:
@@ -129,7 +140,7 @@ def test_revert_restores_values_and_removes_added_keys(installed: Harness) -> No
     h.installer.settings_apply("dolphin")  # a segunda vez não troca o ponto de retorno
     assert h.installer.settings_revert("dolphin") == 0
     after = config(h)
-    assert after["General"] == {"ShowStatusBar": "FullWidth", "Version": "202"}
+    assert after["General"] == {"ShowStatusBar": "Small", "Version": "202"}
     assert not after.get("IconsMode") and not after.get(TOOLBAR)
     assert after["MainWindow"] == {"MenuBar": "Disabled"}
     state = load_state(h.roots)
@@ -146,7 +157,7 @@ def test_reinstalling_and_uninstalling_keep_the_return_point(installed: Harness)
     state = load_state(h.roots)
     assert state is not None and state.dolphin is not None and state.decoration is not None
     assert h.installer.uninstall() == 0
-    assert config(h)["General"]["ShowStatusBar"] == "FullWidth"
+    assert config(h)["General"]["ShowStatusBar"] == "Small"
     assert not config(h).get(TOOLBAR)
     state = load_state(h.roots)
     assert state is None or (state.dolphin is None and state.decoration is None)
@@ -187,4 +198,4 @@ def test_cli_dolphin_commands(installed: Harness) -> None:
     assert run("status") == 0
     assert "Dolphin: ajustes do tema" in out.getvalue()
     assert run("dolphin", "revert", "--yes") == 0, err.getvalue()
-    assert config(h)["General"]["ShowStatusBar"] == "FullWidth"
+    assert config(h)["General"]["ShowStatusBar"] == "Small"

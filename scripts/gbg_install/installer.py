@@ -86,8 +86,20 @@ DOLPHIN_SETTINGS = "installer/dolphin.kconfig"
 DOLPHIN_KEYS = (
     ("dolphinrc", "General", "ShowStatusBar"),
     ("dolphinrc", "IconsMode", "MaximumTextLines"),
+    ("dolphinrc", "IconsMode", "IconSize"),
+    ("dolphinrc", "IconsMode", "PreviewSize"),
     ("dolphinrc", "MainWindow][Toolbar mainToolBar", "ToolButtonStyle"),
 )
+STYLE_SETTINGS = "installer/style.kconfig"
+# Chaves que `style apply` pode gravar. A última depende do modo: a troca de modo a regrava.
+STYLE_KEYS = (
+    ("kdeglobals", "KDE", "widgetStyle"),
+    ("kdeglobals", "Icons", "Theme"),
+    ("Kvantum/kvantum.kvconfig", "General", "theme"),
+)
+STYLE_MODE_KEYS = (("Kvantum/kvantum.kvconfig", "General", "theme"),)
+# O pacote kvantum traz o plugin de estilo e este programa; o plugin não tem comando próprio.
+KVANTUM_TOOL = "kvantummanager"
 DOCK_POSITIONS = {"bottom": "embaixo", "left": "à esquerda", "right": "à direita"}
 
 CREATE = "criar"
@@ -126,6 +138,9 @@ class SettingsSet:
     reverted: str
     status: str  # linha de `status` quando aplicado
     reconfigure_kwin: bool  # o KWin precisa reler (decoração das janelas)
+    components: tuple[str, ...] = ()  # componentes que precisam estar instalados
+    tools: tuple[str, ...] = ()  # programas que precisam existir
+    mode_keys: tuple[tuple[str, str, str], ...] = ()  # chaves regravadas na troca de modo
 
 
 DECORATION = SettingsSet(
@@ -150,7 +165,21 @@ DOLPHIN = SettingsSet(
     status="Dolphin: ajustes do tema; `dolphin revert` volta aos anteriores.",
     reconfigure_kwin=False,
 )
-SETTINGS_SETS = {s.name: s for s in (DECORATION, DOLPHIN)}
+STYLE = SettingsSet(
+    name="style",
+    build_file=STYLE_SETTINGS,
+    keys=STYLE_KEYS,
+    label="Estilo",
+    applying="Usar o estilo Kvantum e os ícones do tema (valem ao reabrir os aplicativos):",
+    applied="Concluído: estilo e ícones aplicados. Reabra os aplicativos (o Dolphin, por exemplo) para ver.",
+    reverted="Concluído: estilo e ícones anteriores restaurados; valem ao reabrir os aplicativos.",
+    status="Estilo: Kvantum com o tema do modo e ícones do tema; `style revert` volta aos anteriores.",
+    reconfigure_kwin=False,
+    components=("icons", "kvantum"),
+    tools=(KVANTUM_TOOL,),
+    mode_keys=STYLE_MODE_KEYS,
+)
+SETTINGS_SETS = {s.name: s for s in (DECORATION, DOLPHIN, STYLE)}
 
 
 @dataclass(frozen=True)
@@ -373,6 +402,21 @@ class Installer:
             )
         return steps
 
+    def _mode_settings_steps(self, state: State, mode: str) -> list[Step]:
+        """Na troca de modo, regrava as chaves dependentes do modo dos conjuntos aplicados (o tema do Kvantum)."""
+        steps: list[Step] = []
+        for settings in SETTINGS_SETS.values():
+            if getattr(state, settings.name) is None or not settings.mode_keys:
+                continue
+            for (file, group, key), value in self._settings_values(mode, settings, settings.mode_keys).items():
+                steps.append(
+                    Step(
+                        f"{file} [{group}] {key} = {value} (modo {mode})",
+                        partial(self.kde.write, file, group, key, value),
+                    )
+                )
+        return steps
+
     def _say_changes(self, changes: Sequence[FileChange]) -> None:
         counts = {action: sum(c.action == action for c in changes) for action in (CREATE, UPDATE, UNCHANGED)}
         summary = ", ".join(
@@ -416,6 +460,8 @@ class Installer:
             originals = {bid: load_backup(self.roots, bid) for bid in backups_needed}
             written = {c.path for c in changes if c.writes}
             steps = self._activation(mode, selected, artifacts, active, written) if apply else []
+            if apply and state is not None and state.mode != mode:
+                steps += self._mode_settings_steps(state, mode)
             to_backup = [Location("data", c.path) for c in changes if c.backup]
             if state is None:
                 to_backup += config_locations()
@@ -473,6 +519,7 @@ class Installer:
                 fonts=state.fonts if state else None,
                 decoration=state.decoration if state else None,
                 dolphin=state.dolphin if state else None,
+                style=state.style if state else None,
             )
             save_state(self.roots, journal)
             for change in changes:
@@ -649,7 +696,7 @@ class Installer:
         ]
         if broken:
             raise InstallError(f"{self._show(broken[0])}: ausente ou editado; repita `install`. Nada foi alterado.")
-        parser = self._build_settings(state, FONT_SETTINGS)
+        parser = self._build_settings(state.mode, FONT_SETTINGS)
         values: dict[tuple[str, str], str] = {}
         for group, key in FONT_KEYS:
             value = parser.get(group, key, fallback="")
@@ -658,9 +705,9 @@ class Installer:
             values[(group, key)] = value
         return values
 
-    def _build_settings(self, state: State, name: str) -> configparser.ConfigParser:
-        """Lê um arquivo de configurações gerado (installer/*.kconfig) do build do modo instalado."""
-        data = load_artifacts(self.build_dir).files[state.mode].get(name)
+    def _build_settings(self, mode: str, name: str) -> configparser.ConfigParser:
+        """Lê um arquivo de configurações gerado (installer/*.kconfig) do build de um modo."""
+        data = load_artifacts(self.build_dir).files[mode].get(name)
         if data is None:
             raise InstallError(f"build sem {name}; rode `make build`. Nada foi alterado.")
         parser = configparser.ConfigParser(interpolation=None, delimiters=("=",))
@@ -734,10 +781,12 @@ class Installer:
 
     # --- Conjuntos de configurações: decoração das janelas e Dolphin ----------------
 
-    def _settings_values(self, state: State, settings: SettingsSet) -> dict[tuple[str, str, str], str]:
-        parser = self._build_settings(state, settings.build_file)
+    def _settings_values(
+        self, mode: str, settings: SettingsSet, keys: Sequence[tuple[str, str, str]] | None = None
+    ) -> dict[tuple[str, str, str], str]:
+        parser = self._build_settings(mode, settings.build_file)
         values: dict[tuple[str, str, str], str] = {}
-        for file, group, key in settings.keys:
+        for file, group, key in settings.keys if keys is None else keys:
             value = parser.get(f"{file}:{group}", key, fallback="")
             if not value or "\n" in value:
                 raise InstallError(
@@ -751,11 +800,33 @@ class Installer:
         if settings.reconfigure_kwin and self.kde.runner.which("qdbus6"):
             self.kde.reconfigure_kwin()
 
+    def _check_settings(self, state: State, settings: SettingsSet) -> None:
+        missing = [c for c in settings.components if c not in state.components]
+        if missing:
+            listed = " ".join(f"--component {c}" for c in [*state.components, *missing])
+            raise InstallError(
+                f"`{settings.name} apply` precisa dos componentes {', '.join(missing)}, que não estão instalados; "
+                f"use `install --mode {state.mode} {listed}`. Nada foi alterado."
+            )
+        absent = self.kde.missing_tools(settings.tools)
+        if absent:
+            raise InstallError(
+                f"`{settings.name} apply` precisa de {', '.join(absent)} (pacote kvantum), que não foi encontrado; "
+                "instale-o pelo gerenciador de pacotes e tente de novo. Nada foi alterado."
+            )
+        if "kvantum" in settings.components and self.roots.data != self.roots.home / ".local/share":
+            # O Kvantum 1.1.9 procura temas em ~/.local/share/themes fixo, sem ler $XDG_DATA_HOME.
+            raise InstallError(
+                f"o Kvantum só procura temas em {self.roots.home / '.local/share/themes'}, e $XDG_DATA_HOME aponta "
+                f"para {self.roots.data}; o tema instalado não seria encontrado. Nada foi alterado."
+            )
+
     def settings_apply(self, name: str, *, dry_run: bool = False) -> int:
         settings = SETTINGS_SETS[name]
         with self._lock(dry_run):
             state = self._require_state()
-            values = self._settings_values(state, settings)
+            self._check_settings(state, settings)
+            values = self._settings_values(state.mode, settings)
             first = getattr(state, name) is None
             self._say(settings.applying)
             for (file, group, key), value in values.items():

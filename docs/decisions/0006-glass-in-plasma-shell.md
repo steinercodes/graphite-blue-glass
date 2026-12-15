@@ -1,6 +1,6 @@
 # ADR 0006 — Glass no shell do Plasma e decoração Breeze
 
-- Status: Aceito (2026-12-15). Substitui o ADR 0005.
+- Status: Aceito (2026-12-15). Substitui o ADR 0005. A parte sobre aplicativos opacos e o Kvantum fora do escopo foi substituída pelo ADR 0012.
 - Contexto:
   - O teste real (`docs/compatibility.md`) mostrou que o Breeze 6.8.4 ignora o alfa do esquema de cores. Janelas de aplicativos translúcidas exigiriam Kvantum e uma decoração com translucidez própria (Aurorae).
   - O usuário pediu para evitar o Aurorae, por desempenho, e para que a transparência seja regulada pelo software.

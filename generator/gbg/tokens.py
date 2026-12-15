@@ -242,6 +242,7 @@ SCHEMA: dict[str, Any] = {
         "toolbar_style": _choice("IconOnly", "TextBesideIcon", "TextUnderIcon", "TextOnly"),
         "status_bar": _choice("Small", "FullWidth", "Disabled"),
         "label_lines": _int_range(1, 5),
+        "icon_size": _int_range(16, 256),
     },
     "layout": {
         "topbar": {"height": _int_range(24, 64), "launcher_label": _label},

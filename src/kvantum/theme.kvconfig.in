@@ -1,0 +1,492 @@
+# {{ meta.name | text }} — tema Kvantum dos aplicativos Qt, modo {{ mode.title | text }} (ADR 0012).
+# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens ou
+# src/kvantum/. O SVG ao lado vem de src/kvantum/theme.toml; o build confere que
+# todo elemento citado aqui existe nele. Chaves: Theme-Config do Kvantum 1.1.9.
+
+[%General]
+author={{ meta.name | text }}
+comment=Graphite Blue, modo {{ mode.title | text }}
+respect_DE=true
+x11drag=menubar_and_primary_toolbar
+alt_mnemonic=true
+click_behavior=0
+composite=true
+translucent_windows={{ mode.blur | bool }}
+blurring={{ mode.blur | bool }}
+popup_blurring={{ mode.blur | bool }}
+reduce_window_opacity=0
+reduce_menu_opacity=0
+# Aplicativos de vídeo e outros que quebram com janelas translúcidas (lista do tema padrão).
+opaque=kaffeine,kmplayer,subtitlecomposer,kdenlive,vlc,smplayer,smplayer2,avidemux,avidemux2_qt4,avidemux3_qt4,avidemux3_qt5,kamoso,QtCreator,VirtualBox,VirtualBoxVM,trojita,dragon,digikam,lyx,haruna,mpv,obs,showfoto
+menu_shadow_depth=0
+tooltip_shadow_depth=0
+menu_blur_radius={{ kvantum.menu.radius | int }}
+tooltip_blur_radius={{ kvantum.tooltip.radius | int }}
+shadowless_popup=false
+animate_states=true
+left_tabs=true
+attach_active_tab=false
+joined_inactive_tabs=false
+embedded_tabs=false
+group_toolbar_buttons=false
+toolbar_item_spacing={{ geometry.spacing_unit | int }}
+toolbar_interior_spacing={{ geometry.spacing_unit | int }}
+toolbar_separator_thickness={{ geometry.spacing_unit | int }}
+spread_progressbar=true
+progressbar_thickness={{ kvantum.progress.radius | int }}
+spread_menuitems=false
+menu_separator_height={{ geometry.frame_padding | int }}
+scroll_width={{ geometry.frame_padding | int }}
+scroll_min_extent=36
+scroll_arrows=false
+scrollbar_in_view=true
+transient_scrollbar=true
+transient_groove=false
+combo_as_lineedit=true
+combo_menu=true
+inline_spin_indicators=true
+slider_width={{ geometry.spacing_unit | int }}
+slider_handle_width=16
+slider_handle_length=16
+check_size=16
+tooltip_delay=-1
+submenu_delay=250
+layout_spacing={{ geometry.spacing_unit | int }}
+layout_margin={{ geometry.spacing_unit | int }}
+small_icon_size=16
+large_icon_size=32
+button_icon_size=16
+toolbar_icon_size=22
+remove_extra_frames=true
+fill_rubberband=true
+# Divisor de 1 px, como no Breeze: o Dolphin calcula a margem da barra de status flutuante
+# com essa medida (2 + 2 x largura), e o padrão do Kvantum (7 px) corta o texto.
+splitter_width=1
+
+# Paleta: os mesmos tokens do esquema de cores. Janela e área de conteúdo levam o alfa do modo.
+[GeneralColors]
+window.color={{ color.surface.window | hex }}{{ mode.alpha.window | byte }}
+base.color={{ color.surface.view | hex }}{{ mode.alpha.view | byte }}
+alt.base.color={{ color.surface.view_alt | hex }}{{ mode.alpha.view | byte }}
+button.color={{ color.surface.button | hex }}
+light.color={{ color.surface.button_alt | hex }}
+mid.light.color={{ color.border.strong | hex }}
+dark.color={{ color.shadow.base | hex }}
+mid.color={{ color.border.subtle | hex }}
+shadow.color={{ color.shadow.base | hex }}
+highlight.color={{ color.selection.background | hex }}
+inactive.highlight.color={{ color.selection.background_inactive | hex }}
+tooltip.base.color={{ color.surface.tooltip | hex }}
+text.color={{ color.text.primary | hex }}
+window.text.color={{ color.text.primary | hex }}
+button.text.color={{ color.text.primary | hex }}
+disabled.text.color={{ color.text.disabled | hex }}
+tooltip.text.color={{ color.text.primary | hex }}
+highlight.text.color={{ color.text.on_selection | hex }}
+link.color={{ color.state.link | hex }}
+link.visited.color={{ color.state.visited | hex }}
+progress.indicator.text.color={{ color.text.on_accent | hex }}
+
+[Hacks]
+transparent_ktitle_label=true
+transparent_menutitle=true
+respect_darkness=true
+blur_translucent={{ mode.blur | bool }}
+no_selection_tint=true
+iconless_pushbutton=false
+iconless_menu=false
+normal_default_pushbutton=true
+transparent_arrow_button=true
+tint_on_mouseover=0
+disabled_icon_opacity=45
+
+[PanelButtonCommand]
+frame=true
+frame.element=button
+frame.top=3
+frame.bottom=3
+frame.left=3
+frame.right=3
+frame.expansion={{ kvantum.button.expansion | int }}
+interior=true
+interior.element=button
+indicator.element=arrow
+indicator.size=10
+text.margin=true
+text.margin.top=2
+text.margin.bottom=2
+text.margin.left=8
+text.margin.right=8
+text.iconspacing={{ geometry.spacing_unit | int }}
+text.normal.color={{ color.text.primary | hex }}
+text.focus.color={{ color.text.primary | hex }}
+text.press.color={{ color.text.primary | hex }}
+text.toggle.color={{ color.text.on_selection | hex }}
+min_height={{ geometry.control_height | int }}
+
+[PanelButtonTool]
+inherits=PanelButtonCommand
+frame.element=tbutton
+interior.element=tbutton
+frame.top=2
+frame.bottom=2
+frame.left=2
+frame.right=2
+frame.expansion={{ kvantum.tbutton.expansion | int }}
+text.margin.left=4
+text.margin.right=4
+text.normal.color={{ color.text.secondary | hex }}
+text.focus.color={{ color.text.primary | hex }}
+
+[ToolbarButton]
+text.normal.color={{ color.text.secondary | hex }}
+text.focus.color={{ color.text.primary | hex }}
+text.press.color={{ color.text.primary | hex }}
+text.toggle.color={{ color.text.on_selection | hex }}
+
+# O combo procura <indicador>-<estado>: sem direção no nome, por isso arrow-down.
+[ComboBox]
+inherits=PanelButtonCommand
+indicator.element=arrow-down
+
+[ToolbarComboBox]
+inherits=PanelButtonCommand
+
+[LineEdit]
+frame=true
+frame.element=lineedit
+interior=true
+interior.element=lineedit
+frame.top=3
+frame.bottom=3
+frame.left=3
+frame.right=3
+frame.expansion={{ kvantum.lineedit.expansion | int }}
+text.margin.left=6
+text.margin.right=6
+min_height={{ geometry.control_height | int }}
+# Seta dos combos editáveis, desenhados como campo (combo_as_lineedit).
+indicator.element=arrow-down
+indicator.size=10
+
+[ToolbarLineEdit]
+inherits=LineEdit
+
+[IndicatorSpinBox]
+inherits=PanelButtonCommand
+frame=false
+interior=false
+indicator.element=arrow
+indicator.size=10
+
+[DropDownButton]
+inherits=PanelButtonTool
+indicator.element=arrow
+indicator.size=10
+
+[IndicatorArrow]
+indicator.element=arrow
+indicator.size=10
+
+[RadioButton]
+frame=false
+interior=true
+interior.element=radio
+text.normal.color={{ color.text.primary | hex }}
+text.focus.color={{ color.text.primary | hex }}
+text.press.color={{ color.text.primary | hex }}
+text.toggle.color={{ color.text.primary | hex }}
+
+[CheckBox]
+inherits=RadioButton
+interior.element=checkbox
+
+[Focus]
+frame=true
+frame.element=focus
+frame.top=1
+frame.bottom=1
+frame.left=1
+frame.right=1
+
+[GenericFrame]
+frame=true
+frame.element=frame
+interior=false
+frame.top=1
+frame.bottom=1
+frame.left=1
+frame.right=1
+
+[GroupBox]
+inherits=GenericFrame
+text.bold=true
+text.normal.color={{ color.text.secondary | hex }}
+
+[TabFrame]
+inherits=GenericFrame
+
+[TabBarFrame]
+frame=false
+interior=false
+
+[Tab]
+frame=true
+frame.element=tab
+interior=true
+interior.element=tab
+indicator.element=tab
+indicator.size=14
+frame.top=3
+frame.bottom=3
+frame.left=3
+frame.right=3
+frame.expansion={{ kvantum.tab.expansion | int }}
+text.margin=true
+text.margin.top=3
+text.margin.bottom=3
+text.margin.left=10
+text.margin.right=10
+text.normal.color={{ color.text.secondary | hex }}
+text.focus.color={{ color.text.primary | hex }}
+text.press.color={{ color.text.primary | hex }}
+text.toggle.color={{ color.text.primary | hex }}
+min_height={{ geometry.control_height | int }}
+
+[ToolboxTab]
+inherits=Tab
+
+[TreeExpander]
+frame=false
+interior=false
+indicator.element=tree
+indicator.size=12
+
+[HeaderSection]
+frame=true
+frame.element=header
+interior=true
+interior.element=header
+indicator.element=arrow
+indicator.size=10
+frame.top=0
+frame.bottom=0
+frame.left=0
+frame.right=1
+text.margin=true
+text.margin.top=4
+text.margin.bottom=4
+text.margin.left=8
+text.margin.right=8
+text.normal.color={{ color.text.muted | hex }}
+text.focus.color={{ color.text.secondary | hex }}
+text.press.color={{ color.text.primary | hex }}
+text.toggle.color={{ color.text.secondary | hex }}
+
+[SizeGrip]
+frame=false
+interior=false
+indicator.element=sizegrip
+indicator.size=12
+
+[Toolbar]
+frame=false
+interior=true
+interior.element=toolbar
+indicator.element=toolbar
+indicator.size={{ geometry.spacing_unit | int }}
+text.margin=false
+text.normal.color={{ color.text.secondary | hex }}
+text.focus.color={{ color.text.primary | hex }}
+
+[MenuBar]
+inherits=Toolbar
+
+[MenuBarItem]
+frame=true
+frame.element=menuitem
+interior=true
+interior.element=menuitem
+frame.top=2
+frame.bottom=2
+frame.left=2
+frame.right=2
+frame.expansion={{ kvantum.menuitem.expansion | int }}
+text.margin=true
+text.margin.top=2
+text.margin.bottom=2
+text.margin.left=6
+text.margin.right=6
+text.focus.color={{ color.text.on_selection | hex }}
+text.press.color={{ color.text.on_selection | hex }}
+text.toggle.color={{ color.text.primary | hex }}
+
+[Menu]
+frame=true
+frame.element=menu
+interior=true
+interior.element=menu
+frame.top={{ kvantum.menu.radius | int }}
+frame.bottom={{ kvantum.menu.radius | int }}
+frame.left={{ geometry.spacing_unit | int }}
+frame.right={{ geometry.spacing_unit | int }}
+text.normal.color={{ color.text.primary | hex }}
+
+[MenuItem]
+frame=true
+frame.element=menuitem
+interior=true
+interior.element=menuitem
+indicator.element=arrow
+indicator.size=10
+frame.top=2
+frame.bottom=2
+frame.left=2
+frame.right=2
+frame.expansion={{ kvantum.menuitem.expansion | int }}
+text.margin=true
+text.margin.top=3
+text.margin.bottom=3
+text.margin.left=6
+text.margin.right=6
+text.normal.color={{ color.text.primary | hex }}
+text.focus.color={{ color.text.on_selection | hex }}
+text.press.color={{ color.text.on_selection | hex }}
+text.toggle.color={{ color.text.primary | hex }}
+min_height={{ geometry.control_height | int }}
+
+[ToolTip]
+frame=true
+frame.element=tooltip
+interior=true
+interior.element=tooltip
+frame.top={{ kvantum.tooltip.radius | int }}
+frame.bottom={{ kvantum.tooltip.radius | int }}
+frame.left={{ kvantum.tooltip.radius | int }}
+frame.right={{ kvantum.tooltip.radius | int }}
+text.margin=false
+text.normal.color={{ color.text.primary | hex }}
+
+[ItemView]
+frame=true
+frame.element=itemview
+interior=true
+interior.element=itemview
+frame.top=2
+frame.bottom=2
+frame.left=2
+frame.right=2
+frame.expansion={{ kvantum.itemview.expansion | int }}
+text.margin=true
+text.margin.top=2
+text.margin.bottom=2
+text.margin.left=4
+text.margin.right=4
+text.normal.color={{ color.text.primary | hex }}
+text.focus.color={{ color.text.primary | hex }}
+text.press.color={{ color.text.on_selection | hex }}
+text.toggle.color={{ color.text.on_selection | hex }}
+min_height={{ geometry.control_height | int }}
+
+[Progressbar]
+frame=true
+frame.element=progress
+interior=true
+interior.element=progress
+frame.top=2
+frame.bottom=2
+frame.left=2
+frame.right=2
+frame.expansion={{ kvantum.progress.expansion | int }}
+text.margin=false
+text.normal.color={{ color.text.secondary | hex }}
+text.bold=false
+
+[ProgressbarContents]
+frame=true
+frame.element=progress-pattern
+interior=true
+interior.element=progress-pattern
+frame.top=2
+frame.bottom=2
+frame.left=2
+frame.right=2
+frame.expansion={{ kvantum.progress_pattern.expansion | int }}
+
+[Slider]
+frame=true
+frame.element=slider
+interior=true
+interior.element=slider
+frame.top=2
+frame.bottom=2
+frame.left=2
+frame.right=2
+
+[SliderCursor]
+frame=false
+interior=true
+interior.element=knob
+
+[Scrollbar]
+indicator.element=arrow
+indicator.size=10
+
+[ScrollbarGroove]
+frame=false
+interior=false
+
+[ScrollbarSlider]
+frame=true
+frame.element=scroll
+interior=false
+frame.top=4
+frame.bottom=4
+frame.left=4
+frame.right=4
+indicator.element=grip
+indicator.size=8
+
+[ScrollbarTransientSlider]
+frame=true
+frame.element=scroll
+interior=false
+frame.top=4
+frame.bottom=4
+frame.left=4
+frame.right=4
+
+# Também desenha o separador das áreas encaixadas (barra lateral do Dolphin).
+[Splitter]
+frame=false
+interior=true
+interior.element=splitter
+indicator.element=splitter-grip
+indicator.size=16
+
+[TitleBar]
+frame=false
+interior=false
+text.bold=true
+
+[Dock]
+frame=false
+interior=false
+
+[DockTitle]
+frame=false
+interior=false
+text.bold=true
+text.normal.color={{ color.text.muted | hex }}
+
+[StatusBar]
+frame=false
+interior=false
+
+[Window]
+interior=true
+interior.element=window
+frame=false
+
+[Dialog]
+inherits=Window

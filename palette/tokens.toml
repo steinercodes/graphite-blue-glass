@@ -198,8 +198,9 @@ outline = true                 # contorno de 1 px em volta da janela, no lugar d
 # arquivos nem a barra lateral translúcidas (compatibility.md).
 [dolphin]
 toolbar_style = "IconOnly"  # IconOnly | TextBesideIcon | TextUnderIcon | TextOnly
-status_bar = "Small"        # Small (flutuante) | FullWidth | Disabled
+status_bar = "FullWidth"    # Small (flutuante) | FullWidth (com zoom e espaço livre) | Disabled
 label_lines = 2             # linhas do nome na visualização em ícones
+icon_size = 48              # px dos ícones na visualização em ícones; pastas pequenas, como na referência 2
 
 # --- Layout da área de trabalho (ADR 0008) -----------------------------------------
 # Usado pelo tema global e por `gbg-install layout apply`, que guarda os painéis

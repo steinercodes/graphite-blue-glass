@@ -49,6 +49,13 @@ def _f_int(value: object) -> str:
     return str(value)
 
 
+def _f_byte(value: object) -> str:
+    """Inteiro de 0 a 255 em dois dígitos hexadecimais (canal alfa em #RRGGBBAA)."""
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 255:
+        raise TypeError("o filtro byte exige um inteiro de 0 a 255")
+    return f"{value:02X}"
+
+
 def _f_text(value: object) -> str:
     if not isinstance(value, str):
         raise TypeError("o filtro text exige um texto")
@@ -71,6 +78,7 @@ FILTERS: Mapping[str, Callable[[object], str]] = {
     "bool": _f_bool,
     "num": _f_num,
     "int": _f_int,
+    "byte": _f_byte,
     "text": _f_text,
     "json": _f_json,
 }

@@ -51,6 +51,8 @@ class State:
     decoration: dict[str, str | None] | None = None
     # Ajustes do Dolphin antes de `dolphin apply`, no mesmo formato.
     dolphin: dict[str, str | None] | None = None
+    # Estilo dos aplicativos e ícones antes de `style apply`, no mesmo formato.
+    style: dict[str, str | None] | None = None
 
 
 def _fail(roots: Roots, detail: str) -> InstallError:
@@ -94,6 +96,7 @@ def _parse(roots: Roots, data: Any) -> State:
         "fonts": _settings_or_none(data.get("fonts")),
         "decoration": _settings_or_none(data.get("decoration")),
         "dolphin": _settings_or_none(data.get("dolphin")),
+        "style": _settings_or_none(data.get("style")),
     }
     invalid = [name for name, ok in checks.items() if not ok]
     if invalid:
@@ -112,6 +115,7 @@ def _parse(roots: Roots, data: Any) -> State:
         fonts=None if data.get("fonts") is None else dict(data["fonts"]),
         decoration=None if data.get("decoration") is None else dict(data["decoration"]),
         dolphin=None if data.get("dolphin") is None else dict(data["dolphin"]),
+        style=None if data.get("style") is None else dict(data["style"]),
     )
 
 

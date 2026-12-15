@@ -29,10 +29,11 @@ Definida no ADR 0003 (`docs/decisions/0003-repository-layout.md`):
 - `build/`: artefatos gerados, por modo. Não versionado.
 - `scripts/`: diagnóstico, backup, instalação, modo e restauração.
 - `editor/`: aplicativo editor do tema.
+- `vitral/`: Vitral, o gerenciador de arquivos do tema, em C++ com KDE Frameworks (ADR 0014).
 - `tests/`: testes automatizados.
 - `docs/`: arquitetura, design, componentes, editor, instalação, desenvolvimento e suporte.
 
-Existem hoje `palette/`, `src/`, `generator/`, `scripts/`, `tests/` e `docs/`; `build/` é criado por `make build`. `editor/` ainda não existe.
+Existem hoje `palette/`, `src/`, `vendor/`, `generator/`, `scripts/`, `editor/`, `vitral/`, `tests/` e `docs/`; `build/` é criado por `make build`.
 
 ## Estado de implementação
 Consulte `CHANGELOG.md` e `docs/implementation-status.md`. O esquema de cores e o tema do Plasma foram testados no Plasma real (`docs/compatibility.md`). Não presuma que recursos descritos nas especificações já estejam implementados.

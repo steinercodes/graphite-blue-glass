@@ -37,6 +37,8 @@ Este documento compara as especificações com o conteúdo real do repositório.
 | Sensibilidade dos testes dos widgets | 18 mutações: glifo inexistente, maiúsculas, data abreviada, volta nas áreas de trabalho, unidade de taxa, escala do gráfico, arredondamento, acesso fora do escopo, fonte fixa no estilo, binding quebrado, ID diferente da pasta; no gerador, nome repetido, link simbólico, `.in` não renderizado, XML não validado, pasta ausente, extensão desconhecida, sufixo `.in` mantido | as 18 foram pegas |
 | Sensibilidade dos testes do Clima e do dock | 11 mutações: ícone `few-clouds` trocado, conversão °F→°C, dias da previsão, índice do identificador, status `valid` ignorado, dia da semana minúsculo, glifo inexistente num ternário, comando `dock` sem o dock próprio; no layout, posição na tela inteira, coluna de baixo arredondada para cima, dock sempre visível sem reservar espaço | as 11 foram pegas |
 | Sensibilidade dos testes da decoração | 6 mutações: `install` perdendo o registro, `uninstall` sem desfazer, registro regravado a cada `apply`, KWin sem reler, registro adulterado aceito, `BorderSizeAuto` ligado | as 6 foram pegas |
+| Sensibilidade dos testes do Kvantum, dos ícones e do `style` | 14 mutações: troca de modo sem regravar o tema, sem checar `$XDG_DATA_HOME`, sem checar o Kvantum, sem exigir o componente `kvantum`, ícones no componente errado, `install` e registro perdendo `style`, conferência cruzada sem molduras ou indicadores, ícones sem os tamanhos pequenos, nomes repetidos aceitos, caminho SVG sem validação, pequenos sem a cor do tipo (versão anterior), filtro `byte` em minúsculas; depois do redesenho em traço, mais 5: pastas grandes sem o contorno comum, pequenos na cor das pastas, traço dos grandes igual ao dos pequenos (escapou na primeira vez; o teste passou a conferir as espessuras), `dolphin apply` sem `PreviewSize`, conferência cruzada sem interiores | as 19 foram pegas |
+| Sensibilidade dos testes do Vitral | Mutações de 2026-12-15: componente `vitral` com o prefixo errado no instalador | pega. Mutações no C++ ainda por fazer (exigem recompilar a cada uma) |
 | Sensibilidade dos testes do Dolphin | 8 mutações: grupo aninhado num só `--group`, `install` perdendo o registro, KWin relido sem necessidade, registro não lido do arquivo, `uninstall` só da decoração, registro de outro conjunto aceito, registro regravado a cada `apply`, KDE simulado sem grupos aninhados | as 8 foram pegas |
 | Prévia da etapa 2 | `rsvg-convert` das três cenas (2560x1080) nos dois modos | renderizada; aprovada pelo usuário em 2026-12-15 |
 | Instalador no desktop real | `doctor`, `install --dry-run` e, com autorização, `install --yes` | primeiro `--dry-run` recusado, como esperado, pelo teste manual ainda aplicado; depois de desfeito, instalação concluída com backup (`compatibility.md`) |
@@ -54,8 +56,15 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 | Gerador | Biblioteca e CLI determinísticas e idempotentes, saída em `build/glass` e `build/solid` | ADR 0003 | Implementado |
 | Gerador | Modo de validação sem escrita | `development.md` | Implementado (`validate`, `build --check`) |
 | Validadores | Contraste (inclusive sobre superfícies translúcidas), KConfig, SVG e referências internas | `architecture.md` | Implementado |
-| Validadores | Referências a assets externos (arquivos SVG do Plasma, Kvantum, Aurorae) | `testing.md` | Não implementado |
-| Componentes | Dolphin: área de arquivos legível, transparência só na periferia, conforme suporte real | `design-system.md` | Ajustes por `dolphin apply` implementados e testados com o KDE simulado; ainda não aplicados no desktop. Translucidez da periferia indisponível no Breeze 6.8.4 (`compatibility.md`) |
+| Validadores | Referências a assets externos (arquivos SVG do Plasma, Kvantum, Aurorae) | `testing.md` | Kvantum: o build confere cada elemento do `.kvconfig` no SVG. Plasma e Aurorae: não implementado |
+| Componentes | Vitral: gerenciador de arquivos que substitui o Dolphin (ADR 0014) | ADR 0014 | Fase 1 implementada em `vitral/` (C++20, Qt 6.12.1, KF 6.33):
+  - listagem e ordenação pelo KIO, locais do KDE com dispositivos e rede, contagem em segundo plano;
+  - operações por jobs do KIO com desfazer (Ctrl+Z), lixeira com restaurar e esvaziar, menu de contexto com "Abrir com" e ações de serviço, propriedades, terminal;
+  - miniaturas, busca sem acentos, grade e lista, painel de detalhes, digitar para achar e atalhos do Dolphin;
+  - tema gerado (`[[apptheme]]`) e componente `vitral` do instalador.
+  - Testes: 34 em QtTest (com HOME temporário) e 10 em Python do tema. Compilado com um build manual (moc, rcc e g++), porque o CMake não está instalado: o `CMakeLists.txt` ainda não foi verificado. Aberto no Wayland real.
+  - Falta: fases 2 e 3 do ADR 0014 |
+| Componentes | Dolphin: área de arquivos legível, transparência só na periferia, conforme suporte real | `design-system.md` | Ajustes por `dolphin apply` aplicados no desktop em 2026-12-15. Estilo Kvantum gerado e ícones de pastas (ADR 0012), com `style apply`/`revert` testados com o KDE simulado e o Dolphin real capturado com o plugin compilado localmente (`compatibility.md`). Falta: instalar o pacote `kvantum` e aplicar no desktop (exige autorização) |
 | Componentes | Esquema de cores do KDE | `components.md` | Gerado, com alfa no cabeçalho em Glass; não validado no Plasma |
 | Glass | Nível ajustável com mínimo e máximo, padrão discreto, faixa inteira legível | pedido de 2026-12-15 | Implementado nos tokens e no gerador; falta o controle no editor |
 | Componentes | Esquema e perfil do Konsole | `components.md` | Gerados e instaláveis; não validados no Konsole |
@@ -91,7 +100,7 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 
 ## Questões em aberto
 
-1. **Ícones, cursores, SDDM, splash e tela de bloqueio:** previstos para a última etapa (identidade completa).
+1. **Cursores, SDDM, splash e tela de bloqueio:** previstos para a última etapa (identidade completa). Os ícones de pastas e da lixeira já existem (ADR 0012); os demais vêm do Breeze Dark.
 2. **Versão mínima de Python.** Declarada como 3.11 em `pyproject.toml` (exigência de `tomllib`), mas só o Python 3.14.10 foi testado.
 3. **Instalação do PySide6.** Aprovada como dependência; a instalação ainda depende de autorização no momento.
 4. **Intensidade máxima do Glass.** Com a política do pior wallpaper (branco), mesmo o nível 1 é discreto (0,82 a 0,90 nas superfícies com texto). Uma translucidez mais visível exige mudar essa política.

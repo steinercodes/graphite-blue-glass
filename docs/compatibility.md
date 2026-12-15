@@ -19,10 +19,10 @@ Versões lidas na máquina de referência com comandos somente leitura. Isso con
 | Sessão | `$XDG_SESSION_TYPE` | wayland |
 | Qt | `qtpaths --qt-version` | 6.12.1 |
 | KDE Frameworks | `pacman -Q kirigami` | 6.33.0 |
-| PySide6 | `import PySide6` | não instalado |
+| PySide6 | `import PySide6` | 6.12.1 (shiboken6 6.12.1), instalado pelo usuário |
 | Dolphin | `dolphin --version` | 26.12.0 |
 | Konsole | `konsole --version` | 26.12.0 |
-| Kvantum | `pacman -Q kvantum` | não instalado (esperado nesta fase) |
+| Kvantum | `pacman -Q kvantum` | não instalado; o repositório extra tem o 1.1.9 (`pacman -Si kvantum`). Testes com o plugin compilado da fonte 1.1.9, fora do sistema (abaixo) |
 
 Ainda não verificados: GPU e monitor de referência citados em `AGENTS.md`.
 
@@ -137,8 +137,34 @@ Dolphin 26.12.0, Breeze 6.8.4, KDE Frameworks 6.33. Só leitura de arquivos do s
 |---|---|
 | Opções do Dolphin | `/usr/share/config.kcfg/dolphin_*settings.kcfg`: `ShowStatusBar` (Small, FullWidth, Disabled), `MaximumTextLines` em `[IconsMode]`. Os tokens `dolphin.*` usam esses nomes |
 | Barra de ferramentas | O KXmlGui 6.33 lê `ToolButtonStyle` do grupo `[MainWindow][Toolbar mainToolBar]` do `dolphinrc`. O `kwriteconfig6` e o `kreadconfig6` gravam e leem esse grupo com um `--group` por nível (conferido num arquivo temporário) |
-| Translucidez | O plugin de estilo `breeze6.so` não tem opção de translucidez para o Dolphin nem para menus (nenhuma chave como `TransparentDolphinView` ou `MenuOpacity`). Somado à medição de 2026-12-15 (o Breeze ignora o alfa do esquema), o Dolphin fica opaco nos dois modos. O caminho seria um estilo Kvantum, fora do escopo atual (ADR 0006) |
+| Translucidez | O plugin de estilo `breeze6.so` não tem opção de translucidez para o Dolphin nem para menus (nenhuma chave como `TransparentDolphinView` ou `MenuOpacity`). Somado à medição de 2026-12-15 (o Breeze ignora o alfa do esquema), o Dolphin fica opaco nos dois modos. O caminho é o estilo Kvantum (ADR 0012, seção abaixo) |
 | Barra de ferramentas personalizada | A disposição dos botões fica no `dolphinui.rc` embutido e compactado no binário. Uma cópia local sobrescreveria as atualizações do Dolphin, então não foi adotada |
+| `dolphin apply` no desktop (autorizado, commit `750b1d5`) | As três chaves gravadas no `dolphinrc`, com os valores anteriores registrados. Dolphin aberto depois, capturado com o Spectacle: barra de ferramentas só com ícones, barra de status flutuante ("9 pastas"), janela opaca com as cores do tema e a decoração do `decoration apply` |
+
+### Kvantum e ícones, 2026-12-15
+Kvantum 1.1.9: fonte da tag `V1.1.9` (sha256 `1104eec6…`), só o plugin de estilo, compilado com moc, rcc e g++ contra Qt 6.12.1 e KWindowSystem 6.33, numa pasta temporária fora do repositório. Nada foi instalado. Os testes carregam o plugin com `QT_PLUGIN_PATH` e usam `XDG_CONFIG_HOME`, `XDG_STATE_HOME` e `XDG_CACHE_HOME` temporários, com cópias de `kdeglobals`, `dolphinrc`, `dolphinstaterc` e `user-dirs.dirs`. Os ícones entram por `XDG_DATA_DIRS`. O perfil do usuário não foi alterado.
+
+| Verificação | Resultado |
+|---|---|
+| Onde o Kvantum procura temas (código 1.1.9) | `$XDG_CONFIG_HOME/Kvantum/<tema>/`, `~/.themes/<tema>/Kvantum/`, `~/.local/share/themes/<tema>/Kvantum/` (caminho fixo a partir do HOME, sem `$XDG_DATA_HOME`) e `/usr/share/Kvantum`. O tema escolhido fica em `$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig`, `[General] theme=` |
+| Translucidez | Só com `composite=true` em `[%General]`, um interior `Window` no SVG e `translucent_windows=true`. No Wayland o Kvantum considera que há compositor |
+| Glass no Wayland real | Janela de teste com o tema Glass: `WA_TranslucentBackground` ligado e superfície com 8 bits de alfa. Com o Solid: desligado e sem alfa |
+| Dolphin 26.12.0 com o tema (Glass e Solid) | Capturado com o Spectacle, com o esquema de cores e o `dolphin.kconfig` gerados aplicados na cópia isolada: pílula cinza na barra lateral, ícones em traço coloridos por tipo, pastas em contorno ciano de 48 px, linha de 1 px entre a barra lateral e os arquivos, campo de endereço arredondado e barra de status na largura toda, com o espaço livre |
+| Moldura da área de arquivos | O Dolphin 26.12.0 (`DolphinView::updateContainerFrame`) só mantém a moldura da vista quando o estilo informa largura de moldura zero; com moldura, ele a remove. Por isso a área de arquivos não ganha a borda arredondada de uma das referências sem afetar todas as molduras dos outros aplicativos |
+| Barra de status flutuante | O Dolphin calcula a largura dela com `2 + 2 x PM_SplitterWidth`. Com o padrão do Kvantum (7 px), o texto saía cortado ("9 ...as"); com `splitter_width=1` (como no Breeze) aparece inteiro |
+| Captura do Spectacle no modo janela | Desenha a janela sozinha, sem o que está atrás: não mostra a translucidez. A verificação acima é a do canal alfa |
+| Ícones das pastas do usuário | Vêm do `user-dirs.dirs`: sem ele, o KIO mostra a pasta genérica em Documentos, Imagens etc. |
+
+### Vitral, 2026-12-15
+Compilado sem instalar nada: cabeçalhos do Qt 6.12.1 e do KF 6.33 (vêm nos próprios pacotes do CachyOS), g++ 16.2.1, `moc` e `rcc` do Qt, num build manual fora do repositório, porque `cmake` e `extra-cmake-modules` não estão instalados. O `vitral/CMakeLists.txt` só poderá ser verificado depois que esses pacotes forem instalados. Aberto com um HOME de teste numa pasta temporária.
+
+| Verificação | Resultado |
+|---|---|
+| Janela no Wayland real (Plasma 6.8.4) | Abre sem nenhuma mensagem no log. Locais do `KFilePlacesModel` (Locais, Rede, Dispositivos), contagens, lixeira e espaço livre. Capturada com o Spectacle (só a janela do app) |
+| Testes (QtTest, `offscreen`) | 34 passam. Lixeira, desfazer, colar e excluir rodam nos workers reais do KIO, com o HOME temporário do teste. A lixeira real do usuário foi conferida depois: nada de teste nela |
+| Progresso dos jobs | Nos testes, sem `desktopFileName`, os jobs não se registram nas notificações do Plasma (aviso `kf.jobwidgets`). O app define `org.graphiteblue.vitral` e registra |
+| Blur do KWin | O efeito não está carregado no desktop de referência (`isEffectLoaded blur` = false), então o Vitral não pede o blur. O pedido usa `KWindowEffects::enableBlurBehind` (KWindowSystem 6.33) |
+| Clipboard na saída | O problema do PySide6 6.12.1 (sinal 11 com um `QMimeData` do app no clipboard ao sair, visto no app Python do ADR 0013) não se aplica ao C++: o Qt é dono do `QMimeData` |
 
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.

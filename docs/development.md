@@ -7,7 +7,7 @@
 4. Não instale pacotes nem aplique configurações durante a fase de construção dos artefatos.
 
 ## Comandos
-O `Makefile` define `PYTHONPATH=generator:scripts`, então nada precisa ser instalado para desenvolver.
+O `Makefile` define `PYTHONPATH=generator:scripts:editor`, então nada precisa ser instalado para desenvolver.
 
 | Comando | O que faz |
 |---|---|
@@ -17,6 +17,9 @@ O `Makefile` define `PYTHONPATH=generator:scripts`, então nada precisa ser inst
 | `make build-check` | Compara `build/` com o que seria gerado; não escreve nada |
 | `make contrast` | Tabela de contraste por modo |
 | `make doctor` | Diagnóstico do instalador; só leitura |
+| `make vitral` | Compila o Vitral (ADR 0014) em `build-vitral/`; exige `cmake` e `extra-cmake-modules` |
+| `make vitral-test` | Compila e roda os testes do Vitral (QtTest, fora da tela, com HOME temporário criado pelo teste) |
+| `make vitral-run` | Gera o tema e abre o Vitral com ele. `PASTA=` escolhe a pasta inicial e `MODE=solid`, o modo |
 | `make clean` | Apaga `build/` |
 
 A CLI também pode ser usada diretamente:

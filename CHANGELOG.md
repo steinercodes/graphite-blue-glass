@@ -49,6 +49,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Testes dos widgets: pacotes, `qmllint` e a lógica das views no `qml6`.
 - Widget Clima próprio, pelo motor `weather` do Plasma: condição, temperatura, máxima e mínima e a previsão de três dias, com glifos de nuvem, chuva, tempestade, neve e névoa. A cidade é buscada em todos os provedores na configuração.
 - Dock próprio: apps fixos e abertos em cartões tingidos pela cor do ícone, ponto para janela aberta, traço violeta para a ativa e laranja para quem pede atenção, mais botão de aplicativos e lixeira. Funciona nas três bordas.
+- Estilo Kvantum gerado dos tokens (`src/kvantum/`, `gbg/kvantum.py`), um tema por modo: SVG de painéis, indicadores e linhas, e `.kvconfig` com raio dos tokens e translucidez com blur no Glass. O build confere cada elemento citado no `.kvconfig` contra o SVG. Filtro de template `byte`.
+- Tema de ícones `GraphiteBlue` (`src/icons/places.toml`, `gbg/icons.py`), em traço como na referência 2: pastas grandes em contorno ciano; na barra lateral, o símbolo de cada local na cor do tipo (pastas do usuário, lixeira, Rede, Recentes e discos); três tamanhos, herdando o Breeze Dark.
+- Vitral (`vitral/`, ADR 0014), gerenciador de arquivos do tema em C++ com KDE Frameworks, para substituir o Dolphin. Fase 1:
+  - listagem, locais e operações pelo KIO, com desfazer (Ctrl+Z), progresso nas notificações do Plasma e diálogo de conflitos do KDE;
+  - menu de contexto com "Abrir com", ações de serviço e propriedades; miniaturas;
+  - janela com a cara da referência 2, tema gerado dos tokens e trocado ao vivo com o modo;
+  - `make vitral`, `make vitral-test` e `make vitral-run`.
+- Tema de aplicativo gerado (`[[apptheme]]`, `gbg/apptheme.py`): `build/<modo>/vitral/theme.json`, instalado pelo novo componente `vitral`.
+- Símbolos de tipos de arquivo em `src/icons/places.toml` e da interface do Vitral em `src/vitral/glyphs.toml`; `gbg.icons.parse_glyphs` passou a ser público.
+- Instalador: componentes `kvantum` e `icons`, e `gbg-install style apply` e `style revert` (estilo Kvantum e ícones, com registro e reversão; a troca de modo troca o tema do Kvantum). ADR 0012, que adota o Kvantum por decisão do usuário.
 - `gbg-install dolphin apply` e `dolphin revert`: barra de ferramentas só com ícones, barra de status flutuante e até duas linhas no nome dos arquivos, a partir dos novos tokens `dolphin.*`, editáveis no editor. A decoração e o Dolphin passam a usar o mesmo mecanismo de registro e reversão, e o instalador grava grupos aninhados do KConfig.
 - Interface do editor em PySide6 + QML/Kirigami (`make editor OVERRIDES=...`): seções de tokens com controles derivados do esquema, página do Glass limitada ao nível legível, página de contraste, prévia Glass/Solid sobre gradiente ou imagem, desfazer e refazer, diferença antes de salvar e geração em `build/`.
 - Núcleo do editor (`editor/gbg_editor/`), sem interface gráfica: sessão sobre os padrões e a sobreposição do usuário, com validação e contraste pela biblioteca do gerador, faixa segura do Glass, desfazer e refazer, diferença antes de salvar, gravação atômica com cópia anterior e modo somente leitura para arquivos inválidos.
@@ -63,6 +73,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - `layout apply` não reinicia mais o Plasma: o reinício logo depois do script perdia as posições dos widgets. O script passa a rodar em duas chamadas (limpeza e layout), para que os widgets novos não desviem dos removidos.
 
 ### Alterado
+- Barra de status do Dolphin na largura toda (`dolphin.status_bar = "FullWidth"`) e ícones de 48 px no modo de ícones (novo token `dolphin.icon_size`, que grava `IconSize` e `PreviewSize` de `[IconsMode]`), como na referência 2.
 - Nova direção visual (ADR 0009), medida na referência 2. Paleta de grafites quase pretos e acentos violeta, ciano, verde, laranja, rosa, amarelo e vermelho. Novos papéis `surface.panel`, `surface.card`, `surface.card_raised`, `surface.input`, `surface.active`, `text.muted` e o grupo `color.tint`, com 14 regras de contraste novas. Raios de 6, 8 e 12 px, controles de 28 px e barra de título de 40 px. O terminal usa a paleta nova. Barra e dock usam `surface.panel`, e widgets usam `surface.card`.
 - Perfil do Konsole gerado (`konsole/GraphiteBlue.profile`) que usa o esquema do modo.
 

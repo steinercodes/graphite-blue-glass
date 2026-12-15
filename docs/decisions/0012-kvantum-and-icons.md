@@ -1,0 +1,27 @@
+# ADR 0012 — Estilo Kvantum nos aplicativos e ícones próprios de pastas
+
+- Status: Aceito (2026-12-15). Substitui, no ADR 0006, a parte "Aplicativos ficam opacos (Breeze); Kvantum fora do escopo atual". Atualiza a regra do `AGENTS.md` sobre o Kvantum.
+- Contexto:
+  - O usuário pediu o Dolphin "bem trabalhado, irreconhecível em comparação com o padrão", e autorizou o Kvantum: "Se tiver que usar o Kvantum, use!".
+  - O `dolphin apply` (só opções do Dolphin) e o Breeze não chegam lá: o `breeze6.so` 6.8.4 não tem opção de translucidez, ignora o alfa do esquema de cores, e a forma de botões, campos, abas e seleção é fixa (`compatibility.md`).
+  - O Kvantum 1.1.9 (pacote `kvantum` do repositório extra) desenha os widgets a partir de um SVG e de um `.kvconfig`, com translucidez e blur próprios, inclusive no Wayland.
+- Decisão:
+  - O estilo dos aplicativos Qt Widgets passa a ser um tema Kvantum **gerado** dos tokens, um por modo (`GraphiteBlueGlass`, `GraphiteBlueSolid`):
+    - o SVG sai de `src/kvantum/theme.toml` pelo `gbg/kvantum.py`: painéis (moldura 3x3 e interior por estado), indicadores (setas, caixas, rádio, botão do slider) e linhas; nenhuma cor no arquivo, só referências a tokens;
+    - o `.kvconfig` sai de `src/kvantum/theme.kvconfig.in`. O raio dos cantos vem do token: `frame.expansion` = 2 x raio, pois o Kvantum desenha os cantos com metade da expansão;
+    - o build confere que cada elemento citado no `.kvconfig` existe no SVG. Um elemento ausente não quebra o Kvantum, mas cai no tema padrão e mistura identidades sem aviso.
+  - Glass liga `composite`, `translucent_windows` e `blurring`, com o alfa das cores de janela e de vista vindo de `mode.alpha.*` (o mesmo nível de Glass do shell). Solid desliga as três.
+  - Tema de ícones `GraphiteBlue`, gerado de `src/icons/places.toml` pelo `gbg/icons.py`: pastas do usuário e lixeira, que herdam o Breeze Dark no resto.
+    - Tudo em traço, como na referência 2 (ADR 0009). Grande (escalável): toda pasta é o mesmo contorno de pasta em ciano; lixeira, recentes e discos, o próprio símbolo. Um redesenho intermediário com pastas cheias e coloridas foi descartado pelo usuário em favor da referência 2.
+    - Pequenos (16 e 22 px): o símbolo do tipo em traço, na cor do tipo, como na barra lateral da referência. A cor não muda na seleção.
+    - Cada nome tem os três tamanhos: o Qt não volta ao tema herdado para outro tamanho de um nome que encontrou.
+  - Instalador:
+    - componentes `kvantum` (`themes/`) e `icons` (`icons/GraphiteBlue/`);
+    - `style apply` / `style revert`, no mesmo mecanismo de `decoration` e `dolphin`. Grava `kdeglobals [KDE] widgetStyle=kvantum`, `kdeglobals [Icons] Theme=GraphiteBlue` e `Kvantum/kvantum.kvconfig [General] theme=<tema do modo>`, depois de registrar os valores anteriores.
+    - A troca de modo regrava o tema do Kvantum quando o `style apply` está em uso.
+  - Dependência: o pacote `kvantum`. O `style apply` recusa sem `kvantummanager` (do mesmo pacote), sem mudar nada. Os outros comandos não dependem dele.
+- Consequências:
+  - O estilo vale para todos os aplicativos Qt Widgets (Dolphin, Konsole, Configurações do Sistema nas partes em widgets, Kate etc.), não só para o Dolphin. Aplicativos QML/Kirigami não usam o estilo Kvantum.
+  - Desempenho: o Kvantum desenha SVG, mais pesado que o Breeze; o blur do Glass passa a valer também nas janelas.
+  - O Kvantum 1.1.9 procura temas do usuário em `~/.local/share/themes` fixo, sem ler `$XDG_DATA_HOME`. Com `$XDG_DATA_HOME` em outro lugar, `style apply` recusa e explica.
+  - Testes visuais: o plugin foi compilado da fonte 1.1.9 numa pasta temporária, sem instalar nada, e carregado com `QT_PLUGIN_PATH` e `XDG_CONFIG_HOME` isolados (`compatibility.md`).

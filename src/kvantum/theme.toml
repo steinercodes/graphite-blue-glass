@@ -1,0 +1,223 @@
+# Elementos do tema Kvantum (gbg/kvantum.py, ADR 0012). Tudo por referência a tokens.
+#
+# [[panel]]: elemento de nove peças (moldura e interior) por estado. Estados:
+#   normal, focused (mouse em cima), pressed, toggled (marcado/selecionado), disabled.
+#   fill/border: token de cor ou "none"; alpha: opacidade extra; surface: usa a
+#   opacidade do modo para aquela superfície (Glass translúcido, Solid opaco).
+#   expand = true gera o marcador que arredonda os cantos com moldura fina.
+# [[glyph]]: indicadores (setas, caixas de seleção, fechar aba, alça de slider).
+# [[line]]: separadores de 1 px.
+# [blank]: objetos invisíveis que substituem enfeites do tema padrão do Kvantum.
+
+# --- Botões -----------------------------------------------------------------------
+
+[[panel]]
+name = "button"
+radius = "geometry.radius_medium"
+expand = true
+states.normal = { fill = "color.surface.button", border = "color.border.strong" }
+states.focused = { fill = "color.surface.button_alt", border = "color.border.strong" }
+states.pressed = { fill = "color.surface.active", border = "color.border.strong" }
+states.toggled = { fill = "color.selection.background", border = "color.accent.deep" }
+states.disabled = { fill = "color.surface.button", border = "color.border.subtle", alpha = 0.5 }
+
+# Botões de ferramenta (barra de ferramentas, botões só com ícone): planos até o mouse passar.
+[[panel]]
+name = "tbutton"
+radius = "geometry.radius_small"
+expand = true
+states.normal = { fill = "none", border = "none" }
+states.focused = { fill = "color.surface.button_alt", border = "none" }
+states.pressed = { fill = "color.surface.active", border = "none" }
+states.toggled = { fill = "color.selection.background", border = "none" }
+states.disabled = { fill = "none", border = "none" }
+
+# --- Campos -----------------------------------------------------------------------
+
+[[panel]]
+name = "lineedit"
+radius = "geometry.radius_medium"
+expand = true
+states.normal = { fill = "color.surface.input", border = "color.border.subtle" }
+states.focused = { fill = "color.surface.input", border = "color.accent.base" }
+states.disabled = { fill = "color.surface.input", border = "color.border.subtle", alpha = 0.5 }
+
+# --- Itens de listas, ícones e menus ----------------------------------------------
+
+# Seleção em pílula: o Dolphin desenha os itens pelo estilo (PE_PanelItemViewItem).
+[[panel]]
+name = "itemview"
+radius = "geometry.radius_small"
+expand = true
+states.normal = { fill = "none", border = "none" }
+states.focused = { fill = "color.surface.active", border = "none", alpha = 0.55 }
+states.pressed = { fill = "color.selection.background", border = "none" }
+states.toggled = { fill = "color.selection.background", border = "none" }
+states.disabled = { fill = "none", border = "none" }
+
+[[panel]]
+name = "menu"
+radius = "geometry.radius_large"
+states.normal = { fill = "color.surface.window", border = "color.border.strong", surface = "popup" }
+
+[[panel]]
+name = "menuitem"
+radius = "geometry.radius_small"
+expand = true
+states.normal = { fill = "none", border = "none" }
+states.focused = { fill = "color.selection.background", border = "none" }
+states.pressed = { fill = "color.selection.background", border = "none" }
+states.toggled = { fill = "color.surface.active", border = "none" }
+
+[[panel]]
+name = "tooltip"
+radius = "geometry.radius_medium"
+states.normal = { fill = "color.surface.tooltip", border = "color.border.strong", surface = "tooltip" }
+
+# --- Abas e molduras --------------------------------------------------------------
+
+[[panel]]
+name = "tab"
+radius = "geometry.radius_medium"
+expand = true
+states.normal = { fill = "none", border = "none" }
+states.focused = { fill = "color.surface.button", border = "none", alpha = 0.6 }
+states.pressed = { fill = "color.surface.active", border = "none" }
+states.toggled = { fill = "color.surface.button_alt", border = "color.border.strong" }
+states.disabled = { fill = "none", border = "none" }
+
+[[panel]]
+name = "frame"
+radius = "geometry.radius_medium"
+states.normal = { fill = "none", border = "color.border.subtle" }
+
+# --- Barras -----------------------------------------------------------------------
+
+# A barra de ferramentas tem a cor da barra de título (Breeze, opaca): as duas viram uma faixa só.
+[[panel]]
+name = "toolbar"
+radius = "geometry.border_width"
+states.normal = { fill = "color.surface.header", border = "none" }
+
+[[panel]]
+name = "header"
+radius = "geometry.border_width"
+states.normal = { fill = "color.surface.view", border = "none", surface = "view" }
+states.focused = { fill = "color.surface.view_alt", border = "none", surface = "view" }
+states.pressed = { fill = "color.surface.active", border = "none" }
+states.toggled = { fill = "color.surface.view", border = "none", surface = "view" }
+
+# Fundo das janelas: a translucidez do Glass aparece na barra lateral e ao redor da área de arquivos.
+[[panel]]
+name = "window"
+radius = "geometry.border_width"
+states.normal = { fill = "color.surface.window", border = "none", surface = "window" }
+
+# Divisor de 1 px entre a barra lateral e a área de arquivos (referência 2); violeta ao arrastar.
+[[panel]]
+name = "splitter"
+radius = "geometry.border_width"
+states.normal = { fill = "color.border.subtle", border = "none" }
+states.focused = { fill = "color.accent.base", border = "none" }
+states.pressed = { fill = "color.accent.base", border = "none" }
+
+# --- Progresso, sliders e rolagem ---------------------------------------------------
+
+[[panel]]
+name = "progress"
+radius = "geometry.radius_small"
+expand = true
+# Trilho visível sobre a barra de status (espaço livre do Dolphin), não só sobre a janela.
+states.normal = { fill = "color.surface.active", border = "none" }
+
+[[panel]]
+name = "progress-pattern"
+radius = "geometry.radius_small"
+expand = true
+states.normal = { fill = "color.accent.base", border = "none" }
+states.disabled = { fill = "color.text.disabled", border = "none" }
+
+[[panel]]
+name = "slider"
+radius = "geometry.radius_small"
+states.normal = { fill = "color.surface.active", border = "none" }
+states.toggled = { fill = "color.accent.base", border = "none" }
+states.disabled = { fill = "color.surface.input", border = "none", alpha = 0.5 }
+
+# Barra de rolagem fina, que só aparece quando é usada.
+[[panel]]
+name = "scroll"
+radius = "geometry.radius_small"
+states.normal = { fill = "color.text.muted", border = "none", alpha = 0.45 }
+states.focused = { fill = "color.text.muted", border = "none", alpha = 0.7 }
+states.pressed = { fill = "color.text.secondary", border = "none", alpha = 0.8 }
+states.disabled = { fill = "none", border = "none" }
+
+# --- Foco -------------------------------------------------------------------------
+
+[[panel]]
+name = "focus"
+radius = "geometry.border_width"
+stateless = true
+states.normal = { fill = "none", border = "color.selection.background" }  # discreto: o item atual já se destaca
+
+# --- Indicadores ------------------------------------------------------------------
+
+[[glyph]]
+name = "arrow"
+kind = "arrows"
+colors = { normal = "color.text.secondary", focused = "color.text.primary", pressed = "color.text.primary", toggled = "color.text.on_selection", disabled = "color.text.disabled" }
+
+# Setas de botões planos (barra de ferramentas): o Kvantum as usa quando o fundo muda muito.
+[[glyph]]
+name = "flat-arrow"
+kind = "arrows"
+colors = { normal = "color.text.secondary", focused = "color.text.primary", pressed = "color.text.primary", toggled = "color.text.on_selection", disabled = "color.text.disabled" }
+
+[[glyph]]
+name = "tree"
+kind = "tree"
+colors = { normal = "color.text.muted", focused = "color.text.primary", pressed = "color.text.primary", toggled = "color.text.on_selection", disabled = "color.text.disabled" }
+
+[[glyph]]
+name = "tab"
+kind = "close"
+colors = { normal = "color.text.muted", focused = "color.text.primary", pressed = "color.state.negative", toggled = "color.text.secondary", disabled = "color.text.disabled" }
+
+[[glyph]]
+name = "checkbox"
+kind = "check"
+colors = { box = "color.surface.input", border = "color.border.strong", border_focused = "color.accent.base", checked = "color.accent.base", checked_focused = "color.accent.hover", mark = "color.text.on_accent" }
+
+[[glyph]]
+name = "radio"
+kind = "radio"
+colors = { box = "color.surface.input", border = "color.border.strong", border_focused = "color.accent.base", checked = "color.accent.base", checked_focused = "color.accent.hover", mark = "color.text.on_accent" }
+
+[[glyph]]
+name = "knob"
+kind = "knob"
+colors = { fill = "color.text.primary", fill_focused = "color.text.on_selection", border = "color.border.strong" }
+
+[[line]]
+id = "header-separator"
+kind = "vline"
+color = "color.border.subtle"
+
+[[line]]
+id = "toolbar-separator"
+kind = "vline"
+color = "color.border.strong"
+
+[[line]]
+id = "menuitem-separator"
+kind = "hline"
+color = "color.border.subtle"
+
+[blank]
+ids = [
+    "grip-normal", "grip-focused", "grip-pressed",
+    "splitter-grip-normal", "splitter-grip-focused", "splitter-grip-pressed",
+    "sizegrip-normal", "sizegrip-focused",
+    "button-default-indicator", "toolbar-handle",
+]

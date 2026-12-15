@@ -84,6 +84,13 @@ def _parser() -> argparse.ArgumentParser:
     )
     dolphin_revert = dolphin_commands.add_parser("revert", help="volta aos ajustes de antes do `dolphin apply`")
 
+    style = commands.add_parser("style", help="estilo Kvantum dos aplicativos Qt e ícones do tema")
+    style_commands = style.add_subparsers(dest="style_command", required=True)
+    style_apply = style_commands.add_parser(
+        "apply", help="usa o Kvantum com o tema do modo e os ícones de pastas (registra os atuais)"
+    )
+    style_revert = style_commands.add_parser("revert", help="volta ao estilo e aos ícones de antes do `style apply`")
+
     restore = commands.add_parser("restore", help="restaura um backup (padrão: o mais recente)")
     restore.add_argument("backup_id", nargs="?", metavar="ID")
 
@@ -102,6 +109,8 @@ def _parser() -> argparse.ArgumentParser:
         decoration_revert,
         dolphin_apply,
         dolphin_revert,
+        style_apply,
+        style_revert,
         restore,
         uninstall,
     ):
@@ -170,7 +179,7 @@ def main(
             if args.fonts_command == "apply":
                 return installer.fonts_apply(dry_run=args.dry_run)
             return installer.fonts_revert(dry_run=args.dry_run)
-        if command in {"decoration", "dolphin"}:
+        if command in {"decoration", "dolphin", "style"}:
             if getattr(args, f"{command}_command") == "apply":
                 return installer.settings_apply(command, dry_run=args.dry_run)
             return installer.settings_revert(command, dry_run=args.dry_run)

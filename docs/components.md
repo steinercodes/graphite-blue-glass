@@ -9,16 +9,17 @@
 | Esquema de cores | Aplicações KDE/Qt, decoração Breeze, base para GTK | Arquivo `.colors` (KColorScheme) | Opaco | Opaco nos aplicativos (o Breeze ignora o alfa, ver `compatibility.md`) | Gerado; testado no Plasma |
 | Tema do Plasma | Painel, menus e popups do Plasma, dicas, widgets | `desktoptheme`: molduras SVG nas variantes widgets, opaque, solid e translucent, mais `colors`, `plasmarc` e `metadata.json` | Todas as variantes opacas | variante translucent com a opacidade do nível Glass e máscara de blur | Gerado; aplicado e testado (`compatibility.md`) |
 | Decoração de janela | Barra de título e bordas | Breeze com as cores do esquema (ADR 0006); título à esquerda, botões grandes, sem borda e com contorno, por `decoration apply` | Opaca | Opaca | `installer/decoration.kconfig`, gravado em `breezerc` e `kwinrc`, não instalado |
-| Dolphin | Barra de ferramentas, barra de status e visualização em ícones | Opções do próprio Dolphin no `dolphinrc`, por `dolphin apply`; cores pelo esquema | Opaco | Opaco (o Breeze 6.8 não oferece translucidez para o Dolphin) | `installer/dolphin.kconfig`, gravado em `dolphinrc`, não instalado |
+| Dolphin | Barra de ferramentas, barra de status e visualização em ícones | Opções do próprio Dolphin no `dolphinrc`, por `dolphin apply`; desenho dos widgets pelo estilo Kvantum | Opaco | Translúcido com blur, pelo Kvantum | `installer/dolphin.kconfig`, gravado em `dolphinrc`, não instalado |
 | Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios, mais o perfil `GraphiteBlue.profile` | Opaco | Opacidade do nível Glass, a validar | Gerado; instalável; não aplicado |
-| Estilo Kvantum | Aplicações Qt Widgets | Tema Kvantum | — | — | Fora do escopo atual (ADR 0006) |
+| Estilo Kvantum | Aplicações Qt Widgets | Tema Kvantum gerado (SVG e `.kvconfig`), aplicado por `style apply` | Opaco | Janelas e vistas com o alfa do nível de Glass, blur e menus translúcidos | `themes/GraphiteBlue<Modo>/Kvantum/` (ADR 0012) |
+| Ícones | Pastas do usuário e lixeira | Tema `GraphiteBlue`, herda o Breeze Dark | Igual | Igual | `icons/GraphiteBlue/` (ADR 0012) |
 | Tema global e layout | Barra superior, dock, lançador (tecla Meta) e widgets da área de trabalho; agrupa esquema, tema do Plasma e decoração | Pacote look-and-feel com `defaults` e script de layout da API de scripts do Plasma 6, mais o ícone do lançador (ADR 0008) | Variante Solid | Variante Glass (mesmo layout) | Gerado; aplicado no desktop em 2026-12-15 (`compatibility.md`) |
 | Widgets QML | Barra superior (Locais, Sistema, áreas de trabalho, data e hora), cartões da área de trabalho (relógio, player, Sistema, Rede, Clima) e dock | Plasmoids `org.graphiteblue.*` em QML, com estilo gerado dos tokens (`[[bundle]]`), instalados com o tema global (ADR 0011) | Mesmo widget; o fundo do cartão vem do tema do Plasma | Idem | Gerados; lint, views e `plasmawindowed --smoke-test` sem erros; ainda não aplicados no desktop |
 
 Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/preview/`), gerada dos mesmos tokens, para revisão visual. Ela não substitui a validação no Plasma.
 
 ## Fora do escopo inicial, a decidir
-- Tema de ícones e cursores. A proposta é recomendar temas existentes compatíveis, porque um conjunto próprio é um projeto à parte.
+- Ícones fora das pastas e da lixeira, e cursores. Os demais ícones vêm do Breeze Dark; um conjunto completo próprio é um projeto à parte.
 - Tela de login (SDDM), splash e tela de bloqueio. Exigem permissões de sistema (SDDM) ou têm impacto menor.
 - Aplicações GTK, Electron e libadwaita: dependem da sincronização de cores do KDE e respeitam os ajustes apenas em parte (ver `compatibility.md`).
 
@@ -28,4 +29,4 @@ Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/previ
 - O layout (painéis e widgets) é descrito por `[layout]` nos tokens e aplicado só por `gbg-install layout apply` (ADR 0008).
 - Widgets QML separam a view (só QtQuick, dados por propriedades) do `main.qml` que liga a view ao Plasma. Cores, raios e fontes vêm do `Style.qml` gerado; nenhum valor visual fica escrito nas views (ADR 0011).
 - Molduras do tema do Plasma são geradas por `generator/gbg/frames.py` a partir de `src/plasma/frames.toml`. Elementos que o tema não fornece vêm do Breeze padrão e seguem as cores do tema pelo arquivo `colors`.
-- A área de conteúdo do Dolphin e a área de texto do Konsole permanecem legíveis em Glass. No Konsole, a transparência se concentra na periferia. No Dolphin, a janela inteira é opaca: o Breeze 6.8.4 não tem opção de translucidez para ele (`compatibility.md`).
+- A área de conteúdo do Dolphin e a área de texto do Konsole permanecem legíveis em Glass. No Konsole, a transparência se concentra na periferia. No Dolphin, a translucidez vem do Kvantum, com o alfa do nível de Glass (ADR 0012); com o Breeze, ele fica opaco (`compatibility.md`).

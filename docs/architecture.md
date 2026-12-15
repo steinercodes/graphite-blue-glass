@@ -3,7 +3,7 @@
 ## Visão geral
 O projeto separa definição visual, geração, artefatos de tema e operações no sistema.
 
-O diagrama descreve a arquitetura decidida no ADR 0003. `editor/` tem o núcleo (`gbg_editor.session`), a ponte e a interface QML; o instalador (`scripts/`) segue o ADR 0007. Ver `implementation-status.md`.
+O diagrama descreve a arquitetura decidida no ADR 0003. `editor/` tem o núcleo (`gbg_editor.session`), a ponte e a interface QML. `vitral/` tem o Vitral (ADR 0014), em C++, que lê o tema gerado pelo `gbg` (`build/<modo>/vitral/theme.json`). O instalador (`scripts/`) segue o ADR 0007. Ver `implementation-status.md`.
 
 ```text
 palette/tokens.toml      src/ (templates e assets escritos à mão)    vendor/ (fontes de terceiros)
@@ -28,6 +28,7 @@ palette/tokens.toml      src/ (templates e assets escritos à mão)    vendor/ (
 - **vendor:** arquivos de terceiros (fontes) copiados sem alteração, com origem, licença e sha256 registrados (ADR 0010).
 - **build:** saída do gerador, por modo. Não versionada e descartável.
 - **Editor:** interface para editar tokens com prévia e validação. Não aplica o tema; delega ao instalador (`editor.md`).
+- **Vitral:** gerenciador de arquivos do tema (ADR 0014), em C++ com KIO. O tema vem de `[[apptheme]]` (cores e medidas dos tokens; símbolos de `src/icons/places.toml` e `src/vitral/glyphs.toml`), instalado pelo componente `vitral`.
 - **Scripts:** operações explícitas no ambiente do usuário; não devem ser executadas durante a geração.
 
 

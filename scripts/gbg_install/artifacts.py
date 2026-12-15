@@ -1,8 +1,8 @@
 """Artefatos validados de `build/` e os componentes instaláveis.
 
 O layout de `build/<modo>/` espelha $XDG_DATA_HOME: `color-schemes/`, `konsole/`,
-`plasma/desktoptheme/`, `plasma/look-and-feel/`, `plasma/plasmoids/`, `icons/` e
-`fonts/`. Os dois modos são instalados juntos, para que trocar de modo seja só
+`plasma/desktoptheme/`, `plasma/look-and-feel/`, `plasma/plasmoids/`, `icons/`,
+`themes/` (Kvantum), `vitral/` e `fonts/`. Os dois modos são instalados juntos, para que trocar de modo seja só
 reaplicar nomes; quando um caminho existe nos dois modos (o perfil do Konsole e os
 widgets), vale o do modo ativo.
 """
@@ -31,6 +31,12 @@ COMPONENTS = (
     Component("color-scheme", "Esquema de cores", ("color-schemes/",)),
     Component("plasma-theme", "Tema do Plasma", ("plasma/desktoptheme/",)),
     Component("konsole", "Konsole (esquema e perfil)", ("konsole/",)),
+    # Antes do global-theme, que leva o resto de `icons/` (o ícone do lançador).
+    Component("icons", "Ícones de pastas e lixeira", ("icons/GraphiteBlue/",)),
+    Component("kvantum", "Estilo Kvantum dos aplicativos Qt", ("themes/",)),
+    # O tema do Vitral (ADR 0014): só o do modo ativo; trocar de modo o regrava, e o Vitral
+    # aberto recarrega sozinho.
+    Component("vitral", "Tema do gerenciador de arquivos Vitral", ("vitral/",)),
     Component(
         "global-theme",
         "Tema global (layout, widgets e ícone do lançador)",

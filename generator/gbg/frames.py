@@ -102,7 +102,14 @@ def _n(value: float) -> str:
     return text if text not in {"", "-0"} else "0"
 
 
-class _Svg:
+def _opacity(value: float) -> str:
+    """Atributo de opacidade, omitido quando opaco (mantém as molduras do Plasma como antes)."""
+    return "" if value == 1 else f' fill-opacity="{_n(value)}"'
+
+
+class Svg:
+    """Corpo de um SVG montado peça a peça (molduras do Plasma e tema Kvantum)."""
+
     def __init__(self) -> None:
         self.defs: list[str] = []
         self.body: list[str] = []
@@ -158,22 +165,44 @@ def _quarter_disc(r: int) -> str:
     return f"M0,{r} A{r},{r} 0 0 1 {r},0 L{r},{r} Z" if r else ""
 
 
-def _corner(
-    svg: _Svg, element_id: str, x: float, y: float, r: int, b: int, fill: str, border: str, opacity: float
+def corner_piece(
+    svg: Svg,
+    element_id: str,
+    corner: str,
+    x: float,
+    y: float,
+    r: int,
+    b: int,
+    fill: str,
+    border: str,
+    opacity: float,
+    border_opacity: float = 1.0,
 ) -> None:
+    """Canto `corner` (topleft, ...) de raio r e borda b, ocupando [x, x+r] x [y, y+r]."""
     ring, inner = _quarter(r, b)
-    transform = _corner_transform(element_id, x, y, r)
+    transform = _corner_transform(corner, x, y, r)
     parts = []
     if ring:
-        parts.append(f'    <path d="{ring}" fill="{border}" fill-rule="evenodd"/>\n')
+        parts.append(f'    <path d="{ring}" fill="{border}"{_opacity(border_opacity)} fill-rule="evenodd"/>\n')
     if inner:
         parts.append(f'    <path d="{inner}" fill="{fill}" fill-opacity="{_n(opacity)}"/>\n')
     svg.body.append(f'  <g id="{element_id}" transform="{transform}">\n{"".join(parts)}  </g>\n')
 
 
-def _edge(
-    svg: _Svg, element_id: str, x: float, y: float, side: str, r: int, b: int, fill: str, border: str, opacity: float
+def edge_piece(
+    svg: Svg,
+    element_id: str,
+    x: float,
+    y: float,
+    side: str,
+    r: int,
+    b: int,
+    fill: str,
+    border: str,
+    opacity: float,
+    border_opacity: float = 1.0,
 ) -> None:
+    """Lado `side` de espessura r (borda b na face externa) e comprimento TILE."""
     horizontal = side in {"top", "bottom"}
     w, h = (TILE, r) if horizontal else (r, TILE)
     if side == "top":
@@ -187,7 +216,9 @@ def _edge(
     content = ""
     if b:
         lx, ly, lw, lh = (_n(value) for value in line)
-        content += f'    <rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" fill="{border}"/>\n'
+        content += (
+            f'    <rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" fill="{border}"{_opacity(border_opacity)}/>\n'
+        )
     if body[2] > 0 and body[3] > 0:
         content += (
             f'    <rect x="{_n(body[0])}" y="{_n(body[1])}" width="{_n(body[2])}" height="{_n(body[3])}" '
@@ -215,7 +246,7 @@ def render_frame(frame: FrameSpec, tokens: Tokens, mode: str, variant: str) -> s
     border = tokens.colors[frame.border].hex
     shadow_color: Color = tokens.colors["color.shadow.base"]
 
-    svg = _Svg()
+    svg = Svg()
     gap = 8
     span = 2 * r + TILE
     # Moldura
@@ -227,9 +258,9 @@ def render_frame(frame: FrameSpec, tokens: Tokens, mode: str, variant: str) -> s
                 f'fill-opacity="{_n(opacity)}"/>\n',
             )
         elif name in SIDES:
-            _edge(svg, name, x, y, name, r, b, fill, border, opacity)
+            edge_piece(svg, name, x, y, name, r, b, fill, border, opacity)
         else:
-            _corner(svg, name, x, y, r, b, fill, border, opacity)
+            corner_piece(svg, name, name, x, y, r, b, fill, border, opacity)
     width, height = span, span
     # Máscara da região de blur (só onde há translucidez)
     if translucent:
@@ -288,7 +319,7 @@ def _stops(color: Color, strength: float) -> str:
     )
 
 
-def _shadow(svg: _Svg, x0: float, y0: float, s: int, color: Color, strength: float) -> None:
+def _shadow(svg: Svg, x0: float, y0: float, s: int, color: Color, strength: float) -> None:
     """Sombra em nove peças ao redor de uma janela fictícia de TILE x TILE.
 
     A opacidade é máxima junto à borda da janela e cai até zero em `s` pixels.

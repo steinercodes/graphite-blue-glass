@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Vitral
+GenericName=File Manager
+GenericName[pt_BR]=Gerenciador de arquivos
+Comment=Browse and manage files
+Comment[pt_BR]=Navegue e organize seus arquivos
+Exec=vitral %u
+Icon=system-file-manager
+Terminal=false
+Categories=Qt;KDE;System;FileTools;FileManager;
+MimeType=inode/directory;
+Keywords=files;folders;explorer;arquivos;pastas;
+StartupNotify=true
+StartupWMClass=vitral

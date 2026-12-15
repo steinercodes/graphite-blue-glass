@@ -9,19 +9,19 @@ Desenvolver e manter o Graphite Blue Glass como um projeto de software e sistema
 - Qt 6.12.1; KDE Frameworks 6.33.0; GPU NVIDIA GeForce RTX 4060 Ti.
 - Monitor de referência: 2560×1080, escala 1.
 - Dolphin e Konsole são aplicações prioritárias.
-- Kvantum foi aprovado como dependência potencial, mas não deve ser instalado durante a fase de desenvolvimento dos artefatos.
+- Kvantum (pacote `kvantum` 1.1.9) é dependência do estilo dos aplicativos, por decisão do usuário (ADR 0012). Não o instale nem o aplique por conta própria: a instalação do pacote e o `style apply` no desktop exigem autorização. Para testar, compile o plugin numa pasta temporária e carregue-o com `QT_PLUGIN_PATH` e `XDG_CONFIG_HOME` isolados (`docs/compatibility.md`).
 
 Esses dados descrevem o ambiente de referência, não uma promessa de compatibilidade universal. Verifique versões e capacidades antes de declarar suporte.
 
 ## Estado atual do repositório
-Existem tokens (`palette/`), templates (`src/`), fontes de terceiros (`vendor/`), o gerador (`generator/gbg/`), o instalador (`scripts/gbg_install/`), testes (`tests/`), `pyproject.toml` e `Makefile`. `editor/gbg_editor/` tem o editor (núcleo testado sem interface gráfica, ponte e interface QML/Kirigami com PySide6). Testes do instalador usam um HOME temporário e um KDE simulado; nunca rode o instalador de verdade sem autorização. Confira `docs/implementation-status.md` antes de supor que algo está implementado. Rode `make check` antes de concluir qualquer alteração.
+Existem tokens (`palette/`), templates (`src/`), fontes de terceiros (`vendor/`), o gerador (`generator/gbg/`), o instalador (`scripts/gbg_install/`), testes (`tests/`), `pyproject.toml` e `Makefile`. `editor/gbg_editor/` tem o editor (núcleo testado sem interface gráfica, ponte e interface QML/Kirigami com PySide6). `vitral/` tem o Vitral, o gerenciador de arquivos do tema (ADR 0014), em C++ com KDE Frameworks e QML. Os testes dele criam o próprio HOME temporário; ao abri-lo para verificar, use também um HOME de teste, nunca a pasta pessoal real. O build oficial é CMake (`make vitral`, `make vitral-test`). Testes do instalador usam um HOME temporário e um KDE simulado; nunca rode o instalador de verdade sem autorização. Confira `docs/implementation-status.md` antes de supor que algo está implementado. Rode `make check` antes de concluir qualquer alteração.
 
 ## Regras obrigatórias
 1. Trabalhe somente no repositório do projeto, salvo autorização explícita.
 2. Durante desenvolvimento e validação, não instale pacotes, não use `sudo`, não altere `~/.config` ou `~/.local/share`, não aplique temas e não reinicie Plasma/KWin.
 3. Não modifique o tema ativo, arquivos do sistema ou configurações pessoais do usuário.
 4. Prefira APIs, formatos e ferramentas oficiais do KDE. Evite dependências abandonadas ou efeitos KWin compilados para versões específicas.
-5. Preserve a separação entre fonte (`src/`), tokens (`palette/`), gerador e validadores (`generator/`), artefatos gerados (`build/`, não versionado) e editor (`editor/`). O gerador nunca escreve em `src/` (ADR 0003).
+5. Preserve a separação entre fonte (`src/`), tokens (`palette/`), gerador e validadores (`generator/`), artefatos gerados (`build/`, não versionado), editor (`editor/`) e Vitral (`vitral/`). O gerador nunca escreve em `src/` (ADR 0003).
 6. Gere resultados reproduzíveis e idempotentes: executar o gerador duas vezes com a mesma entrada deve produzir os mesmos arquivos.
 7. Não codifique a mesma cor ou dimensão em vários lugares. Use tokens centralizados e referências explícitas.
 8. Não esconda falhas com `except Exception`, `|| true`, redirecionamentos que descartem erros ou verificações superficiais.

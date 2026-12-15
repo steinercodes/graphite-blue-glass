@@ -85,7 +85,18 @@ Consequência: com a regra do pior wallpaper (branco), o Glass é sempre discret
 
 ## Glass
 - Blur/translucidez apenas em superfícies onde não prejudiquem leitura.
-- Dolphin: área de arquivos quase opaca; transparência concentrada em áreas periféricas, como sidebar e superfícies de toolbar, conforme suporte real. Com o Breeze 6.8.4 não há esse suporte, e o Dolphin fica opaco nos dois modos (`compatibility.md`). A identidade dele vem das cores do esquema, da barra de ferramentas só com ícones e dos ajustes `dolphin.*`.
+- Dolphin: área de arquivos quase opaca; transparência concentrada em áreas periféricas, como sidebar e superfícies de toolbar, conforme suporte real. O Breeze 6.8.4 não tem esse suporte. Por isso, o estilo dos aplicativos é um tema Kvantum gerado dos tokens (ADR 0012):
+  - pílulas de seleção cinza com `color.selection.background`;
+  - campos e botões arredondados com `geometry.radius_*` (`frame.expansion` = 2 x raio);
+  - foco com a borda de destaque, menus com `radius_large`;
+  - janela e vistas com o alfa do nível de Glass e blur; no Solid, tudo opaco.
+
+  As pastas usam o tema de ícones `GraphiteBlue`, tudo em traço, como na referência 2:
+  - na área de arquivos, toda pasta é o mesmo contorno em ciano (`style.folder`), sem preenchimento, com 48 px (`dolphin.icon_size`);
+  - na barra lateral, o símbolo do tipo em traço na cor do tipo: início ciano, área de trabalho violeta, documentos laranja, imagens rosa, músicas verdes, downloads e lixeira em `text.secondary`;
+  - lixeira, recentes e discos grandes são o próprio símbolo em traço.
+  - A barra lateral e a área de arquivos são separadas por uma linha de 1 px (`color.border.subtle`), que fica violeta ao arrastar.
+  - A barra de status do Dolphin ocupa a largura toda (`dolphin.status_bar = "FullWidth"`), com o espaço livre em barra violeta.
 - Evitar texto sobre wallpaper complexo sem camada de contraste suficiente.
 
 ## Solid
