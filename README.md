@@ -2,7 +2,7 @@
 
 Sistema visual modular para KDE Plasma, com duas apresentações — **Glass** e **Solid** — construídas a partir de um conjunto central de tokens, e um aplicativo editor para ajustar o tema com prévia e validação.
 
-> Estado: especificação inicial. Não representa uma versão instalada ou pronta para uso.
+> Estado: em desenvolvimento. Já existem os tokens, o gerador e os primeiros artefatos (esquema de cores do KDE, esquema do Konsole e prévia em SVG), todos sem validação no Plasma real. Ainda não há instalador nem editor.
 
 ## Objetivos
 - Identidade escura, sofisticada e minimalista.
@@ -20,7 +20,7 @@ Sistema visual modular para KDE Plasma, com duas apresentações — **Glass** e
 4. Tokens centralizados e geração reproduzível.
 5. Compatibilidade declarada somente após verificação.
 
-## Estrutura prevista
+## Estrutura
 Definida no ADR 0003 (`docs/decisions/0003-repository-layout.md`):
 
 - `palette/`: tokens e metadados do sistema visual.
@@ -32,13 +32,21 @@ Definida no ADR 0003 (`docs/decisions/0003-repository-layout.md`):
 - `tests/`: testes automatizados.
 - `docs/`: arquitetura, design, componentes, editor, instalação, desenvolvimento e suporte.
 
-Hoje apenas `docs/` existe. Os demais diretórios ainda não foram criados.
+Existem hoje `palette/`, `src/`, `generator/`, `tests/` e `docs/`; `build/` é criado por `make build`. `scripts/` e `editor/` ainda não existem.
 
 ## Estado de implementação
-Consulte `CHANGELOG.md` e `docs/implementation-status.md`. Ainda não há relatórios de validação. Não presuma que recursos descritos nas especificações já estejam implementados.
+Consulte `CHANGELOG.md` e `docs/implementation-status.md`. Ainda não há validação visual no Plasma. Não presuma que recursos descritos nas especificações já estejam implementados.
 
 ## Desenvolvimento
 Leia `AGENTS.md`, `DEFINITION_OF_DONE.md` e `docs/development.md` antes de contribuir.
+
+```sh
+make check      # lint, formatação, tipos, testes e validação dos tokens
+make build      # gera build/glass/ e build/solid/ (não instala nada)
+make contrast   # tabela de contraste por modo
+```
+
+Requer Python 3.11 ou superior, sem dependências externas para o núcleo. Ruff, mypy e pytest são usados nas verificações.
 
 ## Segurança
 A fase de desenvolvimento não deve instalar dependências, aplicar temas ou modificar configurações pessoais. A instalação futura deverá apresentar prévia, criar backup e permitir restauração.

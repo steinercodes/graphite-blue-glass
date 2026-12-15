@@ -1,0 +1,21 @@
+# Componentes gerados a partir de palette/tokens.toml (ADR 0003).
+# output aceita {id} (meta.id) e {mode} (Glass ou Solid); é relativo a build/<modo>/.
+
+[[component]]
+id = "color-scheme"
+template = "color-scheme/scheme.colors.in"
+output = "color-schemes/{id}{mode}.colors"
+format = "kconfig"
+
+[[component]]
+id = "konsole"
+template = "konsole/scheme.colorscheme.in"
+output = "konsole/{id}{mode}.colorscheme"
+format = "kconfig"
+
+# Prévia ilustrativa (docs, revisão visual e base da prévia do editor).
+[[component]]
+id = "preview"
+template = "preview/preview.svg.in"
+output = "preview/{id}{mode}.svg"
+format = "svg"

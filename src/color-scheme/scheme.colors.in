@@ -1,0 +1,150 @@
+# Graphite Blue — esquema de cores do KDE, modo {{ mode.title | text }}.
+# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+
+[ColorEffects:Disabled]
+Color={{ color.surface.window | rgb }}
+ColorAmount=0
+ColorEffect=0
+ContrastAmount=0.65
+ContrastEffect=1
+IntensityAmount=0.1
+IntensityEffect=2
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=true
+Color={{ color.surface.window | rgb }}
+ColorAmount=0.025
+ColorEffect=2
+ContrastAmount=0.1
+ContrastEffect=2
+Enable=false
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+BackgroundAlternate={{ color.surface.button_alt | rgb }}
+BackgroundNormal={{ color.surface.button | rgb }}
+DecorationFocus={{ color.state.focus | rgb }}
+DecorationHover={{ color.state.hover | rgb }}
+ForegroundActive={{ color.accent.text | rgb }}
+ForegroundInactive={{ color.text.secondary | rgb }}
+ForegroundLink={{ color.state.link | rgb }}
+ForegroundNegative={{ color.state.negative | rgb }}
+ForegroundNeutral={{ color.state.neutral | rgb }}
+ForegroundNormal={{ color.text.primary | rgb }}
+ForegroundPositive={{ color.state.positive | rgb }}
+ForegroundVisited={{ color.state.visited | rgb }}
+
+[Colors:Complementary]
+BackgroundAlternate={{ color.surface.window_alt | rgb }}
+BackgroundNormal={{ color.surface.complementary | rgb }}
+DecorationFocus={{ color.state.focus | rgb }}
+DecorationHover={{ color.state.hover | rgb }}
+ForegroundActive={{ color.accent.text | rgb }}
+ForegroundInactive={{ color.text.secondary | rgb }}
+ForegroundLink={{ color.state.link | rgb }}
+ForegroundNegative={{ color.state.negative | rgb }}
+ForegroundNeutral={{ color.state.neutral | rgb }}
+ForegroundNormal={{ color.text.primary | rgb }}
+ForegroundPositive={{ color.state.positive | rgb }}
+ForegroundVisited={{ color.state.visited | rgb }}
+
+[Colors:Header]
+BackgroundAlternate={{ color.surface.window_alt | rgb }}
+BackgroundNormal={{ color.surface.header | rgb }}
+DecorationFocus={{ color.state.focus | rgb }}
+DecorationHover={{ color.state.hover | rgb }}
+ForegroundActive={{ color.accent.text | rgb }}
+ForegroundInactive={{ color.text.secondary | rgb }}
+ForegroundLink={{ color.state.link | rgb }}
+ForegroundNegative={{ color.state.negative | rgb }}
+ForegroundNeutral={{ color.state.neutral | rgb }}
+ForegroundNormal={{ color.text.primary | rgb }}
+ForegroundPositive={{ color.state.positive | rgb }}
+ForegroundVisited={{ color.state.visited | rgb }}
+
+[Colors:Header][Inactive]
+BackgroundAlternate={{ color.surface.header | rgb }}
+BackgroundNormal={{ color.surface.header_inactive | rgb }}
+DecorationFocus={{ color.state.focus | rgb }}
+DecorationHover={{ color.state.hover | rgb }}
+ForegroundActive={{ color.accent.text | rgb }}
+ForegroundInactive={{ color.text.secondary | rgb }}
+ForegroundLink={{ color.state.link | rgb }}
+ForegroundNegative={{ color.state.negative | rgb }}
+ForegroundNeutral={{ color.state.neutral | rgb }}
+ForegroundNormal={{ color.text.secondary | rgb }}
+ForegroundPositive={{ color.state.positive | rgb }}
+ForegroundVisited={{ color.state.visited | rgb }}
+
+[Colors:Selection]
+BackgroundAlternate={{ color.selection.background_inactive | rgb }}
+BackgroundNormal={{ color.selection.background | rgb }}
+DecorationFocus={{ color.state.focus | rgb }}
+DecorationHover={{ color.state.hover | rgb }}
+ForegroundActive={{ color.text.on_selection | rgb }}
+ForegroundInactive={{ color.text.on_selection | rgb }}
+ForegroundLink={{ color.state.link | rgb }}
+ForegroundNegative={{ color.state.negative | rgb }}
+ForegroundNeutral={{ color.state.neutral | rgb }}
+ForegroundNormal={{ color.text.on_selection | rgb }}
+ForegroundPositive={{ color.state.positive | rgb }}
+ForegroundVisited={{ color.state.visited | rgb }}
+
+[Colors:Tooltip]
+BackgroundAlternate={{ color.surface.window_alt | rgb }}
+BackgroundNormal={{ color.surface.tooltip | rgb }}
+DecorationFocus={{ color.state.focus | rgb }}
+DecorationHover={{ color.state.hover | rgb }}
+ForegroundActive={{ color.accent.text | rgb }}
+ForegroundInactive={{ color.text.secondary | rgb }}
+ForegroundLink={{ color.state.link | rgb }}
+ForegroundNegative={{ color.state.negative | rgb }}
+ForegroundNeutral={{ color.state.neutral | rgb }}
+ForegroundNormal={{ color.text.primary | rgb }}
+ForegroundPositive={{ color.state.positive | rgb }}
+ForegroundVisited={{ color.state.visited | rgb }}
+
+[Colors:View]
+BackgroundAlternate={{ color.surface.view_alt | rgb }}
+BackgroundNormal={{ color.surface.view | rgb }}
+DecorationFocus={{ color.state.focus | rgb }}
+DecorationHover={{ color.state.hover | rgb }}
+ForegroundActive={{ color.accent.text | rgb }}
+ForegroundInactive={{ color.text.secondary | rgb }}
+ForegroundLink={{ color.state.link | rgb }}
+ForegroundNegative={{ color.state.negative | rgb }}
+ForegroundNeutral={{ color.state.neutral | rgb }}
+ForegroundNormal={{ color.text.primary | rgb }}
+ForegroundPositive={{ color.state.positive | rgb }}
+ForegroundVisited={{ color.state.visited | rgb }}
+
+[Colors:Window]
+BackgroundAlternate={{ color.surface.window_alt | rgb }}
+BackgroundNormal={{ color.surface.window | rgb }}
+DecorationFocus={{ color.state.focus | rgb }}
+DecorationHover={{ color.state.hover | rgb }}
+ForegroundActive={{ color.accent.text | rgb }}
+ForegroundInactive={{ color.text.secondary | rgb }}
+ForegroundLink={{ color.state.link | rgb }}
+ForegroundNegative={{ color.state.negative | rgb }}
+ForegroundNeutral={{ color.state.neutral | rgb }}
+ForegroundNormal={{ color.text.primary | rgb }}
+ForegroundPositive={{ color.state.positive | rgb }}
+ForegroundVisited={{ color.state.visited | rgb }}
+
+[General]
+ColorScheme={{ meta.id | text }}{{ mode.title | text }}
+Name={{ meta.name | text }} {{ mode.title | text }}
+shadeSortColumn=true
+
+[KDE]
+contrast=4
+
+[WM]
+activeBackground={{ color.surface.header | rgb }}
+activeBlend={{ color.text.primary | rgb }}
+activeForeground={{ color.text.primary | rgb }}
+inactiveBackground={{ color.surface.header_inactive | rgb }}
+inactiveBlend={{ color.text.secondary | rgb }}
+inactiveForeground={{ color.text.secondary | rgb }}

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graphite-blue-glass"
+version = "0.1.0"
+description = "Tema Glass/Solid para KDE Plasma gerado a partir de tokens, com editor."
+readme = "README.md"
+# tomllib exige 3.11. Versão verificada no ambiente de referência: 3.14.10.
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# ADR 0004: só o editor depende de PySide6. Não instalar durante o desenvolvimento (ADR 0002).
+editor = ["PySide6"]
+
+[project.scripts]
+gbg = "gbg.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["generator"]
+
+[tool.pytest.ini_options]
+pythonpath = ["generator"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = ["environment: exige sessão KDE real; não é teste unitário"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["generator", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "PTH", "RUF", "BLE"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "generator"
+packages = ["gbg"]

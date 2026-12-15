@@ -1,0 +1,278 @@
+"""Planejamento, verificação e escrita dos artefatos gerados.
+
+Fluxo: tokens validados -> renderização de todos os componentes em memória ->
+validação da saída -> escrita. Se qualquer etapa falhar, nada é escrito.
+
+O diretório de saída recebe um `manifest.json` com o hash de cada arquivo. Ele
+permite: (1) remover só arquivos gerados antes por este projeto; (2) detectar
+arquivos gerados que foram editados à mão, que não são sobrescritos sem
+`force`; (3) recusar diretórios que não foram criados pelo gerador.
+"""
+
+from __future__ import annotations
+
+import configparser
+import hashlib
+import json
+import re
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from gbg import __version__
+from gbg.errors import GbgError, Issue, UnsafePathError, ValidationError
+from gbg.fsutil import atomic_write, check_output_dir, join_inside, safe_relative
+from gbg.render import render
+from gbg.tokens import Tokens, read_toml
+from gbg.validators import contrast
+
+MANIFEST = "manifest.json"
+MANIFEST_GENERATOR = "graphite-blue-glass/gbg"
+FORMATS = ("kconfig", "svg")
+_SVG_NS = "{http://www.w3.org/2000/svg}"
+_XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
+_OUTPUT_FIELDS = re.compile(r"\{(\w+)\}")
+
+
+@dataclass(frozen=True)
+class Component:
+    id: str
+    template: PurePosixPath
+    output: str
+    format: str
+
+
+@dataclass
+class Plan:
+    """Arquivos a gerar: caminho relativo (POSIX) -> conteúdo."""
+
+    files: dict[str, bytes] = field(default_factory=dict)
+
+    def manifest_bytes(self) -> bytes:
+        data = {
+            "generator": MANIFEST_GENERATOR,
+            "version": __version__,
+            "files": {path: _sha256(content) for path, content in sorted(self.files.items())},
+        }
+        return (json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_components(src_dir: Path) -> list[Component]:
+    data = read_toml(src_dir / "components.toml")
+    items = data.get("component")
+    issues: list[Issue] = []
+    if not isinstance(items, list) or not items:
+        raise ValidationError([Issue("components.toml", "deve conter ao menos um [[component]]")])
+    components: list[Component] = []
+    seen: set[str] = set()
+    for index, item in enumerate(items):
+        where = f"components.toml[{index}]"
+        if not isinstance(item, dict) or set(item) != {"id", "template", "output", "format"}:
+            issues.append(Issue(where, "precisa exatamente de id, template, output e format"))
+            continue
+        if not all(isinstance(item[key], str) for key in item):
+            issues.append(Issue(where, "todos os campos devem ser texto"))
+            continue
+        if item["id"] in seen:
+            issues.append(Issue(where, f"id duplicado {item['id']!r}"))
+        seen.add(item["id"])
+        if item["format"] not in FORMATS:
+            issues.append(Issue(where, f"formato desconhecido {item['format']!r}"))
+        unknown = set(_OUTPUT_FIELDS.findall(item["output"])) - {"id", "mode"}
+        if unknown:
+            issues.append(Issue(where, f"campos desconhecidos em output: {sorted(unknown)}"))
+        try:
+            template = safe_relative(item["template"])
+            safe_relative(_OUTPUT_FIELDS.sub("x", item["output"]))
+        except UnsafePathError as exc:
+            issues.append(Issue(where, str(exc)))
+            continue
+        if not (src_dir / template).is_file():
+            issues.append(Issue(where, f"template inexistente src/{template}"))
+            continue
+        components.append(Component(item["id"], template, item["output"], item["format"]))
+    if issues:
+        raise ValidationError(issues)
+    return components
+
+
+def validate_kconfig(text: str, where: str) -> list[Issue]:
+    """Confere a sintaxe KConfig: seções e chaves únicas, toda linha reconhecível."""
+    issues: list[Issue] = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if re.fullmatch(r"\[[^\[\]]+\](\[[^\[\]]+\])*", stripped):
+            continue
+        if re.fullmatch(r"[A-Za-z0-9_\-\[\]@.]+=.*", stripped):
+            continue
+        issues.append(Issue(f"{where}:{number}", f"linha KConfig inválida: {stripped!r}"))
+    parser = configparser.ConfigParser(interpolation=None, strict=True, delimiters=("=",), comment_prefixes=("#",))
+    parser.optionxform = str  # type: ignore[assignment,method-assign]
+    try:
+        parser.read_string(text, source=where)
+    except configparser.Error as exc:
+        issues.append(Issue(where, f"KConfig inválido: {exc}".replace("\n", " ")))
+    return issues
+
+
+def validate_svg(text: str, where: str) -> list[Issue]:
+    """XML bem-formado, raiz <svg> e nenhum conteúdo ativo ou referência externa."""
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as exc:
+        return [Issue(where, f"SVG malformado: {exc}")]
+    issues: list[Issue] = []
+    if root.tag != f"{_SVG_NS}svg":
+        issues.append(Issue(where, f"raiz deve ser <svg>, não {root.tag}"))
+    ids: set[str] = set()
+    for element in root.iter():
+        tag = element.tag.removeprefix(_SVG_NS)
+        if tag in {"script", "foreignObject"}:
+            issues.append(Issue(where, f"elemento proibido <{tag}>"))
+        element_id = element.get("id")
+        if element_id is not None:
+            if element_id in ids:
+                issues.append(Issue(where, f"id duplicado {element_id!r}"))
+            ids.add(element_id)
+        for name, value in element.attrib.items():
+            if name.startswith("on"):
+                issues.append(Issue(where, f"atributo de evento proibido {name!r}"))
+            if name in {"href", _XLINK_HREF} and not value.startswith("#"):
+                issues.append(Issue(where, f"referência externa proibida {value!r}"))
+    for element in root.iter():
+        for name in ("href", _XLINK_HREF):
+            target = element.get(name)
+            if target is not None and target.startswith("#") and target[1:] not in ids:
+                issues.append(Issue(where, f"referência interna inexistente {target!r}"))
+        for value in element.attrib.values():
+            for ref in re.findall(r"url\(#([^)]+)\)", value):
+                if ref not in ids:
+                    issues.append(Issue(where, f"url(#{ref}) inexistente"))
+    return issues
+
+
+def plan(tokens: Tokens, src_dir: Path) -> Plan:
+    """Renderiza e valida todos os artefatos em memória."""
+    issues = contrast.check(tokens)
+    components = load_components(src_dir)
+    result = Plan()
+    for mode in sorted(tokens.modes):
+        namespace = tokens.namespace(mode)
+        for component in components:
+            source = f"src/{component.template}"
+            template = (src_dir / component.template).read_text(encoding="utf-8")
+            try:
+                text = render(template, namespace, source)
+            except ValidationError as exc:
+                issues.extend(exc.issues)
+                continue
+            output = component.output.format(id=tokens.id, mode=tokens.modes[mode].title)
+            relative = f"{mode}/{safe_relative(output)}"
+            if relative in result.files:
+                issues.append(Issue(source, f"saída duplicada {relative}"))
+            if component.format == "kconfig":
+                issues.extend(validate_kconfig(text, relative))
+            elif component.format == "svg":
+                issues.extend(validate_svg(text, relative))
+            result.files[relative] = text.encode("utf-8")
+    if issues:
+        raise ValidationError(issues)
+    return result
+
+
+def _read_manifest(out: Path) -> dict[str, str] | None:
+    path = out / MANIFEST
+    if not path.exists():
+        return None
+    try:
+        data: Any = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise GbgError(f"{path}: manifesto ilegível ({exc}); recuse-se a usar este diretório") from None
+    files = data.get("files") if isinstance(data, dict) else None
+    if (
+        not isinstance(data, dict)
+        or data.get("generator") != MANIFEST_GENERATOR
+        or not isinstance(files, dict)
+        or not all(isinstance(k, str) and isinstance(v, str) for k, v in files.items())
+    ):
+        raise GbgError(f"{path}: manifesto não pertence ao gerador do Graphite Blue Glass")
+    for name in files:
+        safe_relative(name)
+    return dict(files)
+
+
+@dataclass(frozen=True)
+class Difference:
+    path: str
+    kind: str  # "ausente", "alterado", "obsoleto", "editado à mão"
+
+    def __str__(self) -> str:
+        return f"{self.kind}: {self.path}"
+
+
+def diff(result: Plan, out: Path) -> list[Difference]:
+    """Compara o plano com o conteúdo do diretório de saída, sem escrever nada."""
+    previous = _read_manifest(out) if out.exists() else None
+    differences: list[Difference] = []
+    for path, content in sorted(result.files.items()):
+        target = join_inside(out, PurePosixPath(path))
+        if not target.is_file():
+            differences.append(Difference(path, "ausente"))
+            continue
+        current = target.read_bytes()
+        if current != content:
+            edited = previous is not None and path in previous and _sha256(current) != previous[path]
+            differences.append(Difference(path, "editado à mão" if edited else "alterado"))
+    for path in sorted(set(previous or {}) - set(result.files)):
+        if join_inside(out, PurePosixPath(path)).exists():
+            differences.append(Difference(path, "obsoleto"))
+    manifest = out / MANIFEST
+    if not manifest.is_file() or manifest.read_bytes() != result.manifest_bytes():
+        differences.append(Difference(MANIFEST, "alterado" if manifest.is_file() else "ausente"))
+    return differences
+
+
+def write(result: Plan, out: Path, repo_root: Path, *, force: bool = False) -> list[Difference]:
+    """Aplica o plano em `out` e devolve o que mudou.
+
+    Recusa diretórios não vazios sem manifesto do gerador e arquivos gerados
+    editados à mão (a menos que `force`).
+    """
+    out = check_output_dir(out, repo_root)
+    if out.exists() and not out.is_dir():
+        raise UnsafePathError(f"{out}: existe e não é um diretório")
+    if out.exists() and any(out.iterdir()) and not (out / MANIFEST).is_file():
+        raise UnsafePathError(f"{out}: diretório não vazio que não foi criado pelo gerador; escolha outro destino")
+    changes = diff(result, out)
+    edited = [change for change in changes if change.kind == "editado à mão"]
+    if edited and not force:
+        listing = ", ".join(change.path for change in edited)
+        raise GbgError(f"arquivos gerados foram editados à mão: {listing}. Use --force para sobrescrever.")
+
+    for change in changes:
+        if change.path == MANIFEST:
+            continue
+        target = join_inside(out, PurePosixPath(change.path))
+        if change.kind == "obsoleto":
+            if target.is_symlink() or not target.is_file():
+                raise UnsafePathError(f"{target}: listado no manifesto, mas não é um arquivo comum")
+            target.unlink()
+            _remove_empty_parents(target.parent, out)
+        else:
+            atomic_write(target, result.files[change.path])
+    if changes:
+        atomic_write(out / MANIFEST, result.manifest_bytes())
+    return [change for change in changes if change.path != MANIFEST]
+
+
+def _remove_empty_parents(directory: Path, stop: Path) -> None:
+    while directory != stop and directory.is_relative_to(stop) and not any(directory.iterdir()):
+        directory.rmdir()
+        directory = directory.parent

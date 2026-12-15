@@ -1,6 +1,6 @@
 # Componentes do tema
 
-> Planejamento. Nenhum componente está implementado. Os mecanismos listados vêm dos formatos do KDE e de suas aplicações. Cada um precisa ser confirmado no ambiente de referência antes de constar em `compatibility.md`.
+> Planejamento. O esquema de cores e o esquema do Konsole já são gerados (`src/components.toml`), mas nenhum componente foi aplicado ou validado no Plasma. Os mecanismos listados vêm dos formatos do KDE e de suas aplicações. Cada um precisa ser confirmado no ambiente de referência antes de constar em `compatibility.md`.
 
 ## Escopo inicial
 
@@ -12,6 +12,8 @@
 | Decoração de janela | Barra de título e bordas | Aurorae (SVG + `themerc`), ADR 0005 | Opaca | Translucidez pelo Aurorae, a validar; sem promessa de cantos inferiores arredondados |
 | Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios | Opaco | Opacidade leve, a validar com blur no Wayland |
 | Pacote de tema global | Agrupa os componentes acima | Pacote look-and-feel | Variante Solid | Variante Glass |
+
+Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/preview/`), gerada dos mesmos tokens, para revisão visual. Ela não substitui a validação no Plasma.
 
 ## Fora do escopo inicial, a decidir
 - Tema de ícones e cursores. A proposta é recomendar temas existentes compatíveis, porque um conjunto próprio é um projeto à parte.

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Graphite Blue: prévia do modo {{ mode.title | text }}. Gerado por gbg a partir de palette/tokens.toml. Não edite. -->
+<!-- Ilustração: posições e o wallpaper de fundo são só da prévia; todos os valores do tema vêm dos tokens. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="800" viewBox="0 0 1280 800" font-family="{{ typography.ui_family | text }}, sans-serif" font-size="{{ typography.ui_size_pt | int }}pt">
+  <defs>
+    <!-- Wallpaper de demonstração: claro e variado de propósito, para expor a translucidez. -->
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B3550"/>
+      <stop offset="0.55" stop-color="#5A4E78"/>
+      <stop offset="1" stop-color="#D98C96"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.22" r="0.5">
+      <stop offset="0" stop-color="#F2C6A8" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#F2C6A8" stop-opacity="0"/>
+    </radialGradient>
+    <g id="wall">
+      <rect width="1280" height="800" fill="url(#sky)"/>
+      <rect width="1280" height="800" fill="url(#glow)"/>
+      <circle cx="260" cy="640" r="260" fill="#8FA8D8" opacity="0.35"/>
+      <circle cx="1040" cy="560" r="200" fill="#F0E2C8" opacity="0.30"/>
+      <path d="M0 520 Q320 420 640 520 T1280 500 V800 H0 Z" fill="#1E2236" opacity="0.55"/>
+    </g>
+    <filter id="blur" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="22" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <clipPath id="clip-files"><rect x="90" y="70" width="800" height="520" rx="{{ geometry.radius_window | int }}"/></clipPath>
+    <clipPath id="clip-term"><rect x="700" y="390" width="500" height="290" rx="{{ geometry.radius_window | int }}"/></clipPath>
+    <clipPath id="clip-panel"><rect x="440" y="736" width="400" height="48" rx="{{ geometry.radius_large | int }}"/></clipPath>
+    <symbol id="folder" viewBox="0 0 48 40">
+      <path d="M0 8 Q0 2 6 2 H18 L23 7 H42 Q48 7 48 13 V34 Q48 40 42 40 H6 Q0 40 0 34 Z" fill="currentColor"/>
+      <path d="M0 14 H48 V34 Q48 40 42 40 H6 Q0 40 0 34 Z" fill="#FFFFFF" fill-opacity="0.12"/>
+    </symbol>
+  </defs>
+
+  <use xlink:href="#wall"/>
+
+  <!-- ===== Gerenciador de arquivos ===== -->
+  <g filter="url(#shadow)">
+    <rect x="90" y="70" width="800" height="520" rx="{{ geometry.radius_window | int }}" fill="{{ color.surface.view | hex }}" fill-opacity="0.01"/>
+  </g>
+  <g clip-path="url(#clip-files)">
+    <use xlink:href="#wall" filter="url(#blur)"/>
+    <!-- cabeçalho integrado: barra de título + ferramentas -->
+    <rect x="90" y="70" width="800" height="56" fill="{{ color.surface.header | hex }}" fill-opacity="{{ mode.opacity.header | num }}"/>
+    <!-- barra lateral -->
+    <rect x="90" y="126" width="220" height="464" fill="{{ color.surface.window | hex }}" fill-opacity="{{ mode.opacity.sidebar | num }}"/>
+    <!-- área de conteúdo -->
+    <rect x="310" y="126" width="580" height="436" fill="{{ color.surface.view | hex }}" fill-opacity="{{ mode.opacity.view | num }}"/>
+    <!-- barra de status -->
+    <rect x="310" y="562" width="580" height="28" fill="{{ color.surface.window | hex }}" fill-opacity="{{ mode.opacity.window | num }}"/>
+    <line x1="310" y1="126.5" x2="890" y2="126.5" stroke="{{ color.border.subtle | hex }}" stroke-width="{{ geometry.border_width | int }}"/>
+    <line x1="310.5" y1="126" x2="310.5" y2="590" stroke="{{ color.border.subtle | hex }}" stroke-width="{{ geometry.border_width | int }}"/>
+  </g>
+  <rect x="90.5" y="70.5" width="799" height="519" rx="{{ geometry.radius_window | int }}" fill="none" stroke="{{ color.border.strong | hex }}" stroke-opacity="0.6" stroke-width="{{ geometry.border_width | int }}"/>
+
+  <!-- navegação -->
+  <g fill="none" stroke="{{ color.text.secondary | hex }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M122 92 L115 99 L122 106"/>
+    <path d="M140 92 L147 99 L140 106"/>
+  </g>
+  <text x="170" y="104" fill="{{ color.text.primary | hex }}" font-weight="600">Início</text>
+  <!-- campo de busca com foco -->
+  <rect x="560" y="85" width="220" height="{{ geometry.control_height | int }}" rx="{{ geometry.radius_medium | int }}" fill="{{ color.surface.button | hex }}" stroke="{{ color.state.focus | hex }}" stroke-width="2"/>
+  <circle cx="580" cy="100" r="6" fill="none" stroke="{{ color.text.secondary | hex }}" stroke-width="2"/>
+  <line x1="584.5" y1="104.5" x2="589" y2="109" stroke="{{ color.text.secondary | hex }}" stroke-width="2" stroke-linecap="round"/>
+  <text x="598" y="106" fill="{{ color.text.secondary | hex }}">Buscar em Início</text>
+  <!-- botões da janela -->
+  <circle cx="820" cy="98" r="{{ geometry.window_button_size | int }}" fill="{{ color.window_button.minimize | hex }}" transform="translate(410 49) scale(0.5)"/>
+  <circle cx="842" cy="98" r="{{ geometry.window_button_size | int }}" fill="{{ color.window_button.maximize | hex }}" transform="translate(421 49) scale(0.5)"/>
+  <circle cx="864" cy="98" r="{{ geometry.window_button_size | int }}" fill="{{ color.window_button.close | hex }}" transform="translate(432 49) scale(0.5)"/>
+
+  <!-- barra lateral -->
+  <text x="110" y="152" fill="{{ color.text.secondary | hex }}" font-size="{{ typography.small_size_pt | int }}pt" font-weight="600" letter-spacing="0.6">LOCAIS</text>
+  <rect x="100" y="164" width="200" height="{{ geometry.control_height | int }}" rx="{{ geometry.radius_medium | int }}" fill="{{ color.selection.background | hex }}"/>
+  <rect x="100" y="172" width="3" height="16" rx="1.5" fill="{{ color.accent.text | hex }}"/>
+  <use xlink:href="#folder" x="116" y="172" width="18" height="15" color="{{ color.accent.text | hex }}"/>
+  <text x="144" y="185" fill="{{ color.text.on_selection | hex }}" font-weight="600">Início</text>
+  <use xlink:href="#folder" x="116" y="208" width="18" height="15" color="{{ color.accent.base | hex }}"/>
+  <text x="144" y="221" fill="{{ color.text.primary | hex }}">Documentos</text>
+  <use xlink:href="#folder" x="116" y="244" width="18" height="15" color="{{ color.accent.base | hex }}"/>
+  <text x="144" y="257" fill="{{ color.text.primary | hex }}">Downloads</text>
+  <use xlink:href="#folder" x="116" y="280" width="18" height="15" color="{{ color.accent.base | hex }}"/>
+  <text x="144" y="293" fill="{{ color.text.primary | hex }}">Imagens</text>
+  <use xlink:href="#folder" x="116" y="316" width="18" height="15" color="{{ color.accent.secondary | hex }}"/>
+  <text x="144" y="329" fill="{{ color.text.primary | hex }}">Música</text>
+  <text x="110" y="370" fill="{{ color.text.secondary | hex }}" font-size="{{ typography.small_size_pt | int }}pt" font-weight="600" letter-spacing="0.6">DISPOSITIVOS</text>
+  <rect x="116" y="388" width="18" height="14" rx="3" fill="none" stroke="{{ color.text.secondary | hex }}" stroke-width="1.5"/>
+  <text x="144" y="400" fill="{{ color.text.primary | hex }}">Disco interno</text>
+  <rect x="144" y="410" width="140" height="4" rx="2" fill="{{ color.border.subtle | hex }}"/>
+  <rect x="144" y="410" width="88" height="4" rx="2" fill="{{ color.accent.base | hex }}"/>
+  <rect x="116" y="430" width="18" height="14" rx="3" fill="none" stroke="{{ color.text.disabled | hex }}" stroke-width="1.5"/>
+  <text x="144" y="442" fill="{{ color.text.disabled | hex }}">Unidade removível</text>
+
+  <!-- conteúdo: pastas -->
+  <g font-size="{{ typography.ui_size_pt | int }}pt" text-anchor="middle">
+    <use xlink:href="#folder" x="350" y="160" width="64" height="53" color="{{ color.accent.base | hex }}"/>
+    <text x="382" y="236" fill="{{ color.text.primary | hex }}">Projetos</text>
+    <rect x="452" y="150" width="104" height="100" rx="{{ geometry.radius_medium | int }}" fill="{{ color.selection.background | hex }}"/>
+    <use xlink:href="#folder" x="472" y="160" width="64" height="53" color="{{ color.accent.text | hex }}"/>
+    <text x="504" y="236" fill="{{ color.text.on_selection | hex }}">Documentos</text>
+    <use xlink:href="#folder" x="594" y="160" width="64" height="53" color="{{ color.accent.base | hex }}"/>
+    <text x="626" y="236" fill="{{ color.text.primary | hex }}">Downloads</text>
+    <use xlink:href="#folder" x="716" y="160" width="64" height="53" color="{{ color.accent.secondary | hex }}"/>
+    <text x="748" y="236" fill="{{ color.text.primary | hex }}">Música</text>
+    <use xlink:href="#folder" x="350" y="280" width="64" height="53" color="{{ color.accent.base | hex }}"/>
+    <text x="382" y="356" fill="{{ color.text.primary | hex }}">Imagens</text>
+    <use xlink:href="#folder" x="472" y="280" width="64" height="53" color="{{ color.accent.base | hex }}"/>
+    <text x="504" y="356" fill="{{ color.text.primary | hex }}">Vídeos</text>
+  </g>
+  <text x="330" y="420" fill="{{ color.text.secondary | hex }}">Modificado há 2 min ·</text>
+  <text x="482" y="420" fill="{{ color.state.link | hex }}" text-decoration="underline">abrir local</text>
+  <text x="330" y="446" fill="{{ color.state.positive | hex }}">✓ Sincronizado</text>
+  <text x="450" y="446" fill="{{ color.state.neutral | hex }}">! Espaço baixo</text>
+  <text x="574" y="446" fill="{{ color.state.negative | hex }}">× Falha ao copiar</text>
+  <text x="330" y="581" fill="{{ color.text.secondary | hex }}" font-size="{{ typography.small_size_pt | int }}pt">6 pastas · 41,2 GiB livres</text>
+
+  <!-- ===== Terminal ===== -->
+  <g filter="url(#shadow)">
+    <rect x="700" y="390" width="500" height="290" rx="{{ geometry.radius_window | int }}" fill="{{ terminal.background | hex }}" fill-opacity="0.01"/>
+  </g>
+  <g clip-path="url(#clip-term)">
+    <use xlink:href="#wall" filter="url(#blur)"/>
+    <rect x="700" y="390" width="500" height="40" fill="{{ color.surface.header | hex }}" fill-opacity="{{ mode.opacity.header | num }}"/>
+    <rect x="700" y="430" width="500" height="250" fill="{{ terminal.background | hex }}" fill-opacity="{{ mode.opacity.terminal | num }}"/>
+  </g>
+  <rect x="700.5" y="390.5" width="499" height="289" rx="{{ geometry.radius_window | int }}" fill="none" stroke="{{ color.border.strong | hex }}" stroke-opacity="0.6" stroke-width="{{ geometry.border_width | int }}"/>
+  <text x="950" y="415" text-anchor="middle" fill="{{ color.text.secondary | hex }}">~ : terminal</text>
+  <circle cx="1140" cy="410" r="{{ geometry.window_button_size | int }}" fill="{{ color.window_button.minimize | hex }}" transform="translate(570 205) scale(0.5)"/>
+  <circle cx="1162" cy="410" r="{{ geometry.window_button_size | int }}" fill="{{ color.window_button.maximize | hex }}" transform="translate(581 205) scale(0.5)"/>
+  <circle cx="1184" cy="410" r="{{ geometry.window_button_size | int }}" fill="{{ color.window_button.close | hex }}" transform="translate(592 205) scale(0.5)"/>
+  <g font-family="{{ typography.mono_family | text }}, monospace" font-size="{{ typography.mono_size_pt | int }}pt" xml:space="preserve">
+    <text x="716" y="458"><tspan fill="{{ ansi.normal.green | hex }}">user</tspan><tspan fill="{{ terminal.foreground | hex }}">@</tspan><tspan fill="{{ ansi.normal.blue | hex }}">plasma</tspan><tspan fill="{{ terminal.foreground | hex }}"> ~/tema $ </tspan><tspan fill="{{ terminal.foreground_intense | hex }}">make check</tspan></text>
+    <text x="716" y="482" fill="{{ terminal.foreground | hex }}">ruff check generator tests</text>
+    <text x="716" y="502" fill="{{ ansi.normal.green | hex }}">All checks passed!</text>
+    <text x="716" y="522" fill="{{ ansi.bright.black | hex }}"># tokens validados em Glass e Solid</text>
+    <text x="716" y="542"><tspan fill="{{ ansi.normal.cyan | hex }}">info</tspan><tspan fill="{{ terminal.foreground | hex }}">  build/glass  </tspan><tspan fill="{{ ansi.normal.yellow | hex }}">aviso</tspan><tspan fill="{{ terminal.foreground | hex }}">  </tspan><tspan fill="{{ ansi.normal.red | hex }}">erro</tspan></text>
+    <text x="716" y="562"><tspan fill="{{ ansi.normal.magenta | hex }}">def</tspan><tspan fill="{{ terminal.foreground | hex }}"> contraste(a, b): </tspan><tspan fill="{{ ansi.normal.blue | hex }}">return</tspan><tspan fill="{{ ansi.bright.yellow | hex }}"> 12.54</tspan></text>
+    <text x="716" y="590"><tspan fill="{{ ansi.normal.green | hex }}">user</tspan><tspan fill="{{ terminal.foreground | hex }}">@</tspan><tspan fill="{{ ansi.normal.blue | hex }}">plasma</tspan><tspan fill="{{ terminal.foreground | hex }}"> ~/tema $ </tspan></text>
+    <rect x="882" y="578" width="9" height="16" fill="{{ color.accent.base | hex }}"/>
+  </g>
+
+  <!-- ===== Painel flutuante ===== -->
+  <g filter="url(#shadow)">
+    <rect x="440" y="736" width="400" height="48" rx="{{ geometry.radius_large | int }}" fill="{{ color.surface.window | hex }}" fill-opacity="0.01"/>
+  </g>
+  <g clip-path="url(#clip-panel)">
+    <use xlink:href="#wall" filter="url(#blur)"/>
+    <rect x="440" y="736" width="400" height="48" fill="{{ color.surface.window | hex }}" fill-opacity="{{ mode.opacity.panel | num }}"/>
+  </g>
+  <rect x="440.5" y="736.5" width="399" height="47" rx="{{ geometry.radius_large | int }}" fill="none" stroke="{{ color.border.strong | hex }}" stroke-opacity="0.6" stroke-width="{{ geometry.border_width | int }}"/>
+  <rect x="456" y="746" width="28" height="28" rx="{{ geometry.radius_medium | int }}" fill="{{ color.surface.button | hex }}"/>
+  <use xlink:href="#folder" x="460" y="752" width="20" height="17" color="{{ color.accent.base | hex }}"/>
+  <rect x="463" y="779" width="14" height="2" rx="1" fill="{{ color.accent.text | hex }}"/>
+  <rect x="496" y="746" width="28" height="28" rx="{{ geometry.radius_medium | int }}" fill="{{ color.surface.button | hex }}"/>
+  <path d="M503 755 L509 760 L503 765" fill="none" stroke="{{ color.text.primary | hex }}" stroke-width="2" stroke-linecap="round"/>
+  <line x1="511" y1="766" x2="517" y2="766" stroke="{{ color.text.primary | hex }}" stroke-width="2" stroke-linecap="round"/>
+  <rect x="503" y="779" width="14" height="2" rx="1" fill="{{ color.accent.text | hex }}"/>
+  <circle cx="550" cy="760" r="10" fill="{{ color.accent.secondary | hex }}"/>
+  <circle cx="584" cy="760" r="10" fill="{{ color.state.positive | hex }}"/>
+  <text x="820" y="766" text-anchor="end" fill="{{ color.text.primary | hex }}">11:07</text>
+  <text x="760" y="766" text-anchor="end" fill="{{ color.text.secondary | hex }}" font-size="{{ typography.small_size_pt | int }}pt">{{ mode.title | text }}</text>
+</svg>

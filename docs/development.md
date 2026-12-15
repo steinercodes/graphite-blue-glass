@@ -3,8 +3,34 @@
 ## Antes de começar
 1. Leia `AGENTS.md` e `DEFINITION_OF_DONE.md`.
 2. Inspecione o estado atual do repositório e o branch (`git status`).
-3. Confirme a versão mínima de Python e ferramentas declaradas em `pyproject.toml`. O arquivo ainda não existe, então nenhuma versão mínima está declarada.
+3. Confirme a versão mínima de Python e ferramentas declaradas em `pyproject.toml` (Python 3.11 ou superior; verificado apenas com 3.14.10).
 4. Não instale pacotes nem aplique configurações durante a fase de construção dos artefatos.
+
+## Comandos
+O `Makefile` define `PYTHONPATH=generator`, então nada precisa ser instalado para desenvolver.
+
+| Comando | O que faz |
+|---|---|
+| `make check` | `lint`, `format-check`, `typecheck`, `test` e `validate` |
+| `make validate` | Valida tokens, contraste e templates; não escreve nada |
+| `make build` | Gera `build/glass/` e `build/solid/` com `manifest.json` |
+| `make build-check` | Compara `build/` com o que seria gerado; não escreve nada |
+| `make contrast` | Tabela de contraste por modo |
+| `make clean` | Apaga `build/` |
+
+A CLI também pode ser usada diretamente:
+
+```sh
+PYTHONPATH=generator python3 -m gbg build --out /tmp/gbg-teste
+PYTHONPATH=generator python3 -m gbg validate --overrides minhas-cores.toml
+```
+
+O gerador recusa destinos dentro das pastas de fonte do repositório, a pasta pessoal, `~/.config`, `~/.local` e as pastas do sistema. Também recusa diretórios não vazios que não criou e arquivos gerados editados à mão (sobrescrevê-los exige `--force`).
+
+## Tokens e templates
+- Os tokens ficam em `palette/tokens.toml`. Cores aceitam `#RRGGBB`, `{referência}` e `mix(a, b, t)`.
+- Os componentes são declarados em `src/components.toml`. Os templates usam `{{ caminho | filtro }}`, com os filtros `rgb`, `hex`, `num`, `int`, `bool` e `text`. Marcador sem filtro é erro.
+- Valores de modo ficam disponíveis como `mode.name`, `mode.title`, `mode.blur` e `mode.opacity.*`.
 
 ## Fluxo recomendado
 1. Abrir uma tarefa pequena e definir critérios de aceitação.

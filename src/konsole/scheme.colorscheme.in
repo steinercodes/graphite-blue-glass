@@ -1,0 +1,99 @@
+# Graphite Blue — esquema do Konsole, modo {{ mode.title | text }}.
+# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+
+[Background]
+Color={{ terminal.background | rgb }}
+
+[BackgroundFaint]
+Color={{ terminal.background_faint | rgb }}
+
+[BackgroundIntense]
+Color={{ terminal.background_intense | rgb }}
+
+[Color0]
+Color={{ ansi.normal.black | rgb }}
+
+[Color0Faint]
+Color={{ ansi.faint.black | rgb }}
+
+[Color0Intense]
+Color={{ ansi.bright.black | rgb }}
+
+[Color1]
+Color={{ ansi.normal.red | rgb }}
+
+[Color1Faint]
+Color={{ ansi.faint.red | rgb }}
+
+[Color1Intense]
+Color={{ ansi.bright.red | rgb }}
+
+[Color2]
+Color={{ ansi.normal.green | rgb }}
+
+[Color2Faint]
+Color={{ ansi.faint.green | rgb }}
+
+[Color2Intense]
+Color={{ ansi.bright.green | rgb }}
+
+[Color3]
+Color={{ ansi.normal.yellow | rgb }}
+
+[Color3Faint]
+Color={{ ansi.faint.yellow | rgb }}
+
+[Color3Intense]
+Color={{ ansi.bright.yellow | rgb }}
+
+[Color4]
+Color={{ ansi.normal.blue | rgb }}
+
+[Color4Faint]
+Color={{ ansi.faint.blue | rgb }}
+
+[Color4Intense]
+Color={{ ansi.bright.blue | rgb }}
+
+[Color5]
+Color={{ ansi.normal.magenta | rgb }}
+
+[Color5Faint]
+Color={{ ansi.faint.magenta | rgb }}
+
+[Color5Intense]
+Color={{ ansi.bright.magenta | rgb }}
+
+[Color6]
+Color={{ ansi.normal.cyan | rgb }}
+
+[Color6Faint]
+Color={{ ansi.faint.cyan | rgb }}
+
+[Color6Intense]
+Color={{ ansi.bright.cyan | rgb }}
+
+[Color7]
+Color={{ ansi.normal.white | rgb }}
+
+[Color7Faint]
+Color={{ ansi.faint.white | rgb }}
+
+[Color7Intense]
+Color={{ ansi.bright.white | rgb }}
+
+[Foreground]
+Color={{ terminal.foreground | rgb }}
+
+[ForegroundFaint]
+Color={{ terminal.foreground_faint | rgb }}
+
+[ForegroundIntense]
+Color={{ terminal.foreground_intense | rgb }}
+
+[General]
+Blur={{ mode.blur | bool }}
+ColorRandomization=false
+Description={{ meta.name | text }} {{ mode.title | text }}
+Opacity={{ mode.opacity.terminal | num }}
+Wallpaper=

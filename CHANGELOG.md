@@ -14,8 +14,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Especificações do aplicativo editor (`docs/editor.md`) e dos componentes do tema (`docs/components.md`).
 - Repositório git e `.gitignore`.
 
-### Alterado
-- ADR 0001 passou de "Proposto" para "Aceito".
-- Validadores definidos em `generator/validators/`; `src/` passa a ser só fonte, com a saída do gerador em `build/`.
+- Tokens em `palette/tokens.toml`: paleta, papéis semânticos, terminal, geometria, tipografia, modos Glass/Solid e 35 regras de contraste.
+- Gerador `gbg` (`generator/gbg/`): expressões de cor (`mix`, referências), validação de esquema com erros acumulados, sobreposição do usuário, validação de contraste com composição Glass sobre o pior fundo, templates com filtros explícitos, build atômico e idempotente com manifesto, `build --check` e recusa de destinos inseguros.
+- Artefatos gerados para Glass e Solid: esquema de cores do KDE, esquema do Konsole e prévia em SVG.
+- `pyproject.toml`, `Makefile` (`check`, `test`, `lint`, `format-check`, `typecheck`, `validate`, `build`, `build-check`, `contrast`) e 126 testes.
 
-Nenhuma funcionalidade foi implementada.
+### Alterado
+- Texto secundário, texto desabilitado e preto brilhante do terminal ficaram mais claros, e a barra lateral do Glass passou a 0,88 de opacidade, para atender às regras de contraste.
+- ADR 0001 passou de "Proposto" para "Aceito".
+- Validadores definidos em `generator/gbg/validators/`; `src/` passa a ser só fonte, com a saída do gerador em `build/`.

@@ -31,12 +31,5 @@
 - Testes que exigem ambiente KDE ou interface gráfica (incluindo a interface do editor) devem ser identificados como testes de ambiente e não confundidos com testes unitários.
 - Falhas e testes não executados devem ser reportados claramente.
 
-## Comandos previstos
-Os comandos finais devem ser definidos no `Makefile` e/ou `pyproject.toml`. Exemplos esperados:
-- `make test`
-- `make lint`
-- `make format-check`
-- `make validate`
-- `make check`
-
-Não anunciar esses comandos como disponíveis até que estejam implementados.
+## Comandos
+Implementados no `Makefile` (ver `development.md`): `make test`, `make lint`, `make format-check`, `make typecheck`, `make validate` e `make check`. Testes de ambiente usarão o marcador `environment`; ainda não existe nenhum.

@@ -28,7 +28,7 @@ Diferença deliberada em relação às referências: os acentos seguem a paleta 
 | Mist Lavender | `#A3A0BB` | Acento secundário raro |
 | Soft Silver | `#D5D9E1` | Texto claro |
 
-Os valores são ponto de partida, não valores finais. O arquivo de tokens será a fonte canônica.
+Os valores são ponto de partida, não valores finais. A fonte canônica é `palette/tokens.toml`; as tabelas desta página são referência e precisam acompanhar o arquivo.
 
 ### Medições de contraste (paleta provisória, 2026-12-15)
 Razão de contraste WCAG 2.x, calculada a partir da luminância relativa dos valores hexadecimais acima. Mínimos: 4,5:1 para texto normal (AA) e 3:1 para texto grande.
@@ -67,6 +67,12 @@ Regras:
 - Não usar acentos saturados em grandes áreas.
 - Estados de hover, foco, pressionado, selecionado, desabilitado e erro precisam de tokens próprios.
 - Contraste de texto deve ser medido, não avaliado apenas visualmente.
+
+### Cores auxiliares (provisórias)
+Definidas em `palette/tokens.toml` para estados e terminal: Pearl `#EEF0F4` (texto intenso), Sage `#8FBFA0` (positivo, maximizar), Amber `#D9BC8C` (aviso, minimizar) e Rose `#D98C96` (erro, fechar). Todas são dessaturadas, para não competir com o acento.
+
+### Política de contraste em Glass
+As regras `[[contrast]]` dos tokens são verificadas nos dois modos. Em Glass, cada superfície translúcida é composta sobre preto e sobre branco, e vale o pior resultado: o texto continua legível mesmo sobre um wallpaper claro. Por isso as opacidades do Glass ficam entre 0,80 (painel) e 0,96 (área de conteúdo).
 
 ## Glass
 - Blur/translucidez apenas em superfícies onde não prejudiquem leitura.

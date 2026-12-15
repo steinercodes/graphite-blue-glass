@@ -3,7 +3,7 @@
 ## Visão geral
 O projeto separa definição visual, geração, artefatos de tema e operações no sistema.
 
-O diagrama descreve a arquitetura decidida no ADR 0003. Nenhum dos diretórios existe ainda; ver `implementation-status.md`.
+O diagrama descreve a arquitetura decidida no ADR 0003. `scripts/` e `editor/` ainda não existem; ver `implementation-status.md`.
 
 ```text
 palette/tokens.toml      src/ (templates e assets escritos à mão)

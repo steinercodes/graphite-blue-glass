@@ -1,0 +1,412 @@
+# Graphite Blue Glass — tokens (fonte única, ADR 0001)
+#
+# Cores aceitam:
+#   "#RRGGBB"                 literal
+#   "{caminho.do.token}"      referência a outra cor
+#   "mix(a, b, t)"            interpolação sRGB; t = 0 dá a, t = 1 dá b
+#
+# Valide com `make validate`. Contraste é verificado em Glass e Solid; em Glass
+# as superfícies translúcidas são avaliadas sobre o wallpaper mais desfavorável.
+
+[meta]
+schema = 1
+name = "Graphite Blue"
+id = "GraphiteBlue"
+
+# --- Paleta base (docs/design-system.md) ---------------------------------------
+[palette]
+obsidian = "#151820"
+graphite = "#202631"
+slate = "#303B4B"
+mineral_blue = "#788DA8"
+mineral_blue_light = "#97A7BC"
+mineral_blue_deep = "#4D5F77"
+mist_lavender = "#A3A0BB"
+soft_silver = "#D5D9E1"
+pearl = "#EEF0F4"
+sage = "#8FBFA0"
+amber = "#D9BC8C"
+rose = "#D98C96"
+
+# --- Papéis semânticos ----------------------------------------------------------
+[color.surface]
+view = "{palette.obsidian}"
+view_alt = "mix({palette.obsidian}, {palette.graphite}, 0.35)"
+window = "mix({palette.obsidian}, {palette.graphite}, 0.6)"
+window_alt = "{palette.graphite}"
+header = "{color.surface.window}"
+header_inactive = "mix({palette.obsidian}, {palette.graphite}, 0.3)"
+button = "mix({palette.graphite}, {palette.slate}, 0.35)"
+button_alt = "{palette.slate}"
+tooltip = "{palette.graphite}"
+complementary = "{palette.obsidian}"
+
+[color.text]
+primary = "{palette.soft_silver}"
+secondary = "mix({palette.soft_silver}, {palette.graphite}, 0.22)"
+disabled = "mix({palette.soft_silver}, {palette.graphite}, 0.45)"
+on_accent = "{palette.obsidian}"
+on_selection = "{palette.soft_silver}"
+
+[color.accent]
+base = "{palette.mineral_blue}"
+text = "{palette.mineral_blue_light}"
+deep = "{palette.mineral_blue_deep}"
+hover = "mix({palette.mineral_blue}, {palette.mineral_blue_light}, 0.5)"
+secondary = "{palette.mist_lavender}"
+
+[color.selection]
+background = "{palette.mineral_blue_deep}"
+background_inactive = "mix({palette.graphite}, {palette.mineral_blue_deep}, 0.6)"
+
+[color.state]
+positive = "{palette.sage}"
+neutral = "{palette.amber}"
+negative = "{palette.rose}"
+link = "{palette.mineral_blue_light}"
+visited = "{palette.mist_lavender}"
+focus = "{palette.mineral_blue}"
+hover = "{color.accent.hover}"
+
+[color.border]
+subtle = "mix({palette.graphite}, {palette.slate}, 0.5)"
+strong = "{palette.slate}"
+
+[color.window_button]
+close = "{palette.rose}"
+minimize = "{palette.amber}"
+maximize = "{palette.sage}"
+
+# --- Terminal -------------------------------------------------------------------
+[terminal]
+background = "{palette.obsidian}"
+background_intense = "mix({palette.obsidian}, {palette.graphite}, 0.5)"
+background_faint = "{palette.obsidian}"
+foreground = "{palette.soft_silver}"
+foreground_intense = "{palette.pearl}"
+foreground_faint = "mix({palette.soft_silver}, {palette.obsidian}, 0.35)"
+
+[ansi.normal]
+black = "mix({palette.graphite}, {palette.slate}, 0.5)"
+red = "{palette.rose}"
+green = "{palette.sage}"
+yellow = "{palette.amber}"
+blue = "#88A2C4"
+magenta = "#B3A4CF"
+cyan = "#8BBFC7"
+white = "{palette.soft_silver}"
+
+[ansi.bright]
+black = "#76829A"
+red = "#E8A3AC"
+green = "#A8D4B6"
+yellow = "#E8CFA2"
+blue = "#A5BCDB"
+magenta = "#C8BCE0"
+cyan = "#A6D3D9"
+white = "{palette.pearl}"
+
+[ansi.faint]
+black = "mix({ansi.normal.black}, {terminal.background}, 0.4)"
+red = "mix({ansi.normal.red}, {terminal.background}, 0.4)"
+green = "mix({ansi.normal.green}, {terminal.background}, 0.4)"
+yellow = "mix({ansi.normal.yellow}, {terminal.background}, 0.4)"
+blue = "mix({ansi.normal.blue}, {terminal.background}, 0.4)"
+magenta = "mix({ansi.normal.magenta}, {terminal.background}, 0.4)"
+cyan = "mix({ansi.normal.cyan}, {terminal.background}, 0.4)"
+white = "mix({ansi.normal.white}, {terminal.background}, 0.4)"
+
+# --- Geometria (px) e tipografia --------------------------------------------------
+[geometry]
+radius_small = 4
+radius_medium = 8
+radius_large = 12
+radius_window = 12
+border_width = 1
+spacing_unit = 4
+control_height = 32
+titlebar_height = 38
+window_button_size = 14
+
+[typography]
+ui_family = "Noto Sans"
+mono_family = "Hack"
+ui_size_pt = 10
+small_size_pt = 8
+mono_size_pt = 10
+
+# --- Modos ------------------------------------------------------------------------
+# Glass: translucidez leve, concentrada na periferia. A área de conteúdo (view)
+# fica quase opaca para preservar a leitura no Dolphin.
+[modes.glass]
+blur = true
+
+[modes.glass.opacity]
+window = 0.90
+view = 0.96
+header = 0.88
+sidebar = 0.88
+panel = 0.80
+popup = 0.90
+tooltip = 0.92
+terminal = 0.90
+
+# Solid: mesma composição, superfícies opacas.
+[modes.solid]
+blur = false
+
+[modes.solid.opacity]
+window = 1.0
+view = 1.0
+header = 1.0
+sidebar = 1.0
+panel = 1.0
+popup = 1.0
+tooltip = 1.0
+terminal = 1.0
+
+# --- Regras de contraste (WCAG 2.x) ------------------------------------------------
+# min 4.5 = texto normal (AA); 7 = AAA; 3 = elementos não textuais e texto grande.
+# `surface` indica a opacidade do modo usada para compor o fundo.
+
+[[contrast]]
+label = "texto principal na área de conteúdo"
+fg = "color.text.primary"
+bg = "color.surface.view"
+surface = "view"
+min = 7.0
+
+[[contrast]]
+label = "texto principal em linhas alternadas"
+fg = "color.text.primary"
+bg = "color.surface.view_alt"
+surface = "view"
+min = 4.5
+
+[[contrast]]
+label = "texto principal na janela"
+fg = "color.text.primary"
+bg = "color.surface.window"
+surface = "window"
+min = 4.5
+
+[[contrast]]
+label = "texto principal na barra lateral"
+fg = "color.text.primary"
+bg = "color.surface.window"
+surface = "sidebar"
+min = 4.5
+
+[[contrast]]
+label = "texto principal na barra de título"
+fg = "color.text.primary"
+bg = "color.surface.header"
+surface = "header"
+min = 4.5
+
+[[contrast]]
+label = "texto principal em botões"
+fg = "color.text.primary"
+bg = "color.surface.button"
+surface = "window"
+min = 4.5
+
+[[contrast]]
+label = "texto principal em dicas"
+fg = "color.text.primary"
+bg = "color.surface.tooltip"
+surface = "tooltip"
+min = 4.5
+
+[[contrast]]
+label = "texto secundário na área de conteúdo"
+fg = "color.text.secondary"
+bg = "color.surface.view"
+surface = "view"
+min = 4.5
+
+[[contrast]]
+label = "texto secundário na barra lateral"
+fg = "color.text.secondary"
+bg = "color.surface.window"
+surface = "sidebar"
+min = 4.5
+
+[[contrast]]
+label = "texto secundário na barra de título inativa"
+fg = "color.text.secondary"
+bg = "color.surface.header_inactive"
+surface = "header"
+min = 4.5
+
+[[contrast]]
+label = "texto desabilitado na janela"
+fg = "color.text.disabled"
+bg = "color.surface.window"
+surface = "window"
+min = 3.0
+
+[[contrast]]
+label = "texto selecionado"
+fg = "color.text.on_selection"
+bg = "color.selection.background"
+min = 4.5
+
+[[contrast]]
+label = "texto selecionado em janela inativa"
+fg = "color.text.on_selection"
+bg = "color.selection.background_inactive"
+min = 4.5
+
+[[contrast]]
+label = "texto sobre o acento"
+fg = "color.text.on_accent"
+bg = "color.accent.base"
+min = 4.5
+
+[[contrast]]
+label = "texto de acento na área de conteúdo"
+fg = "color.accent.text"
+bg = "color.surface.view"
+surface = "view"
+min = 4.5
+
+[[contrast]]
+label = "texto de acento na barra lateral"
+fg = "color.accent.text"
+bg = "color.surface.window"
+surface = "sidebar"
+min = 4.5
+
+[[contrast]]
+label = "link"
+fg = "color.state.link"
+bg = "color.surface.view"
+surface = "view"
+min = 4.5
+
+[[contrast]]
+label = "link visitado"
+fg = "color.state.visited"
+bg = "color.surface.view"
+surface = "view"
+min = 4.5
+
+[[contrast]]
+label = "texto positivo"
+fg = "color.state.positive"
+bg = "color.surface.window"
+surface = "window"
+min = 4.5
+
+[[contrast]]
+label = "texto de aviso"
+fg = "color.state.neutral"
+bg = "color.surface.window"
+surface = "window"
+min = 4.5
+
+[[contrast]]
+label = "texto de erro"
+fg = "color.state.negative"
+bg = "color.surface.window"
+surface = "window"
+min = 4.5
+
+[[contrast]]
+label = "indicador de foco na área de conteúdo"
+fg = "color.state.focus"
+bg = "color.surface.view"
+surface = "view"
+min = 3.0
+
+[[contrast]]
+label = "indicador de foco na janela"
+fg = "color.state.focus"
+bg = "color.surface.window"
+surface = "window"
+min = 3.0
+
+[[contrast]]
+label = "botão fechar na barra de título"
+fg = "color.window_button.close"
+bg = "color.surface.header"
+surface = "header"
+min = 3.0
+
+[[contrast]]
+label = "botão minimizar na barra de título"
+fg = "color.window_button.minimize"
+bg = "color.surface.header"
+surface = "header"
+min = 3.0
+
+[[contrast]]
+label = "botão maximizar na barra de título"
+fg = "color.window_button.maximize"
+bg = "color.surface.header"
+surface = "header"
+min = 3.0
+
+[[contrast]]
+label = "texto do terminal"
+fg = "terminal.foreground"
+bg = "terminal.background"
+surface = "terminal"
+min = 7.0
+
+[[contrast]]
+label = "terminal: preto brilhante (comentários, sugestões)"
+fg = "ansi.bright.black"
+bg = "terminal.background"
+surface = "terminal"
+min = 3.0
+
+[[contrast]]
+label = "terminal: vermelho"
+fg = "ansi.normal.red"
+bg = "terminal.background"
+surface = "terminal"
+min = 4.5
+
+[[contrast]]
+label = "terminal: verde"
+fg = "ansi.normal.green"
+bg = "terminal.background"
+surface = "terminal"
+min = 4.5
+
+[[contrast]]
+label = "terminal: amarelo"
+fg = "ansi.normal.yellow"
+bg = "terminal.background"
+surface = "terminal"
+min = 4.5
+
+[[contrast]]
+label = "terminal: azul"
+fg = "ansi.normal.blue"
+bg = "terminal.background"
+surface = "terminal"
+min = 4.5
+
+[[contrast]]
+label = "terminal: magenta"
+fg = "ansi.normal.magenta"
+bg = "terminal.background"
+surface = "terminal"
+min = 4.5
+
+[[contrast]]
+label = "terminal: ciano"
+fg = "ansi.normal.cyan"
+bg = "terminal.background"
+surface = "terminal"
+min = 4.5
+
+[[contrast]]
+label = "terminal: branco"
+fg = "ansi.normal.white"
+bg = "terminal.background"
+surface = "terminal"
+min = 4.5
