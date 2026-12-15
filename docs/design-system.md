@@ -104,7 +104,7 @@ Espaçamento dos widgets: múltiplos de `geometry.spacing_unit` (4 px).
 | `gapWide` | 12 | blocos de um cartão (cabeçalho, conteúdo, controles) |
 | `card_padding` | 16 | do conteúdo à borda do cartão, nos quatro lados |
 
-`card_padding` inclui os 8 px de `frame_padding` da moldura do Plasma; o componente `Card` soma o resto. O Plasma arredonda posição e tamanho dos widgets da área de trabalho para uma grade de 16 px (verificado no Plasma 6.8.4). Por isso as alturas dos cartões são múltiplos de 16 (144, 160 e 208), os cartões ficam a 16 px uns dos outros, e o conteúdo foi ajustado para sobrar no máximo 4 px, divididos igualmente em cima e embaixo. O conteúdo nunca estica: a sobra não vai para os espaços entre os itens.
+`card_padding` inclui os 8 px de `frame_padding` da moldura do Plasma; o componente `Card` soma o resto. O Plasma arredonda posição e tamanho dos widgets da área de trabalho para uma grade de 16 px, contada a partir do canto da área útil da tela: a tela menos os painéis que reservam espaço, como a barra superior e o dock sempre visível (verificado no Plasma 6.8.4). Os cartões ficam a 48 px das bordas da tela, da barra superior e do dock. Por isso as alturas dos cartões são múltiplos de 16 (144, 160 e 208), os cartões ficam a 16 px uns dos outros, e o conteúdo foi ajustado para sobrar no máximo 4 px, divididos igualmente em cima e embaixo. O conteúdo nunca estica: a sobra não vai para os espaços entre os itens.
 
 Fontes: Inter Variable na interface e JetBrains Mono no terminal e em números, distribuídas com o tema (componente `fonts`, ADR 0010). A referência não informa as fontes; a escolha é por semelhança visual.
 

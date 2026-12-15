@@ -335,18 +335,34 @@ def test_clear_only_pass_refuses_like_the_full_run(token_data: dict[str, Any], t
     assert all(not w["removed"] for d in result["desktops"] for w in d["widgets"])
 
 
+@pytest.mark.parametrize("visibility", ["dodge", "always"])
 @pytest.mark.parametrize("position", ["bottom", "left", "right"])
 def test_desktop_cards_sit_on_the_grid_without_overlapping(
-    token_data: dict[str, Any], tmp_path: Path, position: str
+    token_data: dict[str, Any], tmp_path: Path, position: str, visibility: str
 ) -> None:
-    result = run(layout_script(token_data, dock={"position": position}), tmp_path)
+    result = run(layout_script(token_data, dock={"position": position, "visibility": visibility}), tmp_path)
     added = [w for w in result["desktops"][0]["widgets"] if w["geometry"] and not w["removed"]]
     rects = [tuple(w["geometry"]) for w in added]
     assert len(rects) == 5
-    # O Plasma arredonda para 16 px; geometria fora da grade mudaria o espaçamento planejado.
+    # O Plasma arredonda para 16 px a partir do canto da área útil; fora da grade, o
+    # espaçamento planejado mudaria.
     assert all(value % 16 == 0 for rect in rects for value in rect), rects
+    # Área útil: a tela (2560x1080 no harness) menos a barra superior de 36 px e, se o dock
+    # fica sempre visível, a espessura dele (48 + 2 x 8).
+    dock = 64
+    reserved = dock if visibility == "always" else 0
+    origin_x = reserved if position == "left" else 0
+    origin_y = 36
+    edges = {
+        "left": 48 + (dock if position == "left" else 0),
+        "right": 2560 - 48 - (dock if position == "right" else 0),
+        "top": 36 + 48,
+        "bottom": 1080 - 48 - (dock if position == "bottom" else 0),
+    }
     for index, (x, y, w, h) in enumerate(rects):
-        assert x >= 0 and y >= 0 and x + w <= 2560 and y + h <= 1080
+        screen_x, screen_y = x + origin_x, y + origin_y
+        assert screen_x >= edges["left"] and screen_x + w <= edges["right"], (position, visibility, rects)
+        assert screen_y >= edges["top"] and screen_y + h <= edges["bottom"], (position, visibility, rects)
         for ox, oy, ow, oh in rects[index + 1 :]:
             assert x + w <= ox or ox + ow <= x or y + h <= oy or oy + oh <= y, "cartões sobrepostos"
     columns: dict[int, list[tuple[int, int]]] = {}

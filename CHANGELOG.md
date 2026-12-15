@@ -54,6 +54,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 ### Corrigido
 - `install` apagava o ponto de retorno do layout e as fontes registradas por `fonts apply`.
 - Espaçamento interno dos widgets: todos os cartões usam o mesmo recuo (16 px até a borda) e a mesma escala. As alturas acompanham a grade de 16 px do Plasma, e os cartões ficam a 16 px uns dos outros. O título "Locais" saiu do menu, como no menu Sistema.
+- Posição dos cartões da área de trabalho: o script de layout calculava na tela inteira, mas o Plasma posiciona os widgets na área útil, abaixo da barra superior. Em telas baixas, o player encostava no dock e era encolhido.
+- Clima sem cidade: o cartão mantém a altura e o cabeçalho no topo, e o convite para configurar fica centralizado.
 - `layout apply` não reinicia mais o Plasma: o reinício logo depois do script perdia as posições dos widgets. O script passa a rodar em duas chamadas (limpeza e layout), para que os widgets novos não desviem dos removidos.
 
 ### Alterado

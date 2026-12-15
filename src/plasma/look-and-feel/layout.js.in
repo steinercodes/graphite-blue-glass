@@ -129,36 +129,69 @@ var CARDS = {
     weather: { width: 304, height: 208 }
 };
 
-function snap(value) {
-    return Math.round(value / GRID) * GRID;
+function snapUp(value) {
+    return Math.ceil(value / GRID) * GRID;
 }
 
-// Empilha cartões de cima para baixo a partir de `top`, com GRID entre eles.
+function snapDown(value) {
+    return Math.floor(value / GRID) * GRID;
+}
+
+// A área de trabalho posiciona os widgets dentro da área útil da tela (a tela menos os
+// painéis que reservam espaço), não na tela inteira, e a grade de 16 px parte do canto
+// dela (desktopcontainment, verificado no Plasma 6.8.4). A barra superior sempre reserva;
+// o dock só quando fica sempre visível.
+function usableArea(screen, dockThickness) {
+    var reserved = gbg.visibility === "always" ? dockThickness : 0;
+    var area = { x: 0, y: gbg.topbarHeight, width: screen.width, height: screen.height - gbg.topbarHeight };
+    if (gbg.dockPosition === "left") {
+        area.x = reserved;
+        area.width -= reserved;
+    } else if (gbg.dockPosition === "right") {
+        area.width -= reserved;
+    } else {
+        area.height -= reserved;
+    }
+    return area;
+}
+
+// Empilha cartões de cima para baixo a partir de `top` (coordenadas da área útil), com
+// GRID entre eles.
 function stack(desktop, x, top, items) {
-    var y = snap(top);
+    var y = top;
     items.forEach(function (item) {
         var size = CARDS[item.card];
-        desktop.addWidget(item.type, snap(x), y, size.width, size.height);
+        desktop.addWidget(item.type, x, y, size.width, size.height);
         y += size.height + GRID;
     });
 }
 
+function columnHeight(cards) {
+    return cards.reduce(function (sum, card) {
+        return sum + CARDS[card].height;
+    }, GRID * (cards.length - 1));
+}
+
+// Cartões a `margin` das bordas da tela, da barra superior e do dock. Os limites são
+// calculados na tela e convertidos para a área útil; o arredondamento para a grade só
+// aumenta as distâncias.
 function addDesktopWidgets(desktop) {
     var screen = screenGeometry(desktop.screen);
-    var dockSpace = gbg.iconSize + 2 * gbg.padding + 40;
+    var dockThickness = gbg.iconSize + 2 * gbg.padding;
+    var area = usableArea(screen, dockThickness);
     var margin = 3 * GRID;
-    var left = gbg.dockPosition === "left" ? dockSpace : margin;
-    var right = screen.width - CARDS.system.width - margin - (gbg.dockPosition === "right" ? dockSpace : 0);
-    var bottom = screen.height - (gbg.dockPosition === "bottom" ? dockSpace : margin);
+    var left = margin + (gbg.dockPosition === "left" ? dockThickness : 0);
+    var right = screen.width - margin - (gbg.dockPosition === "right" ? dockThickness : 0);
+    var top = gbg.topbarHeight + margin;
+    var bottom = screen.height - margin - (gbg.dockPosition === "bottom" ? dockThickness : 0);
 
     // Esquerda: relógio e player alinhados por baixo, acima do dock.
-    var leftHeight = CARDS.clock.height + GRID + CARDS.player.height;
-    stack(desktop, left, bottom - leftHeight, [
+    stack(desktop, snapUp(left - area.x), snapDown(bottom - columnHeight(["clock", "player"]) - area.y), [
         { type: OWN.clock, card: "clock" },
         { type: OWN.player, card: "player" }
     ]);
     // Direita: Sistema, Rede e Clima abaixo da barra superior.
-    stack(desktop, right, gbg.topbarHeight + 2 * GRID, [
+    stack(desktop, snapDown(right - CARDS.system.width - area.x), snapUp(top - area.y), [
         { type: OWN.system, card: "system" },
         { type: OWN.network, card: "network" },
         { type: OWN.weather, card: "weather" }

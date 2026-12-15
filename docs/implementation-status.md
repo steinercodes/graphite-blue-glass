@@ -23,7 +23,7 @@ Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão
 | Lint | `make lint` (ruff e ShellCheck) | sem problemas |
 | Formatação | `make format-check` (ruff e shfmt) | 41 arquivos já formatados; shfmt sem diferenças |
 | Tipos | `make typecheck` (mypy strict) | sem problemas em 23 arquivos |
-| Testes | `make test` | 334 aprovados |
+| Testes | `make test` | 337 aprovados |
 | Tokens e contraste | `make validate` | 103 cores, 53 regras x 2 modos, 264 arquivos validados; nível Glass 0,4, máximo legível 1 |
 | Molduras do Plasma | `xmllint --noout` nas 32 molduras e `rsvg-convert` do painel e do menu | válidas; geometria conferida visualmente |
 | Idempotência | `make build` seguido de `make build-check` | nenhuma diferença |
@@ -35,7 +35,7 @@ Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão
 | Sensibilidade dos testes de layout | 9 mutações (antes da troca do reinício pelas duas passadas, que teve mais 5, todas pegas): sem reiniciar o Plasma depois do `layout apply`, restaurar com o shell rodando, ignorar o marcador de conclusão, não registrar o ponto de retorno, `restore` sem reiniciar o shell; no script, sem atalho global, sem filtro de apps, removendo widgets alheios, ignorando o bloqueio | as 9 foram pegas |
 | Widgets QML | `qmllint --max-warnings 0` nos dez pacotes; views no `qml6` offscreen; `plasmawindowed --smoke-test` de cada widget com dados isolados (`testing.md`); busca de cidade do Clima contra os provedores reais | sem avisos; 16 testes aprovados; os dez carregaram sem erros; a busca por uma cidade de exemplo trouxe 18 lugares de 5 provedores. Prévias dos cartões e do dock renderizadas e conferidas |
 | Sensibilidade dos testes dos widgets | 18 mutações: glifo inexistente, maiúsculas, data abreviada, volta nas áreas de trabalho, unidade de taxa, escala do gráfico, arredondamento, acesso fora do escopo, fonte fixa no estilo, binding quebrado, ID diferente da pasta; no gerador, nome repetido, link simbólico, `.in` não renderizado, XML não validado, pasta ausente, extensão desconhecida, sufixo `.in` mantido | as 18 foram pegas |
-| Sensibilidade dos testes do Clima e do dock | 8 mutações: ícone `few-clouds` trocado, conversão °F→°C, dias da previsão, índice do identificador, status `valid` ignorado, dia da semana minúsculo, glifo inexistente num ternário, comando `dock` sem o dock próprio | as 8 foram pegas |
+| Sensibilidade dos testes do Clima e do dock | 11 mutações: ícone `few-clouds` trocado, conversão °F→°C, dias da previsão, índice do identificador, status `valid` ignorado, dia da semana minúsculo, glifo inexistente num ternário, comando `dock` sem o dock próprio; no layout, posição na tela inteira, coluna de baixo arredondada para cima, dock sempre visível sem reservar espaço | as 11 foram pegas |
 | Prévia da etapa 2 | `rsvg-convert` das três cenas (2560x1080) nos dois modos | renderizada; aprovada pelo usuário em 2026-12-15 |
 | Instalador no desktop real | `doctor`, `install --dry-run` e, com autorização, `install --yes` | primeiro `--dry-run` recusado, como esperado, pelo teste manual ainda aplicado; depois de desfeito, instalação concluída com backup (`compatibility.md`) |
 
