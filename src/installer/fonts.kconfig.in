@@ -1,0 +1,15 @@
+# {{ meta.name | text }} — fontes globais do KDE, modo {{ mode.title | text }}.
+# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+# Não é instalado: `gbg-install fonts apply` grava estas chaves em kdeglobals
+# (com kwriteconfig6 --notify), depois de registrar os valores atuais para
+# `fonts revert` e `uninstall`. Formato de QFont::toString do Qt 6.
+
+[General]
+font={{ typography.ui_family | text }},{{ typography.ui_size_pt | int }},-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont={{ typography.ui_family | text }},{{ typography.ui_size_pt | int }},-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont={{ typography.ui_family | text }},{{ typography.ui_size_pt | int }},-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont={{ typography.ui_family | text }},{{ typography.small_size_pt | int }},-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed={{ typography.mono_family | text }},{{ typography.mono_size_pt | int }},-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[WM]
+activeFont={{ typography.ui_family | text }},{{ typography.ui_size_pt | int }},-1,5,{{ typography.title_weight | int }},0,0,0,0,0,0,0,0,0,0,1

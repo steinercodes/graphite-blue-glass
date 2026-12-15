@@ -7,6 +7,7 @@ confirmação, fazer backup e só então alterar arquivos e aplicar na sessão.
 
 from __future__ import annotations
 
+import configparser
 import json
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
@@ -56,6 +57,16 @@ LAYOUT_FILES = (
 LAYOUT_DONE = "graphite-blue: layout aplicado"
 LAYOUT_FAILED = "graphite-blue: erro: "
 FONTS_DIR = "fonts/GraphiteBlue"
+FONT_SETTINGS = "installer/fonts.kconfig"
+# Chaves de fonte do kdeglobals que `fonts apply` pode gravar, na ordem.
+FONT_KEYS = (
+    ("General", "font"),
+    ("General", "menuFont"),
+    ("General", "toolBarFont"),
+    ("General", "smallestReadableFont"),
+    ("General", "fixed"),
+    ("WM", "activeFont"),
+)
 DOCK_POSITIONS = {"bottom": "embaixo", "left": "à esquerda", "right": "à direita"}
 
 CREATE = "criar"
@@ -552,6 +563,102 @@ class Installer:
                 f"`layout revert` volta ao backup {state.layout}."
             )
 
+    # --- Fontes globais -----------------------------------------------------------
+
+    def _font_settings(self, state: State) -> dict[tuple[str, str], str]:
+        """Valores do build para as chaves de fonte; exige o componente fonts instalado e íntegro."""
+        if "fonts" not in state.components:
+            listed = " ".join(f"--component {c}" for c in [*state.components, "fonts"])
+            raise InstallError(
+                "as fontes Inter e JetBrains Mono fazem parte do componente fonts, que não está instalado; "
+                f"use `install --mode {state.mode} {listed}`. Nada foi alterado."
+            )
+        broken = [
+            path
+            for path, digest in state.files.items()
+            if path.startswith(f"{FONTS_DIR}/")
+            and (not self._data(path).is_file() or sha256(self._data(path).read_bytes()) != digest)
+        ]
+        if broken:
+            raise InstallError(f"{self._show(broken[0])}: ausente ou editado; repita `install`. Nada foi alterado.")
+        data = load_artifacts(self.build_dir).files[state.mode].get(FONT_SETTINGS)
+        if data is None:
+            raise InstallError(f"build sem {FONT_SETTINGS}; rode `make build`. Nada foi alterado.")
+        parser = configparser.ConfigParser(interpolation=None, delimiters=("=",))
+        parser.optionxform = str  # type: ignore[assignment,method-assign]
+        parser.read_string(data.decode("utf-8"))
+        values: dict[tuple[str, str], str] = {}
+        for group, key in FONT_KEYS:
+            value = parser.get(group, key, fallback="")
+            if not value or "\n" in value:
+                raise InstallError(f"{FONT_SETTINGS}: falta [{group}] {key}; rode `make build`. Nada foi alterado.")
+            values[(group, key)] = value
+        return values
+
+    def _notify_fonts(self) -> None:
+        """Pede aos apps abertos e ao KWin que releiam as fontes; sem as ferramentas, valem ao reabrir."""
+        if self.kde.runner.which("dbus-send"):
+            self.kde.notify_font_change()
+        if self.kde.runner.which("qdbus6"):
+            self.kde.reconfigure_kwin()
+
+    def fonts_apply(self, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = self._require_state()
+            values = self._font_settings(state)
+            first = state.fonts is None
+            self._say("Usar as fontes do tema em todos os aplicativos (kdeglobals):")
+            for (group, key), value in values.items():
+                self._say(f"  - [{group}] {key} = {value.split(',', 2)[0]} {value.split(',', 2)[1]} pt")
+            if first:
+                self._say("Os valores atuais ficam registrados; `fonts revert` e `uninstall` voltam a eles.")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+
+            if first:
+                state.fonts = {
+                    f"{group}/{key}": (self.kde.read("kdeglobals", group, key) or None) for group, key in FONT_KEYS
+                }
+                save_state(self.roots, state)
+            for (group, key), value in values.items():
+                self.kde.write("kdeglobals", group, key, value)
+            self._notify_fonts()
+            self._say("Concluído: fontes aplicadas.")
+            self._say(
+                "Aplicativos abertos antes de as fontes serem instaladas só as enxergam ao reabrir; "
+                "os painéis e as barras de título, ao sair e entrar na sessão."
+            )
+            return 0
+
+    def _revert_fonts(self, previous: dict[str, str | None]) -> None:
+        for name in previous:
+            group, _, key = name.partition("/")
+            if (group, key) not in FONT_KEYS:
+                raise InstallError(f"registro: chave de fonte inesperada {name!r}; nada foi alterado")
+        for name, value in previous.items():
+            group, _, key = name.partition("/")
+            if value is None:
+                self.kde.delete("kdeglobals", group, key)
+            else:
+                self.kde.write("kdeglobals", group, key, value)
+        self._notify_fonts()
+
+    def fonts_revert(self, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = self._require_state()
+            if state.fonts is None:
+                raise InstallError("as fontes do tema não foram aplicadas por `fonts apply`; nada a desfazer")
+            self._say("Voltar às fontes de antes do `fonts apply`:")
+            for name, value in state.fonts.items():
+                self._say(f"  - {name}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+            self._revert_fonts(state.fonts)
+            state.fonts = None
+            save_state(self.roots, state)
+            self._say("Concluído: fontes anteriores restauradas.")
+            return 0
+
     def layout_dock(self, position: str, *, dry_run: bool = False) -> int:
         script = dock_script(position)
         with self._lock(dry_run):
@@ -655,6 +762,8 @@ class Installer:
             self._say(f"Remover Graphite Blue ({state.mode}): {', '.join(state.components)}")
             if layout_backup:
                 self._say(f"Painéis: voltar ao backup {layout_backup.id} (o Plasma é reiniciado)")
+            if state.fonts is not None:
+                self._say("Fontes: voltar às de antes do `fonts apply`")
             if steps:
                 self._say("Na sessão do Plasma:")
                 for step in steps:
@@ -672,6 +781,10 @@ class Installer:
                 self._say(f"Backup do layout atual: {before.id}")
                 self._restore_shell_files(layout_backup, layout_entries)
                 state.layout = None
+                save_state(self.roots, state)
+            if state.fonts is not None:
+                self._revert_fonts(state.fonts)
+                state.fonts = None
                 save_state(self.roots, state)
             for step in steps:
                 self._say(f"Aplicando: {step.description}")
@@ -794,6 +907,8 @@ class Installer:
                 self._say(f"Layout: aplicado; `layout revert` volta ao backup {state.layout}.")
             else:
                 self._say("Layout: não aplicado por este instalador.")
+            if state.fonts is not None:
+                self._say("Fontes: Inter e JetBrains Mono em todos os aplicativos; `fonts revert` volta às anteriores.")
         if not self.kde.missing_tools(("kreadconfig6",)):
             active = self.kde.active()
             self._say(

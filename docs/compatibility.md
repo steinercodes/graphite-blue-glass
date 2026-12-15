@@ -88,7 +88,17 @@ Autorizado pelo usuário. Commits `7d0d4d9` (paleta) e seguinte (fontes).
 | `install --component ... --component fonts` | 6 arquivos criados em `~/.local/share/fonts/GraphiteBlue/`, perfil do Konsole atualizado com `Font=JetBrains Mono,10,...`, `fc-cache -f` executado |
 | `fc-list` / `fc-match` | "Inter Variable" e "JetBrains Mono" resolvem para os arquivos instalados |
 
-A fonte global do KDE não foi alterada.
+
+### Fontes globais (`fonts apply`), 2026-12-15
+Autorizado pelo usuário.
+
+| Verificação | Resultado |
+|---|---|
+| `kdeglobals` depois | `font`, `menuFont`, `toolBarFont` = `Inter Variable,10,...`; `smallestReadableFont` = `Inter Variable,8,...`; `fixed` = `JetBrains Mono,10,...`; `[WM] activeFont` = `Inter Variable,10,...,500,...`. Antes, as seis chaves estavam ausentes (padrão do sistema), e isso ficou registrado para `fonts revert` |
+| Apps abertos | Não mudaram, nem com `KGlobalSettings.notifyChange` nem com `KDEPlatformTheme.refreshFonts`: um processo Qt só conhece as fontes que existiam quando abriu |
+| Processo Qt novo | `qml6` com `QT_QPA_PLATFORMTHEME=kde`: fonte padrão "Inter Variable"; "JetBrains Mono" resolvida |
+| Plasma reiniciado (autorizado) | Barra superior, relógio, data e widgets em Inter |
+| Barras de título | Dependem do KWin, que só muda ao sair e entrar na sessão |
 
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.

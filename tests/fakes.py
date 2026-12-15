@@ -27,6 +27,7 @@ TOOLS = {
     "qdbus6",
     "systemctl",
     "fc-cache",
+    "dbus-send",
 }
 APPLETSRC = "plasma-org.kde.plasma.desktop-appletsrc"
 LAYOUT_MARKER = "graphite-blue: layout aplicado"
@@ -66,6 +67,8 @@ class FakeRunner:
         self.shell = True
         self.restarts = 0
         self.font_caches: list[str] = []
+        self.signals: list[list[str]] = []
+        self.kwin_reconfigured = 0
         self.locked = False
         self.scripts: list[str] = []
         self.script_output: str | None = None
@@ -96,6 +99,8 @@ class FakeRunner:
 
     def run(self, args: Sequence[str]) -> CommandResult:
         call = list(args)
+        if not all(isinstance(arg, str) for arg in call):
+            raise TypeError(f"argumento que não é texto (o subprocess real recusaria): {call}")
         self.calls.append(call)
         command = call[0]
         if command not in self.tools:
@@ -130,6 +135,12 @@ class FakeRunner:
             return CommandResult(0, f"{self.blur}\n", "")
         if command == "qdbus6" and call[-2] == "org.kde.PlasmaShell.evaluateScript":
             return self._evaluate(call[-1])
+        if command == "dbus-send":
+            self.signals.append(call[3:])
+            return CommandResult(0, "", "")
+        if command == "qdbus6" and call[-1] == "org.kde.KWin.reconfigure":
+            self.kwin_reconfigured += 1
+            return CommandResult(0, "", "")
         if command == "fc-cache":
             self.font_caches.append(call[-1])
             return CommandResult(0, "", "")

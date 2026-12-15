@@ -23,8 +23,8 @@ Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão
 | Lint | `make lint` (ruff e ShellCheck) | sem problemas |
 | Formatação | `make format-check` (ruff e shfmt) | 37 arquivos já formatados; shfmt sem diferenças |
 | Tipos | `make typecheck` (mypy strict) | sem problemas em 23 arquivos |
-| Testes | `make test` | 282 aprovados |
-| Tokens e contraste | `make validate` | 103 cores, 53 regras x 2 modos, 68 arquivos validados; nível Glass 0,4, máximo legível 1 |
+| Testes | `make test` | 291 aprovados |
+| Tokens e contraste | `make validate` | 103 cores, 53 regras x 2 modos, 70 arquivos validados; nível Glass 0,4, máximo legível 1 |
 | Molduras do Plasma | `xmllint --noout` nas 32 molduras e `rsvg-convert` do painel e do menu | válidas; geometria conferida visualmente |
 | Idempotência | `make build` seguido de `make build-check` | nenhuma diferença |
 | Estrutura do `.colors` | comparação com `/usr/share/color-schemes/BreezeDark.colors` | mesmas seções e chaves |
@@ -61,7 +61,7 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 | Modos | Glass e Solid com mesma geometria e hierarquia | `design-system.md`, DoD | Implementado nos artefatos gerados (testado) |
 | Editor | Edição de tokens com prévia Glass/Solid e contraste em tempo real | `editor.md` | Não implementado; PySide6 não instalado |
 | Editor | Desfazer/refazer, diff antes de salvar, gravação atômica, recusa de arquivos inválidos | `editor.md` | Não implementado; a validação, a sobreposição e a gravação atômica da biblioteca já existem |
-| Scripts | `doctor`, `backup`, `install`, `mode glass\|solid`, `layout`, `restore`, `uninstall` | `installation.md` | Implementado e testado com KDE simulado; no desktop real, `doctor` e `install` (falta testar `mode`, `layout`, `restore` e `uninstall`) |
+| Scripts | `doctor`, `backup`, `install`, `mode glass\|solid`, `layout`, `fonts`, `restore`, `uninstall` | `installation.md` | Implementado e testado com KDE simulado; no desktop real, `doctor` e `install` (falta testar `mode`, `layout`, `restore` e `uninstall`) |
 | Scripts | Manifesto de propriedade dos arquivos, escrita atômica, validação de caminhos | `installation.md` | Implementado (ADR 0007) |
 | Testes | Testes de ambiente (Plasma real) | `testing.md` | Não implementado |
 | Ferramentas | `pyproject.toml` e `make test`, `lint`, `format-check`, `validate`, `check` | `testing.md` | Implementado |

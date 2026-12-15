@@ -34,8 +34,9 @@ COMPONENTS = (
     Component("fonts", "Fontes Inter e JetBrains Mono", ("fonts/",)),
 )
 COMPONENT_IDS = tuple(component.id for component in COMPONENTS)
-# Gerados, mas não instalados.
-NOT_INSTALLED = ("preview/",)
+# Gerados, mas não instalados. `installer/` traz dados que o próprio instalador lê.
+INSTALLER_DATA = "installer/"
+NOT_INSTALLED = ("preview/", INSTALLER_DATA)
 
 
 @dataclass(frozen=True)
@@ -143,7 +144,7 @@ def load_artifacts(build_dir: Path) -> Artifacts:
         data = source.read_bytes()
         if sha256(data) != digest:
             raise InstallError(f"{source}: difere do manifesto (editado à mão?); {hint}")
-        if component_of(path) is not None:
+        if component_of(path) is not None or path.startswith(INSTALLER_DATA):
             files[mode][path] = data
     for mode, mode_files in files.items():
         if not mode_files:

@@ -22,10 +22,12 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `layout apply` | Troca os painéis pela barra superior e pelo dock, põe os widgets na área de trabalho e reinicia o Plasma. Na primeira vez, guarda os painéis atuais num backup |
 | `layout dock bottom\|left\|right` | Muda o dock de borda na sessão |
 | `layout revert` | Volta aos painéis guardados antes do primeiro `layout apply` (reinicia o Plasma) |
+| `fonts apply` | Usa Inter e JetBrains Mono em todos os aplicativos: grava as chaves de fonte do `kdeglobals` e avisa os apps abertos e o KWin. Na primeira vez, registra os valores atuais |
+| `fonts revert` | Volta às fontes registradas antes do primeiro `fonts apply` |
 | `restore [ID]` | Restaura um backup (padrão: o mais recente) |
 | `uninstall` | Volta ao que estava aplicado antes da instalação e remove os arquivos instalados |
 
-`install`, `mode`, `layout apply|dock|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
+`install`, `mode`, `layout apply|dock|revert`, `fonts apply|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
 
 ## Componentes
 | Id | Arquivos em `$XDG_DATA_HOME` | Aplicação na sessão |
@@ -48,6 +50,11 @@ Ele imprime um marcador de conclusão, que o instalador confere. Depois, o insta
 
 O ponto de retorno é o backup feito antes do primeiro `layout apply`; aplicar de novo não o troca. `layout revert`, `uninstall` e `restore` desses arquivos param o `plasma-plasmashell.service`, gravam os arquivos e iniciam o serviço de novo, porque o plasmashell grava os painéis que tem em memória ao sair. Antes, o layout atual vai para um novo backup. Sem o serviço ativo, os comandos de layout são recusados.
 
+## Fontes globais
+`fonts apply` exige o componente `fonts` instalado e íntegro. Ele grava, com `kwriteconfig6 --notify`, as chaves `font`, `menuFont`, `toolBarFont`, `smallestReadableFont` e `fixed` de `[General]` e `activeFont` de `[WM]` em `kdeglobals`. Os valores vêm de `build/<modo>/installer/fonts.kconfig`, gerado dos tokens `typography.*`. Antes, registra os valores atuais, e uma chave ausente fica registrada como ausente. `fonts revert` e `uninstall` gravam de volta esses valores ou removem as chaves que não existiam.
+
+Depois de gravar, o instalador emite com `dbus-send` os mesmos sinais do módulo de fontes das Configurações do Sistema: `org.kde.KDEPlatformTheme.refreshFonts`, que a integração do Plasma escuta, e `org.kde.KGlobalSettings.notifyChange`. Também pede ao KWin, com `qdbus6`, que releia a configuração. Um aplicativo Qt só conhece as fontes que existiam quando ele abriu. Por isso, na primeira vez, os aplicativos abertos só mudam ao reabrir, e os painéis e as barras de título ao sair e entrar na sessão (verificado no Plasma 6.8.4).
+
 O tema global também pode ser aplicado em Configurações do Sistema > Tema global. Com a opção de layout marcada, o próprio Plasma troca os painéis e volta o wallpaper ao padrão, sem o backup do instalador. Prefira `layout apply`.
 
 ## Garantias
@@ -61,7 +68,7 @@ O tema global também pode ser aplicado em Configurações do Sistema > Tema glo
 
 ## Desinstalar e restaurar
 - `uninstall` é cirúrgico. Reaplica o esquema de cores e o tema do Plasma que estavam ativos antes da instalação, devolve o perfil anterior do Konsole (ou apaga a chave, se não havia) e remove os arquivos instalados. Outras mudanças feitas depois em `kdeglobals` ou `konsolerc` são preservadas. Se a reaplicação falhar, nenhum arquivo é removido.
-- `uninstall` também volta os painéis ao backup de antes do layout, quando ele foi aplicado.
+- `uninstall` também volta os painéis ao backup de antes do layout e as fontes às de antes do `fonts apply`, quando foram aplicados.
 - `restore` devolve arquivos inteiros. Antes, guarda o estado atual num novo backup, então todo restore pode ser desfeito. Também reaplica o esquema de cores e o tema do Plasma registrados no backup. Se o backup inclui os painéis, o Plasma é parado e iniciado de novo. Atalhos e efeitos do KWin podem exigir sair e entrar na sessão.
 - O instalador nunca apaga backups.
 

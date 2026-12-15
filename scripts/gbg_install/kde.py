@@ -117,6 +117,32 @@ class Kde:
     def start_shell(self) -> None:
         self._run(["systemctl", "--user", "start", SHELL_SERVICE])
 
+    def notify_font_change(self) -> None:
+        """Os sinais do módulo de fontes das Configurações do Sistema.
+
+        A integração do Plasma (KDEPlasmaPlatformTheme6) relê as fontes em
+        `org.kde.KDEPlatformTheme.refreshFonts`; `KGlobalSettings.notifyChange`
+        (FontChanged = 1) atende os demais ouvintes.
+        """
+        self._run(
+            ["dbus-send", "--session", "--type=signal", "/KDEPlatformTheme", "org.kde.KDEPlatformTheme.refreshFonts"]
+        )
+        self._run(
+            [
+                "dbus-send",
+                "--session",
+                "--type=signal",
+                "/KGlobalSettings",
+                "org.kde.KGlobalSettings.notifyChange",
+                "int32:1",
+                "int32:0",
+            ]
+        )
+
+    def reconfigure_kwin(self) -> None:
+        """Faz o KWin reler a configuração (fonte da barra de título)."""
+        self._run(["qdbus6", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"])
+
     def refresh_fonts(self, directory: str) -> None:
         """Atualiza o cache do fontconfig da pasta de fontes do tema (o fontconfig também detecta sozinho)."""
         self._run(["fc-cache", "-f", directory])

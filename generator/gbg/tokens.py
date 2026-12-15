@@ -212,6 +212,7 @@ SCHEMA: dict[str, Any] = {
         "ui_size_pt": _pos_int,
         "small_size_pt": _pos_int,
         "mono_size_pt": _pos_int,
+        "title_weight": _int_range(100, 900),
     },
     "layout": {
         "topbar": {"height": _int_range(24, 64), "launcher_label": _label},

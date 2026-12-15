@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import io
+import json
 from pathlib import Path
 
 import pytest
@@ -10,8 +12,12 @@ import pytest
 from gbg import build
 from gbg.errors import ValidationError
 from gbg.tokens import Tokens
+from gbg_install import cli
 from gbg_install.artifacts import COMPONENT_IDS
+from gbg_install.errors import InstallError
+from gbg_install.state import STATE_FILE, load_state
 from tests.conftest import REPO_ROOT, SRC_DIR
+from tests.fakes import read_ini
 from tests.test_installer import Harness
 
 FONTS = (
@@ -103,3 +109,129 @@ def test_uninstall_removes_the_fonts(h: Harness) -> None:
     h.installer.install("glass")
     assert h.installer.uninstall() == 0
     assert not h.data("fonts").exists()
+
+
+# --- Fontes globais (`fonts apply` / `fonts revert`) ----------------------------
+
+GLOBAL_KEYS = [
+    ("General", "font"),
+    ("General", "menuFont"),
+    ("General", "toolBarFont"),
+    ("General", "smallestReadableFont"),
+    ("General", "fixed"),
+    ("WM", "activeFont"),
+]
+
+
+def kdeglobals(h: Harness) -> dict[str, dict[str, str]]:
+    return read_ini(h.roots.config / "kdeglobals")
+
+
+@pytest.fixture
+def installed(h: Harness) -> Harness:
+    assert h.installer.install("glass") == 0
+    path = h.roots.config / "kdeglobals"
+    path.write_text(
+        path.read_text(encoding="utf-8") + "\n[WM]\nactiveFont=Noto Sans,11,-1,5,700,0,0,0,0,0,0,0,0,0,0,1\n"
+    )
+    h.out.truncate(0)
+    return h
+
+
+def test_apply_writes_every_font_key_and_notifies(installed: Harness) -> None:
+    h = installed
+    assert h.installer.fonts_apply() == 0
+    ini = kdeglobals(h)
+    for group, key in GLOBAL_KEYS:
+        family = "JetBrains Mono" if key == "fixed" else "Inter Variable"
+        assert ini[group][key].startswith(f"{family},"), (group, key)
+    assert ini["General"]["smallestReadableFont"].split(",")[1] == "8"
+    assert ini["WM"]["activeFont"].split(",")[4] == "500"
+    assert ini["General"]["ColorScheme"] == "GraphiteBlueGlass", "outras chaves ficam como estão"
+    assert h.runner.signals == [
+        ["/KDEPlatformTheme", "org.kde.KDEPlatformTheme.refreshFonts"],
+        ["/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:1", "int32:0"],
+    ]
+    assert h.runner.kwin_reconfigured == 1
+
+
+def test_revert_restores_values_and_removes_added_keys(installed: Harness) -> None:
+    h = installed
+    h.installer.fonts_apply()
+    h.installer.fonts_apply()
+    assert h.installer.fonts_revert() == 0
+    ini = kdeglobals(h)
+    assert ini["WM"]["activeFont"] == "Noto Sans,11,-1,5,700,0,0,0,0,0,0,0,0,0,0,1"
+    assert not {"font", "menuFont", "toolBarFont", "smallestReadableFont", "fixed"} & set(ini["General"])
+    state = load_state(h.roots)
+    assert state is not None and state.fonts is None
+    with pytest.raises(InstallError, match="nada a desfazer"):
+        h.installer.fonts_revert()
+
+
+def test_uninstall_restores_the_fonts(installed: Harness) -> None:
+    h = installed
+    h.installer.fonts_apply()
+    assert h.installer.uninstall() == 0
+    ini = kdeglobals(h)
+    assert ini["WM"]["activeFont"].startswith("Noto Sans,11")
+    assert "font" not in ini["General"]
+
+
+def test_dry_run_and_cancel_change_nothing(installed: Harness) -> None:
+    h = installed
+    before = h.home()
+    assert h.installer.fonts_apply(dry_run=True) == 0
+    h.answers = [False]
+    assert h.installer.fonts_apply() == 1
+    assert h.home() == before
+    assert h.runner.signals == []
+
+
+def test_requires_the_fonts_component(h: Harness) -> None:
+    h.installer.install("glass", ["color-scheme", "plasma-theme", "konsole"])
+    with pytest.raises(InstallError, match="--component fonts"):
+        h.installer.fonts_apply()
+    assert "font" not in kdeglobals(h)["General"]
+
+
+def test_refuses_when_installed_font_was_removed(installed: Harness) -> None:
+    h = installed
+    h.data("fonts/GraphiteBlue/InterVariable.ttf").unlink()
+    with pytest.raises(InstallError, match="ausente ou editado"):
+        h.installer.fonts_apply()
+    assert "font" not in kdeglobals(h)["General"]
+
+
+def test_without_dbus_tools_fonts_still_apply(installed: Harness) -> None:
+    h = installed
+    h.runner.tools -= {"dbus-send", "qdbus6"}
+    assert h.installer.fonts_apply() == 0
+    assert kdeglobals(h)["General"]["font"].startswith("Inter Variable,")
+
+
+def test_tampered_record_is_refused(installed: Harness) -> None:
+    h = installed
+    h.installer.fonts_apply()
+    path = h.roots.state / STATE_FILE
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["fonts"] = {"General/ColorScheme": "x"}
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(InstallError, match="chave de fonte inesperada"):
+        h.installer.fonts_revert()
+    assert kdeglobals(h)["General"]["ColorScheme"] == "GraphiteBlueGlass"
+
+
+def test_cli_fonts_commands(installed: Harness) -> None:
+    h = installed
+    out, err = io.StringIO(), io.StringIO()
+
+    def run(*args: str) -> int:
+        return cli.main(
+            ["--build", str(h.build_dir), *args], out=out, err=err, stdin=io.StringIO(), env=h.env, runner=h.runner
+        )
+
+    assert run("fonts", "apply", "--yes") == 0
+    assert run("status") == 0
+    assert "Fontes: Inter" in out.getvalue()
+    assert run("fonts", "revert", "--yes") == 0

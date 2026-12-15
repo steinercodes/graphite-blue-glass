@@ -176,6 +176,7 @@ mono_family = "JetBrains Mono"
 ui_size_pt = 10
 small_size_pt = 8
 mono_size_pt = 10
+title_weight = 500     # barra de título (100 a 900; 400 é o normal)
 
 # --- Layout da área de trabalho (ADR 0008) -----------------------------------------
 # Usado pelo tema global e por `gbg-install layout apply`, que guarda os painéis

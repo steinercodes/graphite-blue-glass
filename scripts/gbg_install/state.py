@@ -45,6 +45,8 @@ class State:
     backups: list[str] = field(default_factory=list)
     # Backup feito antes de aplicar o layout pela primeira vez: o ponto de retorno dos painéis.
     layout: str | None = None
+    # Fontes globais antes de `fonts apply` ("Grupo/chave" -> valor; None = chave ausente). None = não aplicadas.
+    fonts: dict[str, str | None] | None = None
 
 
 def _fail(roots: Roots, detail: str) -> InstallError:
@@ -77,6 +79,12 @@ def _parse(roots: Roots, data: Any) -> State:
         "backups": isinstance(data.get("backups"), list) and all(isinstance(item, str) for item in data["backups"]),
         # Ausente em registros anteriores ao layout (2026-12-15).
         "layout": _str_or_none(data.get("layout")),
+        # Ausente em registros anteriores às fontes globais (2026-12-15).
+        "fonts": data.get("fonts") is None
+        or (
+            isinstance(data["fonts"], dict)
+            and all(isinstance(k, str) and _str_or_none(v) for k, v in data["fonts"].items())
+        ),
     }
     invalid = [name for name, ok in checks.items() if not ok]
     if invalid:
@@ -92,6 +100,7 @@ def _parse(roots: Roots, data: Any) -> State:
         replaced=dict(data["replaced"]),
         backups=list(data["backups"]),
         layout=data.get("layout"),
+        fonts=None if data.get("fonts") is None else dict(data["fonts"]),
     )
 
 

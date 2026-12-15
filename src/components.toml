@@ -89,6 +89,13 @@ template = "icons/graphite-blue.svg.in"
 output = "icons/hicolor/scalable/apps/graphite-blue.svg"
 format = "svg"
 
+# Fontes globais do KDE: lidas pelo instalador (`fonts apply`), não instaladas.
+[[component]]
+id = "kde-fonts"
+template = "installer/fonts.kconfig.in"
+output = "installer/fonts.kconfig"
+format = "kconfig"
+
 # --- Fontes (ADR 0010) ---
 # Arquivos de terceiros em vendor/, copiados sem alteração para build/<modo>/ e
 # instalados em $XDG_DATA_HOME/fonts/GraphiteBlue/. O sha256 é conferido a cada

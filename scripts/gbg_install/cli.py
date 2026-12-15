@@ -63,13 +63,18 @@ def _parser() -> argparse.ArgumentParser:
     layout_dock.add_argument("position", choices=tuple(DOCK_POSITIONS))
     layout_revert = layout_commands.add_parser("revert", help="volta aos painéis de antes do layout")
 
+    fonts = commands.add_parser("fonts", help="fontes do tema em todos os aplicativos")
+    font_commands = fonts.add_subparsers(dest="fonts_command", required=True)
+    fonts_apply = font_commands.add_parser("apply", help="usa Inter e JetBrains Mono no KDE (registra as atuais)")
+    fonts_revert = font_commands.add_parser("revert", help="volta às fontes de antes do `fonts apply`")
+
     restore = commands.add_parser("restore", help="restaura um backup (padrão: o mais recente)")
     restore.add_argument("backup_id", nargs="?", metavar="ID")
 
     uninstall = commands.add_parser("uninstall", help="volta ao tema anterior e remove os arquivos instalados")
     uninstall.add_argument("--force", action="store_true", help="remove mesmo sem esquema de cores anterior")
 
-    for sub in (install, mode, layout_apply, layout_dock, layout_revert, restore, uninstall):
+    for sub in (install, mode, layout_apply, layout_dock, layout_revert, fonts_apply, fonts_revert, restore, uninstall):
         sub.add_argument("--dry-run", action="store_true", help="mostra o plano e não altera nada")
         sub.add_argument("--yes", "-y", action="store_true", help="não pede confirmação")
     return parser
@@ -131,6 +136,10 @@ def main(
             if args.layout_command == "dock":
                 return installer.layout_dock(args.position, dry_run=args.dry_run)
             return installer.layout_revert(dry_run=args.dry_run)
+        if command == "fonts":
+            if args.fonts_command == "apply":
+                return installer.fonts_apply(dry_run=args.dry_run)
+            return installer.fonts_revert(dry_run=args.dry_run)
         if command == "restore":
             return installer.restore(args.backup_id, dry_run=args.dry_run)
         return installer.uninstall(force=args.force, dry_run=args.dry_run)
