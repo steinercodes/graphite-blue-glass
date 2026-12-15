@@ -58,8 +58,10 @@ def _f_text(value: object) -> str:
 
 
 def _f_json(value: object) -> str:
-    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
-        raise TypeError("o filtro json exige texto ou número")
+    """Literal JSON (também válido em JavaScript): texto, número, booleano ou lista de textos."""
+    is_text_list = isinstance(value, list) and all(isinstance(item, str) for item in value)
+    if not isinstance(value, (str, int, float, bool)) and not is_text_list:
+        raise TypeError("o filtro json exige texto, número, booleano ou lista de textos")
     return json.dumps(value, ensure_ascii=False)
 
 

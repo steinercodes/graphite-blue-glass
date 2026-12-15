@@ -224,3 +224,21 @@ def test_preview_reflects_mode_opacity(plan: build.Plan, tokens: Tokens) -> None
 def test_svg_validator_rejects(svg: str, message: str) -> None:
     issues = build.validate_svg(svg, "t")
     assert any(message in issue.message for issue in issues), issues
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("f(a, [1, 2);\n", "sem abertura"),
+        ("var x = { a: 1;\n", "não fechado"),
+        ('print("aberto);\n', "texto não fechado"),
+    ],
+)
+def test_js_validator_reports_unbalanced_scripts(text: str, message: str) -> None:
+    issues = build.validate_js(text, "x.js")
+    assert issues and message in issues[0].message
+
+
+def test_js_validator_ignores_brackets_in_strings_and_comments() -> None:
+    text = "var s = \"}) ]\";  // (\nvar t = '{';\nf({ a: [s, t] });\n"
+    assert build.validate_js(text, "x.js") == []

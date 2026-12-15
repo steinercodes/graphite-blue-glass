@@ -29,7 +29,7 @@ from gbg.validators import contrast
 
 MANIFEST = "manifest.json"
 MANIFEST_GENERATOR = "graphite-blue-glass/gbg"
-FORMATS = ("kconfig", "svg", "json")
+FORMATS = ("kconfig", "svg", "json", "js")
 _SVG_NS = "{http://www.w3.org/2000/svg}"
 _XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
 _OUTPUT_FIELDS = re.compile(r"\{(\w+)\}")
@@ -161,6 +161,48 @@ def validate_svg(text: str, where: str) -> list[Issue]:
     return issues
 
 
+def validate_js(text: str, where: str) -> list[Issue]:
+    """Checagem leve de um script do Plasma: chaves, colchetes e parênteses equilibrados fora de textos.
+
+    A execução real é testada contra uma API simulada (tests/test_layout_script.py).
+    """
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack: list[tuple[str, int]] = []
+    quote: str | None = None
+    line = 1
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char == "\n":
+            line += 1
+        if quote:
+            if char == "\\":
+                index += 1
+            elif char == quote:
+                quote = None
+            elif char == "\n":
+                return [Issue(f"{where}:{line - 1}", "texto não fechado")]
+        elif text.startswith("//", index):
+            end = text.find("\n", index)
+            index = len(text) if end == -1 else end
+            continue
+        elif char in "\"'":
+            quote = char
+        elif char in "([{":
+            stack.append((char, line))
+        elif char in pairs:
+            if not stack or stack[-1][0] != pairs[char]:
+                return [Issue(f"{where}:{line}", f"{char!r} sem abertura correspondente")]
+            stack.pop()
+        index += 1
+    if quote:
+        return [Issue(where, "texto não fechado no fim do arquivo")]
+    if stack:
+        char, opened = stack[-1]
+        return [Issue(f"{where}:{opened}", f"{char!r} não fechado")]
+    return []
+
+
 def validate_json(text: str, where: str) -> list[Issue]:
     try:
         data = json.loads(text)
@@ -218,6 +260,8 @@ def plan(tokens: Tokens, src_dir: Path) -> Plan:
                 issues.extend(validate_kconfig(text, relative))
             elif component.format == "svg":
                 issues.extend(validate_svg(text, relative))
+            elif component.format == "js":
+                issues.extend(validate_js(text, relative))
             elif component.format == "json":
                 issues.extend(validate_json(text, relative))
             result.files[relative] = text.encode("utf-8")

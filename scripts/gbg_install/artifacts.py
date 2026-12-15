@@ -1,7 +1,7 @@
 """Artefatos validados de `build/` e os componentes instaláveis.
 
 O layout de `build/<modo>/` espelha $XDG_DATA_HOME: `color-schemes/`, `konsole/`,
-`plasma/desktoptheme/`. Os dois modos são instalados juntos, para que trocar de
+`plasma/desktoptheme/`, `plasma/look-and-feel/` e `icons/`. Os dois modos são instalados juntos, para que trocar de
 modo seja só reaplicar nomes; quando um caminho existe nos dois modos (o perfil
 do Konsole), vale o do modo ativo.
 """
@@ -23,13 +23,14 @@ from gbg_install.state import MODES
 class Component:
     id: str
     title: str
-    prefix: str
+    prefixes: tuple[str, ...]
 
 
 COMPONENTS = (
-    Component("color-scheme", "Esquema de cores", "color-schemes/"),
-    Component("plasma-theme", "Tema do Plasma", "plasma/desktoptheme/"),
-    Component("konsole", "Konsole (esquema e perfil)", "konsole/"),
+    Component("color-scheme", "Esquema de cores", ("color-schemes/",)),
+    Component("plasma-theme", "Tema do Plasma", ("plasma/desktoptheme/",)),
+    Component("konsole", "Konsole (esquema e perfil)", ("konsole/",)),
+    Component("global-theme", "Tema global (layout e ícone do lançador)", ("plasma/look-and-feel/", "icons/")),
 )
 COMPONENT_IDS = tuple(component.id for component in COMPONENTS)
 # Gerados, mas não instalados.
@@ -41,11 +42,17 @@ class Names:
     color_scheme: str
     desktop_theme: str
     konsole_profile: str
+    global_theme: str
+
+    @property
+    def layout_script(self) -> str:
+        """Script de layout do tema global, relativo a $XDG_DATA_HOME."""
+        return f"plasma/look-and-feel/{self.global_theme}/contents/layouts/org.kde.plasma.desktop-layout.js"
 
 
 def component_of(path: str) -> Component | None:
     for component in COMPONENTS:
-        if path.startswith(component.prefix):
+        if path.startswith(component.prefixes):
             return component
     if path.startswith(NOT_INSTALLED):
         return None
@@ -78,6 +85,7 @@ class NameSets:
     color_schemes: frozenset[str]
     desktop_themes: frozenset[str]
     konsole_profiles: frozenset[str]
+    global_themes: frozenset[str] = frozenset()
 
 
 def names_in(paths: Iterable[str]) -> NameSets:
@@ -95,6 +103,9 @@ def names_in(paths: Iterable[str]) -> NameSets:
         konsole_profiles=frozenset(
             p.removeprefix("konsole/") for p in items if p.startswith("konsole/") and p.endswith(".profile")
         ),
+        global_themes=frozenset(
+            p.split("/")[2] for p in items if p.startswith("plasma/look-and-feel/") and p.count("/") >= 3
+        ),
     )
 
 
@@ -110,6 +121,7 @@ def _names(files: Iterable[str], mode: str) -> Names:
         color_scheme=_single(found.color_schemes, "esquema de cores", mode),
         desktop_theme=_single(found.desktop_themes, "tema do Plasma", mode),
         konsole_profile=_single(found.konsole_profiles, "perfil do Konsole", mode),
+        global_theme=_single(found.global_themes, "tema global", mode),
     )
 
 

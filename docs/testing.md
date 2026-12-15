@@ -36,3 +36,8 @@ Implementados no `Makefile` (ver `development.md`): `make test`, `make lint`, `m
 
 ## Instalador
 Os testes do instalador (`tests/test_installer.py`, `tests/test_install_units.py`) rodam sobre um HOME temporário. As ferramentas do KDE são substituídas por `tests/fakes.py`, que lê e grava arquivos INI reais e reproduz o comportamento observável das ferramentas reais (recusar nomes indisponíveis, ignorar nomes já aplicados). O comportamento dentro de uma sessão Plasma real só é verificado com autorização e fica registrado em `compatibility.md`.
+
+Os comandos `layout` têm testes próprios (`tests/test_layout_installer.py`). O plasmashell simulado guarda os painéis em memória e os grava ao parar, como o real, então uma restauração feita com o shell rodando falha no teste.
+
+## Script de layout
+`tests/test_layout_script.py` executa o script de layout gerado no motor JavaScript do Qt (`qml6 -platform offscreen`), contra uma simulação da API de scripts do Plasma 6. Os testes verificam painéis, widgets, configuração, idempotência, a recusa com widgets bloqueados e os efeitos dos tokens. Sem o `qml6`, esses testes são pulados, com o motivo indicado. A simulação não prova que o Plasma aceita cada chave de configuração; isso é verificado no desktop.

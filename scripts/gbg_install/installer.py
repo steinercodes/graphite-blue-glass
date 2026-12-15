@@ -1,4 +1,4 @@
-"""Operações do instalador: doctor, status, backup, install/mode, restore e uninstall.
+"""Operações do instalador: doctor, status, backup, install/mode, layout, restore e uninstall.
 
 Toda operação que altera algo segue o mesmo roteiro: ler o estado, montar o plano
 inteiro (recusando conflitos antes de qualquer escrita), mostrar o plano, pedir
@@ -7,6 +7,7 @@ confirmação, fazer backup e só então alterar arquivos e aplicar na sessão.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
@@ -30,7 +31,7 @@ from gbg_install.backup import (
     sha256,
 )
 from gbg_install.errors import InstallError
-from gbg_install.kde import DEFAULT_DESKTOP_THEME, REQUIRED_TOOLS, ActiveNames, Kde
+from gbg_install.kde import DEFAULT_DESKTOP_THEME, LAYOUT_TOOLS, REQUIRED_TOOLS, SHELL_SERVICE, ActiveNames, Kde
 from gbg_install.paths import Location, Roots
 from gbg_install.state import (
     IN_PROGRESS,
@@ -45,6 +46,16 @@ from gbg_install.state import (
 )
 
 VERIFIED_PLASMA = "6.8.4"
+
+# Configuração dos painéis e widgets: o plasmashell a mantém em memória e a grava ao sair.
+LAYOUT_FILES = (
+    Location("config", "plasma-org.kde.plasma.desktop-appletsrc"),
+    Location("config", "plasmashellrc"),
+)
+# Marcadores impressos pelo script de layout (src/plasma/look-and-feel/layout.js.in).
+LAYOUT_DONE = "graphite-blue: layout aplicado"
+LAYOUT_FAILED = "graphite-blue: erro: "
+DOCK_POSITIONS = {"bottom": "embaixo", "left": "à esquerda", "right": "à direita"}
 
 CREATE = "criar"
 UPDATE = "atualizar"
@@ -88,6 +99,22 @@ class FileChange:
 class Step:
     description: str
     run: Callable[[], None]
+
+
+def dock_script(position: str) -> str:
+    """Move o dock (o painel com a lista de tarefas que não é a barra superior) para outra borda."""
+    if position not in DOCK_POSITIONS:
+        raise InstallError(f"posição do dock desconhecida: {position!r}")
+    return (
+        "var moved = 0;\n"
+        "panels().forEach(function (panel) {\n"
+        '    if (panel.location !== "top" && panel.widgets("org.kde.plasma.icontasks").length > 0) {\n'
+        f"        panel.location = {json.dumps(position)};\n"
+        "        moved += 1;\n"
+        "    }\n"
+        "});\n"
+        'print("graphite-blue: dock " + moved);\n'
+    )
 
 
 def _uses(active: ActiveNames, ours: NameSets) -> bool:
@@ -404,6 +431,149 @@ class Installer:
             raise InstallError("Graphite Blue Glass não está instalado; use `install --mode`")
         return self.install(mode, state.components, dry_run=dry_run)
 
+    # --- layout ------------------------------------------------------------
+
+    def _require_state(self) -> State:
+        state = load_state(self.roots)
+        if state is None:
+            raise InstallError("Graphite Blue Glass não está instalado; use `install` primeiro")
+        if state.status != INSTALLED:
+            raise InstallError("a última operação foi interrompida; repita `install` antes de mexer no layout")
+        return state
+
+    def _installed_layout(self, state: State) -> str:
+        """O script de layout instalado, conferido com o sha256 do registro."""
+        if "global-theme" not in state.components:
+            listed = " ".join(f"--component {c}" for c in [*state.components, "global-theme"])
+            raise InstallError(
+                "o layout faz parte do componente global-theme, que não está instalado; "
+                f"use `install --mode {state.mode} {listed}`. Nada foi alterado."
+            )
+        path = load_artifacts(self.build_dir).names[state.mode].layout_script
+        target = self._data(path)
+        digest = state.files.get(path)
+        if digest is None or not target.is_file() or sha256(target.read_bytes()) != digest:
+            raise InstallError(f"{self._show(path)}: ausente ou editado; repita `install`. Nada foi alterado.")
+        return target.read_text(encoding="utf-8")
+
+    def _check_shell(self) -> None:
+        self._require_tools(LAYOUT_TOOLS)
+        if not self.kde.shell_running():
+            raise InstallError(
+                f"o plasmashell não está rodando como serviço do systemd ({SHELL_SERVICE}); sem isso os painéis "
+                "não podem ser restaurados com segurança. Nada foi alterado."
+            )
+
+    def _layout_entries(self, backup: Backup) -> list[Entry]:
+        entries = [backup.entry(location) for location in LAYOUT_FILES]
+        missing = [str(loc.path) for loc, entry in zip(LAYOUT_FILES, entries, strict=True) if entry is None]
+        if missing:
+            raise InstallError(f"backup {backup.id} não contém {', '.join(missing)}; nada foi alterado")
+        return [entry for entry in entries if entry is not None]
+
+    def _restore_shell_files(self, backup: Backup, entries: Sequence[Entry]) -> None:
+        """Restaura arquivos que o plasmashell mantém em memória: com ele parado, senão ele os sobrescreve."""
+        running = self.kde.runner.which("systemctl") is not None and self.kde.shell_running()
+        if running:
+            self._say("Parando o Plasma (os painéis somem por alguns segundos)...")
+            self.kde.stop_shell()
+        try:
+            for entry in entries:
+                restore_entry(self.roots, backup, entry)
+        finally:
+            if running:
+                self._say("Iniciando o Plasma...")
+                try:
+                    self.kde.start_shell()
+                except InstallError as exc:
+                    raise InstallError(f"{exc}\nInicie o Plasma com: systemctl --user start {SHELL_SERVICE}") from None
+
+    def layout_apply(self, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = self._require_state()
+            script = self._installed_layout(state)
+            self._check_shell()
+            first = state.layout is None
+            self._say(f"Aplicar o layout Graphite Blue ({state.mode}):")
+            self._say("  - troca todos os painéis pela barra superior e pelo dock")
+            self._say("  - troca os widgets de relógio, player, monitores e clima da área de trabalho")
+            self._say("  - mantém o wallpaper e os demais widgets")
+            if first:
+                self._say(f"Backup dos painéis em {backups_dir(self.roots)}; `layout revert` volta a eles.")
+            else:
+                self._say(f"Ponto de retorno: backup {state.layout} (`layout revert`).")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+
+            if first:
+                made = create_backup(self.roots, list(LAYOUT_FILES), "antes de aplicar o layout")
+                state.layout = made.id
+                state.backups.append(made.id)
+                save_state(self.roots, state)
+                self._say(f"Backup criado: {made.id}")
+            self._say("Aplicando o layout no Plasma...")
+            try:
+                output = self.kde.evaluate_script(script)
+            except InstallError as exc:
+                raise InstallError(
+                    f"{exc}\nO layout pode ter sido aplicado em parte; `layout revert` volta ao backup {state.layout}."
+                ) from None
+            if LAYOUT_DONE in output:
+                self._say("Concluído: layout aplicado. A tecla Meta abre o lançador da barra superior.")
+                self._say("O widget de clima pede a cidade na primeira vez (botão direito > Configurar).")
+                return 0
+            lines = output.splitlines()
+            refused = [line.removeprefix(LAYOUT_FAILED) for line in lines if line.startswith(LAYOUT_FAILED)]
+            if refused:
+                if first:
+                    state.layout = None
+                    save_state(self.roots, state)
+                raise InstallError(f"o Plasma não aplicou o layout: {refused[0]}. Nada foi alterado.")
+            raise InstallError(
+                f"o script de layout não confirmou a conclusão (saída: {output.strip() or 'vazia'}); "
+                f"`layout revert` volta ao backup {state.layout}."
+            )
+
+    def layout_dock(self, position: str, *, dry_run: bool = False) -> int:
+        script = dock_script(position)
+        with self._lock(dry_run):
+            state = self._require_state()
+            if state.layout is None:
+                raise InstallError("o layout Graphite Blue não foi aplicado; use `layout apply` primeiro")
+            self._require_tools(("qdbus6",))
+            self._say(f"Mover o dock para {DOCK_POSITIONS[position]}.")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+            output = self.kde.evaluate_script(script)
+            moved = output.strip().removeprefix("graphite-blue: dock ")
+            if not moved.isdigit() or moved == "0":
+                raise InstallError("dock não encontrado (nenhum painel com a lista de tarefas); nada foi alterado")
+            self._say(f"Concluído: dock {DOCK_POSITIONS[position]}.")
+            self._say("`layout apply` volta à posição definida nos tokens (layout.dock.position).")
+            return 0
+
+    def layout_revert(self, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = self._require_state()
+            if state.layout is None:
+                raise InstallError("o layout não foi aplicado por este instalador; nada a desfazer")
+            backup = load_backup(self.roots, state.layout)
+            entries = self._layout_entries(backup)
+            self._require_tools(("systemctl",))
+            self._say(f"Voltar os painéis e widgets ao backup {backup.id} ({backup.created}):")
+            self._say("  - parar o Plasma, restaurar a configuração dos painéis e iniciá-lo de novo")
+            self._say("O layout atual vai antes para um novo backup.")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+            before = create_backup(self.roots, list(LAYOUT_FILES), f"antes de desfazer o layout ({backup.id})")
+            self._say(f"Backup do layout atual: {before.id}")
+            self._restore_shell_files(backup, entries)
+            state.layout = None
+            state.backups.append(before.id)
+            save_state(self.roots, state)
+            self._say(f"Concluído: painéis restaurados. Para voltar ao layout desfeito: restore {before.id}")
+            return 0
+
     # --- uninstall ---------------------------------------------------------
 
     def _revert_steps(self, previous: Previous, active: ActiveNames, ours: NameSets, force: bool) -> list[Step]:
@@ -446,6 +616,10 @@ class Installer:
             if state is None:
                 raise InstallError("Graphite Blue Glass não está instalado; nada a remover")
             self._require_tools()
+            layout_backup = load_backup(self.roots, state.layout) if state.layout else None
+            layout_entries = self._layout_entries(layout_backup) if layout_backup else []
+            if layout_backup:
+                self._require_tools(("systemctl",))
             steps = self._revert_steps(state.previous, self.kde.active(), names_in(state.files), force)
             originals = {bid: load_backup(self.roots, bid) for bid in set(state.replaced.values())}
             remove: list[str] = []
@@ -461,6 +635,8 @@ class Installer:
                     keep.append(path)
 
             self._say(f"Remover Graphite Blue ({state.mode}): {', '.join(state.components)}")
+            if layout_backup:
+                self._say(f"Painéis: voltar ao backup {layout_backup.id} (o Plasma é reiniciado)")
             if steps:
                 self._say("Na sessão do Plasma:")
                 for step in steps:
@@ -473,6 +649,12 @@ class Installer:
             if (code := self._gate(dry_run)) is not None:
                 return code
 
+            if layout_backup:
+                before = create_backup(self.roots, list(LAYOUT_FILES), "antes de remover o layout")
+                self._say(f"Backup do layout atual: {before.id}")
+                self._restore_shell_files(layout_backup, layout_entries)
+                state.layout = None
+                save_state(self.roots, state)
             for step in steps:
                 self._say(f"Aplicando: {step.description}")
                 try:
@@ -543,6 +725,7 @@ class Installer:
                 return 0
             self._require_tools()
             steps = self._restore_steps(backup, pending)
+            shell_files = [entry for entry in pending if entry.location in LAYOUT_FILES]
 
             self._say(f"Restaurar o backup {backup.id} ({backup.created}, {backup.reason}):")
             for entry in pending:
@@ -550,6 +733,8 @@ class Installer:
                 self._say(f"  - {where}: " + ("restaurar" if entry.present else "remover (não existia no backup)"))
             for step in steps:
                 self._say(f"  - sessão: {step.description}")
+            if shell_files:
+                self._say("  - sessão: parar e iniciar o Plasma para recarregar os painéis")
             self._say("O estado atual desses arquivos vai antes para um novo backup.")
             if (code := self._gate(dry_run)) is not None:
                 return code
@@ -564,11 +749,14 @@ class Installer:
                 except InstallError as exc:
                     warnings.append(str(exc))
             for entry in pending:
-                restore_entry(self.roots, backup, entry)
+                if entry not in shell_files:
+                    restore_entry(self.roots, backup, entry)
+            if shell_files:
+                self._restore_shell_files(backup, shell_files)
             for warning in warnings:
                 self._say(f"Aviso: {warning}")
             self._say(f"Concluído. Para desfazer: restore {before.id}")
-            self._say("Painéis, atalhos e efeitos do KWin podem exigir sair e entrar na sessão.")
+            self._say("Atalhos e efeitos do KWin podem exigir sair e entrar na sessão.")
             return 0
 
     # --- leitura -----------------------------------------------------------
@@ -584,6 +772,10 @@ class Installer:
             )
             if state.status == IN_PROGRESS:
                 self._say("A última operação foi interrompida: repita `install` para concluir ou use `uninstall`.")
+            if state.layout:
+                self._say(f"Layout: aplicado; `layout revert` volta ao backup {state.layout}.")
+            else:
+                self._say("Layout: não aplicado por este instalador.")
         if not self.kde.missing_tools(("kreadconfig6",)):
             active = self.kde.active()
             self._say(
@@ -644,6 +836,13 @@ class Installer:
                 results.append(("aviso", "blur do KWin desligado: no modo Glass o Plasma usa as variantes opacas"))
             else:
                 results.append(("info", "blur do KWin: não foi possível consultar"))
+        if self.kde.runner.which("systemctl"):
+            if self.kde.shell_running():
+                results.append(("ok", f"plasmashell como serviço ({SHELL_SERVICE}): layout pode ser desfeito"))
+            else:
+                results.append(("aviso", f"{SHELL_SERVICE} inativo: `layout` fica indisponível"))
+        else:
+            results.append(("aviso", "systemctl ausente: `layout` fica indisponível"))
         for level, text in results:
             self._say(f"[{level}] {text}")
         return 1 if any(level == "erro" for level, _ in results) else 0

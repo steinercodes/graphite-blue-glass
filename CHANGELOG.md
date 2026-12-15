@@ -28,6 +28,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - ADR 0006: Glass no shell do Plasma e decoração Breeze.
 
 - Instalador (`scripts/gbg_install/`, atalho `scripts/gbg-install`): `doctor`, `status`, `backup`, `install`, `mode`, `restore` e `uninstall`, com plano e confirmação, backup verificável, propriedade por sha256, diário contra interrupções, trava e recusa de links simbólicos. ADR 0007 e `make doctor`.
+
+- Prévia da etapa 2 (`src/preview/desktop.svg.in`, 2560x1080): área de trabalho, lançador e dock na lateral, aprovada em 2026-12-15.
+- Tokens de layout (`[layout]`): barra superior, dock (posição, ícones, visibilidade, atalhos) e widgets da área de trabalho, com validação.
+- Tema global (look-and-feel) por modo, com `defaults` e script de layout: barra superior com lançador na tecla Meta, nome do app ativo, áreas de trabalho, bandeja e relógio; dock flutuante; relógio, player, monitores e clima na área de trabalho. Ícone do prisma para o lançador. Formato `js` no gerador, com checagem de pares.
+- Instalador: componente `global-theme` e comandos `layout apply`, `layout dock` e `layout revert`. `uninstall` e `restore` voltam os painéis com o Plasma parado. ADR 0008.
+- Testes que executam o script de layout no motor JavaScript do Qt contra uma API do Plasma simulada.
 - Perfil do Konsole gerado (`konsole/GraphiteBlue.profile`) que usa o esquema do modo.
 
 ### Alterado

@@ -143,6 +143,31 @@ ui_size_pt = 10
 small_size_pt = 8
 mono_size_pt = 10
 
+# --- Layout da área de trabalho (ADR 0008) -----------------------------------------
+# Usado pelo tema global e por `gbg-install layout apply`, que guarda os painéis
+# atuais no backup antes de trocá-los. O editor ajusta estes valores pela
+# sobreposição do usuário.
+[layout.topbar]
+height = 36                     # px
+launcher_label = "Aplicativos"  # texto do botão do lançador (tecla Meta)
+
+[layout.dock]
+position = "bottom"             # bottom | left | right
+icon_size = 48                  # px; a espessura soma geometry.frame_padding dos dois lados
+visibility = "dodge"            # always | dodge (esconde sob janelas) | autohide
+# Atalhos fixos, na ordem. Apps ausentes no sistema são ignorados pelo script de layout.
+apps = [
+  "preferred://filemanager",
+  "preferred://browser",
+  "applications:org.kde.konsole.desktop",
+  "applications:org.kde.kate.desktop",
+  "applications:org.kde.elisa.desktop",
+  "applications:systemsettings.desktop",
+]
+
+[layout.desktop]
+widgets = true                  # relógio, player, monitores do sistema e da rede, e clima
+
 # --- Modos ------------------------------------------------------------------------
 # Glass: o editor ajusta só `level`, dentro de [level_min, level_max] e nunca acima
 # do nível máximo em que todas as regras de contraste passam (`make contrast`).

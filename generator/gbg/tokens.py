@@ -81,6 +81,45 @@ def _bool(value: Any) -> str | None:
     return None
 
 
+def _int_range(low: int, high: int) -> Checker:
+    def check(value: Any) -> str | None:
+        if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
+            return f"deve ser um inteiro entre {low} e {high}"
+        return None
+
+    return check
+
+
+def _choice(*options: str) -> Checker:
+    def check(value: Any) -> str | None:
+        if value not in options:
+            return f"deve ser um de: {', '.join(options)}"
+        return None
+
+    return check
+
+
+def _label(value: Any) -> str | None:
+    if _text(value) is not None or len(value) > 40 or re.search(r"[\x00-\x1f]", value):
+        return "deve ser um texto curto (até 40 caracteres), sem quebras de linha"
+    return None
+
+
+# Atalho do dock: o app padrão de um tipo ou um .desktop instalado.
+_LAUNCHER = re.compile(r"preferred://[a-z]+|applications:[A-Za-z0-9][A-Za-z0-9._-]*\.desktop")
+
+
+def _launchers(value: Any) -> str | None:
+    if not isinstance(value, list) or not value or len(value) > 24:
+        return "deve ser uma lista com 1 a 24 atalhos"
+    for item in value:
+        if not isinstance(item, str) or _LAUNCHER.fullmatch(item) is None:
+            return f"atalho inválido {item!r}: use preferred://<tipo> ou applications:<app>.desktop"
+    if len(set(value)) != len(value):
+        return "atalhos repetidos"
+    return None
+
+
 def _schema_version(value: Any) -> str | None:
     if value != SCHEMA_VERSION or isinstance(value, bool):
         return f"versão de esquema não suportada {value!r}; esperado {SCHEMA_VERSION}"
@@ -167,6 +206,16 @@ SCHEMA: dict[str, Any] = {
         "ui_size_pt": _pos_int,
         "small_size_pt": _pos_int,
         "mono_size_pt": _pos_int,
+    },
+    "layout": {
+        "topbar": {"height": _int_range(24, 64), "launcher_label": _label},
+        "dock": {
+            "position": _choice("bottom", "left", "right"),
+            "icon_size": _int_range(24, 96),
+            "visibility": _choice("always", "dodge", "autohide"),
+            "apps": _launchers,
+        },
+        "desktop": {"widgets": _bool},
     },
     "modes": {"glass": _GLASS_SCHEMA, "solid": _SOLID_SCHEMA},
 }

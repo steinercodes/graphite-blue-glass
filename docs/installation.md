@@ -1,6 +1,6 @@
 # Instalação e ciclo de vida
 
-> Implementado em `scripts/gbg_install/` (atalho: `scripts/gbg-install`). Testado com um HOME temporário e um KDE simulado (`tests/test_installer.py`). A primeira instalação real foi feita em 2026-12-15 (`compatibility.md`); `mode`, `restore` e `uninstall` ainda não foram usados no desktop. Decisões de projeto: ADR 0007.
+> Implementado em `scripts/gbg_install/` (atalho: `scripts/gbg-install`). Testado com um HOME temporário e um KDE simulado (`tests/test_installer.py`, `tests/test_layout_installer.py`). A primeira instalação real foi feita em 2026-12-15 (`compatibility.md`); `mode`, `restore`, `uninstall` e os comandos `layout` ainda não foram usados no desktop. Decisões de projeto: ADR 0007 (instalador) e ADR 0008 (layout).
 
 ## Uso
 Gere os artefatos e confira o ambiente antes de instalar:
@@ -19,10 +19,13 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `backup [--list]` | Backup das configurações de aparência e layout, ou a lista dos backups |
 | `install [--mode glass\|solid] [--component ID]...` | Instala ou atualiza os arquivos e aplica na sessão. Padrão: modo Glass, todos os componentes |
 | `mode glass\|solid` | Troca de modo: reaplica os nomes do outro modo e o perfil do Konsole correspondente |
+| `layout apply` | Troca os painéis pela barra superior e pelo dock, e põe os widgets na área de trabalho. Na primeira vez, guarda os painéis atuais num backup |
+| `layout dock bottom\|left\|right` | Muda o dock de borda na sessão |
+| `layout revert` | Volta aos painéis guardados antes do primeiro `layout apply` (reinicia o Plasma) |
 | `restore [ID]` | Restaura um backup (padrão: o mais recente) |
 | `uninstall` | Volta ao que estava aplicado antes da instalação e remove os arquivos instalados |
 
-`install`, `mode`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
+`install`, `mode`, `layout apply|dock|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
 
 ## Componentes
 | Id | Arquivos em `$XDG_DATA_HOME` | Aplicação na sessão |
@@ -30,8 +33,21 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `color-scheme` | `color-schemes/GraphiteBlue{Glass,Solid}.colors` | `plasma-apply-colorscheme` |
 | `plasma-theme` | `plasma/desktoptheme/GraphiteBlue{Glass,Solid}/` | `plasma-apply-desktoptheme` |
 | `konsole` | `konsole/GraphiteBlue{Glass,Solid}.colorscheme` e `konsole/GraphiteBlue.profile` | `DefaultProfile` em `konsolerc`, via `kwriteconfig6`; vale para janelas novas |
+| `global-theme` | `plasma/look-and-feel/GraphiteBlue{Glass,Solid}/` e `icons/hicolor/scalable/apps/graphite-blue.svg` | Nenhuma no `install`. O layout só é aplicado por `layout apply`. O tema global também aparece em Configurações do Sistema > Tema global |
 
-Os dois modos são instalados juntos, então trocar de modo não copia temas inteiros. O perfil do Konsole tem o mesmo nome nos dois modos e recebe o conteúdo do modo ativo. Componentes podem ser acrescentados com `install --component`. Para retirar um, use `uninstall` e instale de novo.
+Os dois modos são instalados juntos, então trocar de modo não copia temas inteiros. O perfil do Konsole tem o mesmo nome nos dois modos e recebe o conteúdo do modo ativo. Componentes podem ser acrescentados com `install --component`, listando também os que já estão instalados. Por exemplo, numa instalação anterior ao layout: `install --component color-scheme --component plasma-theme --component konsole --component global-theme`. Para retirar um, use `uninstall` e instale de novo.
+
+## Layout
+`layout apply` roda o script do tema global instalado (conferido pelo sha256) no plasmashell, pelo D-Bus. O script:
+- troca todos os painéis pela barra superior e pelo dock;
+- troca na área de trabalho só os widgets de relógio, player, monitores e clima;
+- mantém o wallpaper e os outros widgets.
+
+Ele imprime um marcador de conclusão, que o instalador confere. Se os widgets estiverem bloqueados, o Plasma recusa e nada muda. O widget de clima pede a cidade na primeira vez.
+
+O ponto de retorno é o backup feito antes do primeiro `layout apply`; aplicar de novo não o troca. `layout revert`, `uninstall` e `restore` desses arquivos param o `plasma-plasmashell.service`, gravam os arquivos e iniciam o serviço de novo, porque o plasmashell grava os painéis que tem em memória ao sair. Antes, o layout atual vai para um novo backup. Sem o serviço ativo, os comandos de layout são recusados.
+
+O tema global também pode ser aplicado em Configurações do Sistema > Tema global. Com a opção de layout marcada, o próprio Plasma troca os painéis e volta o wallpaper ao padrão, sem o backup do instalador. Prefira `layout apply`.
 
 ## Garantias
 - **Plano antes de agir.** Toda operação que altera algo monta o plano inteiro, recusa conflitos antes de qualquer escrita, mostra o plano e pede confirmação.
@@ -44,7 +60,8 @@ Os dois modos são instalados juntos, então trocar de modo não copia temas int
 
 ## Desinstalar e restaurar
 - `uninstall` é cirúrgico. Reaplica o esquema de cores e o tema do Plasma que estavam ativos antes da instalação, devolve o perfil anterior do Konsole (ou apaga a chave, se não havia) e remove os arquivos instalados. Outras mudanças feitas depois em `kdeglobals` ou `konsolerc` são preservadas. Se a reaplicação falhar, nenhum arquivo é removido.
-- `restore` devolve arquivos inteiros. Antes, guarda o estado atual num novo backup, então todo restore pode ser desfeito. Também reaplica o esquema de cores e o tema do Plasma registrados no backup. Painéis, atalhos e efeitos do KWin podem exigir sair e entrar na sessão.
+- `uninstall` também volta os painéis ao backup de antes do layout, quando ele foi aplicado.
+- `restore` devolve arquivos inteiros. Antes, guarda o estado atual num novo backup, então todo restore pode ser desfeito. Também reaplica o esquema de cores e o tema do Plasma registrados no backup. Se o backup inclui os painéis, o Plasma é parado e iniciado de novo. Atalhos e efeitos do KWin podem exigir sair e entrar na sessão.
 - O instalador nunca apaga backups.
 
 ## Limitações conhecidas
@@ -54,4 +71,4 @@ Os dois modos são instalados juntos, então trocar de modo não copia temas int
 - Não há rollback perfeito para configurações que o KDE ou os aplicativos reescrevem por conta própria.
 
 ## Dependências
-Obrigatórias: Python 3.11 ou superior, `kreadconfig6`, `kwriteconfig6`, `plasma-apply-colorscheme` e `plasma-apply-desktoptheme`. Opcional: `qdbus6`, usado pelo `doctor` para consultar o blur. Kvantum continua aprovado como dependência potencial, mas não é usado.
+Obrigatórias: Python 3.11 ou superior, `kreadconfig6`, `kwriteconfig6`, `plasma-apply-colorscheme` e `plasma-apply-desktoptheme`. Para o layout: `qdbus6` e `systemctl`, com o plasmashell rodando como `plasma-plasmashell.service` (padrão do Plasma 6). O `doctor` também usa o `qdbus6` para consultar o blur. Kvantum continua aprovado como dependência potencial, mas não é usado.

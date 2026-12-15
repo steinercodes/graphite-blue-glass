@@ -43,6 +43,8 @@ class State:
     # Arquivos preexistentes que o instalador substituiu, com o id do backup que guarda o original.
     replaced: dict[str, str] = field(default_factory=dict)
     backups: list[str] = field(default_factory=list)
+    # Backup feito antes de aplicar o layout pela primeira vez: o ponto de retorno dos painéis.
+    layout: str | None = None
 
 
 def _fail(roots: Roots, detail: str) -> InstallError:
@@ -73,6 +75,8 @@ def _parse(roots: Roots, data: Any) -> State:
         "replaced": isinstance(data.get("replaced"), dict)
         and all(isinstance(k, str) and isinstance(v, str) for k, v in data["replaced"].items()),
         "backups": isinstance(data.get("backups"), list) and all(isinstance(item, str) for item in data["backups"]),
+        # Ausente em registros anteriores ao layout (2026-12-15).
+        "layout": _str_or_none(data.get("layout")),
     }
     invalid = [name for name, ok in checks.items() if not ok]
     if invalid:
@@ -87,6 +91,7 @@ def _parse(roots: Roots, data: Any) -> State:
         created_dirs=list(data["created_dirs"]),
         replaced=dict(data["replaced"]),
         backups=list(data["backups"]),
+        layout=data.get("layout"),
     )
 
 

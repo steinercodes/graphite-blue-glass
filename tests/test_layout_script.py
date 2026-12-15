@@ -1,0 +1,258 @@
+"""Executa o script de layout gerado contra uma API do Plasma simulada.
+
+O script roda no motor JavaScript do Qt (`qml6 -platform offscreen`), o mesmo
+motor do plasmashell, sem tocar a sessão. A simulação cobre só a parte da API de
+scripts do Plasma 6 que o script usa; o comportamento real dos painéis é
+verificado no desktop (docs/compatibility.md).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from gbg import build
+from gbg.tokens import parse_tokens
+from tests.conftest import SRC_DIR
+
+LAYOUT = "plasma/look-and-feel/GraphiteBlue{mode}/contents/layouts/org.kde.plasma.desktop-layout.js"
+QML = next((path for path in (shutil.which("qml6"), "/usr/lib/qt6/bin/qml") if path and Path(path).exists()), None)
+
+pytestmark = pytest.mark.skipif(QML is None, reason="qml6 (Qt 6) não encontrado: o script não pode ser executado")
+
+# API simulada. `existing` descreve painéis e widgets já presentes antes do script.
+HARNESS = r"""
+import QtQuick
+QtObject {
+    Component.onCompleted: {
+        var setup = __SETUP__;
+        var prints = [];
+        var panelsList = [];
+        function Widget(type) {
+            this.type = type; this.config = {}; this.currentConfigGroup = []; this.globalShortcut = "";
+            this.removed = false; this.geometry = null;
+        }
+        Widget.prototype.writeConfig = function (key, value) {
+            this.config[this.currentConfigGroup.concat([key]).join("/")] = value;
+        };
+        Widget.prototype.remove = function () { this.removed = true; };
+        function Panel() {
+            this.location = "floating"; this.height = 0; this.floating = false; this.lengthMode = "fill";
+            this.alignment = "left"; this.hiding = "normal"; this.items = []; this.removed = false;
+            panelsList.push(this);
+        }
+        Panel.prototype.addWidget = function (type) { var w = new Widget(type); this.items.push(w); return w; };
+        Panel.prototype.remove = function () { this.removed = true; };
+        function Desktop(screen, types) {
+            this.screen = screen; this.items = types.map(function (t) { return new Widget(t); });
+        }
+        Desktop.prototype.widgets = function () { return this.items.slice(); };
+        Desktop.prototype.addWidget = function (type, x, y, w, h) {
+            var widget = new Widget(type); widget.geometry = [x, y, w, h]; this.items.push(widget); return widget;
+        };
+        setup.panels.forEach(function (types) {
+            var p = new Panel(); types.forEach(function (t) { p.addWidget(t); });
+        });
+        var desktopsList = setup.desktops.map(function (d) { return new Desktop(d.screen, d.widgets); });
+        var api = {
+            Panel: Panel,
+            panels: function () { return panelsList.filter(function (p) { return !p.removed; }); },
+            desktopsForActivity: function (id) { return id === "atividade" ? desktopsList : []; },
+            currentActivity: function () { return "atividade"; },
+            screenGeometry: function (screen) { return { x: 0, y: 0, width: 2560, height: 1080 }; },
+            applicationExists: function (name) { return setup.installed.indexOf(name) !== -1; },
+            print: function (text) { prints.push(String(text)); },
+            locked: setup.locked
+        };
+        var names = Object.keys(api);
+        var run = Function.apply(null, names.concat([__SCRIPT__]));
+        var error = null;
+        try {
+            run.apply(null, names.map(function (n) { return api[n]; }));
+        } catch (e) {
+            error = String(e);
+        }
+        function widgetData(w) {
+            return {
+                type: w.type, config: w.config, shortcut: w.globalShortcut,
+                removed: w.removed, geometry: w.geometry
+            };
+        }
+        var result = {
+            error: error,
+            prints: prints,
+            panels: panelsList.map(function (p) {
+                return {
+                    location: p.location, height: p.height, floating: p.floating, lengthMode: p.lengthMode,
+                    alignment: p.alignment, hiding: p.hiding, removed: p.removed, widgets: p.items.map(widgetData)
+                };
+            }),
+            desktops: desktopsList.map(function (d) { return { screen: d.screen, widgets: d.items.map(widgetData) }; })
+        };
+        console.log("RESULT " + JSON.stringify(result));
+        Qt.quit();
+    }
+}
+"""
+
+DEFAULT_SETUP: dict[str, Any] = {
+    "panels": [["org.kde.plasma.kickoff", "org.kde.plasma.icontasks"]],
+    "desktops": [
+        {"screen": 0, "widgets": ["org.kde.plasma.notes", "org.kde.plasma.digitalclock"]},
+        {"screen": 1, "widgets": ["org.kde.plasma.digitalclock"]},
+    ],
+    "installed": ["org.kde.konsole.desktop", "systemsettings.desktop"],
+    "locked": False,
+}
+
+
+def layout_script(token_data: dict[str, Any], mode: str = "Glass", **layout: dict[str, Any]) -> str:
+    for section, values in layout.items():
+        token_data["layout"][section].update(values)
+    plan = build.plan(parse_tokens(token_data), SRC_DIR)
+    return plan.files[f"{mode.lower()}/{LAYOUT.format(mode=mode)}"].decode("utf-8")
+
+
+def run(script: str, tmp_path: Path, setup: dict[str, Any] | None = None) -> dict[str, Any]:
+    assert QML is not None
+    harness = HARNESS.replace("__SETUP__", json.dumps(setup or DEFAULT_SETUP)).replace("__SCRIPT__", json.dumps(script))
+    qml = tmp_path / "harness.qml"
+    qml.write_text(harness, encoding="utf-8")
+    env = {**os.environ, "QT_FORCE_STDERR_LOGGING": "1", "QT_QPA_PLATFORM": "offscreen"}
+    done = subprocess.run([QML, str(qml)], capture_output=True, text=True, timeout=60, env=env, check=False)
+    lines = [line for line in (done.stdout + done.stderr).splitlines() if "RESULT " in line]
+    assert done.returncode == 0 and lines, f"qml falhou ({done.returncode}):\n{done.stdout}\n{done.stderr}"
+    result: dict[str, Any] = json.loads(lines[-1].split("RESULT ", 1)[1])
+    assert result["error"] is None, result["error"]
+    return result
+
+
+def live_panels(result: dict[str, Any]) -> list[dict[str, Any]]:
+    return [panel for panel in result["panels"] if not panel["removed"]]
+
+
+def types(widgets: list[dict[str, Any]]) -> list[str]:
+    return [widget["type"] for widget in widgets if not widget["removed"]]
+
+
+def test_replaces_panels_with_topbar_and_dock(token_data: dict[str, Any], tmp_path: Path) -> None:
+    result = run(layout_script(token_data), tmp_path)
+    assert result["prints"] == ["graphite-blue: layout aplicado"]
+    assert [panel["removed"] for panel in result["panels"][:1]] == [True]
+    topbar, dock = live_panels(result)
+    assert (topbar["location"], topbar["height"], topbar["floating"]) == ("top", 36, False)
+    assert types(topbar["widgets"]) == [
+        "org.kde.plasma.kickoff",
+        "org.kde.plasma.windowlist",
+        "org.kde.plasma.panelspacer",
+        "org.kde.plasma.pager",
+        "org.kde.plasma.panelspacer",
+        "org.kde.plasma.systemtray",
+        "org.kde.plasma.digitalclock",
+    ]
+    launcher = topbar["widgets"][0]
+    assert launcher["shortcut"] == "Alt+F1"
+    assert launcher["config"] == {"General/icon": "graphite-blue", "General/menuLabel": "Aplicativos"}
+    padding = token_data["geometry"]["frame_padding"]
+    assert dock["location"] == "bottom"
+    assert dock["height"] == 48 + 2 * padding
+    assert (dock["floating"], dock["lengthMode"], dock["alignment"], dock["hiding"]) == (
+        True,
+        "fit",
+        "center",
+        "dodgewindows",
+    )
+    assert types(dock["widgets"]) == [
+        "org.kde.plasma.kickerdash",
+        "org.kde.plasma.icontasks",
+        "org.kde.plasma.marginsseparator",
+        "org.kde.plasma.trash",
+    ]
+
+
+def test_only_the_topbar_launcher_answers_meta(token_data: dict[str, Any], tmp_path: Path) -> None:
+    result = run(layout_script(token_data), tmp_path)
+    shortcuts = {w["type"]: w["shortcut"] for panel in live_panels(result) for w in panel["widgets"] if w["shortcut"]}
+    assert shortcuts == {"org.kde.plasma.kickoff": "Alt+F1"}
+
+
+def test_dock_skips_apps_that_are_not_installed(token_data: dict[str, Any], tmp_path: Path) -> None:
+    result = run(layout_script(token_data), tmp_path)
+    tasks = live_panels(result)[1]["widgets"][1]
+    assert tasks["config"]["General/launchers"] == [
+        "preferred://filemanager",
+        "preferred://browser",
+        "applications:org.kde.konsole.desktop",
+        "applications:systemsettings.desktop",
+    ]
+
+
+def test_desktop_widgets_replace_only_their_own_kind_on_the_first_screen(
+    token_data: dict[str, Any], tmp_path: Path
+) -> None:
+    result = run(layout_script(token_data), tmp_path)
+    first, second = result["desktops"]
+    assert types(first["widgets"]) == [
+        "org.kde.plasma.notes",
+        "org.kde.plasma.digitalclock",
+        "org.kde.plasma.mediacontroller",
+        "org.kde.plasma.systemmonitor",
+        "org.kde.plasma.systemmonitor.net",
+        "org.kde.plasma.weather",
+    ]
+    assert first["widgets"][1]["removed"] is True
+    assert types(second["widgets"]) == ["org.kde.plasma.digitalclock"]
+    system = next(w for w in first["widgets"] if w["type"] == "org.kde.plasma.systemmonitor")
+    assert system["config"]["Appearance/chartFace"] == "org.kde.ksysguard.facegrid"
+    assert json.loads(system["config"]["Sensors/highPrioritySensorIds"]) == [
+        "cpu/all/usage",
+        "memory/physical/usedPercent",
+        "disk/all/usedPercent",
+    ]
+    for widget in first["widgets"][2:]:
+        x, y, w, h = widget["geometry"]
+        assert x >= 0 and x + w <= 2560 and y >= 0 and y + h <= 1080, widget
+
+
+def test_running_twice_gives_the_same_layout(token_data: dict[str, Any], tmp_path: Path) -> None:
+    script = layout_script(token_data)
+    first = run(script, tmp_path)
+    again = dict(DEFAULT_SETUP)
+    again["panels"] = [types(panel["widgets"]) for panel in live_panels(first)]
+    again["desktops"] = [{"screen": d["screen"], "widgets": types(d["widgets"])} for d in first["desktops"]]
+    second = run(script, tmp_path, again)
+    assert [types(p["widgets"]) for p in live_panels(second)] == [types(p["widgets"]) for p in live_panels(first)]
+    assert [types(d["widgets"]) for d in second["desktops"]] == [types(d["widgets"]) for d in first["desktops"]]
+
+
+def test_tokens_move_the_dock_and_turn_off_desktop_widgets(token_data: dict[str, Any], tmp_path: Path) -> None:
+    script = layout_script(
+        token_data,
+        dock={"position": "left", "visibility": "autohide", "icon_size": 40},
+        desktop={"widgets": False},
+    )
+    result = run(script, tmp_path)
+    dock = live_panels(result)[1]
+    assert (dock["location"], dock["hiding"]) == ("left", "autohide")
+    assert dock["height"] == 40 + 2 * token_data["geometry"]["frame_padding"]
+    assert types(result["desktops"][0]["widgets"]) == ["org.kde.plasma.notes"]
+
+
+def test_locked_shell_changes_nothing(token_data: dict[str, Any], tmp_path: Path) -> None:
+    result = run(layout_script(token_data), tmp_path, {**DEFAULT_SETUP, "locked": True})
+    assert result["prints"][0].startswith("graphite-blue: erro:")
+    assert [panel["removed"] for panel in result["panels"]] == [False]
+    assert len(result["panels"]) == 1
+    assert all(not w["removed"] for d in result["desktops"] for w in d["widgets"])
+
+
+def test_glass_and_solid_layouts_are_identical(token_data: dict[str, Any]) -> None:
+    glass = layout_script(token_data, "Glass")
+    solid = layout_script(token_data, "Solid")
+    assert glass.splitlines()[1:] == solid.splitlines()[1:]

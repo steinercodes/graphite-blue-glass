@@ -1,0 +1,15 @@
+# Graphite Blue: padrões do tema global, modo {{ mode.title | text }}. Gerado por gbg. Não edite.
+# Só o que o projeto define: ícones, cursor, wallpaper e tela de abertura continuam os do usuário.
+
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[kdeglobals][General]
+ColorScheme={{ meta.id | text }}{{ mode.title | text }}
+
+[plasmarc][Theme]
+name={{ meta.id | text }}{{ mode.title | text }}
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze

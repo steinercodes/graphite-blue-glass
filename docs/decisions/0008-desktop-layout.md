@@ -1,0 +1,17 @@
+# ADR 0008 — Layout da área de trabalho: tema global e script do Plasma
+
+- Status: Aceito (2026-12-15).
+- Contexto: a etapa 2 pede uma área de trabalho com identidade própria: barra superior, dock flutuante com posição ajustável, lançador na tecla Meta e widgets (relógio, player, monitores e clima). A prévia aprovada está em `src/preview/desktop.svg.in`. O layout precisa ser reversível como o resto do tema (ADR 0007) e não pode depender de extensões compiladas para uma versão do Plasma.
+- Decisão:
+  - O layout é descrito por tokens (`[layout]` em `palette/tokens.toml`): altura da barra, texto do lançador, posição, tamanho dos ícones, visibilidade e atalhos do dock, e se há widgets na área de trabalho. O editor poderá mudá-los pela sobreposição do usuário.
+  - O gerador produz um tema global (look-and-feel) por modo, em `plasma/look-and-feel/GraphiteBlue{Glass,Solid}/`: `metadata.json`, `contents/defaults` (esquema de cores, tema do Plasma e decoração Breeze; ícones, cursor, wallpaper e tela de abertura ficam como estão) e o script de layout `contents/layouts/org.kde.plasma.desktop-layout.js`. O ícone do lançador vai para `icons/hicolor/scalable/apps/graphite-blue.svg`.
+  - O script usa só a API de scripts do Plasma 6 e widgets que vêm com o Plasma: Kickoff na barra (atalho global, que é o que a tecla Meta abre), lista de janelas como nome do app ativo, seletor de áreas de trabalho, bandeja e relógio. No dock: painel flutuante ajustado ao conteúdo, painel de aplicativos, lista de tarefas só com ícones e lixeira. Na área de trabalho: relógio, player, monitor do sistema, monitor da rede e clima.
+  - O script troca todos os painéis e só os widgets da área de trabalho dos tipos que ele cria. Mantém o wallpaper e os demais widgets, e rodar de novo dá o mesmo resultado. Atalhos de apps que não estão instalados são ignorados.
+  - O instalador aplica o layout só no comando `layout apply`, nunca no `install`, porque o layout troca os painéis do usuário. Antes da primeira aplicação, guarda `plasma-org.kde.plasma.desktop-appletsrc` e `plasmashellrc` num backup, que fica registrado como ponto de retorno. O script roda pelo D-Bus (`org.kde.PlasmaShell.evaluateScript`) e imprime um marcador que o instalador confere.
+  - Para restaurar os painéis (`layout revert`, `uninstall` e `restore` desses arquivos), o instalador para o `plasma-plasmashell.service`, grava os arquivos e inicia o serviço de novo. Com o shell rodando, a restauração seria sobrescrita, porque o plasmashell grava a configuração que tem em memória ao sair.
+  - `layout dock bottom|left|right` move o dock na sessão; `layout apply` volta à posição dos tokens.
+- Consequências:
+  - O Glass da barra, do dock e dos widgets vem do tema do Plasma (ADR 0006); o layout não tem material próprio.
+  - A aparência de cada widget é a do Plasma, com as cores e o Glass do tema. O que a prévia mostra e o Plasma não oferece fica para etapas seguintes: menus "Locais" e "Sistema", o relógio com a tipografia da prévia e o lançador desenhado (etapa 3); os ícones tingidos e o wallpaper (etapa 6).
+  - Sem o `plasma-plasmashell.service` ativo, os comandos de layout são recusados antes de qualquer alteração.
+  - O script é testado executando-o no motor JavaScript do Qt contra uma API simulada (`tests/test_layout_script.py`). Chaves de configuração de widgets que não puderam ser conferidas sem aplicar o layout estão listadas em `implementation-status.md`.

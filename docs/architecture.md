@@ -17,7 +17,7 @@ palette/tokens.toml      src/ (templates e assets escritos à mão)
       build/solid/
            |
            v
-      scripts/ (diagnóstico, backup, instalação, modo, restauração)
+      scripts/ (diagnóstico, backup, instalação, modo, layout, restauração)
 ```
 
 ## Responsabilidades

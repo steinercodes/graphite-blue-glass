@@ -28,6 +28,13 @@ template = "preview/preview.svg.in"
 output = "preview/{id}{mode}.svg"
 format = "svg"
 
+# Prévia do layout da área de trabalho (etapa 2): barra superior, dock e lançador.
+[[component]]
+id = "preview-desktop"
+template = "preview/desktop.svg.in"
+output = "preview/{id}{mode}-desktop.svg"
+format = "svg"
+
 # --- Tema do Plasma (desktoptheme) ---
 # O diretório e o Id do tema são {id}{mode}, por exemplo GraphiteBlueGlass.
 
@@ -54,3 +61,30 @@ format = "kconfig"
 id = "plasma-frames"
 spec = "plasma/frames.toml"
 output = "plasma/desktoptheme/{id}{mode}"
+
+# --- Tema global (look-and-feel) e layout da área de trabalho (ADR 0008) ---
+
+[[component]]
+id = "lookandfeel-metadata"
+template = "plasma/look-and-feel/metadata.json.in"
+output = "plasma/look-and-feel/{id}{mode}/metadata.json"
+format = "json"
+
+[[component]]
+id = "lookandfeel-defaults"
+template = "plasma/look-and-feel/defaults.in"
+output = "plasma/look-and-feel/{id}{mode}/contents/defaults"
+format = "kconfig"
+
+[[component]]
+id = "lookandfeel-layout"
+template = "plasma/look-and-feel/layout.js.in"
+output = "plasma/look-and-feel/{id}{mode}/contents/layouts/org.kde.plasma.desktop-layout.js"
+format = "js"
+
+# Ícone do botão do lançador, procurado pelo nome no tema hicolor. Igual nos dois modos.
+[[component]]
+id = "icon-launcher"
+template = "icons/graphite-blue.svg.in"
+output = "icons/hicolor/scalable/apps/graphite-blue.svg"
+format = "svg"

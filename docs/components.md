@@ -11,7 +11,7 @@
 | Decoração de janela | Barra de título e bordas | Breeze com as cores do esquema (ADR 0006) | Opaca | Opaca | Sem arquivo próprio |
 | Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios, mais o perfil `GraphiteBlue.profile` | Opaco | Opacidade do nível Glass, a validar | Gerado; instalável; não aplicado |
 | Estilo Kvantum | Aplicações Qt Widgets | Tema Kvantum | — | — | Fora do escopo atual (ADR 0006) |
-| Pacote de tema global | Agrupa os componentes | Pacote look-and-feel | Variante Solid | Variante Glass | Não implementado |
+| Tema global e layout | Barra superior, dock, lançador (tecla Meta) e widgets da área de trabalho; agrupa esquema, tema do Plasma e decoração | Pacote look-and-feel com `defaults` e script de layout da API de scripts do Plasma 6, mais o ícone do lançador (ADR 0008) | Variante Solid | Variante Glass (mesmo layout) | Gerado; script testado contra API simulada; não aplicado no desktop |
 
 Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/preview/`), gerada dos mesmos tokens, para revisão visual. Ela não substitui a validação no Plasma.
 
@@ -23,5 +23,6 @@ Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/previ
 ## Regras
 - Todo valor visual vem de `palette/tokens.toml`. Os templates em `src/` referenciam tokens, nunca valores literais.
 - Glass e Solid compartilham geometria e hierarquia. A única diferença é o material das superfícies do shell do Plasma.
+- O layout (painéis e widgets) é descrito por `[layout]` nos tokens e aplicado só por `gbg-install layout apply` (ADR 0008).
 - Molduras do tema do Plasma são geradas por `generator/gbg/frames.py` a partir de `src/plasma/frames.toml`. Elementos que o tema não fornece vêm do Breeze padrão e seguem as cores do tema pelo arquivo `colors`.
 - A área de conteúdo do Dolphin e a área de texto do Konsole permanecem legíveis em Glass. A transparência se concentra na periferia.

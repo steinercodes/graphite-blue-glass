@@ -33,7 +33,7 @@ def test_num_formatting_is_stable(value: float, expected: str) -> None:
         ("{{ t | rgb }}", "exige uma cor"),
         ("{{ b | num }}", "exige um número"),
         ("{{ bad | text }}", "quebra de linha"),
-        ("{{ c | json }}", "exige texto ou número"),
+        ("{{ c | json }}", "exige texto, número, booleano ou lista"),
         ("x={{ c | rgb", "malformado"),
         ("x= c | rgb }}", "malformado"),
     ],
@@ -56,3 +56,13 @@ def test_preserves_text_without_placeholders() -> None:
 
 def test_json_filter_escapes() -> None:
     assert render('{"a": {{ q | json }}}', {"q": 'diz "oi"'}, "t") == '{"a": "diz \\"oi\\""}'
+
+
+def test_json_filter_accepts_booleans_and_text_lists() -> None:
+    ns = {"b": True, "apps": ["preferred://browser", 'a"b']}
+    assert render("{{ b | json }} {{ apps | json }}", ns, "t") == 'true ["preferred://browser", "a\\"b"]'
+
+
+def test_json_filter_refuses_mixed_lists() -> None:
+    with pytest.raises(ValidationError, match="lista de textos"):
+        render("{{ x | json }}", {"x": ["a", 1]}, "t")

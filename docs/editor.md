@@ -12,6 +12,7 @@ Permitir ajustar o tema sem editar arquivos à mão, com prévia imediata e sem 
   - o padrão é discreto (0,4);
   - o editor nunca oferece um nível em que alguma regra de contraste falhe;
   - o nível controla o tema do Plasma (painel, menus, dicas, widgets) e o terminal. Aplicar um nível novo regenera os artefatos e pede ao instalador que os reaplique.
+- Ajustar o layout da área de trabalho (`[layout]`, ADR 0008): posição, tamanho dos ícones, visibilidade e atalhos do dock, texto do lançador e widgets da área de trabalho. Aplicar o layout continua sendo do instalador (`layout apply`).
 - Alternar a prévia entre Glass e Solid, sobre fundos escolhidos pelo usuário, inclusive wallpapers complexos.
 - Mostrar o contraste de cada par texto/fundo enquanto o valor é editado, indicando o resultado (AA, apenas texto grande, falha).
 - Mostrar todos os estados: hover, foco, pressionado, selecionado, desabilitado e erro.

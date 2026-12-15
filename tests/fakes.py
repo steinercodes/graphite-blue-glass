@@ -4,6 +4,10 @@ Reproduz o comportamento observável das ferramentas reais sobre arquivos de um
 HOME temporário: kreadconfig6/kwriteconfig6 leem e gravam INI simples, e as
 ferramentas `plasma-apply-*` recusam nomes indisponíveis e ignoram nomes já
 aplicados, como as reais (ver `plasma-apply-colorscheme --help`).
+
+O plasmashell simulado guarda os painéis em memória, como o real: um script de
+layout muda a memória e o arquivo; ao parar, ele grava a memória no arquivo; ao
+iniciar, relê o arquivo. Restaurar o arquivo com o shell rodando não adianta.
 """
 
 from __future__ import annotations
@@ -21,7 +25,10 @@ TOOLS = {
     "plasma-apply-desktoptheme",
     "plasmashell",
     "qdbus6",
+    "systemctl",
 }
+APPLETSRC = "plasma-org.kde.plasma.desktop-appletsrc"
+LAYOUT_MARKER = "graphite-blue: layout aplicado"
 SYSTEM_SCHEMES = {"BreezeDark", "BreezeLight"}
 SYSTEM_THEMES = {"default", "breeze-dark"}
 
@@ -55,6 +62,11 @@ class FakeRunner:
         self.calls: list[list[str]] = []
         self.failing: set[str] = set()
         self.blur = "true"
+        self.shell = True
+        self.locked = False
+        self.scripts: list[str] = []
+        self.script_output: str | None = None
+        self._memory: str | None = None
 
     def which(self, name: str) -> str | None:
         return f"/usr/bin/{name}" if name in self.tools else None
@@ -111,9 +123,65 @@ class FakeRunner:
             return self._apply(name, available, "plasmarc", "Theme", "name")
         if command == "plasmashell":
             return CommandResult(0, "plasmashell 6.8.4\n", "")
-        if command == "qdbus6":
+        if command == "qdbus6" and call[-2:] == ["org.kde.kwin.Effects.isEffectLoaded", "blur"]:
             return CommandResult(0, f"{self.blur}\n", "")
+        if command == "qdbus6" and call[-2] == "org.kde.PlasmaShell.evaluateScript":
+            return self._evaluate(call[-1])
+        if command == "systemctl":
+            return self._systemctl(call[1:])
         raise AssertionError(f"comando inesperado: {call}")
+
+    # --- plasmashell -------------------------------------------------------
+
+    @property
+    def panels_file(self) -> Path:
+        return self.roots.config / APPLETSRC
+
+    def panels(self) -> str | None:
+        """Os painéis que o usuário vê: a memória do shell, ou o arquivo se o shell ainda não mudou nada."""
+        if self._memory is not None:
+            return self._memory
+        return self.panels_file.read_text(encoding="utf-8") if self.panels_file.exists() else None
+
+    def _remember(self, text: str) -> None:
+        self._memory = text
+        self.panels_file.parent.mkdir(parents=True, exist_ok=True)
+        self.panels_file.write_text(text, encoding="utf-8")
+
+    def _evaluate(self, script: str) -> CommandResult:
+        if not self.shell:
+            return CommandResult(1, "", "org.kde.plasmashell: serviço não encontrado")
+        self.scripts.append(script)
+        if self.script_output is not None:
+            return CommandResult(0, self.script_output, "")
+        if LAYOUT_MARKER in script:
+            if self.locked:
+                return CommandResult(0, "graphite-blue: erro: os widgets do Plasma estão bloqueados\n", "")
+            self._remember("[Containments][1]\nplugin=graphite-blue-topbar\n\n[Containments][2]\nlocation=bottom\n")
+            return CommandResult(0, f"{LAYOUT_MARKER}\n", "")
+        if "graphite-blue: dock" in script:
+            current = self.panels() or ""
+            if "graphite-blue-topbar" not in current:
+                return CommandResult(0, "graphite-blue: dock 0\n", "")
+            position = script.split('panel.location = "', 1)[1].split('"', 1)[0]
+            lines = [f"location={position}" if line.startswith("location=") else line for line in current.splitlines()]
+            self._remember("\n".join(lines) + "\n")
+            return CommandResult(0, "graphite-blue: dock 1\n", "")
+        raise AssertionError(f"script inesperado: {script[:80]}")
+
+    def _systemctl(self, args: list[str]) -> CommandResult:
+        if args[:2] == ["--user", "is-active"]:
+            return CommandResult(0 if self.shell else 3, "", "")
+        if args[:2] == ["--user", "stop"]:
+            if self.shell and self._memory is not None:
+                self.panels_file.write_text(self._memory, encoding="utf-8")
+            self.shell = False
+            return CommandResult(0, "", "")
+        if args[:2] == ["--user", "start"]:
+            self.shell = True
+            self._memory = None
+            return CommandResult(0, "", "")
+        raise AssertionError(f"systemctl inesperado: {args}")
 
     def _apply(self, name: str, available: bool, file: str, group: str, key: str) -> CommandResult:
         if not available:

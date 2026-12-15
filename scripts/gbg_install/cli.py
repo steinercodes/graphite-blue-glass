@@ -16,7 +16,7 @@ from typing import TextIO
 from gbg.errors import GbgError
 from gbg_install.artifacts import COMPONENT_IDS
 from gbg_install.errors import InstallError
-from gbg_install.installer import Installer
+from gbg_install.installer import DOCK_POSITIONS, Installer
 from gbg_install.kde import Kde, Runner, SystemRunner
 from gbg_install.paths import Roots
 from gbg_install.state import MODES
@@ -56,13 +56,20 @@ def _parser() -> argparse.ArgumentParser:
     mode = commands.add_parser("mode", help="alterna entre Glass e Solid")
     mode.add_argument("mode", choices=MODES)
 
+    layout = commands.add_parser("layout", help="barra superior, dock e widgets da área de trabalho")
+    layout_commands = layout.add_subparsers(dest="layout_command", required=True)
+    layout_apply = layout_commands.add_parser("apply", help="troca os painéis pelo layout (com backup)")
+    layout_dock = layout_commands.add_parser("dock", help="muda o dock de borda")
+    layout_dock.add_argument("position", choices=tuple(DOCK_POSITIONS))
+    layout_revert = layout_commands.add_parser("revert", help="volta aos painéis de antes do layout")
+
     restore = commands.add_parser("restore", help="restaura um backup (padrão: o mais recente)")
     restore.add_argument("backup_id", nargs="?", metavar="ID")
 
     uninstall = commands.add_parser("uninstall", help="volta ao tema anterior e remove os arquivos instalados")
     uninstall.add_argument("--force", action="store_true", help="remove mesmo sem esquema de cores anterior")
 
-    for sub in (install, mode, restore, uninstall):
+    for sub in (install, mode, layout_apply, layout_dock, layout_revert, restore, uninstall):
         sub.add_argument("--dry-run", action="store_true", help="mostra o plano e não altera nada")
         sub.add_argument("--yes", "-y", action="store_true", help="não pede confirmação")
     return parser
@@ -118,6 +125,12 @@ def main(
             )
         if command == "mode":
             return installer.set_mode(args.mode, dry_run=args.dry_run)
+        if command == "layout":
+            if args.layout_command == "apply":
+                return installer.layout_apply(dry_run=args.dry_run)
+            if args.layout_command == "dock":
+                return installer.layout_dock(args.position, dry_run=args.dry_run)
+            return installer.layout_revert(dry_run=args.dry_run)
         if command == "restore":
             return installer.restore(args.backup_id, dry_run=args.dry_run)
         return installer.uninstall(force=args.force, dry_run=args.dry_run)

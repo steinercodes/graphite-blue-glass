@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Graphite Blue Glass"
+            }
+        ],
+        "Category": "",
+        "Description": "Barra superior, dock e widgets do Graphite Blue, modo {{ mode.title | text }}",
+        "EnabledByDefault": true,
+        "Id": "{{ meta.id | text }}{{ mode.title | text }}",
+        "License": "LGPL-2.1-or-later",
+        "Name": "{{ meta.name | text }} {{ mode.title | text }}",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

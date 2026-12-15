@@ -179,3 +179,34 @@ class TestGlassLevel:
     def test_user_can_set_level_by_override(self, token_data: dict[str, Any]) -> None:
         merged = merge_overrides(token_data, {"modes": {"glass": {"level": 1.0}}})
         assert parse_tokens(merged).modes["glass"].level == 1.0
+
+
+@pytest.mark.parametrize(
+    ("section", "key", "value", "message"),
+    [
+        ("dock", "position", "top", "bottom, left, right"),
+        ("dock", "icon_size", 200, "entre 24 e 96"),
+        ("dock", "icon_size", True, "entre 24 e 96"),
+        ("dock", "visibility", "sempre", "always, dodge, autohide"),
+        ("dock", "apps", [], "1 a 24 atalhos"),
+        ("dock", "apps", ["firefox"], "atalho inválido"),
+        ("dock", "apps", ["applications:../x.desktop"], "atalho inválido"),
+        ("dock", "apps", ["preferred://browser", "preferred://browser"], "repetidos"),
+        ("topbar", "launcher_label", "linha\nquebrada", "texto curto"),
+        ("topbar", "launcher_label", "x" * 41, "texto curto"),
+        ("topbar", "height", 10, "entre 24 e 64"),
+        ("desktop", "widgets", "sim", "true ou false"),
+    ],
+)
+def test_layout_values_are_validated(
+    token_data: dict[str, Any], section: str, key: str, value: Any, message: str
+) -> None:
+    token_data["layout"][section][key] = value
+    with pytest.raises(ValidationError, match=message) as exc:
+        parse_tokens(token_data)
+    assert [issue.where for issue in exc.value.issues] == [f"layout.{section}.{key}"]
+
+
+def test_layout_can_be_changed_by_overrides(token_data: dict[str, Any]) -> None:
+    merged = merge_overrides(token_data, {"layout": {"dock": {"position": "left"}}})
+    assert parse_tokens(merged).values["layout.dock.position"] == "left"

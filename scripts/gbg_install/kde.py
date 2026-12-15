@@ -12,6 +12,9 @@ from typing import Protocol
 from gbg_install.errors import InstallError
 
 REQUIRED_TOOLS = ("kreadconfig6", "kwriteconfig6", "plasma-apply-colorscheme", "plasma-apply-desktoptheme")
+# Layout: scripts no plasmashell por D-Bus; para restaurar painéis, o shell precisa estar parado.
+LAYOUT_TOOLS = ("qdbus6", "systemctl")
+SHELL_SERVICE = "plasma-plasmashell.service"
 DEFAULT_DESKTOP_THEME = "default"
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._ +-]*")
 
@@ -96,6 +99,23 @@ class Kde:
 
     def apply_desktop_theme(self, name: str) -> None:
         self._run(["plasma-apply-desktoptheme", check_name(name)])
+
+    def evaluate_script(self, script: str) -> str:
+        """Roda um script da API de scripts do Plasma no plasmashell e devolve o que ele imprimiu."""
+        return self._run(
+            ["qdbus6", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", script]
+        )
+
+    def shell_running(self) -> bool:
+        """O plasmashell roda como serviço do systemd do usuário (padrão do Plasma 6)?"""
+        return self.runner.run(["systemctl", "--user", "is-active", "--quiet", SHELL_SERVICE]).returncode == 0
+
+    def stop_shell(self) -> None:
+        """Para o plasmashell e espera: ao sair ele grava a configuração dos painéis."""
+        self._run(["systemctl", "--user", "stop", SHELL_SERVICE])
+
+    def start_shell(self) -> None:
+        self._run(["systemctl", "--user", "start", SHELL_SERVICE])
 
     def active(
         self, kdeglobals: str = "kdeglobals", plasmarc: str = "plasmarc", konsolerc: str = "konsolerc"

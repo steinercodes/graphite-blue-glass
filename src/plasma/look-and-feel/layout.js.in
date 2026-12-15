@@ -1,0 +1,141 @@
+// Graphite Blue: layout da área de trabalho, modo {{ mode.title | text }}. Gerado por gbg a partir de palette/tokens.toml. Não edite.
+// Roda no plasmashell (API de scripts do Plasma 6): ao aplicar o tema global com "layout"
+// e em `gbg-install layout apply`, que antes guarda os painéis atuais no backup.
+// Troca todos os painéis e os widgets da área de trabalho dos tipos usados aqui; o wallpaper
+// e os demais widgets ficam como estão. Rodar de novo dá o mesmo resultado.
+
+var gbg = {
+    topbarHeight: {{ layout.topbar.height | int }},
+    launcherLabel: {{ layout.topbar.launcher_label | json }},
+    dockPosition: {{ layout.dock.position | json }},
+    iconSize: {{ layout.dock.icon_size | int }},
+    padding: {{ geometry.frame_padding | int }},
+    visibility: {{ layout.dock.visibility | json }},
+    apps: {{ layout.dock.apps | json }},
+    desktopWidgets: {{ layout.desktop.widgets | json }}
+};
+
+var HIDING = { always: "none", dodge: "dodgewindows", autohide: "autohide" };
+var DESKTOP_WIDGETS = [
+    "org.kde.plasma.digitalclock",
+    "org.kde.plasma.mediacontroller",
+    "org.kde.plasma.systemmonitor",
+    "org.kde.plasma.systemmonitor.net",
+    "org.kde.plasma.weather"
+];
+// Marcadores lidos pelo instalador.
+var DONE = "graphite-blue: layout aplicado";
+var FAILED = "graphite-blue: erro: ";
+
+function configure(widget, group, values) {
+    widget.currentConfigGroup = group;
+    Object.keys(values).forEach(function (key) {
+        widget.writeConfig(key, values[key]);
+    });
+}
+
+// Atalhos de apps ausentes no sistema ficariam como ícones quebrados no dock.
+function installedLaunchers(apps) {
+    var prefix = "applications:";
+    return apps.filter(function (app) {
+        return app.indexOf(prefix) !== 0 || applicationExists(app.substring(prefix.length));
+    });
+}
+
+function addTopbar() {
+    var topbar = new Panel();
+    topbar.location = "top";
+    topbar.height = gbg.topbarHeight;
+    topbar.floating = false;
+    topbar.hiding = "none";
+
+    // O lançador com atalho global é o que a tecla Meta abre.
+    var launcher = topbar.addWidget("org.kde.plasma.kickoff");
+    configure(launcher, ["General"], { icon: "graphite-blue", menuLabel: gbg.launcherLabel });
+    launcher.globalShortcut = "Alt+F1";
+
+    var activeWindow = topbar.addWidget("org.kde.plasma.windowlist");
+    configure(activeWindow, ["General"], { showText: true, showIcon: false });
+
+    topbar.addWidget("org.kde.plasma.panelspacer");
+    topbar.addWidget("org.kde.plasma.pager");
+    topbar.addWidget("org.kde.plasma.panelspacer");
+    topbar.addWidget("org.kde.plasma.systemtray");
+
+    var clock = topbar.addWidget("org.kde.plasma.digitalclock");
+    // dateDisplayFormat: 0 adaptativo, 1 ao lado da hora, 2 abaixo.
+    configure(clock, ["Appearance"], {
+        showDate: true,
+        dateDisplayFormat: 1,
+        dateFormat: "custom",
+        customDateFormat: "ddd, d 'de' MMM"
+    });
+}
+
+function addDock() {
+    var dock = new Panel();
+    dock.location = gbg.dockPosition;
+    dock.height = gbg.iconSize + 2 * gbg.padding;
+    dock.floating = true;
+    dock.lengthMode = "fit";
+    dock.alignment = "center";
+    dock.hiding = HIDING[gbg.visibility];
+
+    dock.addWidget("org.kde.plasma.kickerdash");
+    var tasks = dock.addWidget("org.kde.plasma.icontasks");
+    configure(tasks, ["General"], { launchers: installedLaunchers(gbg.apps) });
+    dock.addWidget("org.kde.plasma.marginsseparator");
+    dock.addWidget("org.kde.plasma.trash");
+}
+
+function addDesktopWidgets(desktop) {
+    desktop.widgets().forEach(function (widget) {
+        if (DESKTOP_WIDGETS.indexOf(widget.type) !== -1) {
+            widget.remove();
+        }
+    });
+    if (!gbg.desktopWidgets) {
+        return;
+    }
+    var screen = screenGeometry(desktop.screen);
+    var dockSpace = gbg.iconSize + 2 * gbg.padding + 40;
+    var left = gbg.dockPosition === "left" ? dockSpace : 40;
+    var right = screen.width - 340 - (gbg.dockPosition === "right" ? dockSpace : 0);
+    var top = gbg.topbarHeight + 24;
+
+    var clock = desktop.addWidget("org.kde.plasma.digitalclock", left, screen.height - 540, 440, 200);
+    configure(clock, ["Appearance"], { showDate: true, dateDisplayFormat: 2, dateFormat: "longDate", fontWeight: 300 });
+    desktop.addWidget("org.kde.plasma.mediacontroller", left, screen.height - 320, 440, 190);
+
+    var system = desktop.addWidget("org.kde.plasma.systemmonitor", right, top, 300, 230);
+    configure(system, ["Appearance"], { chartFace: "org.kde.ksysguard.facegrid", title: "Sistema", showTitle: true });
+    configure(system, ["Sensors"], {
+        highPrioritySensorIds: JSON.stringify(["cpu/all/usage", "memory/physical/usedPercent", "disk/all/usedPercent"])
+    });
+    configure(system, ["org.kde.ksysguard.facegrid", "General"], { faceId: "org.kde.ksysguard.piechart", columnCount: 3 });
+
+    var network = desktop.addWidget("org.kde.plasma.systemmonitor.net", right, top + 250, 300, 200);
+    configure(network, ["Appearance"], { title: "Rede", showTitle: true });
+
+    desktop.addWidget("org.kde.plasma.weather", right, top + 470, 300, 240);
+}
+
+function main() {
+    if (locked) {
+        print(FAILED + "os widgets do Plasma estão bloqueados; desbloqueie-os e tente de novo");
+        return;
+    }
+    panels().forEach(function (panel) {
+        panel.remove();
+    });
+    addTopbar();
+    addDock();
+    desktopsForActivity(currentActivity()).forEach(function (desktop) {
+        if (desktop.screen === 0) {
+            addDesktopWidgets(desktop);
+        }
+    });
+    print(DONE);
+}
+
+main();
