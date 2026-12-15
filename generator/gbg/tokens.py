@@ -237,6 +237,12 @@ SCHEMA: dict[str, Any] = {
         "border_size": _choice("None", "NoSides", "Tiny", "Normal", "Large", "VeryLarge"),
         "outline": _bool,
     },
+    # Nomes das opções do Dolphin 26.12 (dolphin_*settings.kcfg) e do KXmlGui 6.33 (KToolBar).
+    "dolphin": {
+        "toolbar_style": _choice("IconOnly", "TextBesideIcon", "TextUnderIcon", "TextOnly"),
+        "status_bar": _choice("Small", "FullWidth", "Disabled"),
+        "label_lines": _int_range(1, 5),
+    },
     "layout": {
         "topbar": {"height": _int_range(24, 64), "launcher_label": _label},
         "dock": {

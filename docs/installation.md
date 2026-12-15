@@ -26,10 +26,12 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `fonts revert` | Volta às fontes registradas antes do primeiro `fonts apply` |
 | `decoration apply` | Ajusta a decoração Breeze das janelas: título à esquerda, botões e barra maiores, sem borda e com contorno de 1 px. Grava no `breezerc` e no `kwinrc` e pede ao KWin que releia. Na primeira vez, registra os valores atuais |
 | `decoration revert` | Volta à decoração registrada antes do primeiro `decoration apply` |
+| `dolphin apply` | Ajusta o Dolphin: barra de ferramentas só com ícones, barra de status flutuante e até duas linhas no nome dos arquivos na visualização em ícones. Grava no `dolphinrc`; vale ao reabrir as janelas do Dolphin. Na primeira vez, registra os valores atuais |
+| `dolphin revert` | Volta aos ajustes do Dolphin registrados antes do primeiro `dolphin apply` |
 | `restore [ID]` | Restaura um backup (padrão: o mais recente) |
 | `uninstall` | Volta ao que estava aplicado antes da instalação e remove os arquivos instalados |
 
-`install`, `mode`, `layout apply|dock|revert`, `fonts apply|revert`, `decoration apply|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
+`install`, `mode`, `layout apply|dock|revert`, `fonts apply|revert`, `decoration apply|revert`, `dolphin apply|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
 
 ## Componentes
 | Id | Arquivos em `$XDG_DATA_HOME` | Aplicação na sessão |
@@ -60,6 +62,16 @@ Depois de gravar, o instalador emite com `dbus-send` os mesmos sinais do módulo
 ## Decoração das janelas
 `decoration apply` grava, com `kwriteconfig6 --notify`, `TitleAlignment` e `ButtonSize` de `[Windeco]` e `OutlineEnabled` de `[Common]` em `breezerc`, e `library`, `theme`, `BorderSize` e `BorderSizeAuto` de `[org.kde.kdecoration2]` em `kwinrc`. Os valores vêm de `build/<modo>/installer/decoration.kconfig`, gerado dos tokens `decoration.*`. Os nomes são os das opções do Breeze e do KWin 6.8.4 (`/usr/share/config.kcfg/breeze-decoration.kcfg` e `kwindecorationsettings.kcfg`). Como nas fontes, os valores atuais ficam registrados antes, e `decoration revert` e `uninstall` voltam a eles. Depois de gravar, o instalador pede ao KWin, com `qdbus6`, que releia a configuração. As outras chaves de decoração, como os botões de cada lado, não são tocadas.
 
+## Dolphin
+`dolphin apply` grava no `dolphinrc`, com `kwriteconfig6 --notify`:
+- `ShowStatusBar` de `[General]`;
+- `MaximumTextLines` de `[IconsMode]`;
+- `ToolButtonStyle` de `[MainWindow][Toolbar mainToolBar]`, um grupo aninhado (um `--group` por nível).
+
+Os valores vêm de `build/<modo>/installer/dolphin.kconfig`, gerado dos tokens `dolphin.*`. Os nomes são os das opções do Dolphin 26.12.0 (`dolphin_generalsettings.kcfg` e `dolphin_iconsmodesettings.kcfg`) e da barra de ferramentas do KXmlGui 6.33.
+
+Como na decoração, os valores atuais ficam registrados antes, e `dolphin revert` e `uninstall` voltam a eles. O revert também desfaz uma mudança que você tenha feito depois no Dolphin, nessas três chaves. As cores do Dolphin vêm do esquema de cores. O Breeze 6.8 não deixa a área de arquivos nem a barra lateral translúcidas (`compatibility.md`).
+
 O tema global também pode ser aplicado em Configurações do Sistema > Tema global. Com a opção de layout marcada, o próprio Plasma troca os painéis e volta o wallpaper ao padrão, sem o backup do instalador. Prefira `layout apply`.
 
 ## Garantias
@@ -73,7 +85,7 @@ O tema global também pode ser aplicado em Configurações do Sistema > Tema glo
 
 ## Desinstalar e restaurar
 - `uninstall` é cirúrgico. Reaplica o esquema de cores e o tema do Plasma que estavam ativos antes da instalação, devolve o perfil anterior do Konsole (ou apaga a chave, se não havia) e remove os arquivos instalados. Outras mudanças feitas depois em `kdeglobals` ou `konsolerc` são preservadas. Se a reaplicação falhar, nenhum arquivo é removido.
-- `uninstall` também volta os painéis ao backup de antes do layout, as fontes às de antes do `fonts apply` e a decoração à de antes do `decoration apply`, quando foram aplicados.
+- `uninstall` também volta os painéis ao backup de antes do layout, as fontes às de antes do `fonts apply`, a decoração à de antes do `decoration apply` e o Dolphin aos ajustes de antes do `dolphin apply`, quando foram aplicados.
 - `restore` devolve arquivos inteiros. Antes, guarda o estado atual num novo backup, então todo restore pode ser desfeito. Também reaplica o esquema de cores e o tema do Plasma registrados no backup. Se o backup inclui os painéis, o Plasma é parado e iniciado de novo. Atalhos e efeitos do KWin podem exigir sair e entrar na sessão.
 - O instalador nunca apaga backups.
 

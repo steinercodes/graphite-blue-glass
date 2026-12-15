@@ -130,6 +130,16 @@ Plasma 6.8.4, Breeze 6.8.4, Wayland, sessão em 1280x800. Autorizado pelo usuár
 | Código QML novo | O plasmashell só carregou o `WeatherView.qml` novo, e o espaçamento novo dos cartões, depois de reiniciado (autorizado); as posições não mudaram |
 | `decoration apply` | Título à esquerda, botões grandes, sem borda e com contorno. Barra de título de 28 px (padrão) para 33 px, medida no screenshot |
 
+### Dolphin, 2026-12-15
+Dolphin 26.12.0, Breeze 6.8.4, KDE Frameworks 6.33. Só leitura de arquivos do sistema; nada foi aplicado.
+
+| Verificação | Resultado |
+|---|---|
+| Opções do Dolphin | `/usr/share/config.kcfg/dolphin_*settings.kcfg`: `ShowStatusBar` (Small, FullWidth, Disabled), `MaximumTextLines` em `[IconsMode]`. Os tokens `dolphin.*` usam esses nomes |
+| Barra de ferramentas | O KXmlGui 6.33 lê `ToolButtonStyle` do grupo `[MainWindow][Toolbar mainToolBar]` do `dolphinrc`. O `kwriteconfig6` e o `kreadconfig6` gravam e leem esse grupo com um `--group` por nível (conferido num arquivo temporário) |
+| Translucidez | O plugin de estilo `breeze6.so` não tem opção de translucidez para o Dolphin nem para menus (nenhuma chave como `TransparentDolphinView` ou `MenuOpacity`). Somado à medição de 2026-12-15 (o Breeze ignora o alfa do esquema), o Dolphin fica opaco nos dois modos. O caminho seria um estilo Kvantum, fora do escopo atual (ADR 0006) |
+| Barra de ferramentas personalizada | A disposição dos botões fica no `dolphinui.rc` embutido e compactado no binário. Uma cópia local sobrescreveria as atualizações do Dolphin, então não foi adotada |
+
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.
 

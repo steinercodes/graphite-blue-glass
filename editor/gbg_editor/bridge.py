@@ -18,6 +18,7 @@ SECTIONS = (
     ("typography", "Tipografia"),
     ("effects", "Efeitos"),
     ("decoration", "Decoração das janelas"),
+    ("dolphin", "Dolphin"),
     ("layout", "Layout da área de trabalho"),
     ("terminal", "Terminal"),
     ("ansi", "Cores ANSI"),

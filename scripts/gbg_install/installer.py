@@ -81,6 +81,13 @@ DECORATION_KEYS = (
     ("kwinrc", "org.kde.kdecoration2", "BorderSize"),
     ("kwinrc", "org.kde.kdecoration2", "BorderSizeAuto"),
 )
+DOLPHIN_SETTINGS = "installer/dolphin.kconfig"
+# Chaves que `dolphin apply` pode gravar; grupos aninhados na forma do arquivo, "A][B".
+DOLPHIN_KEYS = (
+    ("dolphinrc", "General", "ShowStatusBar"),
+    ("dolphinrc", "IconsMode", "MaximumTextLines"),
+    ("dolphinrc", "MainWindow][Toolbar mainToolBar", "ToolButtonStyle"),
+)
 DOCK_POSITIONS = {"bottom": "embaixo", "left": "à esquerda", "right": "à direita"}
 
 CREATE = "criar"
@@ -100,6 +107,50 @@ ALREADY_ACTIVE = (
     "o estado anterior não pode ser registrado. Volte ao tema anterior (por exemplo, em Configurações "
     "do Sistema) e remova as cópias manuais antes de instalar. Nada foi alterado."
 )
+
+
+@dataclass(frozen=True)
+class SettingsSet:
+    """Chaves de configuração que um comando `<name> apply` grava e `<name> revert` desfaz.
+
+    Os valores vêm de um arquivo gerado (installer/*.kconfig, seções "arquivo:grupo").
+    Os anteriores ficam no registro, no campo de mesmo nome (`State.decoration`, `State.dolphin`).
+    """
+
+    name: str
+    build_file: str
+    keys: tuple[tuple[str, str, str], ...]
+    label: str  # "Decoração": início das linhas de `uninstall`
+    applying: str  # título do plano de `apply`
+    applied: str
+    reverted: str
+    status: str  # linha de `status` quando aplicado
+    reconfigure_kwin: bool  # o KWin precisa reler (decoração das janelas)
+
+
+DECORATION = SettingsSet(
+    name="decoration",
+    build_file=DECORATION_SETTINGS,
+    keys=DECORATION_KEYS,
+    label="Decoração",
+    applying="Usar a decoração Breeze do tema nas janelas:",
+    applied="Concluído: decoração aplicada.",
+    reverted="Concluído: decoração anterior restaurada.",
+    status="Decoração: Breeze do tema; `decoration revert` volta à anterior.",
+    reconfigure_kwin=True,
+)
+DOLPHIN = SettingsSet(
+    name="dolphin",
+    build_file=DOLPHIN_SETTINGS,
+    keys=DOLPHIN_KEYS,
+    label="Dolphin",
+    applying="Usar os ajustes do tema no Dolphin (valem ao reabrir as janelas do Dolphin):",
+    applied="Concluído: ajustes do Dolphin aplicados.",
+    reverted="Concluído: ajustes anteriores do Dolphin restaurados.",
+    status="Dolphin: ajustes do tema; `dolphin revert` volta aos anteriores.",
+    reconfigure_kwin=False,
+)
+SETTINGS_SETS = {s.name: s for s in (DECORATION, DOLPHIN)}
 
 
 @dataclass(frozen=True)
@@ -421,6 +472,7 @@ class Installer:
                 layout=state.layout if state else None,
                 fonts=state.fonts if state else None,
                 decoration=state.decoration if state else None,
+                dolphin=state.dolphin if state else None,
             )
             save_state(self.roots, journal)
             for change in changes:
@@ -680,77 +732,84 @@ class Installer:
             self._say("Concluído: fontes anteriores restauradas.")
             return 0
 
-    # --- Decoração das janelas (Breeze) ---------------------------------------------
+    # --- Conjuntos de configurações: decoração das janelas e Dolphin ----------------
 
-    def _decoration_settings(self, state: State) -> dict[tuple[str, str, str], str]:
-        parser = self._build_settings(state, DECORATION_SETTINGS)
+    def _settings_values(self, state: State, settings: SettingsSet) -> dict[tuple[str, str, str], str]:
+        parser = self._build_settings(state, settings.build_file)
         values: dict[tuple[str, str, str], str] = {}
-        for file, group, key in DECORATION_KEYS:
+        for file, group, key in settings.keys:
             value = parser.get(f"{file}:{group}", key, fallback="")
             if not value or "\n" in value:
                 raise InstallError(
-                    f"{DECORATION_SETTINGS}: falta [{file}:{group}] {key}; rode `make build`. Nada foi alterado."
+                    f"{settings.build_file}: falta [{file}:{group}] {key}; rode `make build`. Nada foi alterado."
                 )
             values[(file, group, key)] = value
         return values
 
-    def _reconfigure_decoration(self) -> None:
+    def _after_settings(self, settings: SettingsSet) -> None:
         """O KWin relê a decoração; sem o qdbus6, as janelas mudam ao entrar de novo na sessão."""
-        if self.kde.runner.which("qdbus6"):
+        if settings.reconfigure_kwin and self.kde.runner.which("qdbus6"):
             self.kde.reconfigure_kwin()
 
-    def decoration_apply(self, *, dry_run: bool = False) -> int:
+    def settings_apply(self, name: str, *, dry_run: bool = False) -> int:
+        settings = SETTINGS_SETS[name]
         with self._lock(dry_run):
             state = self._require_state()
-            values = self._decoration_settings(state)
-            first = state.decoration is None
-            self._say("Usar a decoração Breeze do tema nas janelas:")
+            values = self._settings_values(state, settings)
+            first = getattr(state, name) is None
+            self._say(settings.applying)
             for (file, group, key), value in values.items():
                 self._say(f"  - {file} [{group}] {key} = {value}")
             if first:
-                self._say("Os valores atuais ficam registrados; `decoration revert` e `uninstall` voltam a eles.")
+                self._say(f"Os valores atuais ficam registrados; `{name} revert` e `uninstall` voltam a eles.")
             if (code := self._gate(dry_run)) is not None:
                 return code
 
             if first:
-                state.decoration = {
-                    f"{file}/{group}/{key}": (self.kde.read(file, group, key) or None)
-                    for file, group, key in DECORATION_KEYS
-                }
+                setattr(
+                    state,
+                    name,
+                    {
+                        f"{file}/{group}/{key}": (self.kde.read(file, group, key) or None)
+                        for file, group, key in settings.keys
+                    },
+                )
                 save_state(self.roots, state)
             for (file, group, key), value in values.items():
                 self.kde.write(file, group, key, value)
-            self._reconfigure_decoration()
-            self._say("Concluído: decoração aplicada.")
+            self._after_settings(settings)
+            self._say(settings.applied)
             return 0
 
-    def _revert_decoration(self, previous: dict[str, str | None]) -> None:
-        known = {"/".join(entry): entry for entry in DECORATION_KEYS}
+    def _revert_settings(self, settings: SettingsSet, previous: dict[str, str | None]) -> None:
+        known = {"/".join(entry): entry for entry in settings.keys}
         unknown = [name for name in previous if name not in known]
         if unknown:
-            raise InstallError(f"registro: chave de decoração inesperada {unknown[0]!r}; nada foi alterado")
+            raise InstallError(f"registro: chave inesperada em `{settings.name}`: {unknown[0]!r}; nada foi alterado")
         for name, value in previous.items():
             file, group, key = known[name]
             if value is None:
                 self.kde.delete(file, group, key)
             else:
                 self.kde.write(file, group, key, value)
-        self._reconfigure_decoration()
+        self._after_settings(settings)
 
-    def decoration_revert(self, *, dry_run: bool = False) -> int:
+    def settings_revert(self, name: str, *, dry_run: bool = False) -> int:
+        settings = SETTINGS_SETS[name]
         with self._lock(dry_run):
             state = self._require_state()
-            if state.decoration is None:
-                raise InstallError("a decoração do tema não foi aplicada por `decoration apply`; nada a desfazer")
-            self._say("Voltar à decoração de antes do `decoration apply`:")
-            for name, value in state.decoration.items():
-                self._say(f"  - {name}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
+            previous: dict[str, str | None] | None = getattr(state, name)
+            if previous is None:
+                raise InstallError(f"`{name} apply` não foi usado; nada a desfazer")
+            self._say(f"Voltar ao que havia antes do `{name} apply`:")
+            for key, value in previous.items():
+                self._say(f"  - {key}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
             if (code := self._gate(dry_run)) is not None:
                 return code
-            self._revert_decoration(state.decoration)
-            state.decoration = None
+            self._revert_settings(settings, previous)
+            setattr(state, name, None)
             save_state(self.roots, state)
-            self._say("Concluído: decoração anterior restaurada.")
+            self._say(settings.reverted)
             return 0
 
     def layout_dock(self, position: str, *, dry_run: bool = False) -> int:
@@ -858,8 +917,9 @@ class Installer:
                 self._say(f"Painéis: voltar ao backup {layout_backup.id} (o Plasma é reiniciado)")
             if state.fonts is not None:
                 self._say("Fontes: voltar às de antes do `fonts apply`")
-            if state.decoration is not None:
-                self._say("Decoração: voltar à de antes do `decoration apply`")
+            for settings in SETTINGS_SETS.values():
+                if getattr(state, settings.name) is not None:
+                    self._say(f"{settings.label}: voltar ao que havia antes do `{settings.name} apply`")
             if steps:
                 self._say("Na sessão do Plasma:")
                 for step in steps:
@@ -882,10 +942,12 @@ class Installer:
                 self._revert_fonts(state.fonts)
                 state.fonts = None
                 save_state(self.roots, state)
-            if state.decoration is not None:
-                self._revert_decoration(state.decoration)
-                state.decoration = None
-                save_state(self.roots, state)
+            for settings in SETTINGS_SETS.values():
+                previous = getattr(state, settings.name)
+                if previous is not None:
+                    self._revert_settings(settings, previous)
+                    setattr(state, settings.name, None)
+                    save_state(self.roots, state)
             for step in steps:
                 self._say(f"Aplicando: {step.description}")
                 try:
@@ -1009,8 +1071,9 @@ class Installer:
                 self._say("Layout: não aplicado por este instalador.")
             if state.fonts is not None:
                 self._say("Fontes: Inter e JetBrains Mono em todos os aplicativos; `fonts revert` volta às anteriores.")
-            if state.decoration is not None:
-                self._say("Decoração: Breeze do tema; `decoration revert` volta à anterior.")
+            for settings in SETTINGS_SETS.values():
+                if getattr(state, settings.name) is not None:
+                    self._say(settings.status)
         if not self.kde.missing_tools(("kreadconfig6",)):
             active = self.kde.active()
             self._say(

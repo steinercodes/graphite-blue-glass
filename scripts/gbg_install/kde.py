@@ -67,6 +67,14 @@ def check_name(name: str) -> str:
     return name
 
 
+def _groups(group: str) -> list[str]:
+    """Grupos aninhados vêm como no arquivo, "A][B"; cada nível vira um `--group`."""
+    args: list[str] = []
+    for name in group.split("]["):
+        args += ["--group", name]
+    return args
+
+
 class Kde:
     def __init__(self, runner: Runner) -> None:
         self.runner = runner
@@ -83,16 +91,16 @@ class Kde:
 
     def read(self, file: str, group: str, key: str, default: str = "") -> str:
         """Lê uma chave com o kreadconfig6. `file` é um nome em $XDG_CONFIG_HOME ou um caminho absoluto."""
-        args = ["kreadconfig6", "--file", file, "--group", group, "--key", key]
+        args = ["kreadconfig6", "--file", file, *_groups(group), "--key", key]
         if default:
             args += ["--default", default]
         return self._run(args).rstrip("\n")
 
     def write(self, file: str, group: str, key: str, value: str) -> None:
-        self._run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, "--notify", "--", value])
+        self._run(["kwriteconfig6", "--file", file, *_groups(group), "--key", key, "--notify", "--", value])
 
     def delete(self, file: str, group: str, key: str) -> None:
-        self._run(["kwriteconfig6", "--file", file, "--group", group, "--key", key, "--notify", "--delete", "--", ""])
+        self._run(["kwriteconfig6", "--file", file, *_groups(group), "--key", key, "--notify", "--delete", "--", ""])
 
     def apply_color_scheme(self, name: str) -> None:
         self._run(["plasma-apply-colorscheme", check_name(name)])

@@ -49,6 +49,8 @@ class State:
     fonts: dict[str, str | None] | None = None
     # Decoração antes de `decoration apply` ("arquivo/grupo/chave" -> valor; None = chave ausente).
     decoration: dict[str, str | None] | None = None
+    # Ajustes do Dolphin antes de `dolphin apply`, no mesmo formato.
+    dolphin: dict[str, str | None] | None = None
 
 
 def _fail(roots: Roots, detail: str) -> InstallError:
@@ -91,6 +93,7 @@ def _parse(roots: Roots, data: Any) -> State:
         # Ausentes em registros anteriores às fontes globais e à decoração (2026-12-15).
         "fonts": _settings_or_none(data.get("fonts")),
         "decoration": _settings_or_none(data.get("decoration")),
+        "dolphin": _settings_or_none(data.get("dolphin")),
     }
     invalid = [name for name, ok in checks.items() if not ok]
     if invalid:
@@ -108,6 +111,7 @@ def _parse(roots: Roots, data: Any) -> State:
         layout=data.get("layout"),
         fonts=None if data.get("fonts") is None else dict(data["fonts"]),
         decoration=None if data.get("decoration") is None else dict(data["decoration"]),
+        dolphin=None if data.get("dolphin") is None else dict(data["dolphin"]),
     )
 
 

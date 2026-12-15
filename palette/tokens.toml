@@ -190,6 +190,17 @@ button_size = "ButtonLarge"    # define a altura da barra; ButtonTiny a ButtonVe
 border_size = "None"           # None | NoSides | Tiny | Normal | Large | VeryLarge
 outline = true                 # contorno de 1 px em volta da janela, no lugar da borda
 
+# --- Dolphin ---------------------------------------------------------------------
+# Gravados no dolphinrc por `gbg-install dolphin apply`, que registra os valores
+# atuais para `dolphin revert` e `uninstall`. Nomes das opções do Dolphin 26.12
+# (dolphin_generalsettings.kcfg, dolphin_iconsmodesettings.kcfg) e do KXmlGui
+# 6.33. As cores vêm do esquema de cores. O Breeze 6.8 não deixa a área de
+# arquivos nem a barra lateral translúcidas (compatibility.md).
+[dolphin]
+toolbar_style = "IconOnly"  # IconOnly | TextBesideIcon | TextUnderIcon | TextOnly
+status_bar = "Small"        # Small (flutuante) | FullWidth | Disabled
+label_lines = 2             # linhas do nome na visualização em ícones
+
 # --- Layout da área de trabalho (ADR 0008) -----------------------------------------
 # Usado pelo tema global e por `gbg-install layout apply`, que guarda os painéis
 # atuais no backup antes de trocá-los. O editor ajusta estes valores pela

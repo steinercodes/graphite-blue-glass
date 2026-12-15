@@ -23,8 +23,8 @@ Este documento compara as especificações com o conteúdo real do repositório.
 | Lint | `make lint` (ruff e ShellCheck) | sem problemas |
 | Formatação | `make format-check` (ruff e shfmt) | 41 arquivos já formatados; shfmt sem diferenças |
 | Tipos | `make typecheck` (mypy strict) | sem problemas em 23 arquivos |
-| Testes | `make test` | 380 aprovados |
-| Tokens e contraste | `make validate` | 103 cores, 53 regras x 2 modos, 266 arquivos validados; nível Glass 0,4, máximo legível 1 |
+| Testes | `make test` | 394 aprovados |
+| Tokens e contraste | `make validate` | 103 cores, 53 regras x 2 modos, 268 arquivos validados; nível Glass 0,4, máximo legível 1 |
 | Molduras do Plasma | `xmllint --noout` nas 32 molduras e `rsvg-convert` do painel e do menu | válidas; geometria conferida visualmente |
 | Idempotência | `make build` seguido de `make build-check` | nenhuma diferença |
 | Estrutura do `.colors` | comparação com `/usr/share/color-schemes/BreezeDark.colors` | mesmas seções e chaves |
@@ -37,6 +37,7 @@ Este documento compara as especificações com o conteúdo real do repositório.
 | Sensibilidade dos testes dos widgets | 18 mutações: glifo inexistente, maiúsculas, data abreviada, volta nas áreas de trabalho, unidade de taxa, escala do gráfico, arredondamento, acesso fora do escopo, fonte fixa no estilo, binding quebrado, ID diferente da pasta; no gerador, nome repetido, link simbólico, `.in` não renderizado, XML não validado, pasta ausente, extensão desconhecida, sufixo `.in` mantido | as 18 foram pegas |
 | Sensibilidade dos testes do Clima e do dock | 11 mutações: ícone `few-clouds` trocado, conversão °F→°C, dias da previsão, índice do identificador, status `valid` ignorado, dia da semana minúsculo, glifo inexistente num ternário, comando `dock` sem o dock próprio; no layout, posição na tela inteira, coluna de baixo arredondada para cima, dock sempre visível sem reservar espaço | as 11 foram pegas |
 | Sensibilidade dos testes da decoração | 6 mutações: `install` perdendo o registro, `uninstall` sem desfazer, registro regravado a cada `apply`, KWin sem reler, registro adulterado aceito, `BorderSizeAuto` ligado | as 6 foram pegas |
+| Sensibilidade dos testes do Dolphin | 8 mutações: grupo aninhado num só `--group`, `install` perdendo o registro, KWin relido sem necessidade, registro não lido do arquivo, `uninstall` só da decoração, registro de outro conjunto aceito, registro regravado a cada `apply`, KDE simulado sem grupos aninhados | as 8 foram pegas |
 | Prévia da etapa 2 | `rsvg-convert` das três cenas (2560x1080) nos dois modos | renderizada; aprovada pelo usuário em 2026-12-15 |
 | Instalador no desktop real | `doctor`, `install --dry-run` e, com autorização, `install --yes` | primeiro `--dry-run` recusado, como esperado, pelo teste manual ainda aplicado; depois de desfeito, instalação concluída com backup (`compatibility.md`) |
 
@@ -54,6 +55,7 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 | Gerador | Modo de validação sem escrita | `development.md` | Implementado (`validate`, `build --check`) |
 | Validadores | Contraste (inclusive sobre superfícies translúcidas), KConfig, SVG e referências internas | `architecture.md` | Implementado |
 | Validadores | Referências a assets externos (arquivos SVG do Plasma, Kvantum, Aurorae) | `testing.md` | Não implementado |
+| Componentes | Dolphin: área de arquivos legível, transparência só na periferia, conforme suporte real | `design-system.md` | Ajustes por `dolphin apply` implementados e testados com o KDE simulado; ainda não aplicados no desktop. Translucidez da periferia indisponível no Breeze 6.8.4 (`compatibility.md`) |
 | Componentes | Esquema de cores do KDE | `components.md` | Gerado, com alfa no cabeçalho em Glass; não validado no Plasma |
 | Glass | Nível ajustável com mínimo e máximo, padrão discreto, faixa inteira legível | pedido de 2026-12-15 | Implementado nos tokens e no gerador; falta o controle no editor |
 | Componentes | Esquema e perfil do Konsole | `components.md` | Gerados e instaláveis; não validados no Konsole |

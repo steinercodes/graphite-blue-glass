@@ -98,7 +98,7 @@ def h(user_env: dict[str, str], built: Path) -> Harness:
 
 def test_apply_writes_every_key_and_reconfigures_kwin(installed: Harness) -> None:
     h = installed
-    assert h.installer.decoration_apply() == 0
+    assert h.installer.settings_apply("decoration") == 0
     for (file, group, key), value in EXPECTED.items():
         assert config(h, file)[group][key] == value, (file, group, key)
     kwinrc = config(h, "kwinrc")
@@ -109,21 +109,21 @@ def test_apply_writes_every_key_and_reconfigures_kwin(installed: Harness) -> Non
 
 def test_revert_restores_values_and_removes_added_keys(installed: Harness) -> None:
     h = installed
-    h.installer.decoration_apply()
-    h.installer.decoration_apply()
-    assert h.installer.decoration_revert() == 0
+    h.installer.settings_apply("decoration")
+    h.installer.settings_apply("decoration")
+    assert h.installer.settings_revert("decoration") == 0
     kwinrc = config(h, "kwinrc")["org.kde.kdecoration2"]
     assert kwinrc == {"ButtonsOnLeft": "MS", "BorderSize": "Tiny"}
     assert not any(config(h, "breezerc").values())
     state = load_state(h.roots)
     assert state is not None and state.decoration is None
     with pytest.raises(InstallError, match="nada a desfazer"):
-        h.installer.decoration_revert()
+        h.installer.settings_revert("decoration")
 
 
 def test_reinstalling_and_uninstalling_keep_the_return_point(installed: Harness) -> None:
     h = installed
-    h.installer.decoration_apply()
+    h.installer.settings_apply("decoration")
     assert h.installer.install("solid") == 0
     state = load_state(h.roots)
     assert state is not None and state.decoration is not None
@@ -134,9 +134,9 @@ def test_reinstalling_and_uninstalling_keep_the_return_point(installed: Harness)
 def test_dry_run_and_cancel_change_nothing(installed: Harness) -> None:
     h = installed
     before = h.home()
-    assert h.installer.decoration_apply(dry_run=True) == 0
+    assert h.installer.settings_apply("decoration", dry_run=True) == 0
     h.answers = [False]
-    assert h.installer.decoration_apply() == 1
+    assert h.installer.settings_apply("decoration") == 1
     assert h.home() == before
     assert h.runner.kwin_reconfigured == 0
 
@@ -144,19 +144,19 @@ def test_dry_run_and_cancel_change_nothing(installed: Harness) -> None:
 def test_without_qdbus_the_decoration_still_applies(installed: Harness) -> None:
     h = installed
     h.runner.tools -= {"qdbus6"}
-    assert h.installer.decoration_apply() == 0
+    assert h.installer.settings_apply("decoration") == 0
     assert config(h, "breezerc")["Windeco"]["TitleAlignment"] == "AlignLeft"
 
 
 def test_tampered_record_is_refused(installed: Harness) -> None:
     h = installed
-    h.installer.decoration_apply()
+    h.installer.settings_apply("decoration")
     path = h.roots.state / STATE_FILE
     data = json.loads(path.read_text(encoding="utf-8"))
     data["decoration"] = {"kdeglobals/General/ColorScheme": "x"}
     path.write_text(json.dumps(data), encoding="utf-8")
-    with pytest.raises(InstallError, match="chave de decoração inesperada"):
-        h.installer.decoration_revert()
+    with pytest.raises(InstallError, match="chave inesperada em `decoration`"):
+        h.installer.settings_revert("decoration")
     assert config(h, "breezerc")["Windeco"]["TitleAlignment"] == "AlignLeft"
 
 

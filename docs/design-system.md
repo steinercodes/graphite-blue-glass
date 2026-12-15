@@ -85,7 +85,7 @@ Consequência: com a regra do pior wallpaper (branco), o Glass é sempre discret
 
 ## Glass
 - Blur/translucidez apenas em superfícies onde não prejudiquem leitura.
-- Dolphin: área de arquivos quase opaca; transparência concentrada em áreas periféricas, como sidebar e superfícies de toolbar, conforme suporte real.
+- Dolphin: área de arquivos quase opaca; transparência concentrada em áreas periféricas, como sidebar e superfícies de toolbar, conforme suporte real. Com o Breeze 6.8.4 não há esse suporte, e o Dolphin fica opaco nos dois modos (`compatibility.md`). A identidade dele vem das cores do esquema, da barra de ferramentas só com ícones e dos ajustes `dolphin.*`.
 - Evitar texto sobre wallpaper complexo sem camada de contraste suficiente.
 
 ## Solid

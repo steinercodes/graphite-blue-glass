@@ -110,6 +110,8 @@ class FakeRunner:
             return CommandResult(1, "", "falha simulada")
 
         def option(name: str) -> str:
+            if name == "--group":  # grupos aninhados: um `--group` por nível, gravados como "A][B"
+                return "][".join(call[i + 1] for i, arg in enumerate(call[:-1]) if arg == "--group")
             return call[call.index(name) + 1]
 
         if command == "kreadconfig6":

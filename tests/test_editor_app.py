@@ -37,7 +37,7 @@ def messages(bridge: EditorBridge) -> list[tuple[str, bool]]:
     return received
 
 
-def test_sections_and_fields_describe_every_editable_token(bridge: EditorBridge) -> None:
+def test_sections_and_fields_describe_every_editable_token(bridge: EditorBridge, tmp_path: Path) -> None:
     sections = bridge.sections
     assert [s["key"] for s in sections] == [key for key, _ in SECTIONS]
     assert all(s["count"] > 0 and s["changed"] == 0 for s in sections)
@@ -47,6 +47,8 @@ def test_sections_and_fields_describe_every_editable_token(bridge: EditorBridge)
     assert bridge.field("color.text.disabled")["resolved"].startswith("#")
     assert bridge.field("layout.dock.apps")["value"].count("\n") >= 1, "lista vira uma linha por item"
     assert "modes" not in {s["key"] for s in sections}, "o Glass tem página própria"
+    token_sections = {f.section for f in Session(DEFAULTS, tmp_path / "novo.toml").fields()} - {"modes"}
+    assert token_sections == {key for key, _ in SECTIONS}, "toda seção dos tokens aparece no editor"
     assert all(p.startswith("geometry.") for p in bridge.paths("geometry"))
 
 
@@ -120,7 +122,7 @@ def test_app_refuses_overrides_inside_the_user_profile(tmp_path: Path, monkeypat
 
 
 @pytest.mark.skipif(not KIRIGAMI.is_dir(), reason="Kirigami não instalado")
-@pytest.mark.parametrize("page", ["palette", "decoration", "layout", "glass", "contrast"])
+@pytest.mark.parametrize("page", ["palette", "decoration", "dolphin", "layout", "glass", "contrast"])
 def test_app_opens_every_page_without_qml_warnings(tmp_path: Path, page: str) -> None:
     shot = tmp_path / f"{page}.png"
     env = {

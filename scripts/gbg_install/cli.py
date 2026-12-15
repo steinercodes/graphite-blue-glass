@@ -77,6 +77,13 @@ def _parser() -> argparse.ArgumentParser:
         "revert", help="volta à decoração de antes do `decoration apply`"
     )
 
+    dolphin = commands.add_parser("dolphin", help="ajustes do tema no Dolphin")
+    dolphin_commands = dolphin.add_subparsers(dest="dolphin_command", required=True)
+    dolphin_apply = dolphin_commands.add_parser(
+        "apply", help="barra de ferramentas só com ícones e demais ajustes (registra os atuais)"
+    )
+    dolphin_revert = dolphin_commands.add_parser("revert", help="volta aos ajustes de antes do `dolphin apply`")
+
     restore = commands.add_parser("restore", help="restaura um backup (padrão: o mais recente)")
     restore.add_argument("backup_id", nargs="?", metavar="ID")
 
@@ -93,6 +100,8 @@ def _parser() -> argparse.ArgumentParser:
         fonts_revert,
         decoration_apply,
         decoration_revert,
+        dolphin_apply,
+        dolphin_revert,
         restore,
         uninstall,
     ):
@@ -161,10 +170,10 @@ def main(
             if args.fonts_command == "apply":
                 return installer.fonts_apply(dry_run=args.dry_run)
             return installer.fonts_revert(dry_run=args.dry_run)
-        if command == "decoration":
-            if args.decoration_command == "apply":
-                return installer.decoration_apply(dry_run=args.dry_run)
-            return installer.decoration_revert(dry_run=args.dry_run)
+        if command in {"decoration", "dolphin"}:
+            if getattr(args, f"{command}_command") == "apply":
+                return installer.settings_apply(command, dry_run=args.dry_run)
+            return installer.settings_revert(command, dry_run=args.dry_run)
         if command == "restore":
             return installer.restore(args.backup_id, dry_run=args.dry_run)
         return installer.uninstall(force=args.force, dry_run=args.dry_run)

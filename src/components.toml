@@ -103,6 +103,13 @@ template = "installer/decoration.kconfig.in"
 output = "installer/decoration.kconfig"
 format = "kconfig"
 
+# Ajustes do Dolphin: lidos pelo instalador (`dolphin apply`), não instalados.
+[[component]]
+id = "dolphin-settings"
+template = "installer/dolphin.kconfig.in"
+output = "installer/dolphin.kconfig"
+format = "kconfig"
+
 # --- Fontes (ADR 0010) ---
 # Arquivos de terceiros em vendor/, copiados sem alteração para build/<modo>/ e
 # instalados em $XDG_DATA_HOME/fonts/GraphiteBlue/. O sha256 é conferido a cada
