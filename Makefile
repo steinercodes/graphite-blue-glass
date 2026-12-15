@@ -1,6 +1,6 @@
 # Comandos de desenvolvimento. Nenhum alvo instala pacotes ou escreve fora do repositório.
 PYTHON ?= python3
-export PYTHONPATH := generator:scripts
+export PYTHONPATH := generator:scripts:editor
 # Evita __pycache__ nos fontes durante o desenvolvimento.
 export PYTHONDONTWRITEBYTECODE := 1
 
@@ -12,11 +12,11 @@ test:
 	$(PYTHON) -m pytest
 
 lint:
-	ruff check generator scripts tests
+	ruff check generator scripts editor tests
 	shellcheck scripts/gbg-install
 
 format-check:
-	ruff format --check generator scripts tests
+	ruff format --check generator scripts editor tests
 	shfmt -d scripts/gbg-install
 
 typecheck:

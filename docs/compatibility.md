@@ -118,6 +118,18 @@ Plasma 6.8.4, Wayland, sessão em 1280x800. Autorizado pelo usuário. Commits `c
 
 Não testados no desktop: os popups Locais, Sistema e calendário abertos, a troca de área de trabalho com mais de uma área e o player com mídia tocando.
 
+### Clima, dock, área útil e decoração, 2026-12-15
+Plasma 6.8.4, Breeze 6.8.4, Wayland, sessão em 1280x800. Autorizado pelo usuário. Commits `555507c`, `85e239b` e `1936ccb`.
+
+| Verificação | Resultado |
+|---|---|
+| `install` | 31 arquivos criados (Clima, dock e `Card.qml` nos pacotes) e 50 atualizados; o ponto de retorno do layout foi mantido |
+| Primeiro `layout apply` | Dock próprio com cartões tingidos e traço violeta no app ativo. O player ficou com 128 px em vez de 144 e deslocado: o script calculava na tela inteira |
+| Área útil | `_NET_WORKAREA` = 0, 36, 1280, 764: só a barra superior reserva espaço; o dock em "esquivar" não. O `desktopcontainment` posiciona os widgets a partir desse canto |
+| `layout apply` corrigido (`85e239b`) | Esquerda x 48, y 336 e 496; direita x 928, y 48, 208 e 384 (coordenadas da área útil), todos com o tamanho planejado |
+| Código QML novo | O plasmashell só carregou o `WeatherView.qml` novo, e o espaçamento novo dos cartões, depois de reiniciado (autorizado); as posições não mudaram |
+| `decoration apply` | Título à esquerda, botões grandes, sem borda e com contorno. Barra de título de 28 px (padrão) para 33 px, medida no screenshot |
+
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.
 

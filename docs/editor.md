@@ -1,6 +1,8 @@
 # Aplicativo editor
 
-> Especificação. Nada desta página está implementado. Tecnologia: PySide6 + QML/Kirigami (ADR 0004).
+> Especificação. Tecnologia: PySide6 + QML/Kirigami (ADR 0004). O núcleo, sem interface gráfica, está em `editor/gbg_editor/session.py` (estado em `implementation-status.md`); a interface ainda não existe.
+>
+> Diferenças do núcleo em relação a esta especificação, por ora: uma falha de contraste sempre bloqueia o salvamento (a exceção registrada ainda não existe), e só tokens já existentes podem ser editados (sem cores novas na paleta).
 
 ## Objetivo
 Permitir ajustar o tema sem editar arquivos à mão, com prévia imediata e sem nunca produzir um tema ilegível ou corrompido.

@@ -14,7 +14,7 @@ Este documento compara as especificações com o conteúdo real do repositório.
 - `vendor/fonts/`: Inter 4.1 e JetBrains Mono 2.304 (OFL), copiadas para `build/` com sha256 conferido (ADR 0010).
 - `pyproject.toml`, `Makefile`, documentação e ADRs 0001 a 0011.
 
-Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão de escopo do Glass: ADR 0006.
+`editor/gbg_editor/` tem o núcleo do editor, sem interface gráfica. Componentes e mecanismos: `components.md`; decisão de escopo do Glass: ADR 0006.
 
 ## Evidências (2026-12-15)
 
@@ -23,7 +23,7 @@ Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão
 | Lint | `make lint` (ruff e ShellCheck) | sem problemas |
 | Formatação | `make format-check` (ruff e shfmt) | 41 arquivos já formatados; shfmt sem diferenças |
 | Tipos | `make typecheck` (mypy strict) | sem problemas em 23 arquivos |
-| Testes | `make test` | 350 aprovados |
+| Testes | `make test` | 365 aprovados |
 | Tokens e contraste | `make validate` | 103 cores, 53 regras x 2 modos, 266 arquivos validados; nível Glass 0,4, máximo legível 1 |
 | Molduras do Plasma | `xmllint --noout` nas 32 molduras e `rsvg-convert` do painel e do menu | válidas; geometria conferida visualmente |
 | Idempotência | `make build` seguido de `make build-check` | nenhuma diferença |
@@ -64,7 +64,7 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 | Layout | Menus "Locais" e "Sistema", áreas de trabalho em pílula, data e hora, relógio, player, Sistema e Rede como na referência 2 | ADR 0009, pedido de 2026-12-15 | Widgets QML gerados e testados (ADR 0011); ainda não aplicados no desktop. Falta: clima próprio, dock com ícones tingidos, lançador desenhado |
 | Modos | Glass e Solid com mesma geometria e hierarquia | `design-system.md`, DoD | Implementado nos artefatos gerados (testado) |
 | Editor | Edição de tokens com prévia Glass/Solid e contraste em tempo real | `editor.md` | Não implementado; PySide6 não instalado |
-| Editor | Desfazer/refazer, diff antes de salvar, gravação atômica, recusa de arquivos inválidos | `editor.md` | Não implementado; a validação, a sobreposição e a gravação atômica da biblioteca já existem |
+| Editor | Desfazer/refazer, diff antes de salvar, gravação atômica, recusa de arquivos inválidos | `editor.md` | Núcleo implementado e testado (`gbg_editor.session`, 15 testes; 8 mutações pegas): sobreposição, validação, contraste com grau AA, faixa segura do Glass, desfazer/refazer com edições contínuas agrupadas, diferença, gravação atômica com `.bak`, somente leitura em arquivo inválido, build. Falta a interface |
 | Scripts | `doctor`, `backup`, `install`, `mode glass\|solid`, `layout`, `fonts`, `restore`, `uninstall` | `installation.md` | Implementado e testado com KDE simulado; no desktop real, `doctor` e `install` (falta testar `mode`, `layout`, `restore` e `uninstall`) |
 | Scripts | Manifesto de propriedade dos arquivos, escrita atômica, validação de caminhos | `installation.md` | Implementado (ADR 0007) |
 | Testes | Testes de ambiente (Plasma real) | `testing.md` | Não implementado |

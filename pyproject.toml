@@ -22,7 +22,7 @@ gbg = "gbg.cli:main"
 where = ["generator"]
 
 [tool.pytest.ini_options]
-pythonpath = ["generator", "scripts"]
+pythonpath = ["generator", "scripts", "editor"]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
 markers = ["environment: exige sessão KDE real; não é teste unitário"]
@@ -30,7 +30,7 @@ markers = ["environment: exige sessão KDE real; não é teste unitário"]
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-src = ["generator", "scripts", "tests"]
+src = ["generator", "scripts", "editor", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "PTH", "RUF", "BLE"]
@@ -38,5 +38,5 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "PTH", "RUF", "BLE"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-mypy_path = "generator:scripts"
-packages = ["gbg", "gbg_install"]
+mypy_path = "generator:scripts:editor"
+packages = ["gbg", "gbg_install", "gbg_editor"]
