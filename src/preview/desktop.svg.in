@@ -12,38 +12,38 @@
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="{{ palette.obsidian | hex }}"/>
       <stop offset="0.55" stop-color="{{ palette.graphite | hex }}"/>
-      <stop offset="0.9" stop-color="{{ palette.mineral_blue_deep | hex }}"/>
-      <stop offset="1" stop-color="{{ palette.mineral_blue | hex }}"/>
+      <stop offset="0.9" stop-color="{{ palette.iron | hex }}"/>
+      <stop offset="1" stop-color="{{ palette.ridge | hex }}"/>
     </linearGradient>
     <radialGradient id="sky-glow" cx="0.64" cy="0.98" r="0.55">
-      <stop offset="0" stop-color="{{ palette.mist_lavender | hex }}" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="{{ palette.mist_lavender | hex }}" stop-opacity="0"/>
+      <stop offset="0" stop-color="{{ palette.orange | hex }}" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="{{ palette.orange | hex }}" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="{{ palette.graphite | hex }}"/>
       <stop offset="1" stop-color="{{ palette.obsidian | hex }}"/>
     </linearGradient>
     <linearGradient id="horizon" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="{{ palette.mineral_blue_light | hex }}" stop-opacity="0"/>
-      <stop offset="0.3" stop-color="{{ palette.mineral_blue_light | hex }}" stop-opacity="0.5"/>
+      <stop offset="0" stop-color="{{ palette.orange | hex }}" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="{{ palette.orange | hex }}" stop-opacity="0.5"/>
       <stop offset="0.62" stop-color="{{ palette.pearl | hex }}" stop-opacity="0.9"/>
-      <stop offset="0.8" stop-color="{{ palette.mist_lavender | hex }}" stop-opacity="0.5"/>
-      <stop offset="1" stop-color="{{ palette.mist_lavender | hex }}" stop-opacity="0"/>
+      <stop offset="0.8" stop-color="{{ palette.orange | hex }}" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="{{ palette.orange | hex }}" stop-opacity="0"/>
     </linearGradient>
     <filter id="soft" x="-5%" y="-200%" width="110%" height="500%">
       <feGaussianBlur stdDeviation="6"/>
     </filter>
     <g id="ranges">
       <polygon fill="{{ palette.slate | hex }}" points="0,640 180,590 360,620 560,540 760,585 940,520 1120,565 1300,470 1450,420 1560,300 1690,150 1760,190 1830,170 1960,320 2120,290 2300,400 2440,370 2560,420 2560,780 0,780"/>
-      <polygon fill="{{ palette.mineral_blue_deep | hex }}" fill-opacity="0.75" points="1690,150 1560,300 1450,420 1610,470 1700,300"/>
-      <polygon fill="{{ palette.mineral_blue | hex }}" fill-opacity="0.28" points="1690,150 1700,300 1610,470 1760,500"/>
+      <polygon fill="{{ palette.iron | hex }}" fill-opacity="0.75" points="1690,150 1560,300 1450,420 1610,470 1700,300"/>
+      <polygon fill="{{ palette.ridge | hex }}" fill-opacity="0.28" points="1690,150 1700,300 1610,470 1760,500"/>
       <polygon fill="{{ palette.obsidian | hex }}" fill-opacity="0.45" points="1760,190 1830,170 1960,320 2120,290 2000,520 1760,500 1700,300 1690,150"/>
       <polygon fill="{{ palette.pearl | hex }}" fill-opacity="0.35" points="1690,150 1662,190 1680,184 1690,215 1705,188 1725,200 1760,190"/>
       <polygon fill="{{ palette.pearl | hex }}" fill-opacity="0.2" points="1830,170 1812,200 1830,195 1848,212 1860,205"/>
-      <polygon fill="{{ palette.mineral_blue_deep | hex }}" fill-opacity="0.55" points="940,520 860,560 960,590"/>
-      <polygon fill="{{ palette.mineral_blue_deep | hex }}" fill-opacity="0.55" points="1300,470 1220,520 1320,560"/>
-      <polygon fill="{{ palette.mineral_blue_deep | hex }}" fill-opacity="0.45" points="2440,370 2380,420 2450,450"/>
-      <polygon fill="{{ palette.mineral_blue_deep | hex }}" fill-opacity="0.45" points="560,540 500,580 570,600"/>
+      <polygon fill="{{ palette.iron | hex }}" fill-opacity="0.55" points="940,520 860,560 960,590"/>
+      <polygon fill="{{ palette.iron | hex }}" fill-opacity="0.55" points="1300,470 1220,520 1320,560"/>
+      <polygon fill="{{ palette.iron | hex }}" fill-opacity="0.45" points="2440,370 2380,420 2450,450"/>
+      <polygon fill="{{ palette.iron | hex }}" fill-opacity="0.45" points="560,540 500,580 570,600"/>
       <polygon fill="{{ palette.graphite | hex }}" points="0,700 220,650 400,690 600,630 820,680 1040,610 1240,670 1440,640 1600,690 1820,620 2040,680 2240,630 2420,670 2560,650 2560,780 0,780"/>
       <polygon fill="{{ palette.slate | hex }}" fill-opacity="0.7" points="600,630 540,668 620,690"/>
       <polygon fill="{{ palette.slate | hex }}" fill-opacity="0.7" points="1040,610 970,650 1060,680"/>
@@ -66,12 +66,12 @@
 
     <!-- Prisma: hexágono facetado, a marca do tema (logo, botão do lançador). -->
     <g id="prism">
-      <polygon points="0,-1 0.866,-0.5 0,0" fill="{{ palette.mineral_blue_light | hex }}"/>
-      <polygon points="0.866,-0.5 0.866,0.5 0,0" fill="{{ palette.mineral_blue | hex }}"/>
-      <polygon points="0.866,0.5 0,1 0,0" fill="{{ palette.mineral_blue_deep | hex }}"/>
-      <polygon points="0,1 -0.866,0.5 0,0" fill="{{ palette.slate | hex }}"/>
-      <polygon points="-0.866,0.5 -0.866,-0.5 0,0" fill="{{ palette.mist_lavender | hex }}"/>
-      <polygon points="-0.866,-0.5 0,-1 0,0" fill="{{ palette.soft_silver | hex }}"/>
+      <polygon points="0,-1 0.866,-0.5 0,0" fill="{{ palette.violet_light | hex }}"/>
+      <polygon points="0.866,-0.5 0.866,0.5 0,0" fill="{{ palette.violet | hex }}"/>
+      <polygon points="0.866,0.5 0,1 0,0" fill="{{ palette.violet_deep | hex }}"/>
+      <polygon points="0,1 -0.866,0.5 0,0" fill="{{ palette.iron | hex }}"/>
+      <polygon points="-0.866,0.5 -0.866,-0.5 0,0" fill="{{ palette.cyan | hex }}"/>
+      <polygon points="-0.866,-0.5 0,-1 0,0" fill="{{ palette.pearl | hex }}"/>
     </g>
 
     <!-- ===== Efeitos ===== -->
@@ -85,8 +85,8 @@
       <feDropShadow dx="0" dy="14" stdDeviation="{{ geometry.shadow_size | int }}" flood-color="{{ color.shadow.base | hex }}" flood-opacity="{{ effects.shadow_opacity | num }}"/>
     </filter>
     <linearGradient id="art" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="{{ palette.mist_lavender | hex }}"/>
-      <stop offset="1" stop-color="{{ palette.mineral_blue_deep | hex }}"/>
+      <stop offset="0" stop-color="{{ palette.violet | hex }}"/>
+      <stop offset="1" stop-color="{{ palette.violet_deep | hex }}"/>
     </linearGradient>
     <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="{{ color.accent.secondary | hex }}" stop-opacity="0.3"/>

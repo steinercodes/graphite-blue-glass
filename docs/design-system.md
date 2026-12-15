@@ -3,73 +3,68 @@
 Identidade visual chamada "Graphite Blue / Nocturne" no rascunho original.
 
 ## Direção visual
-Tema escuro premium, minimalista e contido. O wallpaper cinematográfico deve continuar sendo o foco. Evitar neon, saturação excessiva, excesso de widgets e semelhança visual explícita com temas existentes.
+Tema escuro premium com identidade forte: grafites quase pretos com um fio de azul, bordas finas, cantos de 12 px e acentos saturados usados em pontos pequenos (indicadores, anéis, ícones, progresso), nunca em grandes áreas. O wallpaper continua sendo o foco. Direção definida pela referência de 2026-12-15 (ADR 0009); ela substitui a paleta contida "Mineral Blue" do rascunho original.
 
 ## Referências visuais
-Recebidas em 2026-12-15 como exemplos de estilo, não como modelos a copiar. As imagens não são versionadas. Características adotadas:
-- Fundos muito escuros e frios, com contraste suave entre janela, barra lateral e área de conteúdo.
-- Barra de título integrada à barra de ferramentas, sem faixa separada de outra cor.
-- Botões de janela circulares e pequenos, em tons suaves (fechar, minimizar, maximizar).
-- Acento usado em texto, ícones e marcadores, não em grandes áreas.
-- Item selecionado na barra lateral com preenchimento discreto e arredondado.
-- Cantos arredondados, bordas finas ou ausentes, sombras amplas e suaves.
-- Painel flutuante e compacto.
-- No modo Glass, a translucidez deixa o wallpaper perceptível nas superfícies periféricas, mas o texto continua legível (regra de contraste sobre o fundo mais desfavorável).
+Recebidas em 2026-12-15. As imagens não são versionadas.
 
-Diferença deliberada em relação às referências: os acentos seguem a paleta contida deste projeto (Mineral Blue e lavanda rara), em vez de ciano ou rosa saturados.
+**Referência 1** (estilo geral): fundos escuros e frios, barra de título integrada, item selecionado com preenchimento discreto, painel flutuante e compacto.
 
-## Paleta inicial (provisória)
-| Token | Valor inicial | Uso |
+**Referência 2** (aprovada como alvo, "nesse nível de detalhe"): uma área de trabalho completa em 2557x904. Medidas tiradas dos pixels da imagem:
+
+| Elemento | Medida |
+|---|---|
+| Barra superior | 36 px, fundo `#11121A`, borda inferior de 1 px; menus Aplicativos, Locais, Sistema; seletor de áreas de trabalho em pílula (26 px, raio 6, item ativo `#36373E` com ponto violeta); data em texto secundário e hora em negrito |
+| Janelas | raio 12, borda de 1 px; barra de título de 40 px com o ícone do app num quadrado tingido; barra de ferramentas de 44 px; barra de status de 36 px |
+| Gerenciador de arquivos | barra lateral `#181A24` com rótulo de seção, ícones coloridos por tipo e contagens à direita; item ativo `#383A42`, raio 6; área de conteúdo `#141621`; painel de detalhes com cartão `#23252F`; campo de busca `#272932` com borda `#373942`, 28 px |
+| Widgets | 257 px de largura, raio 12, borda de 1 px `#292B33`, fundo `#141720`, 15 px entre eles; título com ícone e um rótulo apagado à direita |
+| Sistema | três anéis (CPU, memória, disco) com o valor no centro e o rótulo embaixo |
+| Rede | nome da rede, download e upload em fonte monoespaçada, gráfico de linha violeta |
+| Clima | ícone num círculo, temperatura grande, condição, cidade e previsão de três dias |
+| Relógio | hora grande e fina, data por extenso e uma linha de progresso violeta |
+| Player | cartão de 290 px, capa, título, artista, favorito rosa, barra de progresso e cinco controles, com o play num círculo |
+| Dock | 65 px de altura, raio 12, borda de 1 px; cartões de 40 px com raio 8, fundo tingido pelo matiz do app e borda superior mais clara; separadores; ponto sob apps abertos e traço violeta sob o ativo |
+| Ícones da área de trabalho | traço fino, coloridos por tipo, com rótulo embaixo |
+
+Os matizes de destaque da referência coincidem com os da paleta Dracula (licença MIT). Eles são usados aqui como valores de cor sobre fundos próprios; o nome e os demais elementos da Dracula não são usados.
+
+## Paleta
+| Token | Valor | Uso |
 |---|---|---|
-| Obsidian | `#151820` | Fundo mais profundo |
-| Graphite | `#202631` | Superfícies principais |
-| Slate | `#303B4B` | Superfícies elevadas |
-| Mineral Blue | `#788DA8` | Acento primário |
-| Mist Lavender | `#A3A0BB` | Acento secundário raro |
-| Soft Silver | `#D5D9E1` | Texto claro |
+| `ink` | `#0F1119` | Terminal, o fundo mais profundo |
+| `obsidian` | `#11121A` | Barra superior e dock |
+| `night` | `#141621` | Área de conteúdo |
+| `graphite` | `#181A24` | Janela, barra lateral, barra de status |
+| `carbon` | `#1B1D28` | Barra de título e de ferramentas, dicas |
+| `slate` | `#23252F` | Cartões elevados |
+| `steel` | `#272932` | Campos e botões |
+| `iron` | `#383A42` | Item ativo |
+| `seam` / `ridge` | `#282A33` / `#33353D` | Bordas discretas / de contorno |
+| `muted` | `#9EA6CB` | Rótulos, contagens, legendas |
+| `haze` | `#C3C8E0` | Texto secundário |
+| `pearl` | `#F2F3F3` | Texto principal |
+| `violet` | `#BD93F9` | Acento: foco, progresso, item ativo, logo |
+| `cyan` | `#8BE9FD` | Pastas, arquivos, rede, links |
+| `blue` | `#86A6FF` | Azul do terminal |
+| `green` | `#50FA7B` | Positivo, bateria, música, prompt |
+| `orange` | `#FFB86C` | Aviso, documentos de texto |
+| `pink` | `#FF79C6` | Favorito, link visitado |
+| `yellow` | `#F1FA8C` | Sol, amarelo do terminal |
+| `red` | `#FF6E6E` | Erro, fechar |
 
-Os valores são ponto de partida, não valores finais. A fonte canônica é `palette/tokens.toml`; as tabelas desta página são referência e precisam acompanhar o arquivo.
+A fonte canônica é `palette/tokens.toml`; esta tabela precisa acompanhar o arquivo.
 
-### Medições de contraste (paleta provisória, 2026-12-15)
-Razão de contraste WCAG 2.x, calculada a partir da luminância relativa dos valores hexadecimais acima. Mínimos: 4,5:1 para texto normal (AA) e 3:1 para texto grande.
-
-| Texto | Fundo | Razão | Resultado |
-|---|---|---|---|
-| Soft Silver | Obsidian | 12,54:1 | AA |
-| Soft Silver | Graphite | 10,73:1 | AA |
-| Soft Silver | Slate | 8,01:1 | AA |
-| Mineral Blue | Obsidian | 5,22:1 | AA |
-| Mineral Blue | Graphite | 4,46:1 | apenas texto grande |
-| Mineral Blue | Slate | 3,33:1 | apenas texto grande |
-| Mist Lavender | Obsidian | 7,02:1 | AA |
-| Mist Lavender | Graphite | 6,00:1 | AA |
-| Mist Lavender | Slate | 4,48:1 | apenas texto grande |
-| Soft Silver | Mineral Blue | 2,40:1 | falha |
-| Obsidian | Mineral Blue | 5,22:1 | AA |
-
-### Variantes derivadas (provisórias)
-Para corrigir as falhas acima sem mudar a identidade, as variantes mantêm o matiz (214°) e a saturação de Mineral Blue e mudam só a luminosidade.
-
-| Token | Valor | Uso | Contraste medido |
-|---|---|---|---|
-| Mineral Blue Light | `#97A7BC` | Texto de acento e links sobre qualquer superfície | 7,24:1 Obsidian; 6,20:1 Graphite; 4,63:1 Slate |
-| Mineral Blue Deep | `#4D5F77` | Fundo de seleção em listas e campos | 4,61:1 com texto Soft Silver |
-
-Regras:
-- Texto de acento usa Mineral Blue Light. Mineral Blue fica para preenchimentos, bordas e indicadores.
-- Texto sobre fundo Mineral Blue usa Obsidian (5,22:1), nunca Soft Silver.
-- Seleções usam Mineral Blue Deep com Soft Silver. Contra Graphite, Mineral Blue Deep mede só 2,33:1, então o item selecionado precisa de um segundo indicador (borda ou marcador em Mineral Blue, 4,46:1 contra Graphite), coerente com a regra de não depender apenas da cor.
-- Transparência (Glass) altera o fundo efetivo. Estas medições valem para superfícies opacas; os validadores devem medir também a composição sobre o fundo mais desfavorável.
+Diferenças deliberadas em relação à referência, para cumprir as regras de contraste (inclusive em Glass sobre o pior wallpaper):
+- `muted` é `#9EA6CB`, e não `#7880A4`: o valor da referência mede 4,47:1 sobre a janela, abaixo do AA.
+- `red` é `#FF6E6E`, e não `#FF5555`, para o texto de erro passar no Glass.
+- A seleção do Qt (`color.selection.background`) é `iron` com 15% de violeta. A referência usa cinza puro, mas o Breeze pinta caixas de seleção e barras de progresso com a cor de seleção, e elas ficariam sem acento.
 
 ## Regras de uso
-- Mineral Blue é o acento principal para seleção, foco e ações primárias.
-- Mist Lavender deve ser raro e não competir com o acento principal.
+- Violeta é o acento único de estado: foco, progresso, item ativo, indicador do dock.
+- Os demais matizes (`color.tint.*`) identificam tipos (pasta, documento, código, música) e dados (rede, clima). Fundos tingidos misturam o matiz à superfície, nunca o usam puro.
 - Não usar acentos saturados em grandes áreas.
-- Estados de hover, foco, pressionado, selecionado, desabilitado e erro precisam de tokens próprios.
-- Contraste de texto deve ser medido, não avaliado apenas visualmente.
-
-### Cores auxiliares (provisórias)
-Definidas em `palette/tokens.toml` para estados e terminal: Pearl `#EEF0F4` (texto intenso), Sage `#8FBFA0` (positivo, maximizar), Amber `#D9BC8C` (aviso, minimizar) e Rose `#D98C96` (erro, fechar). Todas são dessaturadas, para não competir com o acento.
+- Estados de hover, foco, pressionado, selecionado, desabilitado e erro têm tokens próprios.
+- Contraste é medido pelo validador (`make validate`), não avaliado só visualmente.
 
 ### Política de contraste em Glass
 As regras `[[contrast]]` dos tokens são verificadas nos dois modos. Em Glass, cada superfície translúcida é composta sobre preto e sobre branco, e vale o pior resultado: o texto continua legível mesmo sobre um wallpaper claro.
@@ -98,7 +93,9 @@ Consequência: com a regra do pior wallpaper (branco), o Glass é sempre discret
 - Não deve parecer um tema independente ou uma paleta alternativa.
 
 ## Tipografia e espaçamento
-Definir tokens para família tipográfica, tamanhos, pesos, alturas de linha, raios, bordas, espaçamentos e dimensões de controles. Não espalhar números arbitrários nos templates.
+Raios: 6 (item ativo, campos, seletor), 8 (cartões do dock, botões), 12 (janelas, widgets, dock, menus). Bordas de 1 px. Controles de 28 px, barra de título de 40 px. Os valores ficam em `[geometry]` e `[layout]` dos tokens; templates não usam números soltos.
+
+A referência usa uma sans geométrica e uma mono semelhante à JetBrains Mono. Elas não estão instaladas no ambiente de referência, e o projeto não instala fontes. Os tokens continuam com Noto Sans e Hack; trocar é uma decisão do usuário (`typography.*`).
 
 ## Acessibilidade
 - Verificar contraste de texto normal e grande.

@@ -5,8 +5,8 @@
 [[frame]]
 file = "widgets/panel-background.svg"
 surface = "panel"
-fill = "color.surface.window"
-border = "color.border.strong"
+fill = "color.surface.panel"
+border = "color.border.subtle"
 radius = "geometry.radius_large"
 
 [[frame]]
@@ -19,8 +19,8 @@ radius = "geometry.radius_large"
 [[frame]]
 file = "widgets/background.svg"
 surface = "popup"
-fill = "color.surface.window"
-border = "color.border.strong"
+fill = "color.surface.card"
+border = "color.border.subtle"
 radius = "geometry.radius_large"
 
 [[frame]]

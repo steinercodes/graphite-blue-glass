@@ -40,7 +40,7 @@ def test_lower_glass_opacity_can_fail_where_solid_passes(token_data: dict[str, A
 
 
 def test_low_contrast_color_fails(token_data: dict[str, Any]) -> None:
-    token_data["color"]["text"]["on_selection"] = "{palette.mineral_blue}"
+    token_data["color"]["text"]["on_selection"] = "{palette.iron}"
     issues = check(parse_tokens(token_data))
     assert any("texto selecionado" in issue.where for issue in issues)
 

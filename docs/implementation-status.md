@@ -6,12 +6,12 @@ Este documento compara as especificações com o conteúdo real do repositório.
 
 ## Conteúdo real do repositório
 
-- `palette/tokens.toml`: tokens com paleta, papéis semânticos, terminal, geometria, tipografia, layout da área de trabalho, modos (Glass com nível ajustável) e 39 regras de contraste.
+- `palette/tokens.toml`: tokens com paleta, papéis semânticos, terminal, geometria, tipografia, layout da área de trabalho, matizes (`color.tint`), modos (Glass com nível ajustável) e 53 regras de contraste.
 - `src/`: `src/components.toml`; templates do esquema de cores do KDE, do esquema e do perfil do Konsole, das prévias em SVG (tema e área de trabalho), dos metadados do tema do Plasma e do tema global (metadados, `defaults` e script de layout); o ícone do lançador; e `src/plasma/frames.toml` (molduras).
 - `generator/gbg/`: biblioteca e CLI (`validate`, `build`, `contrast --glass-level`), com validadores de contraste, KConfig, SVG, JSON e molduras, o gerador de molduras do Plasma (`frames.py`) e o cálculo do nível Glass máximo legível.
 - `scripts/gbg_install/` e `scripts/gbg-install`: instalador com `doctor`, `status`, `backup`, `install`, `mode`, `layout apply|dock|revert`, `restore` e `uninstall` (ADRs 0007 e 0008).
 - `tests/`: testes unitários e de integração; o instalador é testado com HOME temporário e KDE simulado (`tests/fakes.py`).
-- `pyproject.toml`, `Makefile`, documentação e ADRs 0001 a 0008.
+- `pyproject.toml`, `Makefile`, documentação e ADRs 0001 a 0009.
 
 Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão de escopo do Glass: ADR 0006.
 
@@ -22,8 +22,8 @@ Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão
 | Lint | `make lint` (ruff e ShellCheck) | sem problemas |
 | Formatação | `make format-check` (ruff e shfmt) | 37 arquivos já formatados; shfmt sem diferenças |
 | Tipos | `make typecheck` (mypy strict) | sem problemas em 23 arquivos |
-| Testes | `make test` | 269 aprovados |
-| Tokens e contraste | `make validate` | 77 cores, 39 regras x 2 modos, 56 arquivos validados; nível Glass 0,4, máximo legível 1 |
+| Testes | `make test` | 270 aprovados |
+| Tokens e contraste | `make validate` | 103 cores, 53 regras x 2 modos, 56 arquivos validados; nível Glass 0,4, máximo legível 1 |
 | Molduras do Plasma | `xmllint --noout` nas 32 molduras e `rsvg-convert` do painel e do menu | válidas; geometria conferida visualmente |
 | Idempotência | `make build` seguido de `make build-check` | nenhuma diferença |
 | Estrutura do `.colors` | comparação com `/usr/share/color-schemes/BreezeDark.colors` | mesmas seções e chaves |
@@ -31,7 +31,7 @@ Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão
 | Sensibilidade dos testes | mutações manuais na composição Glass e na proteção de edição | testes falharam, como esperado |
 | Sensibilidade dos testes do instalador | mutações: sem alternar para recarregar, sem diário, backup sem hash, substituição sem consentimento | as 4 foram pegas |
 | Script de layout | `tests/test_layout_script.py`: o script gerado executado no `qml6` (Qt 6.12.1, offscreen) contra uma API do Plasma simulada | 8 aprovados |
-| Sensibilidade dos testes de layout | 8 mutações: restaurar com o shell rodando, ignorar o marcador de conclusão, não registrar o ponto de retorno, `restore` sem reiniciar o shell; no script, sem atalho global, sem filtro de apps, removendo widgets alheios, ignorando o bloqueio | as 8 foram pegas |
+| Sensibilidade dos testes de layout | 9 mutações: sem reiniciar o Plasma depois do `layout apply`, restaurar com o shell rodando, ignorar o marcador de conclusão, não registrar o ponto de retorno, `restore` sem reiniciar o shell; no script, sem atalho global, sem filtro de apps, removendo widgets alheios, ignorando o bloqueio | as 9 foram pegas |
 | Prévia da etapa 2 | `rsvg-convert` das três cenas (2560x1080) nos dois modos | renderizada; aprovada pelo usuário em 2026-12-15 |
 | Instalador no desktop real | `doctor`, `install --dry-run` e, com autorização, `install --yes` | primeiro `--dry-run` recusado, como esperado, pelo teste manual ainda aplicado; depois de desfeito, instalação concluída com backup (`compatibility.md`) |
 
@@ -54,7 +54,7 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 | Componentes | Esquema e perfil do Konsole | `components.md` | Gerados e instaláveis; não validados no Konsole |
 | Componentes | Tema do Plasma (painel, menus, dicas, widgets) | `components.md`, ADR 0006 | Gerado e aplicado no ambiente de teste; translucidez confirmada com blur (`compatibility.md`) |
 | Componentes | Demais elementos do tema do Plasma (botões, campos, barras de rolagem do shell) | `components.md` | Não implementado; vêm do Breeze com as cores do tema |
-| Componentes | Tema global (look-and-feel) com layout: barra superior, dock, lançador na tecla Meta, widgets da área de trabalho | `components.md`, ADR 0008 | Gerado e instalável; script testado contra API simulada; não aplicado no desktop |
+| Componentes | Tema global (look-and-feel) com layout: barra superior, dock, lançador na tecla Meta, widgets da área de trabalho | `components.md`, ADR 0008 | Gerado, instalado e aplicado no desktop (`compatibility.md`); `layout dock` e `layout revert` só com KDE simulado |
 | Layout | Posição do dock ajustável (embaixo, esquerda, direita) | pedido de 2026-12-15 | Implementado nos tokens e em `layout dock`; falta no editor e no desktop real |
 | Layout | Menus "Locais" e "Sistema", relógio com a tipografia da prévia, lançador desenhado | prévia aprovada em 2026-12-15 | Não implementado (etapa 3: componentes QML próprios) |
 | Modos | Glass e Solid com mesma geometria e hierarquia | `design-system.md`, DoD | Implementado nos artefatos gerados (testado) |
@@ -74,7 +74,7 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 | Nome do design system | "Graphite Blue Glass"; o nome original ficou registrado em `design-system.md` |
 | Status do ADR 0001 | Aceito |
 | Linguagem dos scripts | Python sobre a biblioteca do gerador (ADR 0003) |
-| Contraste da paleta provisória | Variantes Mineral Blue Light e Mineral Blue Deep, com regras de uso (`design-system.md`) |
+| Paleta | Medida na referência 2 e ajustada onde o contraste não passa (ADR 0009, `design-system.md`) |
 | Controle de versão | Repositório git iniciado em 2026-12-15 |
 | Tecnologia do editor | PySide6 + QML/Kirigami (ADR 0004 aceito) |
 | Personalizações do usuário | Arquivo de sobreposição no perfil do usuário (`editor.md`) |
@@ -91,8 +91,5 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 5. **Cores de estado sobre a seleção.** O grupo `Selection` do esquema de cores reutiliza as cores de link, erro, aviso e positivo, que têm contraste baixo sobre o fundo de seleção.
 6. **Ambiente de teste diferente da referência.** A sessão usada nos testes renderiza por software (`llvmpipe`, 1280×800), não na RTX 4060 Ti a 2560×1080 citada em `AGENTS.md`. Sombras, margens e o desempenho do blur ainda precisam ser avaliados no hardware de referência.
 7. **Operações do instalador ainda não usadas no desktop:** `mode`, `layout`, `restore`, `uninstall` e a releitura de um tema regenerado (possível cache do Plasma).
-8. **Chaves do layout a conferir no Plasma 6.8.4.** Estas chaves foram tiradas dos plugins instalados e da API de scripts, mas só podem ser confirmadas aplicando o layout:
-   - o grupo de configuração da face em grade do monitor do sistema (`org.kde.ksysguard.facegrid/General`: `faceId`, `columnCount`);
-   - `dateDisplayFormat` gravado como número;
-   - a tecla Meta abrir o Kickoff da barra, que é o lançador com atalho global, e não o painel de aplicativos do dock;
-   - `lengthMode = "fit"` no dock.
+8. **Layout no desktop real.** Aplicado em 2026-12-15 (`compatibility.md`): as chaves dos widgets foram aceitas e o atalho global ficou no Kickoff da barra. Faltam usar `layout dock` e `layout revert` no desktop, e confirmar apertando a tecla Meta.
+9. **Aparência dos widgets padrão.** O monitor "Sistema" cresce além da largura reservada e rotula os anéis só como "Uso total" e "Usado". O player sem mídia mostra um ícone grande de "parado". Tratar na etapa 3, com componentes próprios ou ajustes de configuração.

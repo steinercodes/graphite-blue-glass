@@ -14,100 +14,134 @@ name = "Graphite Blue"
 id = "GraphiteBlue"
 
 # --- Paleta base (docs/design-system.md) ---------------------------------------
+# Grafites quase pretos com um fio de azul, medidos na referência aprovada em
+# 2026-12-15. Os matizes de destaque são saturados e usados com parcimônia.
 [palette]
-obsidian = "#151820"
-graphite = "#202631"
-slate = "#303B4B"
-mineral_blue = "#788DA8"
-mineral_blue_light = "#97A7BC"
-mineral_blue_deep = "#4D5F77"
-mist_lavender = "#A3A0BB"
-soft_silver = "#D5D9E1"
-pearl = "#EEF0F4"
-sage = "#8FBFA0"
-amber = "#D9BC8C"
-rose = "#D98C96"
+ink = "#0F1119"          # terminal, o fundo mais profundo
+obsidian = "#11121A"     # barra superior e dock
+night = "#141621"        # área de conteúdo
+graphite = "#181A24"     # janela, barra lateral, barra de status
+carbon = "#1B1D28"       # barra de título e de ferramentas
+slate = "#23252F"        # cartões elevados
+steel = "#272932"        # campos e botões
+iron = "#383A42"         # item ativo
+seam = "#282A33"         # bordas discretas
+ridge = "#33353D"        # bordas de contorno
+muted = "#9EA6CB"        # rótulos e contagens
+haze = "#C3C8E0"         # texto secundário
+pearl = "#F2F3F3"        # texto principal
+white = "#FAFAFA"
+violet = "#BD93F9"       # acento: foco, progresso, item ativo
+violet_light = "#DCC5FC"
+violet_deep = "#7E5FC0"
+cyan = "#8BE9FD"         # pastas e arquivos, rede
+blue = "#86A6FF"
+green = "#50FA7B"
+orange = "#FFB86C"
+pink = "#FF79C6"
+yellow = "#F1FA8C"
+red = "#FF6E6E"
 
 # --- Papéis semânticos ----------------------------------------------------------
 [color.surface]
-view = "{palette.obsidian}"
-view_alt = "mix({palette.obsidian}, {palette.graphite}, 0.35)"
-window = "mix({palette.obsidian}, {palette.graphite}, 0.6)"
-window_alt = "{palette.graphite}"
-header = "{color.surface.window}"
-header_inactive = "mix({palette.obsidian}, {palette.graphite}, 0.3)"
-button = "mix({palette.graphite}, {palette.slate}, 0.35)"
-button_alt = "{palette.slate}"
-tooltip = "{palette.graphite}"
+view = "{palette.night}"
+view_alt = "mix({palette.night}, {palette.graphite}, 0.6)"
+window = "{palette.graphite}"
+window_alt = "{palette.carbon}"
+header = "{palette.carbon}"
+header_inactive = "mix({palette.graphite}, {palette.carbon}, 0.4)"
+button = "{palette.steel}"
+button_alt = "mix({palette.steel}, {palette.iron}, 0.4)"
+tooltip = "{palette.carbon}"
 complementary = "{palette.obsidian}"
+panel = "{palette.obsidian}"
+card = "mix({palette.night}, {palette.graphite}, 0.3)"
+card_raised = "{palette.slate}"
+input = "{palette.steel}"
+active = "{palette.iron}"
 
 [color.text]
-primary = "{palette.soft_silver}"
-secondary = "mix({palette.soft_silver}, {palette.graphite}, 0.22)"
-disabled = "mix({palette.soft_silver}, {palette.graphite}, 0.45)"
-on_accent = "{palette.obsidian}"
-on_selection = "{palette.soft_silver}"
+primary = "{palette.pearl}"
+secondary = "{palette.haze}"
+muted = "{palette.muted}"
+disabled = "mix({palette.muted}, {palette.graphite}, 0.04)"
+on_accent = "{palette.ink}"
+on_selection = "{palette.white}"
 
 [color.accent]
-base = "{palette.mineral_blue}"
-text = "{palette.mineral_blue_light}"
-deep = "{palette.mineral_blue_deep}"
-hover = "mix({palette.mineral_blue}, {palette.mineral_blue_light}, 0.5)"
-secondary = "{palette.mist_lavender}"
+base = "{palette.violet}"
+text = "{palette.violet}"
+deep = "mix({palette.violet}, {palette.night}, 0.6)"
+hover = "mix({palette.violet}, {palette.pearl}, 0.25)"
+secondary = "{palette.cyan}"
 
 [color.selection]
-background = "{palette.mineral_blue_deep}"
-background_inactive = "mix({palette.graphite}, {palette.mineral_blue_deep}, 0.6)"
+# Seleção quase neutra, como na referência, com um toque do acento para que
+# caixas de seleção e barras de progresso do Breeze ainda pareçam ativas.
+background = "mix({palette.iron}, {palette.violet}, 0.15)"
+background_inactive = "{palette.iron}"
 
 [color.state]
-positive = "{palette.sage}"
-neutral = "{palette.amber}"
-negative = "{palette.rose}"
-link = "{palette.mineral_blue_light}"
-visited = "{palette.mist_lavender}"
-focus = "{palette.mineral_blue}"
+positive = "{palette.green}"
+neutral = "{palette.orange}"
+negative = "{palette.red}"
+link = "{palette.cyan}"
+visited = "{palette.pink}"
+focus = "{palette.violet}"
 hover = "{color.accent.hover}"
 
 [color.border]
-subtle = "mix({palette.graphite}, {palette.slate}, 0.5)"
-strong = "{palette.slate}"
+subtle = "{palette.seam}"
+strong = "{palette.ridge}"
 
 [color.shadow]
 base = "#05060A"
 
 [color.window_button]
-close = "{palette.rose}"
-minimize = "{palette.amber}"
-maximize = "{palette.sage}"
+close = "{palette.red}"
+minimize = "{palette.orange}"
+maximize = "{palette.green}"
+
+# Matizes dos ícones, cartões do dock e gráficos dos widgets. O fundo de um
+# cartão tingido é o matiz misturado à superfície (ver docs/design-system.md).
+[color.tint]
+violet = "{palette.violet}"
+cyan = "{palette.cyan}"
+blue = "{palette.blue}"
+green = "{palette.green}"
+orange = "{palette.orange}"
+pink = "{palette.pink}"
+yellow = "{palette.yellow}"
+red = "{palette.red}"
 
 # --- Terminal -------------------------------------------------------------------
 [terminal]
-background = "{palette.obsidian}"
-background_intense = "mix({palette.obsidian}, {palette.graphite}, 0.5)"
-background_faint = "{palette.obsidian}"
-foreground = "{palette.soft_silver}"
-foreground_intense = "{palette.pearl}"
-foreground_faint = "mix({palette.soft_silver}, {palette.obsidian}, 0.35)"
+background = "{palette.ink}"
+background_intense = "mix({palette.ink}, {palette.carbon}, 0.6)"
+background_faint = "{palette.ink}"
+foreground = "#F8F8F2"
+foreground_intense = "#FFFFFF"
+foreground_faint = "mix(#F8F8F2, {palette.ink}, 0.35)"
 
 [ansi.normal]
-black = "mix({palette.graphite}, {palette.slate}, 0.5)"
-red = "{palette.rose}"
-green = "{palette.sage}"
-yellow = "{palette.amber}"
-blue = "#88A2C4"
-magenta = "#B3A4CF"
-cyan = "#8BBFC7"
-white = "{palette.soft_silver}"
+black = "{palette.slate}"
+red = "{palette.red}"
+green = "{palette.green}"
+yellow = "{palette.yellow}"
+blue = "{palette.blue}"
+magenta = "{palette.violet}"
+cyan = "{palette.cyan}"
+white = "#F8F8F2"
 
 [ansi.bright]
-black = "#76829A"
-red = "#E8A3AC"
-green = "#A8D4B6"
-yellow = "#E8CFA2"
-blue = "#A5BCDB"
-magenta = "#C8BCE0"
-cyan = "#A6D3D9"
-white = "{palette.pearl}"
+black = "#7A82AC"
+red = "#FF8C8C"
+green = "#7BFF9C"
+yellow = "#F7FDB4"
+blue = "#A9C0FF"
+magenta = "#D3B4FC"
+cyan = "#ADF0FE"
+white = "#FFFFFF"
 
 [ansi.faint]
 black = "mix({ansi.normal.black}, {terminal.background}, 0.4)"
@@ -121,14 +155,14 @@ white = "mix({ansi.normal.white}, {terminal.background}, 0.4)"
 
 # --- Geometria (px) e tipografia --------------------------------------------------
 [geometry]
-radius_small = 4
-radius_medium = 8
-radius_large = 12
+radius_small = 6       # item ativo, campo de busca, seletor de áreas de trabalho
+radius_medium = 8      # cartões do dock, botões
+radius_large = 12      # janelas, widgets, dock, menus
 radius_window = 12
 border_width = 1
 spacing_unit = 4
-control_height = 32
-titlebar_height = 38
+control_height = 28
+titlebar_height = 40
 window_button_size = 14
 frame_padding = 8      # espaço interno de painéis, menus e dicas do Plasma
 shadow_size = 24       # alcance da sombra de painéis e menus
@@ -490,3 +524,101 @@ fg = "color.text.secondary"
 bg = "color.surface.window"
 surface = "panel"
 min = 4.5
+
+[[contrast]]
+label = "rótulos e contagens na janela"
+fg = "color.text.muted"
+bg = "color.surface.window"
+surface = "window"
+min = 4.5
+
+[[contrast]]
+label = "rótulos e contagens na área de conteúdo"
+fg = "color.text.muted"
+bg = "color.surface.view"
+surface = "view"
+min = 4.5
+
+[[contrast]]
+label = "texto principal na barra superior e no dock"
+fg = "color.text.primary"
+bg = "color.surface.panel"
+surface = "panel"
+min = 7.0
+
+[[contrast]]
+label = "texto secundário na barra superior"
+fg = "color.text.secondary"
+bg = "color.surface.panel"
+surface = "panel"
+min = 4.5
+
+[[contrast]]
+label = "texto principal em widgets"
+fg = "color.text.primary"
+bg = "color.surface.card"
+surface = "popup"
+min = 7.0
+
+[[contrast]]
+label = "rótulos em widgets"
+fg = "color.text.muted"
+bg = "color.surface.card"
+surface = "popup"
+min = 4.5
+
+[[contrast]]
+label = "texto principal em cartões elevados"
+fg = "color.text.primary"
+bg = "color.surface.card_raised"
+surface = "popup"
+min = 4.5
+
+[[contrast]]
+label = "texto em campos de busca"
+fg = "color.text.primary"
+bg = "color.surface.input"
+surface = "window"
+min = 4.5
+
+[[contrast]]
+label = "texto no item ativo"
+fg = "color.text.on_selection"
+bg = "color.surface.active"
+surface = "window"
+min = 4.5
+
+[[contrast]]
+label = "acento (gráficos, progresso) em widgets"
+fg = "color.tint.violet"
+bg = "color.surface.card"
+surface = "popup"
+min = 3.0
+
+[[contrast]]
+label = "ciano (pastas, rede) em widgets"
+fg = "color.tint.cyan"
+bg = "color.surface.card"
+surface = "popup"
+min = 4.5
+
+[[contrast]]
+label = "verde (bateria, música) em widgets"
+fg = "color.tint.green"
+bg = "color.surface.card"
+surface = "popup"
+min = 3.0
+
+[[contrast]]
+label = "laranja (arquivos de texto, clima) em widgets"
+fg = "color.tint.orange"
+bg = "color.surface.card"
+surface = "popup"
+min = 3.0
+
+[[contrast]]
+label = "rosa (favorito) em widgets"
+fg = "color.tint.pink"
+bg = "color.surface.card"
+surface = "popup"
+min = 3.0

@@ -142,14 +142,20 @@ COLOR_ROLES: dict[str, tuple[str, ...]] = {
         "button_alt",
         "tooltip",
         "complementary",
+        "panel",
+        "card",
+        "card_raised",
+        "input",
+        "active",
     ),
-    "text": ("primary", "secondary", "disabled", "on_accent", "on_selection"),
+    "text": ("primary", "secondary", "muted", "disabled", "on_accent", "on_selection"),
     "accent": ("base", "text", "deep", "hover", "secondary"),
     "selection": ("background", "background_inactive"),
     "state": ("positive", "neutral", "negative", "link", "visited", "focus", "hover"),
     "border": ("subtle", "strong"),
     "window_button": ("close", "minimize", "maximize"),
     "shadow": ("base",),
+    "tint": ("violet", "cyan", "blue", "green", "orange", "pink", "yellow", "red"),
 }
 ANSI_NAMES = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
 TERMINAL_KEYS = (

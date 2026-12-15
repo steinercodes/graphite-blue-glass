@@ -2,11 +2,11 @@
 
 Sistema visual modular para KDE Plasma, com duas apresentações — **Glass** e **Solid** — construídas a partir de um conjunto central de tokens, e um aplicativo editor para ajustar o tema com prévia e validação.
 
-> Estado: em desenvolvimento. Já existem os tokens, o gerador, os artefatos (esquema de cores do KDE, tema do Plasma, esquema e perfil do Konsole, prévia em SVG) e o instalador com backup e restauração. O instalador ainda não foi usado de verdade no desktop. Ainda não há editor.
+> Estado: em desenvolvimento. Já existem os tokens, o gerador, os artefatos (esquema de cores do KDE, tema do Plasma, esquema e perfil do Konsole, prévia em SVG) o instalador com backup e restauração e o layout da área de trabalho. O instalador e o layout já foram usados no desktop de referência (`docs/compatibility.md`). Ainda não há editor.
 
 ## Objetivos
 - Identidade escura, sofisticada e minimalista.
-- Mineral Blue como acento principal, com lavanda discreta.
+- Grafites quase pretos, bordas finas e acentos saturados em pontos pequenos: violeta para estado, ciano, verde, laranja e rosa para tipos e dados (ADR 0009).
 - Wallpaper continua sendo o protagonista.
 - Dolphin prioriza legibilidade e navegação.
 - Glass usa translucidez/blur de forma contida; Solid mantém superfícies opacas.

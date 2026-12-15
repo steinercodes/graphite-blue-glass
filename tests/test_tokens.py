@@ -19,15 +19,16 @@ def test_project_tokens_are_valid() -> None:
     assert set(tokens.modes) == {"glass", "solid"}
     assert tokens.modes["solid"].is_opaque
     assert not tokens.modes["glass"].is_opaque
-    assert tokens.colors["color.surface.view"] == Color.from_hex("#151820")
+    assert tokens.colors["color.surface.view"] == Color.from_hex("#141621")
 
 
 def test_references_and_mix_are_resolved(token_data: dict[str, Any]) -> None:
     token_data["palette"]["graphite"] = "#000000"
-    token_data["palette"]["obsidian"] = "#646464"
+    token_data["palette"]["night"] = "#646464"
     tokens = parse_tokens(token_data)
-    # header -> {color.surface.window} -> mix(obsidian, graphite, 0.6)
-    assert tokens.colors["color.surface.header"] == Color(40, 40, 40)
+    # view_alt -> mix(night, graphite, 0.6); window -> {palette.graphite}
+    assert tokens.colors["color.surface.view_alt"] == Color(40, 40, 40)
+    assert tokens.colors["color.surface.window"] == Color(0, 0, 0)
 
 
 def test_all_problems_are_reported_together(token_data: dict[str, Any]) -> None:
@@ -99,9 +100,9 @@ def test_missing_file_is_reported(tmp_path: Path) -> None:
 
 class TestOverrides:
     def test_override_replaces_leaf(self, token_data: dict[str, Any]) -> None:
-        merged = merge_overrides(token_data, {"palette": {"mineral_blue": "#7A8FAA"}})
-        assert merged["palette"]["mineral_blue"] == "#7A8FAA"
-        assert token_data["palette"]["mineral_blue"] == "#788DA8", "a base não pode ser alterada"
+        merged = merge_overrides(token_data, {"palette": {"violet": "#A98BF0"}})
+        assert merged["palette"]["violet"] == "#A98BF0"
+        assert token_data["palette"]["violet"] == "#BD93F9", "a base não pode ser alterada"
 
     def test_override_may_add_palette_color(self, token_data: dict[str, Any]) -> None:
         merged = merge_overrides(
