@@ -16,7 +16,18 @@ from typing import Any
 from gbg import build
 from gbg.errors import GbgError, Issue, ValidationError
 from gbg.fsutil import atomic_write
-from gbg.tokens import OVERRIDE_FORBIDDEN, Tokens, merge_overrides, parse_tokens, read_toml
+from gbg.tokens import (
+    OVERRIDE_FORBIDDEN,
+    Choice,
+    IntRange,
+    Tokens,
+    checker_for,
+    is_color,
+    is_opacity,
+    merge_overrides,
+    parse_tokens,
+    read_toml,
+)
 from gbg.validators import contrast
 from gbg_editor.toml_writer import dumps
 
@@ -25,6 +36,8 @@ HEADER = (
     "# Sobreposição do Graphite Blue Glass: só os tokens alterados em relação a palette/tokens.toml.\n"
     "# Gravado pelo editor; o gerador combina os dois arquivos e valida o resultado completo.\n"
 )
+# Limite do controle de inteiros sem faixa no esquema (a validação continua valendo).
+INT_UI_MAX = 4096
 # Graus mostrados ao lado de cada par texto/fundo (WCAG 2.x).
 GRADE_AA = 4.5
 GRADE_LARGE = 3.0
@@ -35,12 +48,43 @@ class EditorError(GbgError):
 
 
 @dataclass(frozen=True)
+class Spec:
+    """Que controle a interface usa para um token, derivado do esquema de validação."""
+
+    kind: str  # color | choice | int | number | bool | list | text
+    options: tuple[str, ...] = ()
+    minimum: float | None = None
+    maximum: float | None = None
+
+
+def spec_for(path: str, default: Any) -> Spec:
+    checker = checker_for(path)
+    if is_color(checker):
+        return Spec("color")
+    if isinstance(checker, Choice):
+        return Spec("choice", options=checker.options)
+    if isinstance(checker, IntRange):
+        return Spec("int", minimum=checker.low, maximum=checker.high)
+    if is_opacity(checker):
+        return Spec("number", minimum=0.0, maximum=1.0)
+    if isinstance(default, bool):
+        return Spec("bool")
+    if isinstance(default, int) and checker is not None:
+        # Inteiros sem faixa: 0 é aceito ou o mínimo é 1.
+        return Spec("int", minimum=0 if checker(0) is None else 1, maximum=INT_UI_MAX)
+    if isinstance(default, list):
+        return Spec("list")
+    return Spec("text")
+
+
+@dataclass(frozen=True)
 class Field:
     """Um token editável: caminho com pontos, valor padrão do projeto e valor atual."""
 
     path: str
     default: Any
     value: Any
+    spec: Spec
 
     @property
     def changed(self) -> bool:
@@ -58,6 +102,8 @@ class ContrastCheck:
     ratio: float
     minimum: float
     passed: bool
+    foreground: str  # #RRGGBB
+    background: str  # o pior fundo efetivo (superfície translúcida sobre preto ou branco)
 
     @property
     def grade(self) -> str:
@@ -141,6 +187,7 @@ class Session:
             for path, value in _flatten(self._defaults).items()
             if path.split(".", 1)[0] not in OVERRIDE_FORBIDDEN
         }
+        self._specs = {path: spec_for(path, value) for path, value in self._default_values.items()}
         self.read_only_reason: str | None = None
         self._saved: dict[str, Any] = {}
         if overrides.exists():
@@ -163,7 +210,9 @@ class Session:
         return self.read_only_reason is not None
 
     def fields(self) -> list[Field]:
-        return [Field(path, default, self.value(path)) for path, default in self._default_values.items()]
+        return [
+            Field(path, default, self.value(path), self._specs[path]) for path, default in self._default_values.items()
+        ]
 
     def default(self, path: str) -> Any:
         if path not in self._default_values:
@@ -258,7 +307,15 @@ class Session:
         except ValidationError as exc:
             return Report(issues=exc.issues, tokens=None, checks=(), glass_max=None)
         checks = tuple(
-            ContrastCheck(r.rule.label, r.mode, r.ratio, r.rule.minimum, r.passed)
+            ContrastCheck(
+                r.rule.label,
+                r.mode,
+                r.ratio,
+                r.rule.minimum,
+                r.passed,
+                tokens.colors[r.rule.fg].hex,
+                r.worst_background.hex,
+            )
             for mode in sorted(tokens.modes)
             for r in contrast.evaluate(tokens, mode)
         )

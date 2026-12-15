@@ -1,8 +1,27 @@
 # Aplicativo editor
 
-> Especificação. Tecnologia: PySide6 + QML/Kirigami (ADR 0004). O núcleo, sem interface gráfica, está em `editor/gbg_editor/session.py` (estado em `implementation-status.md`); a interface ainda não existe.
+> Tecnologia: PySide6 + QML/Kirigami (ADR 0004). Implementado em `editor/gbg_editor/`: o núcleo (`session.py`), a ponte com a interface (`bridge.py`) e a interface (`qml/`). Estado e evidências em `implementation-status.md`.
 >
-> Diferenças do núcleo em relação a esta especificação, por ora: uma falha de contraste sempre bloqueia o salvamento (a exceção registrada ainda não existe), e só tokens já existentes podem ser editados (sem cores novas na paleta).
+> Diferenças em relação a esta especificação, por ora:
+> - uma falha de contraste sempre bloqueia o salvamento (a exceção registrada ainda não existe);
+> - só tokens já existentes podem ser editados (sem cores novas na paleta);
+> - a prévia mostra os estados normal, selecionado, desabilitado, link e foco, mas ainda não hover, pressionado e erro;
+> - os rótulos dos campos são os nomes dos tokens.
+
+## Uso
+```sh
+make editor OVERRIDES=/caminho/overrides.toml
+# ou: PYTHONPATH=generator:scripts:editor python3 -m gbg_editor --overrides /caminho/overrides.toml
+```
+
+- **Arquivo de sobreposição:** `--overrides` é obrigatório. O arquivo é criado ao salvar. Na fase de desenvolvimento (ADR 0002), o editor recusa caminhos em `~/.config`, `~/.local` e nas pastas `XDG_CONFIG_HOME` e `XDG_DATA_HOME`.
+- **Gerar:** grava os artefatos em `build/` (ou em `--build`), como o `gbg build`. Para aplicar o resultado no desktop, use o instalador.
+- **Layout da janela:**
+  - à esquerda, as seções dos tokens, com o número de tokens alterados em cada uma, mais as páginas Glass e Contraste;
+  - no centro, um controle por token, escolhido pelo esquema de validação: cor, lista de opções, inteiro com limites, número de 0 a 1, liga/desliga, lista ou texto;
+  - à direita, a prévia Glass ou Solid sobre um gradiente com áreas claras (o pior caso do Glass) ou sobre uma imagem escolhida.
+- **Prévia:** reflete as regras do tema. A barra, os cartões, o dock e as dicas usam a opacidade do modo, com blur. As janelas de aplicativos ficam opacas, como no Breeze (ADR 0006). O blur só aparece com o renderizador por GPU; offscreen, a prévia fica sem ele.
+- **Atalhos:** Ctrl+Z desfaz, Ctrl+Shift+Z refaz e Ctrl+S salva, depois de mostrar a diferença.
 
 ## Objetivo
 Permitir ajustar o tema sem editar arquivos à mão, com prévia imediata e sem nunca produzir um tema ilegível ou corrompido.

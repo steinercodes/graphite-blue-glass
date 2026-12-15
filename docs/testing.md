@@ -54,6 +54,12 @@ done
 
 Um erro de tipo faz o `plasmawindowed` sair com código 1, e um erro de execução aparece com o caminho do arquivo. Não use `dbus-run-session` aqui: o barramento privado ativa portais e o gerenciador de atividades, que ficam rodando.
 
+## Editor
+`tests/test_editor_session.py` testa o núcleo sem interface gráfica, e `tests/test_editor_app.py` testa a ponte e o aplicativo, com PySide6. Sem o PySide6, esses últimos são pulados, com o motivo indicado.
+- O aplicativo é aberto offscreen em cada página com `--screenshot`.
+- O teste falha se o QML emitir qualquer aviso ou se algum arquivo for gravado só por abrir.
+- Offscreen, o Qt Quick usa o renderizador por software, sem efeitos de shader. Por isso o blur da prévia só é conferido à mão, numa sessão gráfica: `make editor OVERRIDES=/tmp/x.toml`.
+
 ## Comandos
 Implementados no `Makefile` (ver `development.md`): `make test`, `make lint`, `make format-check`, `make typecheck`, `make validate` e `make check`. `lint` e `format-check` também rodam ShellCheck e shfmt em `scripts/gbg-install`. Testes de ambiente usarão o marcador `environment`; ainda não existe nenhum.
 

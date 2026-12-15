@@ -81,22 +81,37 @@ def _bool(value: Any) -> str | None:
     return None
 
 
-def _int_range(low: int, high: int) -> Checker:
-    def check(value: Any) -> str | None:
-        if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
-            return f"deve ser um inteiro entre {low} e {high}"
+@dataclass(frozen=True)
+class IntRange:
+    """Inteiro entre `low` e `high`. Os limites ficam visíveis para o editor."""
+
+    low: int
+    high: int
+
+    def __call__(self, value: Any) -> str | None:
+        if not isinstance(value, int) or isinstance(value, bool) or not self.low <= value <= self.high:
+            return f"deve ser um inteiro entre {self.low} e {self.high}"
         return None
 
-    return check
+
+@dataclass(frozen=True)
+class Choice:
+    """Um texto entre `options`. As opções ficam visíveis para o editor."""
+
+    options: tuple[str, ...]
+
+    def __call__(self, value: Any) -> str | None:
+        if value not in self.options:
+            return f"deve ser um de: {', '.join(self.options)}"
+        return None
+
+
+def _int_range(low: int, high: int) -> Checker:
+    return IntRange(low, high)
 
 
 def _choice(*options: str) -> Checker:
-    def check(value: Any) -> str | None:
-        if value not in options:
-            return f"deve ser um de: {', '.join(options)}"
-        return None
-
-    return check
+    return Choice(options)
 
 
 def _label(value: Any) -> str | None:
@@ -328,6 +343,26 @@ class Tokens:
 
 
 # --- Validação de estrutura -------------------------------------------------
+
+
+def checker_for(path: str) -> Checker | None:
+    """A verificação de uma folha do esquema pelo caminho com pontos; None se não for folha."""
+    node: Any = SCHEMA
+    for part in path.split("."):
+        if not isinstance(node, dict):
+            return None
+        node = node.get(part, node.get(WILDCARD))
+        if node is None:
+            return None
+    return None if isinstance(node, dict) else node
+
+
+def is_color(checker: Checker | None) -> bool:
+    return checker is _color
+
+
+def is_opacity(checker: Checker | None) -> bool:
+    return checker is _opacity
 
 
 def _check_table(data: Any, schema: Mapping[str, Any], where: str, issues: list[Issue]) -> None:

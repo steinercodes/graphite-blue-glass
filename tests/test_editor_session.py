@@ -177,3 +177,23 @@ def test_build_uses_the_generator_library(session: Session, tmp_path: Path) -> N
     generated = (out / "glass" / "installer" / "decoration.kconfig").read_text(encoding="utf-8")
     assert "TitleAlignment=AlignCenter" in generated
     assert session.build(REPO_ROOT / "src", out, REPO_ROOT) == [], "idempotente"
+
+
+def test_field_specs_come_from_the_validation_schema(session: Session) -> None:
+    specs = {field.path: field.spec for field in session.fields()}
+    assert specs["palette.violet"].kind == "color" and specs["color.text.disabled"].kind == "color"
+    assert specs["decoration.button_size"].options[-1] == "ButtonVeryLarge"
+    assert (specs["layout.topbar.height"].minimum, specs["layout.topbar.height"].maximum) == (24, 64)
+    assert specs["geometry.border_width"].minimum == 0 and specs["geometry.titlebar_height"].minimum == 1
+    assert specs["modes.glass.level"].kind == "number" and specs["modes.glass.level"].maximum == 1.0
+    assert specs["decoration.outline"].kind == "bool"
+    assert specs["layout.dock.apps"].kind == "list"
+    assert specs["typography.ui_family"].kind == "text"
+    assert {spec.kind for spec in specs.values()} <= {"color", "choice", "int", "number", "bool", "list", "text"}
+
+
+def test_contrast_checks_carry_the_colors_of_each_pair(session: Session) -> None:
+    checks = session.report().checks
+    assert checks and all(c.foreground.startswith("#") and len(c.background) == 7 for c in checks)
+    glass = [c for c in checks if c.mode == "glass" and c.label == "texto principal na barra de título"]
+    assert glass and glass[0].background != session.report().tokens.colors["color.surface.header"].hex  # type: ignore[union-attr]

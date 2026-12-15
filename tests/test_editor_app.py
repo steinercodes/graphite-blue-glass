@@ -1,0 +1,165 @@
+"""Interface do editor: a ponte Python/QML e o aplicativo aberto offscreen.
+
+Exigem PySide6 (dependência opcional do editor, ADR 0004); sem ele, o núcleo continua
+testado em test_editor_session.py.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("PySide6")
+
+from gbg_editor.app import main
+from gbg_editor.bridge import SECTIONS, EditorBridge
+from gbg_editor.session import Session
+from tests.conftest import REPO_ROOT
+
+DEFAULTS = REPO_ROOT / "palette" / "tokens.toml"
+KIRIGAMI = Path("/usr/lib/qt6/qml/org/kde/kirigami")
+
+
+@pytest.fixture
+def bridge(tmp_path: Path) -> EditorBridge:
+    session = Session(DEFAULTS, tmp_path / "overrides.toml")
+    return EditorBridge(session, REPO_ROOT / "src", tmp_path / "build", REPO_ROOT)
+
+
+def messages(bridge: EditorBridge) -> list[tuple[str, bool]]:
+    received: list[tuple[str, bool]] = []
+    bridge.message.connect(lambda text, error: received.append((text, error)))
+    return received
+
+
+def test_sections_and_fields_describe_every_editable_token(bridge: EditorBridge) -> None:
+    sections = bridge.sections
+    assert [s["key"] for s in sections] == [key for key, _ in SECTIONS]
+    assert all(s["count"] > 0 and s["changed"] == 0 for s in sections)
+    field = bridge.field("decoration.button_size")
+    assert field["kind"] == "choice" and "ButtonLarge" in field["options"]
+    assert field["label"] == "button size"
+    assert bridge.field("color.text.disabled")["resolved"].startswith("#")
+    assert bridge.field("layout.dock.apps")["value"].count("\n") >= 1, "lista vira uma linha por item"
+    assert "modes" not in {s["key"] for s in sections}, "o Glass tem página própria"
+    assert all(p.startswith("geometry.") for p in bridge.paths("geometry"))
+
+
+def test_values_from_qml_are_converted_by_the_token_type(bridge: EditorBridge) -> None:
+    changed: list[int] = []
+    bridge.changed.connect(lambda: changed.append(1))
+    bridge.setValue("geometry.radius_large", 14.0, False)  # SpinBox/QVariant entrega número
+    bridge.setValue("layout.dock.apps", "preferred://browser\n\n  preferred://filemanager \n", False)
+    bridge.setValue("modes.glass.level", 0.5049, True)
+    overrides = bridge._session.overrides()
+    assert overrides["geometry"]["radius_large"] == 14
+    assert overrides["layout"]["dock"]["apps"] == ["preferred://browser", "preferred://filemanager"]
+    assert overrides["modes"]["glass"]["level"] == 0.505
+    assert len(changed) == 3 and bridge.canUndo and bridge.dirty
+    assert next(s for s in bridge.sections if s["key"] == "geometry")["changed"] == 1
+
+
+def test_invalid_value_is_shown_on_its_field_and_blocks_saving(bridge: EditorBridge, tmp_path: Path) -> None:
+    received = messages(bridge)
+    bridge.setValue("palette.violet", "roxo", False)
+    assert not bridge.valid and bridge.issues
+    assert bridge.field("palette.violet")["issue"]
+    assert bridge.preview == {} and bridge.glassRange == []
+    assert not bridge.save()
+    assert received and received[-1][1] is True
+    assert not (tmp_path / "overrides.toml").exists()
+
+
+def test_save_and_build_report_what_they_did(bridge: EditorBridge, tmp_path: Path) -> None:
+    received = messages(bridge)
+    bridge.setValue("decoration.title_alignment", "AlignCenter", False)
+    assert [c["path"] for c in bridge.changes] == ["decoration.title_alignment"]
+    assert bridge.save()
+    assert tomllib.loads((tmp_path / "overrides.toml").read_text(encoding="utf-8")) == {
+        "decoration": {"title_alignment": "AlignCenter"}
+    }
+    assert not bridge.dirty
+    assert bridge.build()
+    assert "TitleAlignment=AlignCenter" in (tmp_path / "build/glass/installer/decoration.kconfig").read_text("utf-8")
+    assert [error for _, error in received] == [False, False]
+    assert "instalador" in received[-1][0]
+
+
+def test_glass_range_and_preview(bridge: EditorBridge) -> None:
+    assert bridge.glassRange == [0.0, 1.0]
+    preview = bridge.preview
+    assert preview["colors"]["color_surface_panel"].startswith("#")
+    assert preview["opacity"]["solid"]["panel"] == 1.0
+    assert 0 < preview["opacity"]["glass"]["panel"] < 1
+    assert preview["values"]["geometry_radius_large"] == 12
+
+
+def test_read_only_file_is_reported_and_edits_fail(tmp_path: Path) -> None:
+    broken = tmp_path / "overrides.toml"
+    broken.write_text("[geometry\n", encoding="utf-8")
+    bridge = EditorBridge(Session(DEFAULTS, broken), REPO_ROOT / "src", tmp_path / "build", REPO_ROOT)
+    received = messages(bridge)
+    assert bridge.readOnly and str(broken) in bridge.readOnlyReason
+    bridge.setValue("geometry.radius_large", 14, False)
+    assert received[-1][1] is True and "somente leitura" in received[-1][0]
+    assert broken.read_text(encoding="utf-8") == "[geometry\n"
+
+
+def test_app_refuses_overrides_inside_the_user_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    monkeypatch.delenv("XDG_DATA_HOME", raising=False)
+    target = tmp_path / ".config" / "graphite-blue-glass" / "overrides.toml"
+    assert main(["--overrides", str(target)]) == 1
+    assert not target.exists()
+
+
+@pytest.mark.skipif(not KIRIGAMI.is_dir(), reason="Kirigami não instalado")
+@pytest.mark.parametrize("page", ["palette", "decoration", "layout", "glass", "contrast"])
+def test_app_opens_every_page_without_qml_warnings(tmp_path: Path, page: str) -> None:
+    shot = tmp_path / f"{page}.png"
+    env = {
+        **os.environ,
+        "QT_QPA_PLATFORM": "offscreen",
+        "QT_FORCE_STDERR_LOGGING": "1",
+        "PYTHONPATH": os.pathsep.join(str(REPO_ROOT / d) for d in ("generator", "scripts", "editor")),
+        "HOME": str(tmp_path),
+    }
+    done = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "gbg_editor",
+            "--overrides",
+            str(tmp_path / "o.toml"),
+            "--page",
+            page,
+            "--screenshot",
+            str(shot),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=90,
+        env=env,
+        check=False,
+    )
+    output = done.stdout + done.stderr
+    assert done.returncode == 0, output
+    assert shot.is_file() and shot.stat().st_size > 10_000
+    problems = [line for line in output.splitlines() if "qml" in line.lower() or "warning" in line.lower()]
+    assert problems == [], "\n".join(problems)
+    assert not (tmp_path / "o.toml").exists(), "abrir não grava nada"
+
+
+def test_contrast_failures_come_first(bridge: EditorBridge) -> None:
+    assert all(check["passed"] for check in bridge.checks)
+    bridge.setValue("palette.pearl", "#5A5C66", False)
+    checks = bridge.checks
+    failing = [check for check in checks if not check["passed"]]
+    assert failing and checks[: len(failing)] == failing
+    assert failing[0]["grade"] == "falha" and failing[0]["foreground"] == "#5A5C66"

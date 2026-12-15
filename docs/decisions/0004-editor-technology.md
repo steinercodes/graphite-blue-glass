@@ -1,6 +1,6 @@
 # ADR 0004 — Tecnologia do aplicativo editor
 
-- Status: Aceito (2026-12-15). A dependência `pyside6` foi aprovada, mas sua instalação continua exigindo autorização explícita no momento da instalação (ADR 0002).
+- Status: Aceito (2026-12-15). A dependência `pyside6` foi aprovada. O usuário a instalou em 2026-12-15 (`pyside6` 6.12.1, mesma versão da Qt do sistema).
 - Contexto: o projeto terá um aplicativo para editar os tokens do tema (cores, opacidades, blur, raios, tipografia, espaçamentos) com prévia Glass e Solid. Ele deve parecer nativo no Plasma e reutilizar a biblioteca Python de `generator/` (ADR 0003). Estado verificado em 2026-12-15: Kirigami (KF 6.33.0) e seus módulos QML estão instalados; PySide6 e PyQt6 não estão.
 - Opções:
   1. **PySide6 + QML/Kirigami.** Interface nativa do KDE, mesma linguagem do gerador, binding oficial da Qt. Exige o pacote `pyside6`, que precisa corresponder à Qt do sistema (6.12.1).

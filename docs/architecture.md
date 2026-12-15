@@ -3,7 +3,7 @@
 ## Visão geral
 O projeto separa definição visual, geração, artefatos de tema e operações no sistema.
 
-O diagrama descreve a arquitetura decidida no ADR 0003. `editor/` tem só o núcleo (`gbg_editor.session`), sem interface gráfica; o instalador (`scripts/`) segue o ADR 0007. Ver `implementation-status.md`.
+O diagrama descreve a arquitetura decidida no ADR 0003. `editor/` tem o núcleo (`gbg_editor.session`), a ponte e a interface QML; o instalador (`scripts/`) segue o ADR 0007. Ver `implementation-status.md`.
 
 ```text
 palette/tokens.toml      src/ (templates e assets escritos à mão)    vendor/ (fontes de terceiros)
