@@ -117,6 +117,10 @@ class Kde:
     def start_shell(self) -> None:
         self._run(["systemctl", "--user", "start", SHELL_SERVICE])
 
+    def restart_shell(self) -> None:
+        """Reinicia o plasmashell; ele grava os painéis ao sair e os relê ao iniciar."""
+        self._run(["systemctl", "--user", "restart", SHELL_SERVICE])
+
     def active(
         self, kdeglobals: str = "kdeglobals", plasmarc: str = "plasmarc", konsolerc: str = "konsolerc"
     ) -> ActiveNames:

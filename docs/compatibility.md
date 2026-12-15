@@ -62,6 +62,23 @@ Autorizado pelo usuário. Antes, o teste manual foi desfeito com `plasma-apply-c
 
 Não testados no desktop: `mode`, `restore`, `uninstall` e a releitura de um tema regenerado.
 
+### Layout da área de trabalho (`layout apply`), 2026-12-15
+Plasma 6.8.4, Wayland, sessão em 1280x800. Autorizado pelo usuário. Commit `1896af6`. Antes, `install --component color-scheme --component plasma-theme --component konsole --component global-theme` criou 7 arquivos e não mudou os 43 existentes.
+
+| Verificação | Resultado |
+|---|---|
+| Backup `20261215-134943-924813` | `plasma-org.kde.plasma.desktop-appletsrc` e `plasmashellrc` antes do layout, registrado como ponto de retorno |
+| Barra superior | Kickoff com o ícone do prisma e "Aplicativos", nome do app ativo, bandeja, relógio "ter., 15 de dez. 10:49" (`dateDisplayFormat` gravado como número e aceito) |
+| Seletor de áreas de trabalho | Não aparece com uma só área de trabalho (comportamento do Plasma) |
+| Dock | Flutuante, centralizado, ajustado ao conteúdo (`lengthMode = "fit"` aceito), `dodgewindows`. Atalhos: Arquivos, Firefox, Konsole, Kate, Configurações; o Elisa, não instalado, foi ignorado |
+| Tecla Meta | `kglobalshortcutsrc`: `activate widget 26=Alt+F1` no "Lançador de aplicativos" (Kickoff); o dock não recebeu atalho |
+| Área de trabalho | Relógio grande e player à esquerda; Sistema, Rede e Clima à direita; wallpaper mantido |
+| Monitores do sistema | **Vazios logo depois do script**: o log mostra `FullRepresentation.qml: Cannot read property 'fullRepresentation' of null` (`faceController` nulo). Depois de `systemctl --user restart plasma-plasmashell.service` (autorizado), carregaram: grade com três anéis (CPU, memória, disco; grupo `org.kde.ksysguard.facegrid/General` aceito) e gráfico da rede. Por isso `layout apply` passou a reiniciar o Plasma no fim |
+| Player sem mídia | Mostra o ícone grande de "parado" do Plasma |
+| Clima | Pede a cidade (comportamento esperado) |
+
+Não testados no desktop: `layout dock`, `layout revert` e o reinício automático depois do `layout apply`.
+
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.
 

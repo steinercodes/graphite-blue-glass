@@ -498,6 +498,7 @@ class Installer:
             self._say("  - troca todos os painéis pela barra superior e pelo dock")
             self._say("  - troca os widgets de relógio, player, monitores e clima da área de trabalho")
             self._say("  - mantém o wallpaper e os demais widgets")
+            self._say("  - reinicia o Plasma no fim (os painéis somem por alguns segundos)")
             if first:
                 self._say(f"Backup dos painéis em {backups_dir(self.roots)}; `layout revert` volta a eles.")
             else:
@@ -519,6 +520,15 @@ class Installer:
                     f"{exc}\nO layout pode ter sido aplicado em parte; `layout revert` volta ao backup {state.layout}."
                 ) from None
             if LAYOUT_DONE in output:
+                # Os monitores do sistema criados por script ficam vazios até o Plasma reiniciar
+                # (faceController nulo; verificado no Plasma 6.8.4, ver compatibility.md).
+                self._say("Reiniciando o Plasma para carregar os widgets...")
+                try:
+                    self.kde.restart_shell()
+                except InstallError as exc:
+                    raise InstallError(
+                        f"{exc}\nO layout foi aplicado; reinicie o Plasma com: systemctl --user restart {SHELL_SERVICE}"
+                    ) from None
                 self._say("Concluído: layout aplicado. A tecla Meta abre o lançador da barra superior.")
                 self._say("O widget de clima pede a cidade na primeira vez (botão direito > Configurar).")
                 return 0

@@ -19,7 +19,7 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `backup [--list]` | Backup das configurações de aparência e layout, ou a lista dos backups |
 | `install [--mode glass\|solid] [--component ID]...` | Instala ou atualiza os arquivos e aplica na sessão. Padrão: modo Glass, todos os componentes |
 | `mode glass\|solid` | Troca de modo: reaplica os nomes do outro modo e o perfil do Konsole correspondente |
-| `layout apply` | Troca os painéis pela barra superior e pelo dock, e põe os widgets na área de trabalho. Na primeira vez, guarda os painéis atuais num backup |
+| `layout apply` | Troca os painéis pela barra superior e pelo dock, põe os widgets na área de trabalho e reinicia o Plasma. Na primeira vez, guarda os painéis atuais num backup |
 | `layout dock bottom\|left\|right` | Muda o dock de borda na sessão |
 | `layout revert` | Volta aos painéis guardados antes do primeiro `layout apply` (reinicia o Plasma) |
 | `restore [ID]` | Restaura um backup (padrão: o mais recente) |
@@ -43,7 +43,7 @@ Os dois modos são instalados juntos, então trocar de modo não copia temas int
 - troca na área de trabalho só os widgets de relógio, player, monitores e clima;
 - mantém o wallpaper e os outros widgets.
 
-Ele imprime um marcador de conclusão, que o instalador confere. Se os widgets estiverem bloqueados, o Plasma recusa e nada muda. O widget de clima pede a cidade na primeira vez.
+Ele imprime um marcador de conclusão, que o instalador confere. Depois, o instalador reinicia o Plasma, porque os monitores do sistema criados por script só carregam depois disso (verificado no Plasma 6.8.4). Se os widgets estiverem bloqueados, o Plasma recusa e nada muda. O widget de clima pede a cidade na primeira vez.
 
 O ponto de retorno é o backup feito antes do primeiro `layout apply`; aplicar de novo não o troca. `layout revert`, `uninstall` e `restore` desses arquivos param o `plasma-plasmashell.service`, gravam os arquivos e iniciam o serviço de novo, porque o plasmashell grava os painéis que tem em memória ao sair. Antes, o layout atual vai para um novo backup. Sem o serviço ativo, os comandos de layout são recusados.
 

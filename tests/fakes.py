@@ -63,6 +63,7 @@ class FakeRunner:
         self.failing: set[str] = set()
         self.blur = "true"
         self.shell = True
+        self.restarts = 0
         self.locked = False
         self.scripts: list[str] = []
         self.script_output: str | None = None
@@ -181,6 +182,10 @@ class FakeRunner:
             self.shell = True
             self._memory = None
             return CommandResult(0, "", "")
+        if args[:2] == ["--user", "restart"]:
+            self._systemctl(["--user", "stop"])
+            self.restarts += 1
+            return self._systemctl(["--user", "start"])
         raise AssertionError(f"systemctl inesperado: {args}")
 
     def _apply(self, name: str, available: bool, file: str, group: str, key: str) -> CommandResult:

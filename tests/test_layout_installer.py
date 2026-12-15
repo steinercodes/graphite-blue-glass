@@ -16,6 +16,7 @@ from gbg_install import cli
 from gbg_install.backup import list_backups, load_backup
 from gbg_install.errors import InstallError
 from gbg_install.installer import LAYOUT_FILES, dock_script
+from gbg_install.kde import Kde
 from gbg_install.paths import Location
 from gbg_install.state import STATE_FILE, load_state
 from tests.fakes import APPLETSRC
@@ -44,7 +45,7 @@ def installed(h: Harness) -> Harness:
 
 
 def shell_events(h: Harness) -> list[str]:
-    return [call[2] for call in h.runner.calls if call[0] == "systemctl" and call[2] in {"stop", "start"}]
+    return [call[2] for call in h.runner.calls if call[0] == "systemctl" and call[2] in {"stop", "start", "restart"}]
 
 
 class TestApply:
@@ -58,6 +59,8 @@ class TestApply:
         assert backup.copy_of(backup.entries[0]).read_text(encoding="utf-8") == ORIGINAL_PANELS
         assert h.runner.scripts == [h.data(LAYOUT_SCRIPT).read_text(encoding="utf-8")]
         assert "graphite-blue-topbar" in (h.runner.panels() or "")
+        assert shell_events(h) == ["restart"]
+        assert "graphite-blue-topbar" in h.runner.panels_file.read_text(encoding="utf-8")
         assert "tecla Meta" in h.out.getvalue()
 
     def test_dry_run_changes_nothing(self, installed: Harness) -> None:
@@ -116,6 +119,7 @@ class TestApply:
         h.runner.locked = True
         with pytest.raises(InstallError, match=r"bloqueados\. Nada foi alterado"):
             h.installer.layout_apply()
+        assert shell_events(h) == []
         state = load_state(h.roots)
         assert state is not None and state.layout is None
         assert h.runner.panels() == ORIGINAL_PANELS
@@ -158,7 +162,7 @@ class TestRevert:
         h = installed
         h.installer.layout_apply()
         assert h.installer.layout_revert() == 0
-        assert shell_events(h) == ["stop", "start"]
+        assert shell_events(h) == ["restart", "stop", "start"]
         assert h.runner.shell is True
         assert h.runner.panels() == ORIGINAL_PANELS
         state = load_state(h.roots)
@@ -191,7 +195,7 @@ class TestRevert:
         with pytest.raises(OSError, match="disco cheio"):
             h.installer.layout_revert()
         assert h.runner.shell is True
-        assert shell_events(h) == ["stop", "start"]
+        assert shell_events(h) == ["restart", "stop", "start"]
 
 
 class TestUninstallAndRestore:
@@ -200,7 +204,7 @@ class TestUninstallAndRestore:
         h.installer.layout_apply()
         assert h.installer.uninstall() == 0
         assert h.runner.panels() == ORIGINAL_PANELS
-        assert shell_events(h) == ["stop", "start"]
+        assert shell_events(h) == ["restart", "stop", "start"]
         assert h.active()[0] == "BreezeDark"
         assert not h.data(LAYOUT_SCRIPT).exists()
         assert load_state(h.roots) is None
@@ -212,7 +216,7 @@ class TestUninstallAndRestore:
         assert state is not None and state.layout is not None
         assert h.installer.restore(state.layout) == 0
         assert h.runner.panels() == ORIGINAL_PANELS
-        assert shell_events(h) == ["stop", "start"]
+        assert shell_events(h) == ["restart", "stop", "start"]
 
     def test_restore_without_panel_files_leaves_the_shell_alone(self, installed: Harness) -> None:
         h = installed
@@ -259,3 +263,16 @@ def test_layout_files_are_in_every_backup() -> None:
 
     assert {location.path for location in LAYOUT_FILES} <= set(CONFIG_FILES)
     assert all(location == Location("config", location.path) for location in LAYOUT_FILES)
+
+
+def test_failed_restart_says_the_layout_is_applied(installed: Harness, monkeypatch: pytest.MonkeyPatch) -> None:
+    h = installed
+
+    def broken(_: Kde) -> None:
+        raise InstallError("systemctl falhou")
+
+    monkeypatch.setattr(Kde, "restart_shell", broken)
+    with pytest.raises(InstallError, match="systemctl --user restart plasma-plasmashell"):
+        h.installer.layout_apply()
+    state = load_state(h.roots)
+    assert state is not None and state.layout is not None
