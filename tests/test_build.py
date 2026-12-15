@@ -242,3 +242,78 @@ def test_js_validator_reports_unbalanced_scripts(text: str, message: str) -> Non
 def test_js_validator_ignores_brackets_in_strings_and_comments() -> None:
     text = "var s = \"}) ]\";  // (\nvar t = '{';\nf({ a: [s, t] });\n"
     assert build.validate_js(text, "x.js") == []
+
+
+def _add_bundle(src: Path, files: dict[str, str], sources: str = '["extra/a", "extra/b"]') -> None:
+    for relative, text in files.items():
+        path = src / "extra" / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    with (src / "components.toml").open("a", encoding="utf-8") as handle:
+        handle.write(f'\n[[bundle]]\nid = "extra"\nsources = {sources}\noutput = "pacote/extra"\n')
+
+
+def test_bundle_renders_templates_and_copies_the_rest(tokens: Tokens, src_copy: Path) -> None:
+    _add_bundle(
+        src_copy,
+        {
+            "a/ui/main.qml": "import QtQuick\nItem { }\n",
+            "a/metadata.json": '{"Id": "extra"}\n',
+            "b/ui/Style.qml.in": 'QtObject { property string f: "{{ typography.ui_family | text }}" }\n',
+        },
+    )
+    files = build.plan(tokens, src_copy).files
+    for mode in ("glass", "solid"):
+        assert files[f"{mode}/pacote/extra/ui/main.qml"] == b"import QtQuick\nItem { }\n"
+        assert files[f"{mode}/pacote/extra/metadata.json"] == b'{"Id": "extra"}\n'
+        style = files[f"{mode}/pacote/extra/ui/Style.qml"].decode("utf-8")
+        assert 'property string f: "Inter Variable"' in style
+        assert f"{mode}/pacote/extra/ui/Style.qml.in" not in files
+
+
+@pytest.mark.parametrize(
+    ("files", "message"),
+    [
+        ({"a/x.txt": "texto"}, "extensão sem validador"),
+        ({"a/ui/V.qml": "Item {\n", "b/x.json": "{}"}, "não fechado"),
+        ({"a/metadata.json": "{", "b/x.json": "{}"}, "JSON"),
+        ({"a/main.xml": "<kcfg>", "b/x.json": "{}"}, "XML inválido"),
+        ({"a/ui/V.qml": "Item { }\n", "b/ui/V.qml": "Item { }\n"}, "mais de uma pasta"),
+        ({"a/ui/V.qml.in": "Item { }\n", "b/ui/V.qml": "Item { }\n"}, "mais de uma pasta"),
+        ({"a/ui/V.qml.in": "Item { x: {{ nope | int }} }\n", "b/x.json": "{}"}, "token inexistente"),
+    ],
+)
+def test_bundle_files_are_validated(tokens: Tokens, src_copy: Path, files: dict[str, str], message: str) -> None:
+    _add_bundle(src_copy, files)
+    (src_copy / "extra" / "b").mkdir(parents=True, exist_ok=True)
+    with pytest.raises(ValidationError, match=message):
+        build.plan(tokens, src_copy)
+
+
+@pytest.mark.parametrize(
+    ("sources", "message"),
+    [
+        ('["extra/a", "extra/nao-existe"]', "pasta inexistente"),
+        ('["../fora"]', "caminho relativo inválido"),
+        ("[]", "sources deve ser"),
+        ('"extra/a"', "sources deve ser"),
+    ],
+)
+def test_bundle_sources_are_validated(tokens: Tokens, src_copy: Path, sources: str, message: str) -> None:
+    _add_bundle(src_copy, {"a/ui/V.qml": "Item { }\n"}, sources)
+    with pytest.raises(ValidationError, match=message):
+        build.plan(tokens, src_copy)
+
+
+def test_bundle_refuses_symlinks(tokens: Tokens, src_copy: Path) -> None:
+    _add_bundle(src_copy, {"a/ui/V.qml": "Item { }\n", "b/x.json": "{}"})
+    (src_copy / "extra" / "a" / "ui" / "Link.qml").symlink_to(src_copy / "extra" / "a" / "ui" / "V.qml")
+    with pytest.raises(ValidationError, match="link simbólico"):
+        build.plan(tokens, src_copy)
+
+
+def test_bundle_entries_need_exact_keys(tokens: Tokens, src_copy: Path) -> None:
+    with (src_copy / "components.toml").open("a", encoding="utf-8") as handle:
+        handle.write('\n[[bundle]]\nid = "x"\nsources = ["plasma"]\noutput = "x"\nformat = "qml"\n')
+    with pytest.raises(ValidationError, match="exatamente de id, sources e output"):
+        build.plan(tokens, src_copy)

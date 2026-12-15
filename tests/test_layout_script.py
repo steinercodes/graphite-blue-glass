@@ -67,6 +67,7 @@ QtObject {
             currentActivity: function () { return "atividade"; },
             screenGeometry: function (screen) { return { x: 0, y: 0, width: 2560, height: 1080 }; },
             applicationExists: function (name) { return setup.installed.indexOf(name) !== -1; },
+            knownWidgetTypes: setup.widgetTypes,
             print: function (text) { prints.push(String(text)); },
             locked: setup.locked
         };
@@ -108,6 +109,14 @@ DEFAULT_SETUP: dict[str, Any] = {
         {"screen": 1, "widgets": ["org.kde.plasma.digitalclock"]},
     ],
     "installed": ["org.kde.konsole.desktop", "systemsettings.desktop"],
+    "widgetTypes": [
+        "org.kde.plasma.kickoff",
+        "org.kde.plasma.weather",
+        *(
+            f"org.graphiteblue.{name}"
+            for name in ("places", "session", "workspaces", "topclock", "clock", "player", "system", "network")
+        ),
+    ],
     "locked": False,
 }
 
@@ -149,12 +158,13 @@ def test_replaces_panels_with_topbar_and_dock(token_data: dict[str, Any], tmp_pa
     assert (topbar["location"], topbar["height"], topbar["floating"]) == ("top", 36, False)
     assert types(topbar["widgets"]) == [
         "org.kde.plasma.kickoff",
-        "org.kde.plasma.windowlist",
+        "org.graphiteblue.places",
+        "org.graphiteblue.session",
         "org.kde.plasma.panelspacer",
-        "org.kde.plasma.pager",
+        "org.graphiteblue.workspaces",
         "org.kde.plasma.panelspacer",
         "org.kde.plasma.systemtray",
-        "org.kde.plasma.digitalclock",
+        "org.graphiteblue.topclock",
     ]
     launcher = topbar["widgets"][0]
     assert launcher["shortcut"] == "Alt+F1"
@@ -200,21 +210,14 @@ def test_desktop_widgets_replace_only_their_own_kind_on_the_first_screen(
     first, second = result["desktops"]
     assert types(first["widgets"]) == [
         "org.kde.plasma.notes",
-        "org.kde.plasma.digitalclock",
-        "org.kde.plasma.mediacontroller",
-        "org.kde.plasma.systemmonitor",
-        "org.kde.plasma.systemmonitor.net",
+        "org.graphiteblue.clock",
+        "org.graphiteblue.player",
+        "org.graphiteblue.system",
+        "org.graphiteblue.network",
         "org.kde.plasma.weather",
     ]
     assert first["widgets"][1]["removed"] is True
     assert types(second["widgets"]) == ["org.kde.plasma.digitalclock"]
-    system = next(w for w in first["widgets"] if w["type"] == "org.kde.plasma.systemmonitor")
-    assert system["config"]["Appearance/chartFace"] == "org.kde.ksysguard.facegrid"
-    assert json.loads(system["config"]["Sensors/highPrioritySensorIds"]) == [
-        "cpu/all/usage",
-        "memory/physical/usedPercent",
-        "disk/all/usedPercent",
-    ]
     for widget in first["widgets"][2:]:
         x, y, w, h = widget["geometry"]
         assert x >= 0 and x + w <= 2560 and y >= 0 and y + h <= 1080, widget
@@ -242,6 +245,34 @@ def test_tokens_move_the_dock_and_turn_off_desktop_widgets(token_data: dict[str,
     assert (dock["location"], dock["hiding"]) == ("left", "autohide")
     assert dock["height"] == 40 + 2 * token_data["geometry"]["frame_padding"]
     assert types(result["desktops"][0]["widgets"]) == ["org.kde.plasma.notes"]
+
+
+@pytest.mark.parametrize(
+    "existing",
+    [
+        ["org.kde.plasma.systemmonitor", "org.kde.plasma.mediacontroller", "org.kde.plasma.systemmonitor.net"],
+        ["org.graphiteblue.system", "org.graphiteblue.clock", "org.graphiteblue.player", "org.graphiteblue.network"],
+    ],
+)
+def test_replaces_stock_and_own_desktop_widgets(
+    token_data: dict[str, Any], tmp_path: Path, existing: list[str]
+) -> None:
+    setup = {**DEFAULT_SETUP, "desktops": [{"screen": 0, "widgets": ["org.kde.plasma.notes", *existing]}]}
+    result = run(layout_script(token_data), tmp_path, setup)
+    widgets = result["desktops"][0]["widgets"]
+    assert all(widget["removed"] for widget in widgets[1 : 1 + len(existing)])
+    assert types(widgets) == types(run(layout_script(token_data), tmp_path)["desktops"][0]["widgets"])
+
+
+def test_missing_own_widgets_change_nothing(token_data: dict[str, Any], tmp_path: Path) -> None:
+    known = [t for t in DEFAULT_SETUP["widgetTypes"] if t != "org.graphiteblue.player"]
+    result = run(layout_script(token_data), tmp_path, {**DEFAULT_SETUP, "widgetTypes": known})
+    assert result["prints"] == [
+        "graphite-blue: erro: widgets do Graphite Blue não instalados (org.graphiteblue.player); "
+        "instale o componente global-theme"
+    ]
+    assert [panel["removed"] for panel in result["panels"]] == [False]
+    assert all(not w["removed"] for d in result["desktops"] for w in d["widgets"])
 
 
 def test_locked_shell_changes_nothing(token_data: dict[str, Any], tmp_path: Path) -> None:

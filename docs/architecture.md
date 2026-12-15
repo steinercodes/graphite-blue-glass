@@ -24,7 +24,7 @@ palette/tokens.toml      src/ (templates e assets escritos à mão)    vendor/ (
 - **Tokens:** fonte única de cores, tipografia, métricas, opacidades e estados.
 - **Gerador:** transforma tokens e templates em arquivos de saída determinísticos.
 - **Validadores:** verificam esquema, contraste, XML/SVG, referências e consistência entre modos.
-- **src:** arquivos-fonte escritos à mão para os componentes KDE. Só são lidos pelo gerador.
+- **src:** arquivos-fonte escritos à mão para os componentes KDE, inclusive os widgets QML (`src/plasma/plasmoids/`, copiados como pastas inteiras por `[[bundle]]`, ADR 0011). Só são lidos pelo gerador.
 - **vendor:** arquivos de terceiros (fontes) copiados sem alteração, com origem, licença e sha256 registrados (ADR 0010).
 - **build:** saída do gerador, por modo. Não versionada e descartável.
 - **Editor:** interface para editar tokens com prévia e validação. Não aplica o tema; delega ao instalador (`editor.md`).

@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.graphiteblue.topclock",
+        "Name": "Graphite Blue: Data e hora",
+        "Description": "Data e hora da barra superior, com calendário",
+        "Icon": "clock",
+        "Category": "Date and Time",
+        "Authors": [
+            {
+                "Name": "Graphite Blue Glass"
+            }
+        ],
+        "License": "LGPL-2.1-or-later",
+        "Version": "0.1.0"
+    }
+}

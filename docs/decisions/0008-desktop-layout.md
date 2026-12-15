@@ -1,6 +1,6 @@
 # ADR 0008 — Layout da área de trabalho: tema global e script do Plasma
 
-- Status: Aceito (2026-12-15).
+- Status: Aceito (2026-12-15). Os widgets da barra superior e da área de trabalho foram trocados por widgets próprios no ADR 0011; dock, painéis e o script continuam como aqui.
 - Contexto: a etapa 2 pede uma área de trabalho com identidade própria: barra superior, dock flutuante com posição ajustável, lançador na tecla Meta e widgets (relógio, player, monitores e clima). A prévia aprovada está em `src/preview/desktop.svg.in`. O layout precisa ser reversível como o resto do tema (ADR 0007) e não pode depender de extensões compiladas para uma versão do Plasma.
 - Decisão:
   - O layout é descrito por tokens (`[layout]` em `palette/tokens.toml`): altura da barra, texto do lançador, posição, tamanho dos ícones, visibilidade e atalhos do dock, e se há widgets na área de trabalho. O editor poderá mudá-los pela sobreposição do usuário.

@@ -7,12 +7,12 @@ Este documento compara as especificações com o conteúdo real do repositório.
 ## Conteúdo real do repositório
 
 - `palette/tokens.toml`: tokens com paleta, papéis semânticos, terminal, geometria, tipografia, layout da área de trabalho, matizes (`color.tint`), modos (Glass com nível ajustável) e 53 regras de contraste.
-- `src/`: `src/components.toml`; templates do esquema de cores do KDE, do esquema e do perfil do Konsole, das prévias em SVG (tema e área de trabalho), dos metadados do tema do Plasma e do tema global (metadados, `defaults` e script de layout); o ícone do lançador; e `src/plasma/frames.toml` (molduras).
+- `src/`: `src/components.toml`; templates do esquema de cores do KDE, do esquema e do perfil do Konsole, das prévias em SVG (tema e área de trabalho), dos metadados do tema do Plasma e do tema global (metadados, `defaults` e script de layout); o ícone do lançador; `src/plasma/frames.toml` (molduras); e os oito widgets QML em `src/plasma/plasmoids/` (ADR 0011).
 - `generator/gbg/`: biblioteca e CLI (`validate`, `build`, `contrast --glass-level`), com validadores de contraste, KConfig, SVG, JSON e molduras, o gerador de molduras do Plasma (`frames.py`) e o cálculo do nível Glass máximo legível.
 - `scripts/gbg_install/` e `scripts/gbg-install`: instalador com `doctor`, `status`, `backup`, `install`, `mode`, `layout apply|dock|revert`, `restore` e `uninstall` (ADRs 0007 e 0008).
 - `tests/`: testes unitários e de integração; o instalador é testado com HOME temporário e KDE simulado (`tests/fakes.py`).
 - `vendor/fonts/`: Inter 4.1 e JetBrains Mono 2.304 (OFL), copiadas para `build/` com sha256 conferido (ADR 0010).
-- `pyproject.toml`, `Makefile`, documentação e ADRs 0001 a 0010.
+- `pyproject.toml`, `Makefile`, documentação e ADRs 0001 a 0011.
 
 Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão de escopo do Glass: ADR 0006.
 
@@ -21,10 +21,10 @@ Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão
 | Verificação | Comando | Resultado |
 |---|---|---|
 | Lint | `make lint` (ruff e ShellCheck) | sem problemas |
-| Formatação | `make format-check` (ruff e shfmt) | 37 arquivos já formatados; shfmt sem diferenças |
+| Formatação | `make format-check` (ruff e shfmt) | 41 arquivos já formatados; shfmt sem diferenças |
 | Tipos | `make typecheck` (mypy strict) | sem problemas em 23 arquivos |
-| Testes | `make test` | 291 aprovados |
-| Tokens e contraste | `make validate` | 103 cores, 53 regras x 2 modos, 70 arquivos validados; nível Glass 0,4, máximo legível 1 |
+| Testes | `make test` | 322 aprovados |
+| Tokens e contraste | `make validate` | 103 cores, 53 regras x 2 modos, 202 arquivos validados; nível Glass 0,4, máximo legível 1 |
 | Molduras do Plasma | `xmllint --noout` nas 32 molduras e `rsvg-convert` do painel e do menu | válidas; geometria conferida visualmente |
 | Idempotência | `make build` seguido de `make build-check` | nenhuma diferença |
 | Estrutura do `.colors` | comparação com `/usr/share/color-schemes/BreezeDark.colors` | mesmas seções e chaves |
@@ -33,6 +33,8 @@ Ainda não existe `editor/`. Componentes e mecanismos: `components.md`; decisão
 | Sensibilidade dos testes do instalador | mutações: sem alternar para recarregar, sem diário, backup sem hash, substituição sem consentimento | as 4 foram pegas |
 | Script de layout | `tests/test_layout_script.py`: o script gerado executado no `qml6` (Qt 6.12.1, offscreen) contra uma API do Plasma simulada | 8 aprovados |
 | Sensibilidade dos testes de layout | 9 mutações: sem reiniciar o Plasma depois do `layout apply`, restaurar com o shell rodando, ignorar o marcador de conclusão, não registrar o ponto de retorno, `restore` sem reiniciar o shell; no script, sem atalho global, sem filtro de apps, removendo widgets alheios, ignorando o bloqueio | as 9 foram pegas |
+| Widgets QML | `qmllint --max-warnings 0` nos oito pacotes; views no `qml6` offscreen; `plasmawindowed --smoke-test` de cada widget com dados isolados (`testing.md`) | sem avisos; 14 testes aprovados; os oito carregaram sem erros. Prévia das views renderizada e conferida |
+| Sensibilidade dos testes dos widgets | 18 mutações: glifo inexistente, maiúsculas, data abreviada, volta nas áreas de trabalho, unidade de taxa, escala do gráfico, arredondamento, acesso fora do escopo, fonte fixa no estilo, binding quebrado, ID diferente da pasta; no gerador, nome repetido, link simbólico, `.in` não renderizado, XML não validado, pasta ausente, extensão desconhecida, sufixo `.in` mantido | as 18 foram pegas |
 | Prévia da etapa 2 | `rsvg-convert` das três cenas (2560x1080) nos dois modos | renderizada; aprovada pelo usuário em 2026-12-15 |
 | Instalador no desktop real | `doctor`, `install --dry-run` e, com autorização, `install --yes` | primeiro `--dry-run` recusado, como esperado, pelo teste manual ainda aplicado; depois de desfeito, instalação concluída com backup (`compatibility.md`) |
 
@@ -57,7 +59,7 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 | Componentes | Demais elementos do tema do Plasma (botões, campos, barras de rolagem do shell) | `components.md` | Não implementado; vêm do Breeze com as cores do tema |
 | Componentes | Tema global (look-and-feel) com layout: barra superior, dock, lançador na tecla Meta, widgets da área de trabalho | `components.md`, ADR 0008 | Gerado, instalado e aplicado no desktop (`compatibility.md`); `layout dock` e `layout revert` só com KDE simulado |
 | Layout | Posição do dock ajustável (embaixo, esquerda, direita) | pedido de 2026-12-15 | Implementado nos tokens e em `layout dock`; falta no editor e no desktop real |
-| Layout | Menus "Locais" e "Sistema", relógio com a tipografia da prévia, lançador desenhado | prévia aprovada em 2026-12-15 | Não implementado (etapa 3: componentes QML próprios) |
+| Layout | Menus "Locais" e "Sistema", áreas de trabalho em pílula, data e hora, relógio, player, Sistema e Rede como na referência 2 | ADR 0009, pedido de 2026-12-15 | Widgets QML gerados e testados (ADR 0011); ainda não aplicados no desktop. Falta: clima próprio, dock com ícones tingidos, lançador desenhado |
 | Modos | Glass e Solid com mesma geometria e hierarquia | `design-system.md`, DoD | Implementado nos artefatos gerados (testado) |
 | Editor | Edição de tokens com prévia Glass/Solid e contraste em tempo real | `editor.md` | Não implementado; PySide6 não instalado |
 | Editor | Desfazer/refazer, diff antes de salvar, gravação atômica, recusa de arquivos inválidos | `editor.md` | Não implementado; a validação, a sobreposição e a gravação atômica da biblioteca já existem |

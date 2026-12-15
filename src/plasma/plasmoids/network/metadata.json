@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.graphiteblue.network",
+        "Name": "Graphite Blue: Rede",
+        "Description": "Download, upload e gráfico do tráfego",
+        "Icon": "network-wired",
+        "Category": "System Information",
+        "Authors": [
+            {
+                "Name": "Graphite Blue Glass"
+            }
+        ],
+        "License": "LGPL-2.1-or-later",
+        "Version": "0.1.0"
+    }
+}

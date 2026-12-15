@@ -135,3 +135,47 @@ id = "font-jetbrains-mono-license"
 source = "fonts/JetBrainsMono-OFL.txt"
 output = "fonts/GraphiteBlue/JetBrainsMono-OFL.txt"
 sha256 = "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
+
+# Widgets QML (plasmoids). Cada um é a pasta do widget mais plasma/plasmoids/common
+# (estilo gerado dos tokens e componentes compartilhados): um plasmoid não importa
+# arquivos de outro. Arquivos .in são renderizados; os demais, copiados e validados.
+
+[[bundle]]
+id = "plasmoid-clock"
+sources = ["plasma/plasmoids/clock", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.clock"
+
+[[bundle]]
+id = "plasmoid-player"
+sources = ["plasma/plasmoids/player", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.player"
+
+[[bundle]]
+id = "plasmoid-system"
+sources = ["plasma/plasmoids/system", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.system"
+
+[[bundle]]
+id = "plasmoid-network"
+sources = ["plasma/plasmoids/network", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.network"
+
+[[bundle]]
+id = "plasmoid-places"
+sources = ["plasma/plasmoids/places", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.places"
+
+[[bundle]]
+id = "plasmoid-session"
+sources = ["plasma/plasmoids/session", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.session"
+
+[[bundle]]
+id = "plasmoid-workspaces"
+sources = ["plasma/plasmoids/workspaces", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.workspaces"
+
+[[bundle]]
+id = "plasmoid-topclock"
+sources = ["plasma/plasmoids/topclock", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.topclock"

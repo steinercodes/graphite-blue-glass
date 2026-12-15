@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.graphiteblue.player",
+        "Name": "Graphite Blue: Player",
+        "Description": "Mídia tocando (MPRIS): capa, faixa, progresso e controles",
+        "Icon": "media-playback-start",
+        "Category": "Multimedia",
+        "Authors": [
+            {
+                "Name": "Graphite Blue Glass"
+            }
+        ],
+        "License": "LGPL-2.1-or-later",
+        "Version": "0.1.0"
+    }
+}

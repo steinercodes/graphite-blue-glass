@@ -12,6 +12,7 @@
 | Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios, mais o perfil `GraphiteBlue.profile` | Opaco | Opacidade do nível Glass, a validar | Gerado; instalável; não aplicado |
 | Estilo Kvantum | Aplicações Qt Widgets | Tema Kvantum | — | — | Fora do escopo atual (ADR 0006) |
 | Tema global e layout | Barra superior, dock, lançador (tecla Meta) e widgets da área de trabalho; agrupa esquema, tema do Plasma e decoração | Pacote look-and-feel com `defaults` e script de layout da API de scripts do Plasma 6, mais o ícone do lançador (ADR 0008) | Variante Solid | Variante Glass (mesmo layout) | Gerado; aplicado no desktop em 2026-12-15 (`compatibility.md`) |
+| Widgets QML | Barra superior (Locais, Sistema, áreas de trabalho, data e hora) e cartões da área de trabalho (relógio, player, Sistema, Rede) | Plasmoids `org.graphiteblue.*` em QML, com estilo gerado dos tokens (`[[bundle]]`), instalados com o tema global (ADR 0011) | Mesmo widget; o fundo do cartão vem do tema do Plasma | Idem | Gerados; lint, views e `plasmawindowed --smoke-test` sem erros; ainda não aplicados no desktop |
 
 Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/preview/`), gerada dos mesmos tokens, para revisão visual. Ela não substitui a validação no Plasma.
 
@@ -24,5 +25,6 @@ Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/previ
 - Todo valor visual vem de `palette/tokens.toml`. Os templates em `src/` referenciam tokens, nunca valores literais.
 - Glass e Solid compartilham geometria e hierarquia. A única diferença é o material das superfícies do shell do Plasma.
 - O layout (painéis e widgets) é descrito por `[layout]` nos tokens e aplicado só por `gbg-install layout apply` (ADR 0008).
+- Widgets QML separam a view (só QtQuick, dados por propriedades) do `main.qml` que liga a view ao Plasma. Cores, raios e fontes vêm do `Style.qml` gerado; nenhum valor visual fica escrito nas views (ADR 0011).
 - Molduras do tema do Plasma são geradas por `generator/gbg/frames.py` a partir de `src/plasma/frames.toml`. Elementos que o tema não fornece vêm do Breeze padrão e seguem as cores do tema pelo arquivo `colors`.
 - A área de conteúdo do Dolphin e a área de texto do Konsole permanecem legíveis em Glass. A transparência se concentra na periferia.

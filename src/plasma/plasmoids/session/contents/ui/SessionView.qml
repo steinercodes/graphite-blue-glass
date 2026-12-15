@@ -1,0 +1,54 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+
+// Popup "Sistema": aplicativos do sistema e ações da sessão.
+ColumnLayout {
+    id: view
+
+    signal triggered(string action)
+
+    readonly property Style style: Style {}
+
+    spacing: 2
+
+    Repeater {
+        model: [
+            { glyph: "gear", color: view.style.textSecondary, label: "Configurações do Sistema", action: "settings" },
+            { glyph: "pulse", color: view.style.violet, label: "Monitor do Sistema", action: "monitor" },
+            { glyph: "term", color: view.style.green, label: "Terminal", action: "terminal" }
+        ]
+        delegate: MenuRow {
+            required property var modelData
+            glyph: modelData.glyph
+            glyphColor: modelData.color
+            label: modelData.label
+            onActivated: view.triggered(modelData.action)
+            Layout.fillWidth: true
+        }
+    }
+    Rectangle {
+        color: view.style.borderSubtle
+        Layout.fillWidth: true
+        Layout.preferredHeight: 1
+        Layout.topMargin: 4
+        Layout.bottomMargin: 4
+    }
+    Repeater {
+        model: [
+            { glyph: "lock", color: view.style.textSecondary, label: "Bloquear a tela", action: "lock" },
+            { glyph: "logout", color: view.style.textSecondary, label: "Sair…", action: "logout" },
+            { glyph: "restart", color: view.style.textSecondary, label: "Reiniciar…", action: "reboot" },
+            { glyph: "power", color: view.style.red, label: "Desligar…", action: "shutdown" }
+        ]
+        delegate: MenuRow {
+            required property var modelData
+            glyph: modelData.glyph
+            glyphColor: modelData.color
+            label: modelData.label
+            onActivated: view.triggered(modelData.action)
+            Layout.fillWidth: true
+        }
+    }
+}

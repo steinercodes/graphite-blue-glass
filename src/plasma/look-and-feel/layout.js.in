@@ -16,7 +16,23 @@ var gbg = {
 };
 
 var HIDING = { always: "none", dodge: "dodgewindows", autohide: "autohide" };
+// Widgets próprios (src/plasma/plasmoids/), instalados junto com o tema global.
+var OWN = {
+    places: "org.graphiteblue.places",
+    session: "org.graphiteblue.session",
+    workspaces: "org.graphiteblue.workspaces",
+    topclock: "org.graphiteblue.topclock",
+    clock: "org.graphiteblue.clock",
+    player: "org.graphiteblue.player",
+    system: "org.graphiteblue.system",
+    network: "org.graphiteblue.network"
+};
+// Tipos que o layout troca na área de trabalho: os próprios e os padrões que eles substituíram.
 var DESKTOP_WIDGETS = [
+    OWN.clock,
+    OWN.player,
+    OWN.system,
+    OWN.network,
     "org.kde.plasma.digitalclock",
     "org.kde.plasma.mediacontroller",
     "org.kde.plasma.systemmonitor",
@@ -31,6 +47,14 @@ function configure(widget, group, values) {
     widget.currentConfigGroup = group;
     Object.keys(values).forEach(function (key) {
         widget.writeConfig(key, values[key]);
+    });
+}
+
+function missingWidgets() {
+    return Object.keys(OWN).map(function (key) {
+        return OWN[key];
+    }).filter(function (type) {
+        return knownWidgetTypes.indexOf(type) === -1;
     });
 }
 
@@ -54,22 +78,13 @@ function addTopbar() {
     configure(launcher, ["General"], { icon: "graphite-blue", menuLabel: gbg.launcherLabel });
     launcher.globalShortcut = "Alt+F1";
 
-    var activeWindow = topbar.addWidget("org.kde.plasma.windowlist");
-    configure(activeWindow, ["General"], { showText: true, showIcon: false });
-
+    topbar.addWidget(OWN.places);
+    topbar.addWidget(OWN.session);
     topbar.addWidget("org.kde.plasma.panelspacer");
-    topbar.addWidget("org.kde.plasma.pager");
+    topbar.addWidget(OWN.workspaces);
     topbar.addWidget("org.kde.plasma.panelspacer");
     topbar.addWidget("org.kde.plasma.systemtray");
-
-    var clock = topbar.addWidget("org.kde.plasma.digitalclock");
-    // dateDisplayFormat: 0 adaptativo, 1 ao lado da hora, 2 abaixo.
-    configure(clock, ["Appearance"], {
-        showDate: true,
-        dateDisplayFormat: 1,
-        dateFormat: "custom",
-        customDateFormat: "ddd, d 'de' MMM"
-    });
+    topbar.addWidget(OWN.topclock);
 }
 
 function addDock() {
@@ -103,26 +118,25 @@ function addDesktopWidgets(desktop) {
     var right = screen.width - 340 - (gbg.dockPosition === "right" ? dockSpace : 0);
     var top = gbg.topbarHeight + 24;
 
-    var clock = desktop.addWidget("org.kde.plasma.digitalclock", left, screen.height - 540, 440, 200);
-    configure(clock, ["Appearance"], { showDate: true, dateDisplayFormat: 2, dateFormat: "longDate", fontWeight: 300 });
-    desktop.addWidget("org.kde.plasma.mediacontroller", left, screen.height - 320, 440, 190);
+    desktop.addWidget(OWN.clock, left, screen.height - 520, 440, 170);
+    desktop.addWidget(OWN.player, left, screen.height - 330, 380, 190);
 
-    var system = desktop.addWidget("org.kde.plasma.systemmonitor", right, top, 300, 230);
-    configure(system, ["Appearance"], { chartFace: "org.kde.ksysguard.facegrid", title: "Sistema", showTitle: true });
-    configure(system, ["Sensors"], {
-        highPrioritySensorIds: JSON.stringify(["cpu/all/usage", "memory/physical/usedPercent", "disk/all/usedPercent"])
-    });
-    configure(system, ["org.kde.ksysguard.facegrid", "General"], { faceId: "org.kde.ksysguard.piechart", columnCount: 3 });
-
-    var network = desktop.addWidget("org.kde.plasma.systemmonitor.net", right, top + 250, 300, 200);
-    configure(network, ["Appearance"], { title: "Rede", showTitle: true });
-
-    desktop.addWidget("org.kde.plasma.weather", right, top + 470, 300, 240);
+    desktop.addWidget(OWN.system, right, top, 300, 190);
+    desktop.addWidget(OWN.network, right, top + 210, 300, 210);
+    // Clima: ainda o widget padrão do Plasma (precisa de uma localidade configurada).
+    desktop.addWidget("org.kde.plasma.weather", right, top + 440, 300, 240);
 }
 
 function main() {
     if (locked) {
         print(FAILED + "os widgets do Plasma estão bloqueados; desbloqueie-os e tente de novo");
+        return;
+    }
+    // Sem os widgets próprios o Plasma mostraria caixas de erro no lugar deles.
+    var missing = missingWidgets();
+    if (missing.length > 0) {
+        print(FAILED + "widgets do Graphite Blue não instalados (" + missing.join(", ")
+            + "); instale o componente global-theme");
         return;
     }
     panels().forEach(function (panel) {

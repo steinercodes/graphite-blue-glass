@@ -1,0 +1,59 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+
+// Data e hora da barra superior: "Ter, 15 de Dez" em texto secundário e a hora em negrito.
+Item {
+    id: view
+
+    property date now: new Date()
+    property var locale: Qt.locale()
+    property string dateFormat: "ddd, d 'de' MMM"
+    property bool open: false
+    signal clicked()
+
+    readonly property Style style: Style {}
+
+    // "ter., 15 de dez." -> "Ter, 15 de Dez"
+    function tidy(text) {
+        return text.split(" ").map(function (word) {
+            var clean = word.replace(/\.(,?)$/, "$1");
+            return clean.length > 2 ? clean.charAt(0).toUpperCase() + clean.slice(1) : clean;
+        }).join(" ");
+    }
+
+    implicitWidth: row.implicitWidth + 16
+    implicitHeight: 24
+
+    Rectangle {
+        anchors.fill: parent
+        radius: view.style.radiusSmall
+        color: view.open || mouse.containsMouse ? view.style.active : "transparent"
+    }
+    RowLayout {
+        id: row
+        anchors.centerIn: parent
+        spacing: 8
+
+        Text {
+            text: view.tidy(view.now.toLocaleDateString(view.locale, view.dateFormat))
+            color: view.style.textSecondary
+            font.family: view.style.uiFamily
+            font.pointSize: view.style.uiSize
+        }
+        Text {
+            text: view.now.toLocaleTimeString(view.locale, "HH:mm")
+            color: view.style.text
+            font.family: view.style.uiFamily
+            font.pointSize: view.style.uiSize
+            font.weight: Font.Bold
+        }
+    }
+    MouseArea {
+        id: mouse
+        anchors.fill: parent
+        hoverEnabled: true
+        onClicked: view.clicked()
+    }
+}

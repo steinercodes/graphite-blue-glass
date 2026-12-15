@@ -31,6 +31,29 @@
 - Testes que exigem ambiente KDE ou interface gráfica (incluindo a interface do editor) devem ser identificados como testes de ambiente e não confundidos com testes unitários.
 - Falhas e testes não executados devem ser reportados claramente.
 
+## Widgets QML
+`tests/test_plasmoids.py` confere os pacotes gerados:
+- metadados e ID igual ao nome da pasta;
+- estilo vindo dos tokens;
+- cópias idênticas dos arquivos compartilhados;
+- todo glifo usado existe;
+- `qmllint --max-warnings 0` em cada pacote;
+- a lógica das views, executada no `qml6 -platform offscreen` com `LC_ALL=C.UTF-8`: progresso do dia, datas, percentuais, taxas, gráfico, áreas de trabalho.
+
+Sem `qmllint` ou `qml6`, os testes correspondentes são pulados, com o motivo indicado.
+
+Os `main.qml` usam módulos do Plasma e são verificados à mão, sem instalar nada. O comando abaixo carrega cada widget no runtime real do Plasma, com dados e configuração isolados numa pasta temporária. Ele não cria janela visível. Os sensores, o MPRIS e o NetworkManager são lidos do barramento da sessão, sem escrita:
+
+```sh
+D=$(mktemp -d); mkdir -p "$D/data/plasma"; cp -r build/glass/plasma/plasmoids "$D/data/plasma/"
+for w in clock player system network places session workspaces topclock; do
+  XDG_DATA_HOME="$D/data" XDG_CONFIG_HOME="$D/config" XDG_CACHE_HOME="$D/cache" XDG_STATE_HOME="$D/state" \
+    QT_QPA_PLATFORM=offscreen plasmawindowed --smoke-test "org.graphiteblue.$w" 2>&1 | grep graphiteblue
+done
+```
+
+Um erro de tipo faz o `plasmawindowed` sair com código 1, e um erro de execução aparece com o caminho do arquivo. Não use `dbus-run-session` aqui: o barramento privado ativa portais e o gerenciador de atividades, que ficam rodando.
+
 ## Comandos
 Implementados no `Makefile` (ver `development.md`): `make test`, `make lint`, `make format-check`, `make typecheck`, `make validate` e `make check`. `lint` e `format-check` também rodam ShellCheck e shfmt em `scripts/gbg-install`. Testes de ambiente usarão o marcador `environment`; ainda não existe nenhum.
 

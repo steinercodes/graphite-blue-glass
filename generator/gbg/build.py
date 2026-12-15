@@ -74,7 +74,7 @@ def _sha256(data: bytes) -> str:
 
 def load_components(src_dir: Path) -> list[Component]:
     data = read_toml(src_dir / "components.toml")
-    unknown_tables = sorted(set(data) - {"component", "frameset", "asset"})
+    unknown_tables = sorted(set(data) - {"component", "frameset", "asset", "bundle"})
     if unknown_tables:
         raise ValidationError([Issue("components.toml", f"tabelas desconhecidas: {unknown_tables}")])
     items = data.get("component")
@@ -155,6 +155,75 @@ def load_assets(src_dir: Path, vendor_dir: Path) -> tuple[list[Asset], dict[str,
         assets.append(Asset(item["id"], source, output, item["sha256"]))
         contents[item["id"]] = data
     return assets, contents, issues
+
+
+# Extensão -> formato dos arquivos de um bundle (depois de tirar o `.in`).
+BUNDLE_FORMATS = {".qml": "qml", ".json": "json", ".xml": "xml", ".svg": "svg", ".js": "js"}
+
+
+@dataclass(frozen=True)
+class Bundle:
+    """Uma pasta inteira de src/ (por exemplo, um plasmoid). `.in` é renderizado; o resto, copiado."""
+
+    id: str
+    sources: tuple[PurePosixPath, ...]
+    output: str
+
+
+def load_bundles(src_dir: Path) -> tuple[list[Bundle], list[Issue]]:
+    items = read_toml(src_dir / "components.toml").get("bundle", [])
+    if not isinstance(items, list):
+        return [], [Issue("components.toml", "bundle deve ser uma lista de [[bundle]]")]
+    bundles: list[Bundle] = []
+    issues: list[Issue] = []
+    seen: set[str] = set()
+    for index, item in enumerate(items):
+        where = f"components.toml bundle[{index}]"
+        if not isinstance(item, dict) or set(item) != {"id", "sources", "output"}:
+            issues.append(Issue(where, "precisa exatamente de id, sources e output"))
+            continue
+        sources = item["sources"]
+        if not isinstance(item["id"], str) or not isinstance(item["output"], str):
+            issues.append(Issue(where, "id e output devem ser texto"))
+            continue
+        if not isinstance(sources, list) or not sources or not all(isinstance(s, str) for s in sources):
+            issues.append(Issue(where, "sources deve ser uma lista de pastas de src/"))
+            continue
+        if item["id"] in seen:
+            issues.append(Issue(where, f"id duplicado {item['id']!r}"))
+        seen.add(item["id"])
+        try:
+            paths = tuple(safe_relative(source) for source in sources)
+            safe_relative(item["output"])
+        except UnsafePathError as exc:
+            issues.append(Issue(where, str(exc)))
+            continue
+        missing = [str(path) for path in paths if not (src_dir / path).is_dir()]
+        if missing:
+            issues.append(Issue(where, f"pasta inexistente em src/: {', '.join(missing)}"))
+            continue
+        bundles.append(Bundle(item["id"], paths, item["output"]))
+    return bundles, issues
+
+
+def _bundle_files(src_dir: Path, bundle: Bundle) -> tuple[dict[str, Path], list[Issue]]:
+    """Arquivos do bundle: caminho de saída (sem `.in`) -> arquivo de origem. Nome repetido entre pastas é erro."""
+    files: dict[str, Path] = {}
+    issues: list[Issue] = []
+    for source in bundle.sources:
+        root = src_dir / source
+        for path in sorted(root.rglob("*")):
+            if path.is_symlink():
+                issues.append(Issue(f"src/{source}", f"link simbólico não é aceito: {path.relative_to(src_dir)}"))
+                continue
+            if not path.is_file():
+                continue
+            relative = path.relative_to(root).as_posix().removesuffix(".in")
+            if relative in files:
+                issues.append(Issue(f"bundle {bundle.id}", f"{relative} aparece em mais de uma pasta"))
+                continue
+            files[relative] = path
+    return files, issues
 
 
 def validate_kconfig(text: str, where: str) -> list[Issue]:
@@ -256,6 +325,14 @@ def validate_js(text: str, where: str) -> list[Issue]:
     return []
 
 
+def validate_xml(text: str, where: str) -> list[Issue]:
+    try:
+        ET.fromstring(text)
+    except ET.ParseError as exc:
+        return [Issue(where, f"XML inválido: {exc}")]
+    return []
+
+
 def validate_json(text: str, where: str) -> list[Issue]:
     try:
         data = json.loads(text)
@@ -282,6 +359,13 @@ def plan(tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None) -> Plan:
     components = load_components(src_dir)
     assets, asset_data, asset_issues = load_assets(src_dir, vendor_dir or src_dir.parent / "vendor")
     issues.extend(asset_issues)
+    bundles, bundle_issues = load_bundles(src_dir)
+    issues.extend(bundle_issues)
+    bundle_files: list[tuple[Bundle, dict[str, Path]]] = []
+    for bundle in bundles:
+        files, file_issues = _bundle_files(src_dir, bundle)
+        issues.extend(file_issues)
+        bundle_files.append((bundle, files))
     raw_framesets = read_toml(src_dir / "components.toml").get("frameset", [])
     if not isinstance(raw_framesets, list):
         raise ValidationError([Issue("components.toml", "frameset deve ser uma lista de [[frameset]]")])
@@ -320,6 +404,32 @@ def plan(tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None) -> Plan:
             elif component.format == "json":
                 issues.extend(validate_json(text, relative))
             result.files[relative] = text.encode("utf-8")
+        for bundle, files in bundle_files:
+            for relative_output, path in files.items():
+                source = f"src/{path.relative_to(src_dir).as_posix()}"
+                relative = f"{mode}/{safe_relative(bundle.output)}/{relative_output}"
+                fmt = BUNDLE_FORMATS.get(PurePosixPath(relative_output).suffix)
+                if fmt is None:
+                    issues.append(Issue(source, "extensão sem validador; use .qml, .json, .xml, .svg ou .js"))
+                    continue
+                text = path.read_text(encoding="utf-8")
+                if path.name.endswith(".in"):
+                    try:
+                        text = render(text, namespace, source)
+                    except ValidationError as exc:
+                        issues.extend(exc.issues)
+                        continue
+                if fmt in ("qml", "js"):
+                    issues.extend(validate_js(text, relative))
+                elif fmt == "json":
+                    issues.extend(validate_json(text, relative))
+                elif fmt == "xml":
+                    issues.extend(validate_xml(text, relative))
+                else:
+                    issues.extend(validate_svg(text, relative))
+                if relative in result.files:
+                    issues.append(Issue(source, f"saída duplicada {relative}"))
+                result.files[relative] = text.encode("utf-8")
         for asset in assets:
             relative = f"{mode}/{asset.output}"
             if relative in result.files:

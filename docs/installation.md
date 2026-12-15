@@ -36,17 +36,17 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `plasma-theme` | `plasma/desktoptheme/GraphiteBlue{Glass,Solid}/` | `plasma-apply-desktoptheme` |
 | `konsole` | `konsole/GraphiteBlue{Glass,Solid}.colorscheme` e `konsole/GraphiteBlue.profile` | `DefaultProfile` em `konsolerc`, via `kwriteconfig6`; vale para janelas novas |
 | `fonts` | `fonts/GraphiteBlue/`: Inter e JetBrains Mono (fontes variáveis) e suas licenças | `fc-cache -f` na pasta, se existir; o fontconfig também detecta sozinho. Não troca a fonte global do KDE (ADR 0010) |
-| `global-theme` | `plasma/look-and-feel/GraphiteBlue{Glass,Solid}/` e `icons/hicolor/scalable/apps/graphite-blue.svg` | Nenhuma no `install`. O layout só é aplicado por `layout apply`. O tema global também aparece em Configurações do Sistema > Tema global |
+| `global-theme` | `plasma/look-and-feel/GraphiteBlue{Glass,Solid}/`, os widgets `plasma/plasmoids/org.graphiteblue.*/` e `icons/hicolor/scalable/apps/graphite-blue.svg` | Nenhuma no `install`. O layout só é aplicado por `layout apply`. O tema global também aparece em Configurações do Sistema > Tema global |
 
-Os dois modos são instalados juntos, então trocar de modo não copia temas inteiros. O perfil do Konsole tem o mesmo nome nos dois modos e recebe o conteúdo do modo ativo. Componentes podem ser acrescentados com `install --component`, listando também os que já estão instalados. Por exemplo, numa instalação anterior ao layout: `install --component color-scheme --component plasma-theme --component konsole --component global-theme`. Para retirar um, use `uninstall` e instale de novo.
+Os dois modos são instalados juntos, então trocar de modo não copia temas inteiros. O perfil do Konsole e os widgets têm o mesmo nome nos dois modos e recebem o conteúdo do modo ativo. Componentes podem ser acrescentados com `install --component`, listando também os que já estão instalados. Por exemplo, numa instalação anterior ao layout: `install --component color-scheme --component plasma-theme --component konsole --component global-theme`. Para retirar um, use `uninstall` e instale de novo.
 
 ## Layout
 `layout apply` roda o script do tema global instalado (conferido pelo sha256) no plasmashell, pelo D-Bus. O script:
-- troca todos os painéis pela barra superior e pelo dock;
-- troca na área de trabalho só os widgets de relógio, player, monitores e clima;
+- troca todos os painéis pela barra superior (lançador, Locais, Sistema, áreas de trabalho, bandeja, data e hora) e pelo dock;
+- troca na área de trabalho só os widgets de relógio, player, Sistema, Rede e clima, sejam os próprios (ADR 0011) ou os padrões do Plasma usados antes;
 - mantém o wallpaper e os outros widgets.
 
-Ele imprime um marcador de conclusão, que o instalador confere. Depois, o instalador reinicia o Plasma, porque os monitores do sistema criados por script só carregam depois disso (verificado no Plasma 6.8.4). Se os widgets estiverem bloqueados, o Plasma recusa e nada muda. O widget de clima pede a cidade na primeira vez.
+Ele imprime um marcador de conclusão, que o instalador confere. Depois, o instalador reinicia o Plasma, para que os widgets criados por script carreguem (verificado no Plasma 6.8.4). Se os widgets estiverem bloqueados, ou se os widgets do Graphite Blue não estiverem instalados, o script recusa e nada muda. O widget de clima, ainda o padrão do Plasma, pede a cidade na primeira vez.
 
 O ponto de retorno é o backup feito antes do primeiro `layout apply`; aplicar de novo não o troca. `layout revert`, `uninstall` e `restore` desses arquivos param o `plasma-plasmashell.service`, gravam os arquivos e iniciam o serviço de novo, porque o plasmashell grava os painéis que tem em memória ao sair. Antes, o layout atual vai para um novo backup. Sem o serviço ativo, os comandos de layout são recusados.
 

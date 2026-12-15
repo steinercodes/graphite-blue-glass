@@ -1,0 +1,44 @@
+// {{ meta.name | text }}: estilo dos widgets, modo {{ mode.title | text }}.
+// Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+// Cada widget carrega uma cópia (um plasmoid não importa arquivos de outro).
+pragma ComponentBehavior: Bound
+
+import QtQuick
+
+QtObject {
+    readonly property color panel: "{{ color.surface.panel | hex }}"
+    readonly property color card: "{{ color.surface.card | hex }}"
+    readonly property color cardRaised: "{{ color.surface.card_raised | hex }}"
+    readonly property color window: "{{ color.surface.window | hex }}"
+    readonly property color input: "{{ color.surface.input | hex }}"
+    readonly property color active: "{{ color.surface.active | hex }}"
+    readonly property color borderSubtle: "{{ color.border.subtle | hex }}"
+    readonly property color borderStrong: "{{ color.border.strong | hex }}"
+
+    readonly property color text: "{{ color.text.primary | hex }}"
+    readonly property color textSecondary: "{{ color.text.secondary | hex }}"
+    readonly property color textMuted: "{{ color.text.muted | hex }}"
+    readonly property color textDisabled: "{{ color.text.disabled | hex }}"
+    readonly property color textOnAccent: "{{ color.text.on_accent | hex }}"
+
+    readonly property color accent: "{{ color.accent.base | hex }}"
+    readonly property color violet: "{{ color.tint.violet | hex }}"
+    readonly property color cyan: "{{ color.tint.cyan | hex }}"
+    readonly property color blue: "{{ color.tint.blue | hex }}"
+    readonly property color green: "{{ color.tint.green | hex }}"
+    readonly property color orange: "{{ color.tint.orange | hex }}"
+    readonly property color pink: "{{ color.tint.pink | hex }}"
+    readonly property color yellow: "{{ color.tint.yellow | hex }}"
+    readonly property color red: "{{ color.tint.red | hex }}"
+
+    readonly property int radiusSmall: {{ geometry.radius_small | int }}
+    readonly property int radiusMedium: {{ geometry.radius_medium | int }}
+    readonly property int radiusLarge: {{ geometry.radius_large | int }}
+    readonly property int spacing: {{ geometry.spacing_unit | int }}
+    readonly property int controlHeight: {{ geometry.control_height | int }}
+
+    readonly property string uiFamily: {{ typography.ui_family | json }}
+    readonly property string monoFamily: {{ typography.mono_family | json }}
+    readonly property int uiSize: {{ typography.ui_size_pt | int }}
+    readonly property int smallSize: {{ typography.small_size_pt | int }}
+}
