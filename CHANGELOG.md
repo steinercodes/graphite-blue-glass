@@ -1,0 +1,21 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). O projeto ainda não tem versões publicadas.
+
+## [Não publicado]
+
+### Adicionado
+- Documentação inicial integrada na raiz: `README.md`, `AGENTS.md`, `DEFINITION_OF_DONE.md`, `docs/` e ADRs 0001 e 0002.
+- `docs/implementation-status.md`: requisitos especificados e ainda não implementados, mais as questões resolvidas e em aberto.
+- Verificação somente leitura das versões do ambiente de referência em `docs/compatibility.md`.
+- Medições de contraste da paleta provisória e as variantes Mineral Blue Light e Mineral Blue Deep em `docs/design-system.md`.
+- ADR 0003 (estrutura do repositório e saída em `build/`), ADR 0004 (editor em PySide6 + Kirigami) e ADR 0005 (decoração com Aurorae).
+- Referências visuais descritas em `docs/design-system.md`.
+- Especificações do aplicativo editor (`docs/editor.md`) e dos componentes do tema (`docs/components.md`).
+- Repositório git e `.gitignore`.
+
+### Alterado
+- ADR 0001 passou de "Proposto" para "Aceito".
+- Validadores definidos em `generator/validators/`; `src/` passa a ser só fonte, com a saída do gerador em `build/`.
+
+Nenhuma funcionalidade foi implementada.

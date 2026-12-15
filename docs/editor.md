@@ -1,0 +1,35 @@
+# Aplicativo editor
+
+> Especificação. Nada desta página está implementado. Tecnologia: PySide6 + QML/Kirigami (ADR 0004).
+
+## Objetivo
+Permitir ajustar o tema sem editar arquivos à mão, com prévia imediata e sem nunca produzir um tema ilegível ou corrompido.
+
+## Funções
+- Editar tokens: cores, opacidade das superfícies Glass, intensidade de blur, raios, bordas, espaçamentos, dimensões de controles e tipografia.
+- Alternar a prévia entre Glass e Solid, sobre fundos escolhidos pelo usuário, inclusive wallpapers complexos.
+- Mostrar o contraste de cada par texto/fundo enquanto o valor é editado, indicando o resultado (AA, apenas texto grande, falha).
+- Mostrar todos os estados: hover, foco, pressionado, selecionado, desabilitado e erro.
+- Desfazer e refazer sem limite durante a sessão.
+- Antes de salvar, mostrar a diferença entre os tokens atuais e os editados.
+- Gerar os artefatos em `build/` usando a mesma biblioteca da CLI.
+- Restaurar os valores padrão do projeto, um token por vez ou todos.
+
+## Segurança e tolerância a falhas
+- O editor não aplica o tema ao desktop. A aplicação é sempre delegada ao instalador (`docs/installation.md`), que faz backup e oferece restauração.
+- Os tokens passam pela validação completa antes de salvar. Um arquivo inválido nunca é gravado.
+- Pares de contraste que falham bloqueiam o salvamento, a menos que o usuário confirme uma exceção explícita, registrada no arquivo de tokens.
+- A gravação é atômica (arquivo temporário no mesmo diretório e depois renomeação) e preserva uma cópia da versão anterior.
+- Se o arquivo de tokens estiver corrompido ou com esquema incompatível, o editor abre em modo somente leitura e explica o erro, sem tentar "consertar" o arquivo silenciosamente.
+- O editor só escreve no arquivo de tokens aberto e em `build/`.
+
+## Arquitetura
+- A lógica (modelo de tokens, validação, contraste, desfazer/refazer, diff) fica na biblioteca de `generator/` ou em módulos de `editor/` que não importam a camada de interface, e é testada sem interface gráfica.
+- A interface só apresenta e encaminha ações. Não contém regras de validação próprias.
+
+## Personalizações do usuário
+Decisão de 2026-12-15:
+- `palette/tokens.toml` contém os padrões do projeto e o editor nunca o altera em uma instalação.
+- As personalizações ficam em um arquivo de sobreposição, `$XDG_CONFIG_HOME/graphite-blue-glass/overrides.toml` (por padrão `~/.config/graphite-blue-glass/overrides.toml`), que contém só os tokens alterados.
+- A geração combina padrões e sobreposição e valida o resultado completo. Uma sobreposição que torne o conjunto inválido é recusada inteira.
+- Durante a fase de desenvolvimento (ADR 0002), o editor só abre arquivos indicados explicitamente e não escreve no perfil do usuário.

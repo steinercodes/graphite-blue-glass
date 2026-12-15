@@ -1,0 +1,57 @@
+# Arquitetura
+
+## Visão geral
+O projeto separa definição visual, geração, artefatos de tema e operações no sistema.
+
+O diagrama descreve a arquitetura decidida no ADR 0003. Nenhum dos diretórios existe ainda; ver `implementation-status.md`.
+
+```text
+palette/tokens.toml      src/ (templates e assets escritos à mão)
+          \                 /
+           v               v
+      generator/ (biblioteca + CLI, inclui generator/validators/)
+           |          ^
+           |          | mesma biblioteca
+           v          |
+      build/glass/    editor/ (edita tokens, prévia, gera em build/)
+      build/solid/
+           |
+           v
+      scripts/ (diagnóstico, backup, instalação, modo, restauração)
+```
+
+## Responsabilidades
+- **Tokens:** fonte única de cores, tipografia, métricas, opacidades e estados.
+- **Gerador:** transforma tokens e templates em arquivos de saída determinísticos.
+- **Validadores:** verificam esquema, contraste, XML/SVG, referências e consistência entre modos.
+- **src:** arquivos-fonte escritos à mão para os componentes KDE. Só são lidos pelo gerador.
+- **build:** saída do gerador, por modo. Não versionada e descartável.
+- **Editor:** interface para editar tokens com prévia e validação. Não aplica o tema; delega ao instalador (`editor.md`).
+- **Scripts:** operações explícitas no ambiente do usuário; não devem ser executadas durante a geração.
+
+
+## Princípios de dependência
+- O gerador pode ler tokens e templates, mas não deve depender de configurações do desktop ativo.
+- Validadores devem funcionar sem aplicar o tema.
+- Scripts de instalação consomem artefatos validados; não geram estilos ad hoc.
+- O editor depende da biblioteca do gerador, nunca o contrário. O núcleo (tokens, validação, geração) usa só a biblioteca padrão do Python.
+- Nenhum componente deve escrever em diretórios pessoais durante testes unitários.
+
+## Modos Glass e Solid
+Os modos compartilham identidade, geometria, tipografia, ícones, espaçamento e estados. A diferença primária é o tratamento de superfícies:
+- Glass: translucidez seletiva e blur quando suportados.
+- Solid: superfícies opacas.
+
+Não prometer transparência em aplicações que não respeitam o mecanismo utilizado. A área de conteúdo do Dolphin deve permanecer altamente legível.
+
+## Instalação e restauração
+A instalação futura deve:
+1. Detectar ambiente e dependências.
+2. Mostrar o plano de alterações.
+3. Criar backup dos arquivos que serão alterados.
+4. Preservar valores existentes e evitar sobrescrita silenciosa.
+5. Aplicar somente componentes selecionados.
+6. Registrar o que foi aplicado.
+7. Oferecer restauração correspondente.
+
+A restauração deve operar somente sobre arquivos/configurações registrados pelo instalador e nunca apagar dados não pertencentes ao projeto.

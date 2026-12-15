@@ -1,0 +1,47 @@
+# Compatibilidade
+
+## Ambiente de referência
+- CachyOS
+- KDE Plasma 6.8.4
+- Wayland
+- Qt 6.12.1
+- KDE Frameworks 6.33.0
+- Dolphin 26.12.0
+- Konsole 26.12.0
+
+### Verificação do ambiente (2026-12-15)
+Versões lidas na máquina de referência com comandos somente leitura. Isso confirma o ambiente, não a compatibilidade de nenhum componente do tema.
+
+| Item | Comando | Resultado |
+|---|---|---|
+| Distribuição | `/etc/os-release` | CachyOS |
+| Plasma | `plasmashell --version` | 6.8.4 |
+| Sessão | `$XDG_SESSION_TYPE` | wayland |
+| Qt | `qtpaths --qt-version` | 6.12.1 |
+| KDE Frameworks | `pacman -Q kirigami` | 6.33.0 |
+| PySide6 | `import PySide6` | não instalado |
+| Dolphin | `dolphin --version` | 26.12.0 |
+| Konsole | `konsole --version` | 26.12.0 |
+| Kvantum | `pacman -Q kvantum` | não instalado (esperado nesta fase) |
+
+Ainda não verificados: GPU e monitor de referência citados em `AGENTS.md`.
+
+## Política de suporte
+O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.
+
+Para cada componente, registrar:
+- versão testada;
+- sessão Wayland/X11;
+- mecanismo utilizado;
+- resultado visual/funcional;
+- limitações conhecidas.
+
+## Limitações esperadas a validar
+- Kvantum afeta aplicações Qt Widgets compatíveis; não presumir que Kirigami/QtQuick adote o mesmo estilo.
+- GTK4/libadwaita e aplicações Electron podem não respeitar todas as cores/transparências.
+- Blur depende do compositor, configuração e suporte da aplicação.
+- Dolphin não possui um mecanismo único de tema que controle todos os seus elementos.
+- Mudanças em decoração ou estilo podem exigir reabrir aplicações.
+- Não prometer cantos inferiores arredondados ou efeitos KWin não suportados nativamente.
+
+Atualizar esta página somente com evidências verificadas.
