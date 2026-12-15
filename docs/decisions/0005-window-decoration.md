@@ -1,6 +1,6 @@
 # ADR 0005 — Decoração de janela com Aurorae
 
-- Status: Aceito (2026-12-15)
+- Status: Aceito (2026-12-15), após reavaliação. A hipótese de que o Breeze aplicaria translucidez a partir do alfa do esquema de cores foi testada no ambiente de referência e não se confirmou (`docs/compatibility.md`). O Breeze segue como alternativa opaca, mais leve.
 - Contexto: as referências visuais (`docs/design-system.md`) pedem barra de título integrada ao conteúdo, botões circulares em cores suaves, cantos arredondados e, no modo Glass, translucidez leve. As opções avaliadas foram:
   1. **Aurorae:** motor de decoração do próprio KWin, com temas em SVG e `themerc`.
   2. **Breeze com as cores do tema:** nativo e rápido, mas sem controle sobre a forma dos botões e a geometria.

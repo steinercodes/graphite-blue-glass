@@ -14,7 +14,7 @@ import math
 import re
 import tomllib
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, TypeGuard
@@ -122,9 +122,22 @@ TERMINAL_KEYS = (
 )
 OPACITY_KEYS = ("window", "view", "header", "sidebar", "panel", "popup", "tooltip", "terminal")
 
-_MODE_SCHEMA: dict[str, Any] = {
+_SOLID_SCHEMA: dict[str, Any] = {
     "blur": _bool,
     "opacity": {key: _opacity for key in OPACITY_KEYS},
+}
+
+# Glass: a opacidade de cada superfície é interpolada entre `opacity` (nível 0,
+# o mais discreto) e `opacity_strong` (nível 1, o mais translúcido permitido).
+# O editor expõe só `level`, limitado a [level_min, level_max] e ao nível
+# máximo em que todas as regras de contraste continuam válidas.
+_GLASS_SCHEMA: dict[str, Any] = {
+    "blur": _bool,
+    "level": _opacity,
+    "level_min": _opacity,
+    "level_max": _opacity,
+    "opacity": {key: _opacity for key in OPACITY_KEYS},
+    "opacity_strong": {key: _opacity for key in OPACITY_KEYS},
 }
 
 SCHEMA: dict[str, Any] = {
@@ -151,7 +164,7 @@ SCHEMA: dict[str, Any] = {
         "small_size_pt": _pos_int,
         "mono_size_pt": _pos_int,
     },
-    "modes": {mode: _MODE_SCHEMA for mode in MODES},
+    "modes": {"glass": _GLASS_SCHEMA, "solid": _SOLID_SCHEMA},
 }
 
 # Seções que a sobreposição do usuário não pode alterar: a política de
@@ -174,9 +187,29 @@ class ContrastRule:
 
 @dataclass(frozen=True)
 class Mode:
+    """Material de um modo. `opacity` já é o valor efetivo no nível atual."""
+
     name: str
     blur: bool
     opacity: Mapping[str, float]
+    level: float | None = None
+    level_min: float | None = None
+    level_max: float | None = None
+    opacity_discreet: Mapping[str, float] | None = None
+    opacity_strong: Mapping[str, float] | None = None
+
+    def at_level(self, level: float) -> Mode:
+        """Este modo com outro nível de Glass. Levanta ValueError fora da faixa."""
+        if self.level is None or self.opacity_discreet is None or self.opacity_strong is None:
+            raise ValueError(f"o modo {self.name} não tem nível ajustável")
+        assert self.level_min is not None and self.level_max is not None
+        if not self.level_min <= level <= self.level_max:
+            raise ValueError(f"nível {level} fora da faixa {self.level_min}..{self.level_max}")
+        return replace(
+            self,
+            level=level,
+            opacity=MappingProxyType(glass_opacity(self.opacity_discreet, self.opacity_strong, level)),
+        )
 
     @property
     def title(self) -> str:
@@ -185,6 +218,11 @@ class Mode:
     @property
     def is_opaque(self) -> bool:
         return all(value == 1.0 for value in self.opacity.values())
+
+
+def glass_opacity(discreet: Mapping[str, float], strong: Mapping[str, float], level: float) -> dict[str, float]:
+    """Interpola as opacidades no `level` (0..1), arredondando a 3 casas para ser determinístico."""
+    return {key: int((discreet[key] + (strong[key] - discreet[key]) * level) * 1000 + 0.5) / 1000 for key in discreet}
 
 
 @dataclass(frozen=True)
@@ -197,6 +235,12 @@ class Tokens:
     values: Mapping[str, str | int | float | bool]
     modes: Mapping[str, Mode]
     contrast: tuple[ContrastRule, ...]
+
+    def with_glass_level(self, level: float) -> Tokens:
+        """Cópia destes tokens com outro nível de Glass (para prévia e busca do máximo seguro)."""
+        modes = dict(self.modes)
+        modes["glass"] = modes["glass"].at_level(level)
+        return replace(self, modes=MappingProxyType(modes))
 
     def namespace(self, mode: str) -> dict[str, object]:
         """Todos os valores disponíveis aos templates para um modo."""
@@ -211,6 +255,7 @@ class Tokens:
         ns["mode.blur"] = current.blur
         for key, value in current.opacity.items():
             ns[f"mode.opacity.{key}"] = value
+            ns[f"mode.alpha.{key}"] = int(value * 255 + 0.5)
         return ns
 
 
@@ -302,6 +347,24 @@ def _check_mode_rules(modes: Mapping[str, Any], issues: list[Issue]) -> None:
             for key, value in opacity.items():
                 if _number(value) and value != 1.0:
                     issues.append(Issue(f"modes.solid.opacity.{key}", "o modo Solid deve ser opaco (1.0)"))
+    glass = modes.get("glass")
+    if isinstance(glass, dict):
+        low, level, high = glass.get("level_min"), glass.get("level"), glass.get("level_max")
+        if _number(low) and _number(high) and not low < high:
+            issues.append(Issue("modes.glass.level_min", "deve ser menor que level_max"))
+        if _number(low) and _number(high) and _number(level) and not low <= level <= high:
+            issues.append(Issue("modes.glass.level", f"deve estar entre level_min ({low}) e level_max ({high})"))
+        discreet, strong = glass.get("opacity"), glass.get("opacity_strong")
+        if isinstance(discreet, dict) and isinstance(strong, dict):
+            for key, value in strong.items():
+                base = discreet.get(key)
+                if _number(value) and _number(base) and value > base:
+                    issues.append(
+                        Issue(
+                            f"modes.glass.opacity_strong.{key}",
+                            f"não pode ser mais opaco que opacity.{key} ({base})",
+                        )
+                    )
 
 
 # --- Resolução --------------------------------------------------------------
@@ -450,13 +513,26 @@ def parse_tokens(data: Mapping[str, Any]) -> Tokens:
         for path, value in flat.items()
         if path not in color_paths and not path.startswith(("modes.", "meta.schema"))
     }
+    solid_raw, glass_raw = data["modes"]["solid"], data["modes"]["glass"]
+    discreet = {k: float(v) for k, v in glass_raw["opacity"].items()}
+    strong = {k: float(v) for k, v in glass_raw["opacity_strong"].items()}
+    level = float(glass_raw["level"])
     modes = {
-        name: Mode(
-            name=name,
-            blur=bool(data["modes"][name]["blur"]),
-            opacity=MappingProxyType({k: float(v) for k, v in data["modes"][name]["opacity"].items()}),
-        )
-        for name in MODES
+        "glass": Mode(
+            name="glass",
+            blur=bool(glass_raw["blur"]),
+            opacity=MappingProxyType(glass_opacity(discreet, strong, level)),
+            level=level,
+            level_min=float(glass_raw["level_min"]),
+            level_max=float(glass_raw["level_max"]),
+            opacity_discreet=MappingProxyType(discreet),
+            opacity_strong=MappingProxyType(strong),
+        ),
+        "solid": Mode(
+            name="solid",
+            blur=bool(solid_raw["blur"]),
+            opacity=MappingProxyType({k: float(v) for k, v in solid_raw["opacity"].items()}),
+        ),
     }
     return Tokens(
         name=data["meta"]["name"],

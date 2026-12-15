@@ -19,7 +19,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Artefatos gerados para Glass e Solid: esquema de cores do KDE, esquema do Konsole e prévia em SVG.
 - `pyproject.toml`, `Makefile` (`check`, `test`, `lint`, `format-check`, `typecheck`, `validate`, `build`, `build-check`, `contrast`) e 126 testes.
 
+- Nível do Glass (`modes.glass.level`, com `level_min`, `level_max`, `opacity` e `opacity_strong`), cálculo do nível máximo legível e `gbg contrast --glass-level`.
+- Alfa no cabeçalho e na barra de título do esquema de cores Glass, para translucidez com o Breeze.
+- Regras de contraste para o texto de menus e do painel.
+
 ### Alterado
+- Padrão do Glass discreto (nível 0,4); `opacity_strong` de cada superfície é a menor opacidade legível.
+- ADR 0005 (Aurorae) reavaliado e mantido: no teste real, o Breeze 6.8.4 ignorou o alfa do esquema de cores.
 - Texto secundário, texto desabilitado e preto brilhante do terminal ficaram mais claros, e a barra lateral do Glass passou a 0,88 de opacidade, para atender às regras de contraste.
 - ADR 0001 passou de "Proposto" para "Aceito".
 - Validadores definidos em `generator/gbg/validators/`; `src/` passa a ser só fonte, com a saída do gerador em `build/`.

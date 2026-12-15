@@ -132,3 +132,50 @@ class TestOverrides:
         from gbg.validators import contrast
 
         assert any("texto principal" in str(issue) for issue in contrast.check(tokens))
+
+
+class TestGlassLevel:
+    def test_opacity_interpolates_with_level(self, token_data: dict[str, Any]) -> None:
+        glass = token_data["modes"]["glass"]
+        glass["opacity"]["header"], glass["opacity_strong"]["header"] = 1.0, 0.5
+        for level, expected in ((0.0, 1.0), (0.5, 0.75), (1.0, 0.5)):
+            glass["level"] = level
+            assert parse_tokens(token_data).modes["glass"].opacity["header"] == expected
+
+    def test_at_level_respects_range(self, tokens: Any) -> None:
+        assert tokens.with_glass_level(1.0).modes["glass"].level == 1.0
+        with pytest.raises(ValueError, match="fora da faixa"):
+            tokens.with_glass_level(1.5)
+        with pytest.raises(ValueError, match="não tem nível"):
+            tokens.modes["solid"].at_level(0.5)
+
+    @pytest.mark.parametrize(
+        ("changes", "where"),
+        [
+            ({"level": 0.9, "level_max": 0.8}, "modes.glass.level"),
+            ({"level_min": 0.5, "level_max": 0.5, "level": 0.5}, "modes.glass.level_min"),
+            ({"level": 1.2}, "modes.glass.level"),
+        ],
+    )
+    def test_invalid_level_configuration(
+        self, token_data: dict[str, Any], changes: dict[str, float], where: str
+    ) -> None:
+        token_data["modes"]["glass"].update(changes)
+        with pytest.raises(ValidationError) as exc:
+            parse_tokens(token_data)
+        assert any(issue.where == where for issue in exc.value.issues)
+
+    def test_strong_cannot_be_more_opaque_than_discreet(self, token_data: dict[str, Any]) -> None:
+        token_data["modes"]["glass"]["opacity_strong"]["view"] = 1.0
+        token_data["modes"]["glass"]["opacity"]["view"] = 0.9
+        with pytest.raises(ValidationError, match=r"opacity_strong\.view"):
+            parse_tokens(token_data)
+
+    def test_solid_has_no_level(self, token_data: dict[str, Any]) -> None:
+        token_data["modes"]["solid"]["level"] = 0.5
+        with pytest.raises(ValidationError, match=r"modes\.solid\.level: chave desconhecida"):
+            parse_tokens(token_data)
+
+    def test_user_can_set_level_by_override(self, token_data: dict[str, Any]) -> None:
+        merged = merge_overrides(token_data, {"modes": {"glass": {"level": 1.0}}})
+        assert parse_tokens(merged).modes["glass"].level == 1.0

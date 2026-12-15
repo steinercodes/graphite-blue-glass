@@ -26,6 +26,17 @@ Versões lidas na máquina de referência com comandos somente leitura. Isso con
 
 Ainda não verificados: GPU e monitor de referência citados em `AGENTS.md`.
 
+### Teste: Breeze com cabeçalho translúcido (2026-12-15)
+Autorizado pelo usuário. Esquema `GraphiteBlueGlass` (nível Glass 1, alfa 209 = 0,82 em `Colors:Header` e `[WM]`) instalado em `~/.local/share/color-schemes` e aplicado com `plasma-apply-colorscheme`. Decoração ativa: Breeze 6.8.4. Pixels medidos em capturas do Spectacle:
+
+| Área | Cor medida | Cor opaca do token | Esperado com alfa 0,82 |
+|---|---|---|---|
+| Barra de título (Dolphin aberto depois da aplicação) | 28,32,41 | 28,32,42 | cerca de 30,37,48 |
+| Barra de ferramentas (Dolphin) | 28,32,42 | 28,32,42 | cerca de 30,37,48 |
+| Barra de ferramentas (Konsole aberto antes da aplicação) | 28,32,42 | 28,32,42 | — |
+
+Resultado: neste ambiente, o Breeze não aplicou o alfa do esquema de cores nem no estilo das aplicações nem na decoração. As cores do tema foram aplicadas normalmente.
+
 ## Política de suporte
 O ambiente acima é referência de desenvolvimento. Não implica suporte automático a outras versões ou distribuições.
 

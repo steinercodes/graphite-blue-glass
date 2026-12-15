@@ -17,6 +17,7 @@ def test_validate_succeeds_on_project_tokens() -> None:
     code, out, err = _run("validate")
     assert code == 0, err
     assert out.startswith("OK:")
+    assert "Nível Glass: 0.4" in out
 
 
 def test_validate_reports_errors_with_exit_1(tmp_path: Path) -> None:
@@ -54,3 +55,15 @@ def test_usage_error_exits_2() -> None:
     with pytest.raises(SystemExit) as exc:
         _run("nope")
     assert exc.value.code == 2
+
+
+def test_contrast_at_other_glass_level() -> None:
+    code, out, _ = _run("contrast", "--mode", "glass", "--glass-level", "1")
+    assert code == 0
+    assert out.startswith("Nível Glass: 1 ")
+
+
+def test_contrast_rejects_level_outside_range() -> None:
+    code, _, err = _run("contrast", "--glass-level", "2")
+    assert code == 1
+    assert "fora da faixa" in err

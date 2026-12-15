@@ -72,7 +72,21 @@ Regras:
 Definidas em `palette/tokens.toml` para estados e terminal: Pearl `#EEF0F4` (texto intenso), Sage `#8FBFA0` (positivo, maximizar), Amber `#D9BC8C` (aviso, minimizar) e Rose `#D98C96` (erro, fechar). Todas são dessaturadas, para não competir com o acento.
 
 ### Política de contraste em Glass
-As regras `[[contrast]]` dos tokens são verificadas nos dois modos. Em Glass, cada superfície translúcida é composta sobre preto e sobre branco, e vale o pior resultado: o texto continua legível mesmo sobre um wallpaper claro. Por isso as opacidades do Glass ficam entre 0,80 (painel) e 0,96 (área de conteúdo).
+As regras `[[contrast]]` dos tokens são verificadas nos dois modos. Em Glass, cada superfície translúcida é composta sobre preto e sobre branco, e vale o pior resultado: o texto continua legível mesmo sobre um wallpaper claro.
+
+### Nível do Glass
+A intensidade é um único valor, `modes.glass.level`, de 0 (quase opaco) a 1. Cada superfície interpola entre `opacity` (nível 0) e `opacity_strong` (nível 1). `opacity_strong` é a menor opacidade em que as regras de contraste da superfície ainda passam, então toda a faixa é legível.
+
+| Superfície | Nível 0 | Padrão (0,4) | Nível 1 |
+|---|---|---|---|
+| Barra de título e cabeçalho | 0,95 | 0,898 | 0,82 |
+| Barra lateral | 0,96 | 0,928 | 0,88 |
+| Área de conteúdo | 0,98 | 0,948 | 0,90 |
+| Painel | 0,92 | 0,888 | 0,84 |
+| Menus | 0,96 | 0,912 | 0,84 |
+| Terminal | 0,96 | 0,924 | 0,87 |
+
+Consequência: com a regra do pior wallpaper (branco), o Glass é sempre discreto. Uma translucidez mais visível só é possível mudando essa política.
 
 ## Glass
 - Blur/translucidez apenas em superfícies onde não prejudiquem leitura.

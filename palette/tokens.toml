@@ -136,20 +136,39 @@ small_size_pt = 8
 mono_size_pt = 10
 
 # --- Modos ------------------------------------------------------------------------
-# Glass: translucidez leve, concentrada na periferia. A área de conteúdo (view)
-# fica quase opaca para preservar a leitura no Dolphin.
+# Glass: o editor ajusta só `level`, dentro de [level_min, level_max] e nunca acima
+# do nível máximo em que todas as regras de contraste passam (`make contrast`).
+# Cada superfície interpola entre `opacity` (nível 0, quase opaca) e
+# `opacity_strong` (nível 1, a translucidez mais forte permitida). A área de
+# conteúdo (view) varia pouco, para preservar a leitura no Dolphin.
 [modes.glass]
 blur = true
+level = 0.4
+level_min = 0.0
+level_max = 1.0
 
 [modes.glass.opacity]
+window = 0.97
+view = 0.98
+header = 0.95
+sidebar = 0.96
+panel = 0.92
+popup = 0.96
+tooltip = 0.97
+terminal = 0.96
+
+[modes.glass.opacity_strong]
+# Menor opacidade em que todas as regras de contraste da superfície ainda passam
+# sobre o pior wallpaper (branco). Assim, toda a faixa 0..1 do nível é legível.
+# A área de conteúdo (view) fica acima do mínimo (0,86) de propósito.
 window = 0.90
-view = 0.96
-header = 0.88
+view = 0.90
+header = 0.82
 sidebar = 0.88
-panel = 0.80
-popup = 0.90
-tooltip = 0.92
-terminal = 0.90
+panel = 0.84
+popup = 0.84
+tooltip = 0.74
+terminal = 0.87
 
 # Solid: mesma composição, superfícies opacas.
 [modes.solid]
@@ -409,4 +428,32 @@ label = "terminal: branco"
 fg = "ansi.normal.white"
 bg = "terminal.background"
 surface = "terminal"
+min = 4.5
+
+[[contrast]]
+label = "texto principal em menus"
+fg = "color.text.primary"
+bg = "color.surface.window"
+surface = "popup"
+min = 4.5
+
+[[contrast]]
+label = "texto secundário em menus"
+fg = "color.text.secondary"
+bg = "color.surface.window"
+surface = "popup"
+min = 4.5
+
+[[contrast]]
+label = "texto principal no painel"
+fg = "color.text.primary"
+bg = "color.surface.window"
+surface = "panel"
+min = 4.5
+
+[[contrast]]
+label = "texto secundário no painel"
+fg = "color.text.secondary"
+bg = "color.surface.window"
+surface = "panel"
 min = 4.5

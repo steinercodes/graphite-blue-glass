@@ -6,7 +6,11 @@
 Permitir ajustar o tema sem editar arquivos à mão, com prévia imediata e sem nunca produzir um tema ilegível ou corrompido.
 
 ## Funções
-- Editar tokens: cores, opacidade das superfícies Glass, intensidade de blur, raios, bordas, espaçamentos, dimensões de controles e tipografia.
+- Editar tokens: cores, raios, bordas, espaçamentos, dimensões de controles e tipografia.
+- Ajustar a intensidade do Glass com um único controle (`modes.glass.level`):
+  - a faixa vai de `level_min` a `level_max`, e o limite real é o menor entre `level_max` e o nível máximo legível calculado pelo gerador (`max_safe_glass_level`);
+  - o padrão é discreto (0,4);
+  - o editor nunca oferece um nível em que alguma regra de contraste falhe.
 - Alternar a prévia entre Glass e Solid, sobre fundos escolhidos pelo usuário, inclusive wallpapers complexos.
 - Mostrar o contraste de cada par texto/fundo enquanto o valor é editado, indicando o resultado (AA, apenas texto grande, falha).
 - Mostrar todos os estados: hover, foco, pressionado, selecionado, desabilitado e erro.

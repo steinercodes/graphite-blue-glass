@@ -47,6 +47,7 @@ def _parser() -> argparse.ArgumentParser:
     report = commands.add_parser("contrast", help="mostra a tabela de contraste por modo")
     _common(report)
     report.add_argument("--mode", choices=MODES, help="limita a um modo")
+    report.add_argument("--glass-level", type=float, help="avalia o Glass em outro nível, sem alterar arquivos")
     return parser
 
 
@@ -62,7 +63,16 @@ def _cmd_validate(args: argparse.Namespace, out: TextIO) -> int:
         f"{len(result.files)} arquivos renderizados e validados.",
         file=out,
     )
+    print(_glass_summary(tokens), file=out)
     return 0
+
+
+def _glass_summary(tokens: Tokens) -> str:
+    glass = tokens.modes["glass"]
+    safe = contrast.max_safe_glass_level(tokens)
+    safe_text = "nenhum" if safe is None else f"{safe:g}"
+    faixa = f"{glass.level_min:g} a {glass.level_max:g}"
+    return f"Nível Glass: {glass.level:g} (faixa {faixa}; máximo legível: {safe_text})"
 
 
 def _cmd_build(args: argparse.Namespace, out: TextIO) -> int:
@@ -87,6 +97,12 @@ def _cmd_build(args: argparse.Namespace, out: TextIO) -> int:
 
 def _cmd_contrast(args: argparse.Namespace, out: TextIO) -> int:
     tokens = _load(args)
+    if args.glass_level is not None:
+        try:
+            tokens = tokens.with_glass_level(args.glass_level)
+        except ValueError as exc:
+            raise GbgError(str(exc)) from None
+    print(_glass_summary(tokens), file=out)
     failed = False
     for mode in [args.mode] if args.mode else sorted(tokens.modes):
         print(f"\n== {tokens.modes[mode].title} ==", file=out)

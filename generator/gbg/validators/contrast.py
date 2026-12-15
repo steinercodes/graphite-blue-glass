@@ -63,3 +63,24 @@ def check(tokens: Tokens) -> list[Issue]:
                     )
                 )
     return issues
+
+
+LEVEL_STEP = 0.01
+
+
+def max_safe_glass_level(tokens: Tokens) -> float | None:
+    """Maior nível de Glass, em passos de 0,01 a partir de `level_min`, em que todas
+    as regras passam. Todos os níveis entre `level_min` e o resultado também passam.
+    Devolve None se nem `level_min` passa.
+    """
+    glass = tokens.modes["glass"]
+    assert glass.level_min is not None and glass.level_max is not None
+    steps = round((glass.level_max - glass.level_min) / LEVEL_STEP)
+    best: float | None = None
+    for index in range(steps + 1):
+        level = min(max(round(glass.level_min + index * LEVEL_STEP, 2), glass.level_min), glass.level_max)
+        candidate = tokens.with_glass_level(level)
+        if any(not result.passed for result in evaluate(candidate, "glass")):
+            break
+        best = level
+    return best

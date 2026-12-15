@@ -52,7 +52,24 @@ def test_glass_and_solid_share_identity(plan: build.Plan) -> None:
     assert glass.sections() == solid.sections()
     for section in glass.sections():
         if section != "General":
-            assert dict(glass[section]) == dict(solid[section]), section
+            # O material (alfa) é a única diferença permitida entre os modos.
+            assert _rgb_only(glass[section]) == _rgb_only(solid[section]), section
+
+
+def _rgb_only(section: configparser.SectionProxy) -> dict[str, str]:
+    return {key: ",".join(value.split(",")[:3]) for key, value in section.items()}
+
+
+def test_header_alpha_follows_glass_level(plan: build.Plan, tokens: Tokens) -> None:
+    glass = _kconfig(plan.files["glass/color-schemes/GraphiteBlueGlass.colors"])
+    solid = _kconfig(plan.files["solid/color-schemes/GraphiteBlueSolid.colors"])
+    alpha = int(tokens.modes["glass"].opacity["header"] * 255 + 0.5)
+    assert 0 < alpha < 255
+    for scheme, expected in ((glass, alpha), (solid, 255)):
+        assert scheme["Colors:Header"]["BackgroundNormal"].endswith(f",{expected}")
+        assert scheme["WM"]["activeBackground"].endswith(f",{expected}")
+    # Só o cabeçalho é translúcido: a área de conteúdo continua opaca no esquema.
+    assert glass["Colors:View"]["BackgroundNormal"].count(",") == 2
 
 
 def test_konsole_material_differs_by_mode(plan: build.Plan, tokens: Tokens) -> None:

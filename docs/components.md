@@ -6,7 +6,7 @@
 
 | Componente | Afeta | Mecanismo | Solid | Glass |
 |---|---|---|---|---|
-| Esquema de cores | Aplicações KDE/Qt, base para GTK | Arquivo `.colors` (KColorScheme) | Cores opacas | Mesmas cores; o formato não tem transparência |
+| Esquema de cores | Aplicações KDE/Qt, base para GTK; com o Breeze, também barra de título e cabeçalho | Arquivo `.colors` (KColorScheme) | Cores opacas (alfa 255) | Cabeçalho e barra de título com alfa do nível Glass; as demais cores são opacas |
 | Tema do Plasma | Painel, menus, widgets, diálogos do shell | Tema em SVG (`desktoptheme`), com variantes para superfícies translúcidas e opacas | Superfícies opacas | Superfícies translúcidas com blur do KWin, a validar |
 | Estilo Kvantum | Aplicações Qt Widgets (Dolphin, interface do Konsole) | Tema Kvantum (SVG + `.kvconfig`) | Janelas opacas | Translucidez e blur das janelas pelo Kvantum, a validar no Wayland |
 | Decoração de janela | Barra de título e bordas | Aurorae (SVG + `themerc`), ADR 0005 | Opaca | Translucidez pelo Aurorae, a validar; sem promessa de cantos inferiores arredondados |

@@ -1,5 +1,6 @@
 # Graphite Blue — esquema de cores do KDE, modo {{ mode.title | text }}.
 # Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+# O cabeçalho e a barra de título levam alfa (R,G,B,A): com o Breeze, é isso que os torna translúcidos.
 
 [ColorEffects:Disabled]
 Color={{ color.surface.window | rgb }}
@@ -51,7 +52,7 @@ ForegroundVisited={{ color.state.visited | rgb }}
 
 [Colors:Header]
 BackgroundAlternate={{ color.surface.window_alt | rgb }}
-BackgroundNormal={{ color.surface.header | rgb }}
+BackgroundNormal={{ color.surface.header | rgb }},{{ mode.alpha.header | int }}
 DecorationFocus={{ color.state.focus | rgb }}
 DecorationHover={{ color.state.hover | rgb }}
 ForegroundActive={{ color.accent.text | rgb }}
@@ -65,7 +66,7 @@ ForegroundVisited={{ color.state.visited | rgb }}
 
 [Colors:Header][Inactive]
 BackgroundAlternate={{ color.surface.header | rgb }}
-BackgroundNormal={{ color.surface.header_inactive | rgb }}
+BackgroundNormal={{ color.surface.header_inactive | rgb }},{{ mode.alpha.header | int }}
 DecorationFocus={{ color.state.focus | rgb }}
 DecorationHover={{ color.state.hover | rgb }}
 ForegroundActive={{ color.accent.text | rgb }}
@@ -142,9 +143,9 @@ shadeSortColumn=true
 contrast=4
 
 [WM]
-activeBackground={{ color.surface.header | rgb }}
+activeBackground={{ color.surface.header | rgb }},{{ mode.alpha.header | int }}
 activeBlend={{ color.text.primary | rgb }}
 activeForeground={{ color.text.primary | rgb }}
-inactiveBackground={{ color.surface.header_inactive | rgb }}
+inactiveBackground={{ color.surface.header_inactive | rgb }},{{ mode.alpha.header | int }}
 inactiveBlend={{ color.text.secondary | rgb }}
 inactiveForeground={{ color.text.secondary | rgb }}
