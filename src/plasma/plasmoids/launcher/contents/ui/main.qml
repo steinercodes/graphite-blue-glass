@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.private.kicker as Kicker
 import "Strings.js" as S
@@ -89,20 +88,13 @@ PlasmoidItem {
         }
     }
 
-    // Resolução ou tela trocada com o lançador aberto: volta ao centro.
-    onScreenGeometryChanged: {
-        if (dialog.visible) {
-            dialog.center();
-        }
-    }
-
     // Um clique no botão da barra com a janela aberta: a janela fecha ao perder o foco, logo antes
     // do clique; sem este intervalo, o clique a abriria de novo.
     function toggle() {
         if (dialog.visible) {
             dialog.visible = false;
         } else if (Date.now() - dialog.hiddenAt > 250) {
-            dialog.centerAndShow();
+            dialog.open();
         }
     }
 
@@ -215,27 +207,17 @@ PlasmoidItem {
     // "If no fullRepresentation was defined, we won't create compact and expander either").
     fullRepresentation: Item {}
 
-    PlasmaCore.Dialog {
+    // No centro da tela da barra, seja qual for a resolução.
+    CenteredDialog {
         id: dialog
 
         property double hiddenAt: 0
 
-        location: PlasmaCore.Types.Floating
-        flags: Qt.WindowStaysOnTopHint
+        area: root.screenGeometry
         hideOnWindowDeactivate: true
-        backgroundHints: PlasmaCore.Dialog.StandardBackground
-        visible: false
 
-        // No centro da tela da barra, seja qual for a resolução.
-        function center() {
-            const screen = root.screenGeometry;
-            x = Math.round(screen.x + Math.max(0, (screen.width - width) / 2));
-            y = Math.round(screen.y + Math.max(0, (screen.height - height) / 2));
-        }
-
-        function centerAndShow() {
-            center();
-            visible = true;
+        function open() {
+            centerAndShow();
             view.reset();
             requestActivate();
         }

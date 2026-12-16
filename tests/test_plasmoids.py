@@ -475,6 +475,98 @@ def test_launcher_view_logic(token_data: dict[str, Any], tmp_path: Path) -> None
     assert result["size"][0] == 3 * 224 + 2 * 2 * style["spacing_unit"]
 
 
+# A janela do lançador numa segunda tela, à direita da primeira: o Dialog mede 0 por 0 até abrir.
+DIALOG_HARNESS = """
+import QtQuick
+import QtQuick.Window
+import "__ROOT__/org.graphiteblue.launcher/contents/ui" as Launcher
+
+Window {
+    visible: true
+    width: 100
+    height: 100
+
+    Launcher.CenteredDialog {
+        id: dialog
+        area: Qt.rect(2560, 0, 2560, 1080)
+        mainItem: Rectangle { id: content; width: 700; height: 400 }
+    }
+    // O canto da janela onde o centro de `area` pede, para o tamanho que ela tem agora.
+    function expected() {
+        return [Math.round(dialog.area.x + (dialog.area.width - dialog.width) / 2),
+                Math.round(dialog.area.y + (dialog.area.height - dialog.height) / 2)];
+    }
+    function state() {
+        return [dialog.x, dialog.y].concat(expected());
+    }
+    Timer {
+        interval: 100
+        running: true
+        onTriggered: {
+            const r = {};
+            r.before = [dialog.width, dialog.height];
+            dialog.centerAndShow();
+            r.first = state();
+            r.size = [dialog.width, dialog.height];
+            dialog.visible = false;
+            dialog.centerAndShow();
+            r.again = state();
+            dialog.area = Qt.rect(0, 0, 1920, 1080);  // outra tela com a janela aberta
+            r.moved = state();
+            content.width = 500;  // conteúdo menor com a janela aberta: a janela acompanha no ciclo seguinte
+            after.r = r;
+            after.start();
+        }
+    }
+    Timer {
+        id: after
+        property var r
+        interval: 300
+        onTriggered: {
+            r.resized = state();
+            console.log("RESULT " + JSON.stringify(r));
+            Qt.quit();
+        }
+    }
+}
+"""
+
+
+@pytest.mark.skipif(QML is None, reason="qml6 (Qt 6) não encontrado")
+def test_launcher_window_is_centered_from_the_first_opening(token_data: dict[str, Any], tmp_path: Path) -> None:
+    assert QML is not None
+    root = write_plasmoids(token_data, tmp_path / "plasmoids")
+    harness = tmp_path / "dialog.qml"
+    harness.write_text(DIALOG_HARNESS.replace("__ROOT__", root.as_uri()), encoding="utf-8")
+    home = tmp_path / "home"
+    env = {
+        **os.environ,
+        "QT_FORCE_STDERR_LOGGING": "1",
+        "QT_QPA_PLATFORM": "offscreen",
+        "LC_ALL": "C.UTF-8",
+        "HOME": str(home),
+        "XDG_CONFIG_HOME": str(home / ".config"),
+        "XDG_DATA_HOME": str(home / ".local/share"),
+        "XDG_CACHE_HOME": str(home / ".cache"),
+        "XDG_STATE_HOME": str(home / ".local/state"),
+    }
+    done = subprocess.run([QML, str(harness)], capture_output=True, text=True, timeout=60, env=env, check=False)
+    output = done.stdout + done.stderr
+    lines = [line for line in output.splitlines() if "RESULT " in line]
+    assert done.returncode == 0 and lines, f"qml falhou ({done.returncode}):\n{output}"
+    assert "org.graphiteblue" not in output, output
+    result = json.loads(lines[-1].split("RESULT ", 1)[1])
+    # Antes de abrir, o Dialog não sabe o próprio tamanho; ao abrir, conteúdo mais moldura.
+    assert result["before"] == [0, 0]
+    width, height = result["size"]
+    assert width > 700 and height > 400, result["size"]
+    for step in ("first", "again", "moved", "resized"):
+        x, y, want_x, want_y = result[step]
+        assert (x, y) == (want_x, want_y), (step, result[step])
+    assert result["moved"][0] < 1920 <= result["first"][0]
+    assert result["resized"][2] > result["moved"][2]  # mais estreita: o canto vai para a direita
+
+
 # Texto de fora (nome de app, título de mídia, nome da rede) com HTML: os widgets o mostram como
 # texto puro. No modo padrão, o Text do QML interpretaria o HTML e buscaria a imagem na rede.
 HTML_HARNESS = r"""
