@@ -24,9 +24,11 @@ PlasmoidItem {
     readonly property string iconName: Plasmoid.configuration.icon // qmllint disable missing-property
     property var tabs: []
 
-    preferredRepresentation: compactRepresentation
-    // A tecla Meta (activated) abre e fecha a janela, não o popup do Plasma.
-    activationTogglesExpanded: false
+    // O botão fica direto na barra, como o dock: o widget já conta como expandido, e a tecla Meta
+    // (activated, que no Plasma pede expanded = true) não abre o popup do Plasma, só a janela.
+    // Com compactRepresentation, o popup vazio abria no canto e tirava o foco da janela, que
+    // então não fechava com um clique fora.
+    preferredRepresentation: fullRepresentation
     // Sem dica no botão da barra: o texto dele já diz o que é.
     toolTipMainText: ""
     toolTipSubText: ""
@@ -162,7 +164,7 @@ PlasmoidItem {
         menu.openRelative();
     }
 
-    compactRepresentation: Item {
+    fullRepresentation: Item {
         id: button
 
         readonly property bool open: dialog.visible
@@ -170,6 +172,7 @@ PlasmoidItem {
         implicitWidth: row.implicitWidth + 2 * root.style.gap
         implicitHeight: 24
         Layout.minimumWidth: implicitWidth
+        Layout.preferredWidth: implicitWidth
 
         Rectangle {
             anchors.fill: parent
@@ -201,11 +204,6 @@ PlasmoidItem {
             onClicked: root.toggle()
         }
     }
-
-    // Nunca aberta (o painel é a janela abaixo), mas necessária: sem `fullRepresentation`, o Plasma
-    // não cria o `compactRepresentation` e o botão some da barra (libplasma, appletquickitem.cpp:
-    // "If no fullRepresentation was defined, we won't create compact and expander either").
-    fullRepresentation: Item {}
 
     // No centro da tela da barra, seja qual for a resolução.
     CenteredDialog {

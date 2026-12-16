@@ -113,6 +113,16 @@ def test_compact_widgets_also_declare_a_full_representation(widget: str) -> None
         assert re.search(r"^\s+fullRepresentation:", text, re.MULTILINE), widget
 
 
+def test_launcher_activation_never_opens_the_plasma_popup() -> None:
+    # A tecla Meta emite activated, e o Plasma responde com expanded = true (PlasmoidItem::init).
+    # Com o botão direto na barra (fullRepresentation preferida, sem compactRepresentation), o
+    # widget já está expandido e só a janela centralizada abre; senão, abre também um popup vazio.
+    text = (SRC_DIR / PLASMOIDS / "launcher/contents/ui/main.qml").read_text(encoding="utf-8")
+    assert re.search(r"^    preferredRepresentation: fullRepresentation$", text, re.MULTILINE)
+    assert not re.search(r"^\s+compactRepresentation:", text, re.MULTILINE)
+    assert not re.search(r"^\s+activationTogglesExpanded:", text, re.MULTILINE)
+
+
 @pytest.mark.skipif(QMLLINT is None, reason="qmllint (Qt 6) não encontrado")
 @pytest.mark.parametrize("widget", WIDGETS)
 def test_qmllint_has_no_warnings(token_data: dict[str, Any], tmp_path: Path, widget: str) -> None:

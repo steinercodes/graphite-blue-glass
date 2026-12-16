@@ -10,6 +10,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ### Corrigido
 
+- A tecla Meta abre só a janela do lançador: abria também, no canto superior esquerdo, o popup do Plasma vazio, que tirava o foco da janela e a impedia de fechar com um clique fora. O botão "Aplicativos" agora fica direto na barra, como o dock, e o Plasma não tem popup para abrir.
+
 - O lançador abre no centro da tela já na primeira vez. Antes de abrir pela primeira vez, a janela do Plasma mede 0 por 0, e o canto dela ia para o centro da tela, o que a deixava para baixo e à direita; agora o centro usa o tamanho do conteúdo mais a moldura. Um teste abre a janela numa segunda tela e confere o centro na primeira abertura, ao reabrir, ao trocar de tela e ao mudar de tamanho.
 
 - O botão "Aplicativos" do lançador voltou à barra superior: desde a janela centralizada, o widget não tinha `fullRepresentation`, e sem ela o Plasma não cria o botão (ficava um espaço vazio; a tecla Meta seguia funcionando). Um teste exige a `fullRepresentation` em todo widget com botão na barra.
