@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import json
 from pathlib import Path
 
 import pytest
@@ -10,8 +11,8 @@ import pytest
 from gbg_install import cli
 from gbg_install.errors import InstallError
 from gbg_install.installer import SERVICE_HEADER, VITRAL_DESKTOP, VITRAL_SERVICE
-from gbg_install.state import load_state
-from tests.fakes import read_ini
+from gbg_install.state import load_state, save_state
+from tests.fakes import META_E, read_ini
 from tests.test_installer import Harness
 
 MIMEAPPS = "mimeapps.list"
@@ -22,6 +23,8 @@ BEFORE = (
     "[Default Applications]\ninode/directory=org.kde.dolphin.desktop\ntext/plain=org.kde.kate.desktop\n"
 )
 REPO_DESKTOP = Path(__file__).resolve().parents[1] / "vitral" / VITRAL_DESKTOP
+DOLPHIN_SHORTCUT = "kglobalaccel/org.kde.dolphin.desktop/_launch"
+VITRAL_SHORTCUT = f"kglobalaccel/{VITRAL_DESKTOP}/_launch"
 RELOAD = ["--dest=org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus.ReloadConfig"]
 
 
@@ -60,7 +63,11 @@ def test_apply_makes_vitral_the_default_and_creates_the_dbus_service(installed: 
     )
     state = load_state(h.roots)
     assert state is not None
-    assert state.vitral == {f"{MIMEAPPS}/{DEFAULTS}/inode/directory": "org.kde.dolphin.desktop"}
+    assert state.vitral == {
+        f"{MIMEAPPS}/{DEFAULTS}/inode/directory": "org.kde.dolphin.desktop",
+        VITRAL_SHORTCUT: "[]",
+        DOLPHIN_SHORTCUT: json.dumps([META_E]),
+    }
     assert {"dbus-1", "dbus-1/services"} <= set(state.created_dirs)
     assert "mimeapps.list [Default Applications] inode/directory = org.graphiteblue.vitral.desktop" in h.out.getvalue()
 
@@ -74,6 +81,7 @@ def test_revert_restores_the_previous_manager_and_removes_the_service(installed:
     assert f"remover ~/.local/share/{VITRAL_SERVICE}" in h.out.getvalue()
     assert mimeapps(h)[DEFAULTS] == {"inode/directory": "org.kde.dolphin.desktop", "text/plain": "org.kde.kate.desktop"}
     assert not (h.roots.data / "dbus-1").exists(), "as pastas criadas pelo apply saem vazias"
+    assert h.runner.shortcuts == {"org.kde.dolphin.desktop": [META_E], VITRAL_DESKTOP: []}
     state = load_state(h.roots)
     assert state is not None and state.vitral is None
     assert not {"dbus-1", "dbus-1/services"} & set(state.created_dirs)
@@ -209,3 +217,68 @@ def test_without_dbus_send_the_service_waits_for_the_next_session(installed: Har
     assert h.installer.settings_apply("vitral") == 0
     assert (h.roots.data / VITRAL_SERVICE).is_file()
     assert "vale a partir da próxima sessão" in h.out.getvalue()
+
+
+def test_apply_moves_meta_e_from_dolphin_to_vitral_and_revert_gives_it_back(installed: Harness) -> None:
+    h = installed
+    assert h.installer.settings_apply("vitral") == 0
+    assert "atalho global Meta+E: inicia org.graphiteblue.vitral.desktop em vez de org.kde.dolphin.desktop" in (
+        h.out.getvalue()
+    )
+    assert h.runner.shortcuts == {"org.kde.dolphin.desktop": [], VITRAL_DESKTOP: [META_E]}
+    h.out.truncate(0)
+    assert h.installer.settings_revert("vitral") == 0
+    assert f"{DOLPHIN_SHORTCUT}: Meta+E" in h.out.getvalue()
+    assert f"{VITRAL_SHORTCUT}: nenhum atalho" in h.out.getvalue()
+    assert h.runner.shortcuts == {"org.kde.dolphin.desktop": [META_E], VITRAL_DESKTOP: []}
+
+
+def test_other_dolphin_shortcuts_stay_with_dolphin(installed: Harness) -> None:
+    h = installed
+    extra = [0x10000000 | 0x04000000 | 0x46, 0, 0, 0]  # Meta+Alt+F
+    h.runner.shortcuts["org.kde.dolphin.desktop"] = [META_E, extra]
+    h.installer.settings_apply("vitral")
+    assert h.runner.shortcuts["org.kde.dolphin.desktop"] == [extra]
+    h.installer.settings_revert("vitral")
+    assert h.runner.shortcuts["org.kde.dolphin.desktop"] == [META_E, extra]
+
+
+def test_a_record_from_before_the_shortcut_gets_its_return_point(installed: Harness) -> None:
+    """Quem rodou `vitral apply` antes desta versão: o segundo apply guarda e move o atalho."""
+    h = installed
+    h.runner.tools.discard("busctl")
+    h.installer.settings_apply("vitral")
+    assert "Sem o busctl, o atalho Meta+E ficou como estava." in h.out.getvalue()
+    assert h.runner.shortcuts == {"org.kde.dolphin.desktop": [META_E]}
+    state = load_state(h.roots)
+    assert state is not None and state.vitral is not None and DOLPHIN_SHORTCUT not in state.vitral
+    h.runner.tools.add("busctl")
+    h.installer.settings_apply("vitral")
+    assert h.runner.shortcuts == {"org.kde.dolphin.desktop": [], VITRAL_DESKTOP: [META_E]}
+    h.installer.settings_revert("vitral")
+    assert h.runner.shortcuts["org.kde.dolphin.desktop"] == [META_E]
+
+
+def test_meta_e_taken_by_another_app_is_reported_and_reverted_cleanly(installed: Harness) -> None:
+    h = installed
+    h.runner.shortcuts = {"org.kde.dolphin.desktop": [], "org.kde.kate.desktop": [list(META_E)]}
+    with pytest.raises(InstallError, match="não aceitou Meta\\+E"):
+        h.installer.settings_apply("vitral")
+    assert h.installer.settings_revert("vitral") == 0
+    assert h.runner.shortcuts["org.kde.kate.desktop"] == [META_E]
+    assert h.runner.shortcuts["org.kde.dolphin.desktop"] == []
+    assert h.runner.shortcuts[VITRAL_DESKTOP] == []
+
+
+def test_a_corrupted_shortcut_record_is_refused_before_any_change(installed: Harness) -> None:
+    h = installed
+    h.installer.settings_apply("vitral")
+    state = load_state(h.roots)
+    assert state is not None and state.vitral is not None
+    state.vitral[DOLPHIN_SHORTCUT] = "[[1, 2]]"
+    save_state(h.roots, state)
+    before = (h.roots.config / MIMEAPPS).read_text(encoding="utf-8")
+    with pytest.raises(InstallError, match="atalho inválido"):
+        h.installer.settings_revert("vitral")
+    assert (h.roots.config / MIMEAPPS).read_text(encoding="utf-8") == before
+    assert h.runner.shortcuts[VITRAL_DESKTOP] == [META_E]

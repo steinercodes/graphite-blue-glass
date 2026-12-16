@@ -62,6 +62,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
   - seleção por retângulo, arrastar e soltar (painéis, locais, outros apps) com o menu mover/copiar/vincular;
   - visualização rápida (Espaço), renomear em lote com prévia e desfazer;
   - busca em subpastas por nome ou conteúdo, estado do Git nos itens e o ramo na barra de status.
+- `vitral apply` passa o atalho global Meta+E do Dolphin para o Vitral (kglobalaccel por D-Bus, como as Configurações do Sistema), guardando os atalhos anteriores; `vitral revert` e `uninstall` os devolvem.
 - Vitral, fase 3:
   - interface D-Bus `org.freedesktop.FileManager1` ("mostrar na pasta" dos aplicativos: abre a pasta com os itens selecionados) e modo `--daemon`, iniciado pelo D-Bus;
   - uma janela só: outra execução do `vitral` vira abas na janela aberta;

@@ -38,7 +38,7 @@
        - interface D-Bus `org.freedesktop.FileManager1`, que é o "mostrar na pasta" dos navegadores e outros apps;
        - medição de desempenho contra o Dolphin.
 
-       Implementada em 2026-12-15, menos o atalho Meta+E: no Plasma 6.8.4 ele vem do próprio `.desktop` do Dolphin (`X-KDE-Shortcuts=Meta+E`). Trocá-lo é mexer nos atalhos globais do usuário; fica para quando o Vitral for aplicado no desktop.
+       Implementada em 2026-12-15. O atalho Meta+E, que no Plasma 6.8.4 vem do próprio `.desktop` do Dolphin (`X-KDE-Shortcuts=Meta+E`), passa ao Vitral pelo `vitral apply` desde 2026-12-16, pela interface D-Bus do kglobalaccel, e volta ao Dolphin no revert.
 - Consequências:
   - O Vitral herda do KIO a compatibilidade com tudo o que o Dolphin abre. A interface e o comportamento ficam por conta do projeto.
   - Dependências de build: CMake e extra-cmake-modules (pacotes `cmake` e `extra-cmake-modules`), mais os cabeçalhos do Qt 6 e do KF6, que no Arch e no CachyOS vêm nos próprios pacotes. Dependências de execução: só bibliotecas que o Plasma já instala.

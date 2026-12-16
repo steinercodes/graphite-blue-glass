@@ -33,7 +33,16 @@ from gbg_install.backup import (
     sha256,
 )
 from gbg_install.errors import InstallError
-from gbg_install.kde import DEFAULT_DESKTOP_THEME, LAYOUT_TOOLS, REQUIRED_TOOLS, SHELL_SERVICE, ActiveNames, Kde
+from gbg_install.kde import (
+    DEFAULT_DESKTOP_THEME,
+    LAUNCH_ACTION,
+    LAYOUT_TOOLS,
+    REQUIRED_TOOLS,
+    SHELL_SERVICE,
+    ActiveNames,
+    Kde,
+    KeySequence,
+)
 from gbg_install.paths import Location, Roots
 from gbg_install.state import (
     IN_PROGRESS,
@@ -111,6 +120,10 @@ VITRAL_SERVICE = "dbus-1/services/org.graphiteblue.vitral.FileManager1.service"
 SERVICE_HEADER = "# Criado por gbg-install (`vitral apply`); `vitral revert` e `uninstall` o removem.\n"
 # Caminho do programa no Exec= do serviço: absoluto, sem espaços nem aspas.
 SAFE_EXEC = re.compile(r"/[A-Za-z0-9._/+-]+")
+# Atalho de abrir o gerenciador de arquivos: no Plasma 6.8.4 vem do .desktop do Dolphin
+# (`X-KDE-Shortcuts=Meta+E`). `vitral apply` o passa ao Vitral pelo kglobalaccel.
+META_E: KeySequence = (0x10000000 | 0x45, 0, 0, 0)  # Qt::META | Qt::Key_E
+SHORTCUT_TOOL = "busctl"
 DOCK_POSITIONS = {"bottom": "embaixo", "left": "à esquerda", "right": "à direita"}
 
 CREATE = "criar"
@@ -156,6 +169,17 @@ class SettingsSet:
     mode_keys: tuple[tuple[str, str, str], ...] = ()  # chaves regravadas na troca de modo
     desktop_file: str = ""  # .desktop que precisa estar instalado (nas pastas applications do XDG)
     dbus_service: str = ""  # arquivo de serviço D-Bus criado (relativo a $XDG_DATA_HOME) e removido no revert
+    # Atalho global de iniciar (META_E) passado de `shortcut_from` para `shortcut_to` (nomes de .desktop).
+    shortcut_from: str = ""
+    shortcut_to: str = ""
+    shortcut_name: str = ""  # nome do aplicativo de destino na página de atalhos
+
+    @property
+    def shortcut_entries(self) -> tuple[str, ...]:
+        """Chaves do registro com os atalhos anteriores; o destino primeiro, para o revert liberar a tecla antes."""
+        if not self.shortcut_to:
+            return ()
+        return tuple(f"kglobalaccel/{desktop}/{LAUNCH_ACTION}" for desktop in (self.shortcut_to, self.shortcut_from))
 
 
 DECORATION = SettingsSet(
@@ -212,6 +236,9 @@ VITRAL = SettingsSet(
     tools_fix="compile e instale com `make vitral vitral-install` (~/.local/bin precisa estar no PATH)",
     desktop_file=VITRAL_DESKTOP,
     dbus_service=VITRAL_SERVICE,
+    shortcut_from="org.kde.dolphin.desktop",
+    shortcut_to=VITRAL_DESKTOP,
+    shortcut_name="Vitral",
 )
 SETTINGS_SETS = {s.name: s for s in (DECORATION, DOLPHIN, STYLE, VITRAL)}
 
@@ -257,6 +284,32 @@ def dock_script(position: str) -> str:
         "});\n"
         'print("graphite-blue: dock " + moved);\n'
     )
+
+
+def _key_sequence(value: object) -> KeySequence:
+    """Uma sequência guardada no registro (lista de quatro inteiros)."""
+    if not (isinstance(value, list) and len(value) == 4 and all(type(k) is int for k in value)):
+        raise InstallError(f"registro: atalho inválido: {value!r}; nada foi alterado")
+    return (value[0], value[1], value[2], value[3])
+
+
+def _stored_keys(value: str | None) -> list[KeySequence]:
+    """Atalhos guardados no registro, em JSON; um registro corrompido é recusado antes de qualquer mudança."""
+    try:
+        stored = json.loads(value or "[]")
+    except ValueError:
+        raise InstallError(f"registro: atalhos ilegíveis: {value!r}; nada foi alterado") from None
+    if not isinstance(stored, list):
+        raise InstallError(f"registro: atalhos ilegíveis: {value!r}; nada foi alterado")
+    return [_key_sequence(seq) for seq in stored]
+
+
+def _describe_keys(value: str | None) -> str:
+    keys = _stored_keys(value)
+    if not keys:
+        return "nenhum atalho"
+    names = ["Meta+E" if seq == META_E else f"sequência {list(seq)}" for seq in keys]
+    return ", ".join(names)
 
 
 def _uses(active: ActiveNames, ours: NameSets) -> bool:
@@ -913,6 +966,39 @@ class Installer:
                 f"para {self.roots.data}; o tema instalado não seria encontrado. Nada foi alterado."
             )
 
+    def _move_shortcut(self, state: State, settings: SettingsSet) -> None:
+        """Passa Meta+E de `shortcut_from` para `shortcut_to`, guardando antes os atalhos dos dois."""
+        if not settings.shortcut_to:
+            return
+        if self.kde.runner.which(SHORTCUT_TOOL) is None:
+            self._say(f"Sem o {SHORTCUT_TOOL}, o atalho Meta+E ficou como estava.")
+            return
+        record: dict[str, str | None] = getattr(state, settings.name)
+        desktops = (settings.shortcut_to, settings.shortcut_from)
+        for entry, desktop in zip(settings.shortcut_entries, desktops, strict=True):
+            # Registros anteriores ao atalho (2026-12-16) ganham o ponto de retorno na primeira vez.
+            if entry not in record:
+                record[entry] = json.dumps([list(seq) for seq in self.kde.launch_shortcut(desktop)])
+        save_state(self.roots, state)
+        current = self.kde.launch_shortcut(settings.shortcut_from)
+        if META_E in current:
+            self.kde.set_launch_shortcut(settings.shortcut_from, "", [seq for seq in current if seq != META_E])
+        self.kde.set_launch_shortcut(settings.shortcut_to, settings.shortcut_name, [META_E])
+        if META_E not in self.kde.launch_shortcut(settings.shortcut_to):
+            raise InstallError(
+                f"o kglobalaccel não aceitou Meta+E para {settings.shortcut_to}: a tecla deve estar em uso por outro "
+                "atalho. Libere-a em Configurações do Sistema > Atalhos e rode o apply de novo."
+            )
+
+    def _restore_shortcuts(self, settings: SettingsSet, stored: Mapping[str, list[KeySequence]]) -> None:
+        """Devolve os atalhos guardados, o destino primeiro: assim Meta+E fica livre para a origem."""
+        if not settings.shortcut_to:
+            return
+        desktops = (settings.shortcut_to, settings.shortcut_from)
+        for entry, desktop in zip(settings.shortcut_entries, desktops, strict=True):
+            if entry in stored:
+                self.kde.set_launch_shortcut(desktop, "", stored[entry])
+
     def settings_apply(self, name: str, *, dry_run: bool = False) -> int:
         settings = SETTINGS_SETS[name]
         with self._lock(dry_run):
@@ -927,6 +1013,11 @@ class Installer:
                 self._say(
                     f"  - criar {self._show(settings.dbus_service)}: o D-Bus inicia o {settings.tools[0]} "
                     'para os pedidos de "mostrar na pasta" (org.freedesktop.FileManager1)'
+                )
+            if settings.shortcut_to:
+                self._say(
+                    f"  - atalho global Meta+E: inicia {settings.shortcut_to} em vez de {settings.shortcut_from} "
+                    "(pelo kglobalaccel, como nas Configurações do Sistema)"
                 )
             if first:
                 self._say(f"Os valores atuais ficam registrados; `{name} revert` e `uninstall` voltam a eles.")
@@ -947,16 +1038,22 @@ class Installer:
                 self.kde.write(file, group, key, value)
             if settings.dbus_service:
                 self._write_service(state, settings)
+            self._move_shortcut(state, settings)
             self._after_settings(settings)
             self._say(settings.applied)
             return 0
 
     def _revert_settings(self, settings: SettingsSet, previous: dict[str, str | None]) -> None:
         known = {"/".join(entry): entry for entry in settings.keys}
-        unknown = [name for name in previous if name not in known]
+        unknown = [name for name in previous if name not in known and name not in settings.shortcut_entries]
         if unknown:
             raise InstallError(f"registro: chave inesperada em `{settings.name}`: {unknown[0]!r}; nada foi alterado")
+        shortcuts = {name: _stored_keys(previous[name]) for name in previous if name in settings.shortcut_entries}
+        if shortcuts and self.kde.runner.which(SHORTCUT_TOOL) is None:
+            raise InstallError(f"o {SHORTCUT_TOOL} é preciso para devolver o atalho Meta+E; nada foi alterado")
         for name, value in previous.items():
+            if name in settings.shortcut_entries:
+                continue
             file, group, key = known[name]
             if value is None:
                 self.kde.delete(file, group, key)
@@ -964,6 +1061,7 @@ class Installer:
                 self.kde.write(file, group, key, value)
         if settings.dbus_service:
             self._remove_service(settings)
+        self._restore_shortcuts(settings, shortcuts)
         self._after_settings(settings)
 
     def settings_revert(self, name: str, *, dry_run: bool = False) -> int:
@@ -975,7 +1073,10 @@ class Installer:
                 raise InstallError(f"`{name} apply` não foi usado; nada a desfazer")
             self._say(f"Voltar ao que havia antes do `{name} apply`:")
             for key, value in previous.items():
-                self._say(f"  - {key}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
+                if key in settings.shortcut_entries:
+                    self._say(f"  - {key}: {_describe_keys(value)}")
+                else:
+                    self._say(f"  - {key}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
             if settings.dbus_service:
                 self._say(f"  - remover {self._show(settings.dbus_service)}")
             if (code := self._gate(dry_run)) is not None:

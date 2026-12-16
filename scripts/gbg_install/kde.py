@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -16,6 +17,13 @@ REQUIRED_TOOLS = ("kreadconfig6", "kwriteconfig6", "plasma-apply-colorscheme", "
 LAYOUT_TOOLS = ("qdbus6", "systemctl")
 SHELL_SERVICE = "plasma-plasmashell.service"
 DEFAULT_DESKTOP_THEME = "default"
+# Atalhos globais (kglobalacceld, dentro do KWin no Plasma 6): a mesma interface D-Bus das
+# Configurações do Sistema. O serviço guarda os atalhos em memória; editar o
+# kglobalshortcutsrc com ele rodando não teria efeito.
+GLOBAL_ACCEL = ("org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel")
+LAUNCH_ACTION = "_launch"  # ação de iniciar de um aplicativo (componente = nome do .desktop)
+# Um QKeySequence no D-Bus: quatro inteiros (teclas + modificadores), zero nos não usados.
+KeySequence = tuple[int, int, int, int]
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._ +-]*")
 
 
@@ -163,6 +171,51 @@ class Kde:
                 "org.freedesktop.DBus.ReloadConfig",
             ]
         )
+
+    def launch_shortcut(self, desktop: str) -> list[KeySequence]:
+        """Atalhos globais que iniciam o aplicativo `desktop` (por exemplo org.kde.dolphin.desktop)."""
+        out = self._run(
+            [
+                "busctl",
+                "--user",
+                "--json=short",
+                "call",
+                *GLOBAL_ACCEL,
+                "shortcutKeys",
+                "as",
+                "4",
+                desktop,
+                LAUNCH_ACTION,
+                "",
+                "",
+            ]
+        )
+        unexpected = InstallError(f"atalhos de {desktop}: resposta inesperada do kglobalaccel: {out.strip()!r}")
+        try:
+            structs = json.loads(out)["data"][0]
+            sequences = [[int(k) for k in struct[0]] for struct in structs]
+        except (ValueError, KeyError, IndexError, TypeError) as error:
+            raise unexpected from error
+        keys: list[KeySequence] = []
+        for seq in sequences:
+            if len(seq) != 4:
+                raise unexpected
+            keys.append((seq[0], seq[1], seq[2], seq[3]))
+        return keys
+
+    def set_launch_shortcut(self, desktop: str, name: str, keys: Sequence[KeySequence]) -> None:
+        """Troca os atalhos que iniciam `desktop`, como a página de atalhos das Configurações do Sistema.
+
+        `doRegister` cria a ação de um aplicativo que ainda não tem atalho; `name` é o nome
+        mostrado nas Configurações (vazio mantém o atual).
+        """
+        # O busctl recebe a assinatura do método inteira num só argumento, seguida dos valores.
+        action = ["4", desktop, LAUNCH_ACTION, name, name]
+        self._run(["busctl", "--user", "call", *GLOBAL_ACCEL, "doRegister", "as", *action])
+        values = [str(len(keys))]
+        for seq in keys:
+            values += ["4", *(str(k) for k in seq)]
+        self._run(["busctl", "--user", "call", *GLOBAL_ACCEL, "setForeignShortcutKeys", "asa(ai)", *action, *values])
 
     def reconfigure_kwin(self) -> None:
         """Faz o KWin reler a configuração (fonte da barra de título)."""

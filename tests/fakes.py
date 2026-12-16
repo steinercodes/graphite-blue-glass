@@ -12,6 +12,7 @@ iniciar, relê o arquivo. Restaurar o arquivo com o shell rodando não adianta.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -28,7 +29,9 @@ TOOLS = {
     "systemctl",
     "fc-cache",
     "dbus-send",
+    "busctl",
 }
+META_E = [0x10000000 | 0x45, 0, 0, 0]
 APPLETSRC = "plasma-org.kde.plasma.desktop-appletsrc"
 LAYOUT_MARKER = "graphite-blue: layout aplicado"
 LAYOUT_CLEARED = "graphite-blue: área de trabalho limpa"
@@ -74,6 +77,9 @@ class FakeRunner:
         self.scripts: list[str] = []
         self.script_output: str | None = None
         self._memory: str | None = None
+        # kglobalaccel: atalhos de iniciar por .desktop. O do Dolphin vem do X-KDE-Shortcuts dele.
+        self.shortcuts: dict[str, list[list[int]]] = {"org.kde.dolphin.desktop": [list(META_E)]}
+        self.registered: set[str] = {"org.kde.dolphin.desktop"}
 
     def which(self, name: str) -> str | None:
         return f"/usr/bin/{name}" if name in self.tools else None
@@ -149,7 +155,50 @@ class FakeRunner:
             return CommandResult(0, "", "")
         if command == "systemctl":
             return self._systemctl(call[1:])
+        if command == "busctl":
+            return self._kglobalaccel(call)
         raise AssertionError(f"comando inesperado: {call}")
+
+    # --- kglobalaccel ------------------------------------------------------
+
+    def _kglobalaccel(self, call: list[str]) -> CommandResult:
+        start = call.index("call")
+        if call[start + 1 : start + 4] != ["org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel"]:
+            raise AssertionError(f"busctl inesperado: {call}")
+        # Como o busctl real: a assinatura inteira num argumento, e os valores precisam fechar com ela.
+        method, signature, count, desktop, action = call[start + 4 : start + 9]
+        expected = "asa(ai)" if method == "setForeignShortcutKeys" else "as"
+        if signature != expected:
+            return CommandResult(1, "", "Too many parameters for signature.")
+        if count != "4" or action != "_launch":
+            raise AssertionError(f"identificador de ação inesperado: {call}")
+        if method != "setForeignShortcutKeys" and len(call) != start + 11:
+            return CommandResult(1, "", "Too many parameters for signature.")
+        if method == "shortcutKeys":
+            if "--json=short" not in call:
+                raise AssertionError("shortcutKeys sem --json=short: a saída de texto do busctl não é lida")
+            structs = [[seq] for seq in self.shortcuts.get(desktop, [])]
+            return CommandResult(0, json.dumps({"type": "a(ai)", "data": [structs]}) + "\n", "")
+        if method == "doRegister":
+            self.registered.add(desktop)
+            return CommandResult(0, "", "")
+        if method == "setForeignShortcutKeys":
+            if desktop not in self.registered:
+                return CommandResult(0, "", "")  # o real ignora uma ação não registrada
+            values = [int(v) for v in call[start + 11 :]]
+            keys: list[list[int]] = []
+            position = 1
+            for _ in range(values[0]):
+                size = values[position]
+                keys.append(values[position + 1 : position + 1 + size])
+                position += 1 + size
+            if position != len(values):
+                raise AssertionError(f"argumentos a mais ou a menos: {call}")
+            # O real recusa uma tecla em uso por outro aplicativo.
+            taken = {tuple(seq) for other, seqs in self.shortcuts.items() if other != desktop for seq in seqs}
+            self.shortcuts[desktop] = [seq for seq in keys if tuple(seq) not in taken]
+            return CommandResult(0, "", "")
+        raise AssertionError(f"método inesperado do kglobalaccel: {method}")
 
     # --- plasmashell -------------------------------------------------------
 
