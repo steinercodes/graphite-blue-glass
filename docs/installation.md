@@ -89,7 +89,7 @@ O pacote `kvantum` precisa estar instalado (no CachyOS: `sudo pacman -S --needed
 O tema global também pode ser aplicado em Configurações do Sistema > Tema global. Com a opção de layout marcada, o próprio Plasma troca os painéis e volta o wallpaper ao padrão, sem o backup do instalador. Prefira `layout apply`.
 
 ## Vitral como gerenciador de arquivos padrão
-O programa é instalado à parte, sem sudo: `make vitral vitral-install` compila com o CMake e instala `~/.local/bin/vitral` e `~/.local/share/applications/org.graphiteblue.vitral.desktop`. `make vitral-uninstall` remove exatamente os arquivos que a instalação listou (`build-vitral/install_manifest.txt`). O tema do Vitral vem do componente `vitral` do instalador.
+O programa é instalado à parte, sem sudo: `make vitral vitral-install` compila com o CMake e instala `~/.local/bin/vitral` e `~/.local/share/applications/org.graphiteblue.vitral.desktop`. `make vitral-uninstall` remove exatamente os arquivos que a instalação listou (`build-vitral/install_manifest.txt`), e recusa enquanto o Vitral é o gerenciador padrão (rode `vitral revert` antes: sem o programa, as pastas e o "mostrar na pasta" ficariam sem ninguém para abrir). Com o Vitral aplicado, o `doctor` confere que o programa, o `.desktop` e o serviço D-Bus continuam no lugar. O tema do Vitral vem do componente `vitral` do instalador.
 
 `vitral apply` então:
 - grava `inode/directory=org.graphiteblue.vitral.desktop` em `[Default Applications]` do `mimeapps.list`, com `kwriteconfig6 --notify` (a mesma chave que "Aplicativos padrão > Gerenciador de arquivos" das Configurações do Sistema grava);
@@ -113,6 +113,7 @@ O Vitral só atende `org.freedesktop.FileManager1` quando é o padrão (ou quand
 - `uninstall` é cirúrgico. Reaplica o esquema de cores e o tema do Plasma que estavam ativos antes da instalação, devolve o perfil anterior do Konsole (ou apaga a chave, se não havia) e remove os arquivos instalados. Outras mudanças feitas depois em `kdeglobals` ou `konsolerc` são preservadas. Se a reaplicação falhar, nenhum arquivo é removido.
 - `uninstall` também volta os painéis ao backup de antes do layout, as fontes às de antes do `fonts apply`, a decoração à de antes do `decoration apply` o Dolphin aos ajustes de antes do `dolphin apply`, o estilo e os ícones aos de antes do `style apply` e o gerenciador de arquivos ao de antes do `vitral apply`, quando foram aplicados.
 - `restore` devolve arquivos inteiros. Antes, guarda o estado atual num novo backup, então todo restore pode ser desfeito. Também reaplica o esquema de cores e o tema do Plasma registrados no backup. Se o backup inclui os painéis, o Plasma é parado e iniciado de novo. Atalhos e efeitos do KWin podem exigir sair e entrar na sessão.
+- `restore` não mexe no registro do instalador: os conjuntos aplicados (`fonts`, `decoration`, `dolphin`, `style`, `vitral`) continuam registrados com os valores de antes do primeiro `apply`. Os atalhos globais (Meta+E) ficam no kglobalaccel, fora dos arquivos do backup, e o serviço D-Bus do Vitral não está no backup. Para voltar ao estado de antes, prefira `<conjunto> revert` ou `uninstall`.
 - O instalador nunca apaga backups.
 
 ## Limitações conhecidas

@@ -9,12 +9,14 @@
   - O estilo dos aplicativos Qt Widgets passa a ser um tema Kvantum **gerado** dos tokens, um por modo (`GraphiteBlueGlass`, `GraphiteBlueSolid`):
     - o SVG sai de `src/kvantum/theme.toml` pelo `gbg/kvantum.py`: painéis (moldura 3x3 e interior por estado), indicadores (setas, caixas, rádio, botão do slider) e linhas; nenhuma cor no arquivo, só referências a tokens;
     - o `.kvconfig` sai de `src/kvantum/theme.kvconfig.in`. O raio dos cantos vem do token: `frame.expansion` = 2 x raio, pois o Kvantum desenha os cantos com metade da expansão;
-    - o build confere que cada elemento citado no `.kvconfig` existe no SVG. Um elemento ausente não quebra o Kvantum, mas cai no tema padrão e mistura identidades sem aviso.
+    - o build confere que cada elemento citado no `.kvconfig` existe no SVG. Um elemento ausente não quebra o Kvantum, mas cai no tema padrão e mistura identidades sem aviso;
+    - o build também recusa chaves que o Kvantum 1.1.9 não lê (`gbg/kvantum_keys.py`, conferida no plugin instalado): o Kvantum ignora uma chave com erro de digitação sem aviso.
   - Glass liga `composite`, `translucent_windows` e `blurring`, com o alfa das cores de janela e de vista vindo de `mode.alpha.*` (o mesmo nível de Glass do shell). Solid desliga as três.
   - Tema de ícones `GraphiteBlue`, gerado de `src/icons/places.toml` pelo `gbg/icons.py`: pastas do usuário e lixeira, que herdam o Breeze Dark no resto.
     - Tudo em traço, como na referência 2 (ADR 0009). Grande (escalável): toda pasta é o mesmo contorno de pasta em ciano; lixeira, recentes e discos, o próprio símbolo. Um redesenho intermediário com pastas cheias e coloridas foi descartado pelo usuário em favor da referência 2.
     - Pequenos (16 e 22 px): o símbolo do tipo em traço, na cor do tipo, como na barra lateral da referência. A cor não muda na seleção.
     - Cada nome tem os três tamanhos: o Qt não volta ao tema herdado para outro tamanho de um nome que encontrou.
+    - Nomes encobertos (revisão de 2026-12-16, KF 6.33): o KIconLoader encurta o nome por hífen (`folder-git` → `folder`) **dentro de cada tema**, antes de passar ao herdado. Por isso, `folder` neste tema encobre os 73 `folder-*` do Breeze. As pastas de aplicativos e de assuntos (`folder-git`, `folder-android` etc.) ficam como contorno de pasta, como as pastas grandes do usuário. Já os nomes que carregam uma informação ganharam desenho próprio: as cores de pasta do Dolphin (com o token `color.tint.brown`; o preto usa o tom mais escuro de texto), cofres e pastas criptografadas, `folder-new`/`folder-add` e `drive-harddisk-encrypted`. `tests/test_icons.py` compara com os nomes do Breeze 6.33 guardados em `tests/data/` e exige um motivo para cada nome encoberto.
   - Instalador:
     - componentes `kvantum` (`themes/`) e `icons` (`icons/GraphiteBlue/`);
     - `style apply` / `style revert`, no mesmo mecanismo de `decoration` e `dolphin`. Grava `kdeglobals [KDE] widgetStyle=kvantum`, `kdeglobals [Icons] Theme=GraphiteBlue` e `Kvantum/kvantum.kvconfig [General] theme=<tema do modo>`, depois de registrar os valores anteriores.

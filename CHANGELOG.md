@@ -78,7 +78,41 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - `gbg-install decoration apply` e `decoration revert`: decoração Breeze com título à esquerda, botões e barra maiores, sem borda e com contorno de 1 px, a partir dos novos tokens `decoration.*`. Os valores anteriores ficam registrados, e o `uninstall` também volta a eles.
 - Token `geometry.card_padding` (16 px), recuo do conteúdo dos cartões, e a escala de espaçamento dos widgets (4, 8, 12 e 16 px) em `design-system.md`.
 
+- Ícones: cores de pasta do Dolphin (`folder-red`, `folder-brown` e as demais, token novo `color.tint.brown`), pastas de cofres e criptografadas (`folder-locked`/`unlocked`, `encrypted`/`decrypted`), `folder-new`/`folder-add` e `drive-harddisk-encrypted`. Sem elas, o KIconLoader encurtava esses nomes para `folder` e `drive-harddisk` no nosso tema antes de olhar o Breeze. Um teste compara com os nomes do Breeze 6.33 (`tests/data/`) e exige motivo para cada nome encoberto.
+- Validação das chaves do `.kvconfig` contra as que o Kvantum 1.1.9 lê (`gbg/kvantum_keys.py`): o Kvantum ignora uma chave com erro de digitação sem aviso.
+- Testes do Vitral isolados da sessão (`vitral/tests/isolated.sh`, usado pelo `ctest`): barramento D-Bus próprio que só ativa os serviços do KIO, HOME temporário também para eles, e encerramento do que o barramento ativou. Antes, rodavam no barramento real: os jobs de teste apareciam nas notificações do Plasma, e os plugins do menu de contexto ativavam o KDE Connect e as Atividades num barramento de teste, o que segurava o `ctest` por 10 minutos.
+
 ### Corrigido
+- Instalador:
+  - `uninstall` confere todos os registros (atalhos, `busctl`, serviço D-Bus) antes de mudar qualquer coisa; uma falha no meio diz o que já foi desfeito;
+  - `vitral revert` não trava mais quando o arquivo do serviço D-Bus foi trocado por outro depois do `apply`: deixa o arquivo como está e avisa;
+  - se o kglobalaccel não aceitar o Meta+E para o Vitral, o Dolphin fica com ele (antes, a tecla podia ficar sem dono); o atalho é movido depois que o barramento relê os serviços;
+  - `install` com o estilo aplicado regrava as chaves do modo (tema do Kvantum) também quando o modo não mudou, por exemplo depois de uma troca de modo interrompida; chaves que já têm o valor certo não são regravadas;
+  - o Kvantum é achado quando `~/.local/share` é um link simbólico;
+  - o registro do instalador tem versão de esquema (2, que ainda lê a 1) e recusa campos desconhecidos em vez de descartá-los;
+  - `doctor` avisa quando o Vitral está aplicado mas o programa, o `.desktop` ou o serviço sumiram;
+  - `make vitral-uninstall` recusa enquanto o Vitral é o padrão (desfaça antes com `vitral revert`).
+- O tema global não escolhe mais o estilo dos aplicativos (`widgetStyle=Breeze` saiu do `defaults`): aplicar o tema global pelas Configurações do Sistema desfazia o Kvantum do `style apply`.
+- Vitral:
+  - renomear em lote não sobrescreve mais um item da seleção cujo nome atual é o nome novo de outro (por exemplo, renumerar a partir de 2 ou trocar dois nomes);
+  - o estado do Git não executa mais comandos do repositório: pastas com `core.fsmonitor` ou filtros (`filter.*`) ficam sem estado do Git, e o `git status` roda sem travas opcionais e sem pedir senha;
+  - a busca em pastas com `#`, `&` ou `+` no nome procurava em outra pasta;
+  - no modo `--daemon`, um primeiro pedido sem itens válidos deixava a aba provisória pendente, e o pedido seguinte fechava abas do usuário; a aba provisória agora sai pela identidade, não pela posição;
+  - os pedidos D-Bus aceitam caminhos absolutos sem `file://`, e `vitral arquivo` abre a pasta com o arquivo selecionado, em vez de tentar abrir o arquivo como pasta;
+  - um `vitral --daemon` iniciado pelo D-Bus que encontra uma janela já aberta passa o `FileManager1` para ela, em vez de abrir uma aba da pasta pessoal;
+  - no modo `--daemon`, fechar a janela durante uma cópia deixava o processo vivo, sem janela, para sempre;
+  - o menu de contexto agia sobre a linha clicada: se a lista mudasse com o menu aberto, "Abrir" e "Renomear" pegavam outro item; com a aba fechada, as ações usavam um modelo apagado;
+  - a âncora do Shift+clique seguia a linha, não o item;
+  - "Nova pasta" e "Colar" ficam desabilitados numa busca; soltar uma pasta nela mesma ou numa subpasta deixa a pasta de fora, com aviso;
+  - as miniaturas podiam ser apagadas pela thread da QML no meio de um callback da thread principal.
+- Widgets:
+  - o `layout.js` apagava os painéis de todas as telas e recriava a barra e o dock só na primeira;
+  - a roda nas áreas de trabalho trocava de área a cada evento do touchpad; agora soma até um clique de roda;
+  - "Fixar no dock"/"Remover do dock" podia mostrar o rótulo velho;
+  - os relógios redesenhavam a cada segundo para mostrar só a hora e o minuto;
+  - os botões do player eram recriados a cada play/pause.
+- O validador de scripts JS aceita apóstrofo em comentário de bloco e template strings de várias linhas.
+- `docs/testing.md`: o smoke test dos widgets escondia o código de saída do `plasmawindowed` atrás de um pipe.
 - `vitral apply` e `revert` pedem ao barramento da sessão que releia os serviços D-Bus (`ReloadConfig`): o dbus-broker não observava a pasta de serviços criada pelo próprio `apply`, e o "mostrar na pasta" continuava indo para o Dolphin até a próxima sessão.
 - Vitral: o build oficial (CMake com ECM, que liga `QT_USE_QSTRINGBUILDER`) não compilava; uma soma de textos devolvida como `QVariant` agora vira `QString` explicitamente.
 - Vitral: com vários itens selecionados, ou nas linhas depois de "Tipo" de um item, o painel de detalhes mostrava letras soltas: `QVariantList::append` com outra lista juntava os elementos, em vez de acrescentar a linha.

@@ -18,7 +18,7 @@ O `Makefile` define `PYTHONPATH=generator:scripts:editor`, então nada precisa s
 | `make contrast` | Tabela de contraste por modo |
 | `make doctor` | Diagnóstico do instalador; só leitura |
 | `make vitral` | Compila o Vitral (ADR 0014) em `build-vitral/`; exige `cmake` e `extra-cmake-modules` |
-| `make vitral-test` | Compila e roda os testes do Vitral (QtTest, fora da tela, com HOME temporário criado pelo teste) |
+| `make vitral-test` | Compila e roda os testes do Vitral (QtTest, fora da tela) por `vitral/tests/isolated.sh`: barramento D-Bus próprio, que só ativa os serviços do KIO, e HOME e pastas XDG temporários. Nada chega à sessão do usuário |
 | `make vitral-run` | Gera o tema e abre o Vitral com ele. `PASTA=` escolhe a pasta inicial e `MODE=solid`, o modo |
 | `make vitral-install` | Instala o Vitral em `~/.local` (`bin/vitral` e o `.desktop`); `make vitral-uninstall` remove o que foi instalado. Tornar padrão é `gbg-install vitral apply` |
 | `make clean` | Apaga `build/` |

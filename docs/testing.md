@@ -47,12 +47,14 @@ Os `main.qml` usam módulos do Plasma e são verificados à mão, sem instalar n
 ```sh
 D=$(mktemp -d); mkdir -p "$D/data/plasma"; cp -r build/glass/plasma/plasmoids "$D/data/plasma/"
 for w in clock player system network weather places session workspaces topclock dock; do
+  code=0
   XDG_DATA_HOME="$D/data" XDG_CONFIG_HOME="$D/config" XDG_CACHE_HOME="$D/cache" XDG_STATE_HOME="$D/state" \
-    QT_QPA_PLATFORM=offscreen plasmawindowed --smoke-test "org.graphiteblue.$w" 2>&1 | grep graphiteblue
+    QT_QPA_PLATFORM=offscreen timeout 60 plasmawindowed --smoke-test "org.graphiteblue.$w" >"$D/$w.log" 2>&1 || code=$?
+  echo "$w: saída $code"; grep graphiteblue "$D/$w.log"
 done
 ```
 
-Um erro de tipo faz o `plasmawindowed` sair com código 1, e um erro de execução aparece com o caminho do arquivo. Não use `dbus-run-session` aqui: o barramento privado ativa portais e o gerenciador de atividades, que ficam rodando.
+Todos devem sair com código 0 e sem nenhuma linha com `graphiteblue`. Um erro de tipo faz o `plasmawindowed` sair com código 1; uma queda, com 134 ou 139; um travamento, com 124 (o `timeout`). Um erro de execução aparece no log com o caminho do arquivo. O código é guardado antes do `grep`: num pipe, ele seria o do `grep`, e uma queda passaria despercebida. Verificado em 2026-12-16 (Plasma 6.8.4): os dez saem com 0 e sem mensagens. Não use `dbus-run-session` aqui: o barramento privado ativa portais e o gerenciador de atividades, que ficam rodando.
 
 ## Editor
 `tests/test_editor_session.py` testa o núcleo sem interface gráfica, e `tests/test_editor_app.py` testa a ponte e o aplicativo, com PySide6. Sem o PySide6, esses últimos são pulados, com o motivo indicado.
