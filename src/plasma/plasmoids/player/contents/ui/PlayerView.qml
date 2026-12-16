@@ -89,7 +89,9 @@ Card {
             Layout.fillWidth: true
 
             Text {
+                // Título, artista e álbum vêm do app que toca (um site, no navegador): texto puro.
                 text: view.hasPlayer ? (view.title || S.t("Sem título")) : S.t("Nada tocando")
+                textFormat: Text.PlainText
                 color: view.hasPlayer ? view.style.text : view.style.textMuted
                 font.family: view.style.uiFamily
                 font.pointSize: view.style.uiSize
@@ -99,6 +101,7 @@ Card {
             }
             Text {
                 text: [view.artist, view.album].filter(function (part) { return part.length > 0; }).join(" · ")
+                textFormat: Text.PlainText
                 visible: text.length > 0
                 color: view.style.textMuted
                 font.family: view.style.uiFamily

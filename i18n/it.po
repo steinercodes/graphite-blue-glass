@@ -240,7 +240,7 @@ msgstr "Applicare la disposizione {theme} ({mode}):"
 
 #: editor/matiz_editor/qml/Preview.qml
 #: src/plasma/plasmoids/dock/contents/ui/main.qml
-#: themes/obsidiana/tokens.toml: layout.topbar.launcher_label
+#: src/plasma/plasmoids/launcher/contents/ui/main.qml
 msgid "Aplicativos"
 msgstr "Applicazioni"
 
@@ -408,6 +408,10 @@ msgstr "Blocca lo schermo"
 msgid "Breeze com as cores e os botões do tema."
 msgstr "Breeze con i colori e i pulsanti del tema."
 
+#: src/plasma/plasmoids/launcher/metadata.json
+msgid "Busca e grade de aplicativos por categoria; abre com a tecla Meta"
+msgstr "Ricerca e griglia di applicazioni per categoria; si apre con il tasto Meta"
+
 #: vitral/src/foldermodel.cpp
 msgid "Busca: “%1”"
 msgstr "Ricerca: “%1”"
@@ -423,6 +427,10 @@ msgstr "Ricerca in corso..."
 #: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml
 msgid "Buscar"
 msgstr "Cerca"
+
+#: src/plasma/plasmoids/launcher/contents/ui/LauncherView.qml
+msgid "Buscar aplicativos, ferramentas ou configurações…"
+msgstr "Cerca applicazioni, strumenti o impostazioni…"
 
 #: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml
 msgid "Buscar cidade:"
@@ -543,6 +551,10 @@ msgstr "Completato: caratteri precedenti ripristinati."
 #: scripts/matiz_install/installer.py
 msgid "Concluído: fontes aplicadas."
 msgstr "Completato: caratteri applicati."
+
+#: scripts/matiz_install/installer.py
+msgid "Concluído: lançador do Matiz na barra. Para voltar ao menu anterior: restore {id}"
+msgstr "Fatto: lanciatore di Matiz nella barra. Per tornare al menu precedente: restore {id}"
 
 #: scripts/matiz_install/installer.py
 msgid "Concluído: layout aplicado. A tecla Meta abre o lançador da barra superior."
@@ -820,6 +832,10 @@ msgstr "Sulle superfici traslucide conta lo sfondo peggiore: la superficie sul n
 #: vitral/src/foldermodel.cpp
 msgid "Em: %1"
 msgstr "In: %1"
+
+#: src/plasma/plasmoids/launcher/contents/ui/LauncherView.qml
+msgid "Enter para abrir"
+msgstr "Invio per aprire"
 
 #: vitral/qml/Main.qml
 msgid "Enter: buscar também nas subpastas"
@@ -1252,6 +1268,10 @@ msgstr "Matiz: Data e ora"
 msgid "Matiz: Dock"
 msgstr "Matiz: Dock"
 
+#: src/plasma/plasmoids/launcher/metadata.json
+msgid "Matiz: Lançador"
+msgstr "Matiz: Lanciatore"
+
 #: src/plasma/plasmoids/places/metadata.json
 msgid "Matiz: Locais"
 msgstr "Matiz: Risorse"
@@ -1322,6 +1342,10 @@ msgstr "Modalità di installazione:"
 #: src/sddm/theme/LoginCard.qml
 msgid "Modo de teste: sem o serviço do SDDM, a senha não é conferida."
 msgstr "Modalità di prova: senza il servizio di SDDM, la password non viene verificata."
+
+#: src/plasma/plasmoids/launcher/contents/ui/LauncherView.qml
+msgid "Modo visual:"
+msgstr "Modalità visiva:"
 
 #: src/plasma/plasmoids/system/contents/ui/SystemView.qml
 msgid "Monitor"
@@ -1395,6 +1419,11 @@ msgstr "Niente da fare: {theme} {mode} è già installato e aggiornato."
 msgid "Nada a restaurar: os arquivos já estão como no backup {id}."
 msgstr "Niente da ripristinare: i file sono già come nel backup {id}."
 
+#: scripts/matiz_install/installer.py
+msgid "Nada a trocar: nenhum painel usa o menu de aplicativos padrão."
+msgstr "Niente da sostituire: nessun pannello usa il menu delle applicazioni predefinito."
+
+#: src/plasma/plasmoids/launcher/contents/ui/LauncherView.qml
 #: vitral/qml/FolderPane.qml
 msgid "Nada encontrado para “%1”"
 msgstr "Nessun risultato per “%1”"
@@ -2091,6 +2120,10 @@ msgstr "Tipo"
 msgid "Tipografia"
 msgstr "Tipografia"
 
+#: src/plasma/plasmoids/launcher/contents/ui/main.qml
+msgid "Todos"
+msgstr "Tutte"
+
 #: editor/matiz_editor/qml/Main.qml
 msgid "Todos os tokens voltam aos valores do projeto. Dá para desfazer."
 msgstr "Tutti i token tornano ai valori del progetto. L'operazione può essere annullata."
@@ -2118,6 +2151,10 @@ msgstr "Cambia"
 #: scripts/matiz_install/system.py
 msgid "Trocar o gerenciador de login: {current} -> {new} (vale no próximo boot)."
 msgstr "Cambiare il gestore degli accessi: {current} -> {new} (ha effetto al prossimo avvio)."
+
+#: scripts/matiz_install/installer.py
+msgid "Trocar o menu de aplicativos da barra pelo lançador do Matiz, no mesmo lugar:"
+msgstr "Sostituire il menu delle applicazioni della barra con il lanciatore di Matiz, nello stesso posto:"
 
 #: scripts/matiz_install/installer.py
 msgid "Trocar o tema {old} por {theme} {mode}: {components}"
@@ -3467,6 +3504,10 @@ msgstr "Plasma non ha confermato il cambio di sfondo (output: {output})"
 msgid "o SVG desenhado em PNG precisa de viewBox"
 msgstr "l'SVG convertito in PNG richiede viewBox"
 
+#: scripts/matiz_install/installer.py
+msgid "o atalho, o ícone, o texto e os demais widgets ficam como estão"
+msgstr "la scorciatoia, l'icona, il testo e gli altri widget restano come sono"
+
 #: generator/matiz/cursors.py
 msgid "o cursor precisa de formas"
 msgstr "il cursore richiede delle forme"
@@ -3522,6 +3563,10 @@ msgstr "il greeter è uscito da solo (codice {code}) invece di restare aperto"
 #: scripts/matiz_install/installer.py
 msgid "o kglobalaccel não aceitou Meta+E para {desktop}: a tecla deve estar em uso por outro atalho. O atalho continua como estava; o resto do `{name} apply` foi feito. Libere a tecla em Configurações do Sistema > Atalhos e rode o apply de novo, ou desfaça com `{name} revert`."
 msgstr "kglobalaccel non ha accettato Meta+E per {desktop}: il tasto è probabilmente in uso da un'altra scorciatoia. La scorciatoia resta com'era; il resto di `{name} apply` è stato eseguito. Libera il tasto in Impostazioni di sistema > Scorciatoie ed esegui di nuovo apply, o annulla con `{name} revert`."
+
+#: scripts/matiz_install/installer.py
+msgid "o lançador do Matiz não está instalado; rode `install` antes. Nada foi alterado."
+msgstr "il lanciatore di Matiz non è installato; esegui prima `install`. Non è stato modificato nulla."
 
 #: scripts/matiz_install/installer.py
 msgid "o layout do Matiz não foi aplicado; use `layout apply` primeiro"
@@ -3675,6 +3720,10 @@ msgstr "per togliere componenti, usa `uninstall` e reinstalla; non è stato modi
 #: scripts/matiz_install/installer.py
 msgid "parar o Plasma, restaurar a configuração dos painéis e iniciá-lo de novo"
 msgstr "arrestare Plasma, ripristinare la configurazione dei pannelli e riavviarlo"
+
+#: scripts/matiz_install/installer.py
+msgid "parar o Plasma, trocar o widget e iniciá-lo de novo"
+msgstr "arrestare Plasma, sostituire il widget e riavviarlo"
 
 #: scripts/matiz_install/system.py
 msgid "pasta do build (padrão: build/ do repositório)"
@@ -4297,6 +4346,10 @@ msgstr "frammento inatteso alla posizione {position}: {text!r}"
 #: scripts/matiz_install/system.py
 msgid "troca o gerenciador de login pelo SDDM no próximo boot"
 msgstr "sostituisce il gestore degli accessi con SDDM al prossimo avvio"
+
+#: scripts/matiz_install/cli.py
+msgid "troca o menu de aplicativos da barra pelo lançador do Matiz (com backup)"
+msgstr "sostituisce il menu delle applicazioni della barra con il lanciatore di Matiz (con backup)"
 
 #: scripts/matiz_install/cli.py
 msgid "troca os painéis pelo layout (com backup)"

@@ -100,6 +100,7 @@ Card {
                     }
                     Text {
                         text: view.shown.condition
+                        textFormat: Text.PlainText
                         color: view.style.textMuted
                         font.family: view.style.uiFamily
                         font.pointSize: view.style.smallSize
@@ -163,6 +164,7 @@ Card {
 
                         Text {
                             text: day.modelData.day
+                            textFormat: Text.PlainText
                             color: view.style.textMuted
                             font.family: view.style.uiFamily
                             font.pointSize: view.style.smallSize

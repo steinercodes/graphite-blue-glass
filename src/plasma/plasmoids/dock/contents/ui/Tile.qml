@@ -114,6 +114,7 @@ Item {
     PlasmaCore.ToolTipArea {
         anchors.fill: card
         mainText: tile.label
+        textFormat: Text.PlainText // o nome vem do .desktop do app
         active: tile.label.length > 0
 
         MouseArea {

@@ -104,7 +104,9 @@ KCM.SimpleKCM {
                 model: page.results
                 delegate: QQC2.RadioButton {
                     required property var modelData
-                    text: modelData.place + " (" + modelData.provider + ")"
+                    // Lugares vêm do provedor, pela rede; o botão não tem textFormat, então os sinais de
+                    // tag saem do texto mostrado (a fonte gravada fica intacta).
+                    text: (modelData.place + " (" + modelData.provider + ")").replace(/[<>]/g, "")
                     checked: modelData.source === page.cfg_source
                     onToggled: {
                         if (checked) {

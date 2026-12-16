@@ -21,7 +21,19 @@ from matiz import build
 from matiz.tokens import parse_tokens
 from tests.conftest import SRC_DIR
 
-WIDGETS = ("clock", "player", "system", "network", "weather", "places", "session", "workspaces", "topclock", "dock")
+WIDGETS = (
+    "clock",
+    "player",
+    "system",
+    "network",
+    "weather",
+    "places",
+    "session",
+    "workspaces",
+    "topclock",
+    "dock",
+    "launcher",
+)
 PLASMOIDS = "plasma/plasmoids"
 QML = next((path for path in (shutil.which("qml6"), "/usr/lib/qt6/bin/qml") if path and Path(path).exists()), None)
 QMLLINT_CANDIDATES = (shutil.which("qmllint6"), shutil.which("qmllint"), "/usr/lib/qt6/bin/qmllint")
@@ -263,3 +275,188 @@ def test_view_logic(token_data: dict[str, Any], tmp_path: Path) -> None:
     assert result["invalid"] == [[], []]
     # Dock de 48 (layout.dock.icon_size): cartão de 40 e faixa de 8 do lado da borda.
     assert result["tiles"] == [[40, 48, 40], [48, 40, True]]
+
+
+# O painel do lançador com modelos fixos no lugar dos do Plasma (mesmos papéis).
+LAUNCHER_HARNESS = r"""
+import QtQuick
+import "__ROOT__/org.graphiteblue.launcher/contents/ui" as Launcher
+
+Item {
+    width: 800; height: 600
+    ListModel {
+        id: all
+        ListElement { display: "Arquivos"; description: "Gerenciador de arquivos"; decoration: "folder" }
+        ListElement { display: "Editor"; description: "Editor de texto"; decoration: "kate" }
+        ListElement { display: "Música"; description: ""; decoration: "audio" }
+        ListElement { display: "Navegador"; description: "Web"; decoration: "firefox" }
+        ListElement { display: "Terminal"; description: "Linha de comando"; decoration: "konsole" }
+    }
+    ListModel {
+        id: dev
+        ListElement { display: "Editor"; description: "Editor de texto"; decoration: "kate" }
+    }
+    ListModel {
+        id: found
+        ListElement { display: "Configurações da tela"; description: "Monitores"; decoration: "video-display" }
+        ListElement { display: "Spectacle"; description: "Captura de tela"; decoration: "spectacle" }
+    }
+    Launcher.LauncherView {
+        id: view
+        anchors.fill: parent
+        tabs: [{ label: "Todos", model: all }, { label: "Desenvolvimento", model: dev }]
+        results: found
+        property var log: []
+        onLaunched: function (model, row) { log.push([model === all ? "all" : model === dev ? "dev" : "found", row]); }
+        onCloseRequested: log.push(["close"])
+    }
+    // O item marcado pela grade (o que tem `highlighted` verdadeiro).
+    function highlighted(item) {
+        for (var i = 0; i < item.children.length; ++i) {
+            var child = item.children[i];
+            if (child.highlighted === true && child.title !== undefined) {
+                return child.title;
+            }
+            var inner = highlighted(child);
+            if (inner !== "") {
+                return inner;
+            }
+        }
+        return "";
+    }
+    Component.onCompleted: {
+        view.reset();
+        var r = {};
+        r.start = [view.count, view.currentIndex, highlighted(view)];
+        view.launchCurrent();  // nada marcado: não abre nada
+        view.move(1); view.move(3); view.move(3);
+        r.moved = [view.currentIndex, highlighted(view)];
+        view.move(-10);
+        r.clamped = view.currentIndex;
+        view.move(4);
+        view.launchCurrent();
+        view.cycleTab(1);
+        r.tab = [view.currentTab, view.count, view.currentIndex];
+        view.launchCurrent();
+        view.cycleTab(1);
+        r.wrapped = view.currentTab;
+        view.cycleTab(-1);
+        r.back = view.currentTab;
+        view.query = "tela";
+        r.search = [view.count, view.currentIndex, highlighted(view)];
+        view.launchCurrent();
+        // Enter antes de a busca nova terminar: espera e abre o primeiro resultado dela.
+        view.resultsReady = false;
+        view.query = "spec";
+        view.launchCurrent();
+        r.pending = [view.log.length, view.pendingLaunch];
+        view.resultsReady = true;
+        // Busca trocada depois do Enter: o Enter pendente é descartado.
+        view.resultsReady = false;
+        view.launchCurrent();
+        view.query = "outra";
+        view.resultsReady = true;
+        view.query = "";
+        r.cleared = [view.count, view.currentTab];
+        view.closeRequested();
+        r.log = view.log;
+        r.size = [view.implicitWidth, view.implicitHeight];
+        console.log("RESULT " + JSON.stringify(r));
+        Qt.quit();
+    }
+}
+"""
+
+
+@pytest.mark.skipif(QML is None, reason="qml6 (Qt 6) não encontrado")
+def test_launcher_view_logic(token_data: dict[str, Any], tmp_path: Path) -> None:
+    assert QML is not None
+    root = write_plasmoids(token_data, tmp_path / "plasmoids")
+    harness = tmp_path / "launcher.qml"
+    harness.write_text(LAUNCHER_HARNESS.replace("__ROOT__", root.as_uri()), encoding="utf-8")
+    env = {**os.environ, "QT_FORCE_STDERR_LOGGING": "1", "QT_QPA_PLATFORM": "offscreen", "LC_ALL": "C.UTF-8"}
+    done = subprocess.run([QML, str(harness)], capture_output=True, text=True, timeout=60, env=env, check=False)
+    output = done.stdout + done.stderr
+    lines = [line for line in output.splitlines() if "RESULT " in line]
+    assert done.returncode == 0 and lines, f"qml falhou ({done.returncode}):\n{output}"
+    assert "org.graphiteblue" not in output, output
+    result = json.loads(lines[-1].split("RESULT ", 1)[1])
+    # Ao abrir, nada marcado; o teclado marca, andando de linha em linha (3 colunas) sem sair da grade.
+    assert result["start"] == [5, 0, ""]
+    assert result["moved"] == [4, "Terminal"]
+    assert result["clamped"] == 0
+    # Tab troca de aba e volta ao primeiro item; dá a volta nas duas direções.
+    assert result["tab"] == [1, 1, 0]
+    assert (result["wrapped"], result["back"]) == (0, 1)
+    # Busca: mostra os resultados com o primeiro marcado; limpa e volta à aba.
+    assert result["search"] == [2, 0, "Configurações da tela"]
+    assert result["cleared"] == [1, 1]
+    assert result["pending"] == [3, True]
+    assert result["log"] == [["all", 4], ["dev", 0], ["found", 0], ["found", 0], ["close"]]
+    style = token_data["geometry"]
+    assert result["size"][0] == 3 * 224 + 2 * 2 * style["spacing_unit"]
+
+
+# Texto de fora (nome de app, título de mídia, nome da rede) com HTML: os widgets o mostram como
+# texto puro. No modo padrão, o Text do QML interpretaria o HTML e buscaria a imagem na rede.
+HTML_HARNESS = r"""
+import QtQuick
+import "__ROOT__/org.graphiteblue.launcher/contents/ui" as Launcher
+import "__ROOT__/org.graphiteblue.player/contents/ui" as Player
+import "__ROOT__/org.graphiteblue.network/contents/ui" as Net
+
+Item {
+    width: 800; height: 600
+    property string bad: "<b>x</b><img src='__URL__'>"
+    ListModel { id: none }
+    ListModel { id: apps }
+    Launcher.AppCard { width: 220; height: 64; title: bad; description: bad }
+    Launcher.LauncherView {
+        width: 700; height: 450
+        tabs: [{ label: bad, model: apps }]
+        results: none
+        Component.onCompleted: query = bad
+    }
+    Launcher.CardHeader { width: 300; title: bad; detail: bad }
+    Player.PlayerView { width: 300; hasPlayer: true; title: bad; artist: bad; album: bad }
+    Net.NetworkView { width: 300; connection: bad }
+    Component.onCompleted: apps.append({ display: bad, description: bad, decoration: "" })
+    Timer { interval: 1500; running: true; onTriggered: { console.log("RESULT done"); Qt.quit(); } }
+}
+"""
+
+
+@pytest.mark.skipif(QML is None, reason="qml6 (Qt 6) não encontrado")
+def test_outside_text_is_never_html(token_data: dict[str, Any], tmp_path: Path) -> None:
+    import http.server
+    import threading
+
+    assert QML is not None
+    requests: list[str] = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            requests.append(self.path)
+            self.send_response(404)
+            self.end_headers()
+
+        def log_message(self, *_: object) -> None:
+            pass
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        root = write_plasmoids(token_data, tmp_path / "plasmoids")
+        harness = tmp_path / "html.qml"
+        url = f"http://127.0.0.1:{server.server_port}/x.png"
+        harness.write_text(HTML_HARNESS.replace("__ROOT__", root.as_uri()).replace("__URL__", url), encoding="utf-8")
+        env = {**os.environ, "QT_FORCE_STDERR_LOGGING": "1", "QT_QPA_PLATFORM": "offscreen", "LC_ALL": "C.UTF-8"}
+        done = subprocess.run([QML, str(harness)], capture_output=True, text=True, timeout=60, env=env, check=False)
+    finally:
+        server.shutdown()
+        server.server_close()
+    output = done.stdout + done.stderr
+    assert done.returncode == 0 and "RESULT done" in output, output
+    assert "org.graphiteblue" not in output, output
+    assert requests == [], requests

@@ -253,6 +253,11 @@ sources = ["plasma/plasmoids/weather", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.weather"
 
 [[bundle]]
+id = "plasmoid-launcher"
+sources = ["plasma/plasmoids/launcher", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.launcher"
+
+[[bundle]]
 id = "plasmoid-dock"
 sources = ["plasma/plasmoids/dock", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.dock"

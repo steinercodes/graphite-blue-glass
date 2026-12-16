@@ -18,6 +18,7 @@ var gbg = {
 var HIDING = { always: "none", dodge: "dodgewindows", autohide: "autohide" };
 // Widgets próprios (src/plasma/plasmoids/), instalados junto com o tema global.
 var OWN = {
+    launcher: "org.graphiteblue.launcher",
     places: "org.graphiteblue.places",
     session: "org.graphiteblue.session",
     workspaces: "org.graphiteblue.workspaces",
@@ -88,8 +89,8 @@ function addTopbar() {
     topbar.floating = false;
     topbar.hiding = "none";
 
-    // O lançador com atalho global é o que a tecla Meta abre.
-    var launcher = topbar.addWidget("org.kde.plasma.kickoff");
+    // O lançador próprio (org.kde.plasma.launchermenu) é o que a tecla Meta e o dock abrem.
+    var launcher = topbar.addWidget(OWN.launcher);
     configure(launcher, ["General"], { icon: "graphite-blue", menuLabel: launcherLabel() });
     launcher.globalShortcut = "Alt+F1";
 

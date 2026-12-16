@@ -228,6 +228,10 @@ class FakeRunner:
             return self._memory
         return self.panels_file.read_text(encoding="utf-8") if self.panels_file.exists() else None
 
+    def set_panels(self, text: str) -> None:
+        """Painéis que o shell tem na memória (e grava no arquivo ao parar)."""
+        self._remember(text)
+
     def _remember(self, text: str) -> None:
         self._memory = text
         self.panels_file.parent.mkdir(parents=True, exist_ok=True)

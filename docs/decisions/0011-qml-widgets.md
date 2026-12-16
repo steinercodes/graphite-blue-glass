@@ -3,8 +3,8 @@
 - Status: Aceito (2026-12-15).
 - Contexto: a etapa 3 pede a barra superior e os widgets da referência 2 (ADR 0009) com o mesmo nível de detalhe. Os widgets padrão do Plasma não chegam lá. Não existem menus "Locais" e "Sistema". O seletor de áreas de trabalho some com uma só área. O monitor do sistema não aceita os rótulos da referência. O player mostra um ícone grande de "parado". O relógio não tem a linha de progresso. O ADR 0008 usava só widgets padrão e deixou isso para esta etapa.
 - Decisão:
-  - Dez plasmoids próprios, com os IDs `org.graphiteblue.*`, em `src/plasma/plasmoids/<nome>/`:
-    - na barra superior: `places` (Locais), `session` (Sistema), `workspaces` (áreas de trabalho em pílula) e `topclock` (data e hora, com calendário);
+  - Onze plasmoids próprios, com os IDs `org.graphiteblue.*`, em `src/plasma/plasmoids/<nome>/`:
+    - na barra superior: `launcher` (lançador de aplicativos, desde 2026-12-16, no lugar do Kickoff), `places` (Locais), `session` (Sistema), `workspaces` (áreas de trabalho em pílula) e `topclock` (data e hora, com calendário);
     - na área de trabalho: `clock`, `player`, `system`, `network` e `weather` (Clima);
     - no dock: `dock`, com os apps fixos e abertos em cartões tingidos, o botão de aplicativos e a lixeira.
   - Espaçamento: o componente comum `Card` recua o conteúdo até `geometry.card_padding` e não o estica. As alturas seguem a grade de 16 px do Plasma (`design-system.md`).
@@ -25,10 +25,14 @@
     | Áreas de trabalho | `org.kde.taskmanager.VirtualDesktopInfo` | troca por `org.kde.KWin.setCurrentDesktop` no D-Bus |
     | Locais | `Qt.openUrlExternally` | pastas XDG e `trash:/` |
     | Clima | motor `weather` do Plasma5Support | fonte `provedor\|weather\|lugar\|id` na configuração; a busca da cidade consulta `provedor\|validate\|texto` em todos os provedores; atualização a cada 30 min |
+    | Lançador | `org.kde.plasma.private.kicker` (`RootModel` e `RunnerModel`) | módulo **privado**, o mesmo do Kickoff; categorias do menu do sistema (os nomes já vêm traduzidos pelo KDE, sem id fixo), busca pelos runners `krunner_services` e `krunner_systemsettings`, clique direito com o `actionList` do modelo. `X-Plasma-Provides: org.kde.plasma.launchermenu` faz a tecla Meta e o `activateLauncherMenu` do dock o abrirem; lê as chaves `icon` e `menuLabel` do Kickoff |
     | Dock | `org.kde.taskmanager.TasksModel` | apps agrupados, atalhos em `launchers`; cor do cartão pela cor dominante do ícone (`Kirigami.ImageColors`); o botão de aplicativos chama `org.kde.PlasmaShell.activateLauncherMenu` |
 - Consequências:
-  - Os dois módulos privados podem mudar entre versões do Plasma. Se um widget quebrar, o widget padrão equivalente continua disponível e o layout pode voltar a ele.
+  - Os três módulos privados podem mudar entre versões do Plasma. Se um widget quebrar, o widget padrão equivalente continua disponível e o layout pode voltar a ele.
   - Cada pacote leva uma cópia dos arquivos compartilhados (cerca de 20 KB), e o teste confere que as cópias são iguais.
   - O dock próprio não tem miniaturas de janelas, arrastar para reordenar nem o menu completo do gerenciador de tarefas padrão. O menu tem Nova janela, Fixar ou Remover do dock e Fechar.
   - `desktopNames` do `VirtualDesktopInfo` derruba o `plasmawindowed` offscreen (sem plataforma de janelas), então o seletor mostra números, não nomes.
-  - Os ícones de `Glyph.qml` e os da prévia SVG são duas cópias do mesmo desenho; mudar um exige mudar o outro.
+  - Os ícones de `Glyph.qml` e os da prévia SVG são duas cópias do mesmo desenho; mudar um exige mudar o outro. `arrow-right` e `sparkle`, do lançador, existem só em `Glyph.qml`.
+  - O modelo de busca do Plasma mantém os resultados da busca anterior até a nova terminar, mesmo com a busca vazia (verificado no Plasma 6.8.4). O lançador só abre um resultado com Enter quando a busca dele terminou; antes disso, o Enter espera por ela.
+  - Todo texto que vem de fora sai como texto puro (`Text.PlainText`): no lançador, nomes e descrições de aplicativos, resultados da busca e o texto do botão; nos demais, título e artista da mídia, nome da rede, cidade e condição do tempo e o nome do app na dica do dock. Nas cidades da busca do Clima, que aparecem num botão sem `textFormat`, os sinais `<` e `>` saem do texto mostrado. `tests/test_plasmoids.py` confere com um servidor local que nenhum pedido sai. No modo padrão, o `Text` do QML interpreta HTML, e um `<img>` no nome de um `.desktop` faria o Plasma buscar a imagem na rede (verificado no Qt 6.12.1).
+  - O lançador não tem favoritos, recentes, ações de energia (ficam no menu Sistema) nem arrastar um app para a área de trabalho ou o dock.

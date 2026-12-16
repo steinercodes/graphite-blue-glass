@@ -126,6 +126,7 @@ DEFAULT_SETUP: dict[str, Any] = {
         *(
             f"org.graphiteblue.{name}"
             for name in (
+                "launcher",
                 "places",
                 "session",
                 "workspaces",
@@ -181,7 +182,7 @@ def test_replaces_panels_with_topbar_and_dock(token_data: dict[str, Any], tmp_pa
     topbar, dock = live_panels(result)
     assert (topbar["location"], topbar["height"], topbar["floating"]) == ("top", 36, False)
     assert types(topbar["widgets"]) == [
-        "org.kde.plasma.kickoff",
+        "org.graphiteblue.launcher",
         "org.graphiteblue.places",
         "org.graphiteblue.session",
         "org.kde.plasma.panelspacer",
@@ -208,7 +209,7 @@ def test_replaces_panels_with_topbar_and_dock(token_data: dict[str, Any], tmp_pa
 def test_only_the_topbar_launcher_answers_meta(token_data: dict[str, Any], tmp_path: Path) -> None:
     result = run(layout_script(token_data), tmp_path)
     shortcuts = {w["type"]: w["shortcut"] for panel in live_panels(result) for w in panel["widgets"] if w["shortcut"]}
-    assert shortcuts == {"org.kde.plasma.kickoff": "Alt+F1"}
+    assert shortcuts == {"org.graphiteblue.launcher": "Alt+F1"}
 
 
 def test_dock_skips_apps_that_are_not_installed(token_data: dict[str, Any], tmp_path: Path) -> None:
@@ -408,7 +409,7 @@ def test_launcher_label_follows_the_plasma_language(
 ) -> None:
     """O rótulo do lançador sai no idioma do Plasma; idioma sem tradução, inglês (ADR 0019)."""
     result = run(layout_script(token_data), tmp_path, {**DEFAULT_SETUP, "locale": locale})
-    launcher = next(w for w in live_panels(result)[0]["widgets"] if w["type"] == "org.kde.plasma.kickoff")
+    launcher = next(w for w in live_panels(result)[0]["widgets"] if w["type"] == "org.graphiteblue.launcher")
     expected = i18n.translate("Aplicativos", language)
     assert launcher["config"]["General/menuLabel"] == expected
     assert language == "pt" or expected != "Aplicativos"

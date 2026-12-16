@@ -15,7 +15,7 @@ import pytest
 from matiz_install import cli
 from matiz_install.backup import list_backups, load_backup
 from matiz_install.errors import InstallError
-from matiz_install.installer import LAYOUT_CLEAR_ONLY, LAYOUT_FILES, dock_script
+from matiz_install.installer import LAUNCHER_REASON, LAYOUT_CLEAR_ONLY, LAYOUT_FILES, dock_script, swap_launcher
 from matiz_install.kde import Kde
 from matiz_install.paths import Location
 from matiz_install.state import STATE_FILE, load_state
@@ -180,6 +180,131 @@ class TestDock:
         assert 'panel.location = "right";' in dock_script("right")
         with pytest.raises(InstallError):
             dock_script('top"; panels()[0].remove(); "')
+
+
+# Barra com o Kickoff (layout aplicado antes do lançador próprio) e um Kickoff solto na área de
+# trabalho, que não é da barra e fica como está.
+KICKOFF_TOPBAR = (
+    "[Containments][1]\nplugin=org.kde.plasma.folder\n\n"
+    "[Containments][1][Applets][9]\nplugin=org.kde.plasma.kickoff\n\n"
+    "[Containments][3]\nplugin=org.kde.panel\nlocation=top\n\n"
+    "[Containments][3][Applets][4]\nimmutability=1\nplugin=org.kde.plasma.kickoff\n\n"
+    "[Containments][3][Applets][4][Configuration][General]\nicon=graphite-blue\nmenuLabel=Aplicativos\n\n"
+    "[Containments][3][Applets][4][Shortcuts]\nglobal=Alt+F1\n\n"
+    "[Containments][3][Applets][5]\nplugin=org.graphiteblue.places\n\n"
+    "[Containments][3][General]\nAppletOrder=4;5\n"
+)
+
+
+class TestSwapLauncher:
+    def test_swaps_only_the_plugin_line_of_panel_kickoffs(self) -> None:
+        text, swapped = swap_launcher(KICKOFF_TOPBAR)
+        assert swapped == 1
+        assert text == KICKOFF_TOPBAR.replace(
+            "[Containments][3][Applets][4]\nimmutability=1\nplugin=org.kde.plasma.kickoff",
+            "[Containments][3][Applets][4]\nimmutability=1\nplugin=org.graphiteblue.launcher",
+        )
+
+    def test_is_idempotent_and_keeps_line_endings(self) -> None:
+        crlf = KICKOFF_TOPBAR.replace("\n", "\r\n")
+        text, swapped = swap_launcher(crlf)
+        assert swapped == 1 and "plugin=org.graphiteblue.launcher\r\n" in text
+        assert swap_launcher(text) == (text, 0)
+
+    def test_ignores_kickoffs_outside_panels(self) -> None:
+        assert swap_launcher(ORIGINAL_PANELS.replace("org.kde.panel", "org.kde.plasma.folder")) == (
+            ORIGINAL_PANELS.replace("org.kde.panel", "org.kde.plasma.folder"),
+            0,
+        )
+
+
+class TestLauncher:
+    @pytest.fixture
+    def applied(self, installed: Harness) -> Harness:
+        installed.installer.layout_apply()
+        installed.runner.set_panels(KICKOFF_TOPBAR)
+        installed.runner.calls.clear()
+        installed.out.truncate(0)
+        return installed
+
+    def test_swaps_the_topbar_menu_with_the_shell_stopped(self, applied: Harness) -> None:
+        h = applied
+        assert h.installer.layout_launcher() == 0
+        assert shell_events(h) == ["stop", "start"]
+        assert h.runner.shell is True
+        assert h.runner.panels() == swap_launcher(KICKOFF_TOPBAR)[0]
+        assert "restore " in h.out.getvalue()
+
+    def test_backs_up_the_panels_first(self, applied: Harness) -> None:
+        h = applied
+        h.installer.layout_launcher()
+        state = load_state(h.roots)
+        assert state is not None and state.layout is not None
+        backup = load_backup(h.roots, state.backups[-1])
+        assert backup.reason == LAUNCHER_REASON
+        assert backup.copy_of(backup.entries[0]).read_text(encoding="utf-8") == KICKOFF_TOPBAR
+        # O ponto de volta do layout não muda: `layout revert` ainda volta aos painéis originais.
+        assert h.installer.layout_revert() == 0
+        assert h.runner.panels() == ORIGINAL_PANELS
+
+    def test_backup_has_what_the_shell_writes_when_it_stops(self, applied: Harness) -> None:
+        """O Plasma grava os painéis da memória ao parar: o backup é feito depois disso."""
+        h = applied
+        stale = KICKOFF_TOPBAR.replace("AppletOrder=4;5", "AppletOrder=5;4")
+        (h.roots.config / APPLETSRC).write_text(stale, encoding="utf-8")
+        h.installer.layout_launcher()
+        state = load_state(h.roots)
+        assert state is not None
+        backup = load_backup(h.roots, state.backups[-1])
+        assert backup.copy_of(backup.entries[0]).read_text(encoding="utf-8") == KICKOFF_TOPBAR
+
+    def test_restore_brings_the_menu_back(self, applied: Harness) -> None:
+        h = applied
+        h.installer.layout_launcher()
+        state = load_state(h.roots)
+        assert state is not None
+        assert h.installer.restore(state.backups[-1]) == 0
+        assert h.runner.panels() == KICKOFF_TOPBAR
+
+    def test_nothing_to_swap_leaves_the_shell_alone(self, applied: Harness) -> None:
+        h = applied
+        h.runner.set_panels(swap_launcher(KICKOFF_TOPBAR)[0])
+        backups = list_backups(h.roots)
+        assert h.installer.layout_launcher() == 0
+        assert shell_events(h) == []
+        assert list_backups(h.roots) == backups
+        assert "Nada a trocar" in h.out.getvalue()
+
+    def test_dry_run_changes_nothing(self, applied: Harness) -> None:
+        h = applied
+        backups = list_backups(h.roots)
+        assert h.installer.layout_launcher(dry_run=True) == 0
+        assert shell_events(h) == [] and list_backups(h.roots) == backups
+        assert h.runner.panels() == KICKOFF_TOPBAR
+
+    def test_requires_the_layout(self, installed: Harness) -> None:
+        with pytest.raises(InstallError, match="layout apply"):
+            installed.installer.layout_launcher()
+
+    def test_requires_the_installed_launcher(self, applied: Harness) -> None:
+        h = applied
+        (h.roots.data / "plasma/plasmoids/org.graphiteblue.launcher/metadata.json").unlink()
+        with pytest.raises(InstallError, match="install"):
+            h.installer.layout_launcher()
+        assert shell_events(h) == []
+        assert h.runner.panels() == KICKOFF_TOPBAR
+
+    def test_shell_is_started_again_when_writing_fails(self, applied: Harness, monkeypatch: pytest.MonkeyPatch) -> None:
+        h = applied
+
+        def broken(*_: object, **__: object) -> None:
+            raise OSError("disco cheio")
+
+        monkeypatch.setattr("matiz_install.installer.atomic_write", broken)
+        with pytest.raises(OSError, match="disco cheio"):
+            h.installer.layout_launcher()
+        assert h.runner.shell is True
+        assert shell_events(h) == ["stop", "start"]
 
 
 class TestRevert:

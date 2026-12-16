@@ -5,9 +5,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 ## [Não publicado]
 
 ### Adicionado
+- Lançador de aplicativos próprio (`org.graphiteblue.launcher`) no lugar do Kickoff na barra superior: busca de aplicativos e de páginas das Configurações, abas com as categorias do menu do sistema, grade com o ícone num cartão tingido, nome e descrição, clique direito com as ações do aplicativo e rodapé com o modo visual. Abre com a tecla Meta, Alt+F1 e o botão de aplicativos do dock, e é navegável pelo teclado. `layout launcher` troca o menu de um layout já aplicado sem recriar a barra e o dock.
 - Textos no idioma do sistema (ADR 0019): português, inglês, espanhol, italiano e alemão, e inglês em qualquer outro idioma. Valem para widgets, tela de login, Vitral, editor, instalador, script de sistema e gerador. Os catálogos ficam em `i18n/*.po`, conferidos por `make i18n-check`, que faz parte do `make check`. Os metadados dos widgets, do tema global, do papel de parede e da tela de login saem com o nome e a descrição em cada idioma. O rótulo do lançador segue o idioma do Plasma ao aplicar o layout.
 
 ### Corrigido
+- Os widgets mostram como texto puro o que vem de fora: título e artista da mídia, nome da rede, cidade e condição do tempo, cidades na busca do Clima e o nome do app na dica do dock. Antes, o QML interpretava HTML nesses textos, e uma imagem embutida (num título definido por um site, por exemplo) fazia o Plasma acessar a rede. Um teste com um servidor local confere que nenhum pedido sai.
 - `restore` do backup que `layout revert` faz traz o layout de volta e também devolve ao registro o ponto de volta de antes do layout; antes, o registro ficava sem ele, e `layout revert` e `uninstall` não voltavam mais aos painéis originais.
 
 ### Alterado

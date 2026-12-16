@@ -24,8 +24,11 @@ RowLayout {
         Layout.preferredWidth: 16
         Layout.preferredHeight: 16
     }
+    // Texto puro: o detalhe vem de fora (nome da rede, cidade do clima), e o Text do QML
+    // interpretaria HTML, até buscando imagens na rede (verificado no Qt 6.12.1).
     Text {
         text: header.title
+        textFormat: Text.PlainText
         color: header.style.text
         font.family: header.style.uiFamily
         font.pointSize: header.style.uiSize
@@ -35,6 +38,7 @@ RowLayout {
     }
     Text {
         text: header.detail
+        textFormat: Text.PlainText
         visible: text.length > 0
         color: detailMouse.containsMouse ? header.style.text : header.style.textMuted
         font.family: header.style.uiFamily

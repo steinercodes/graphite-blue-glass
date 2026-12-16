@@ -11,8 +11,8 @@ import configparser
 import dataclasses
 import json
 import re
-from collections.abc import Callable, Iterable, Mapping, Sequence
-from contextlib import AbstractContextManager, nullcontext
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path, PurePosixPath
@@ -385,6 +385,42 @@ def dock_script(position: str) -> str:
         "});\n"
         'print("graphite-blue: dock " + moved);\n'
     )
+
+
+# O menu de aplicativos padrão do Plasma e o lançador do Matiz, que `layout launcher` troca.
+KICKOFF = "org.kde.plasma.kickoff"
+LAUNCHER = "org.graphiteblue.launcher"
+LAUNCHER_REASON = "antes de trocar o menu de aplicativos pelo lançador"
+_INI_GROUP = re.compile(r"^\[(.*)\]\s*$")
+_CONTAINMENT = re.compile(r"Containments\]\[\d+")
+_APPLET = re.compile(r"(?P<containment>Containments\]\[\d+)\]\[Applets\]\[\d+")
+
+
+def swap_launcher(text: str) -> tuple[str, int]:
+    """Troca, no texto do appletsrc, o tipo dos Kickoff dos painéis pelo lançador do Matiz.
+
+    Só a linha `plugin=` muda: o id do widget fica, e com ele a posição na barra, o atalho global
+    e a configuração (o lançador lê as mesmas chaves). Devolve o texto novo e quantos trocou.
+    """
+    lines = text.splitlines(keepends=True)
+    panels: set[str] = set()
+    group = ""
+    for line in lines:
+        if match := _INI_GROUP.match(line):
+            group = match.group(1)
+        elif _CONTAINMENT.fullmatch(group) and line.rstrip("\r\n") == "plugin=org.kde.panel":
+            panels.add(group)
+    swapped = 0
+    group = ""
+    for number, line in enumerate(lines):
+        if match := _INI_GROUP.match(line):
+            group = match.group(1)
+            continue
+        applet = _APPLET.fullmatch(group)
+        if applet and applet.group("containment") in panels and line.rstrip("\r\n") == f"plugin={KICKOFF}":
+            lines[number] = f"plugin={LAUNCHER}" + line[len(line.rstrip("\r\n")) :]
+            swapped += 1
+    return "".join(lines), swapped
 
 
 def _key_sequence(value: object) -> KeySequence:
@@ -1105,13 +1141,19 @@ class Installer:
 
     def _restore_shell_files(self, backup: Backup, entries: Sequence[Entry]) -> None:
         """Restaura arquivos que o plasmashell mantém em memória: com ele parado, senão ele os sobrescreve."""
+        with self._shell_stopped():
+            for entry in entries:
+                restore_entry(self.roots, backup, entry)
+
+    @contextmanager
+    def _shell_stopped(self) -> Iterator[None]:
+        """Para o plasmashell, se estiver rodando, e o inicia de novo no fim, mesmo após um erro."""
         running = self.kde.runner.which("systemctl") is not None and self.kde.shell_running()
         if running:
             self._say(_("Parando o Plasma (os painéis somem por alguns segundos)..."))
             self.kde.stop_shell()
         try:
-            for entry in entries:
-                restore_entry(self.roots, backup, entry)
+            yield
         finally:
             if running:
                 self._say(_("Iniciando o Plasma..."))
@@ -1878,6 +1920,50 @@ class Installer:
                 raise InstallError(_("dock não encontrado (nenhum painel com a lista de tarefas); nada foi alterado"))
             self._say(_("Concluído: dock {position}.").format(position=_(DOCK_POSITIONS[position])))
             self._say(_("`layout apply` volta à posição definida nos tokens (layout.dock.position)."))
+            return 0
+
+    def layout_launcher(self, *, dry_run: bool = False) -> int:
+        """Troca o menu de aplicativos da barra pelo lançador do Matiz, no mesmo lugar.
+
+        Para layouts aplicados antes do lançador existir: `layout apply` também o traria, mas
+        recriaria a barra e o dock, e com eles a configuração dos widgets (apps fixos, cidade do clima).
+        """
+        with self._lock(dry_run):
+            state = self._require_state()
+            if state.layout is None:
+                raise InstallError(_("o layout do Matiz não foi aplicado; use `layout apply` primeiro"))
+            if not (self.roots.data / "plasma/plasmoids" / LAUNCHER / "metadata.json").is_file():
+                raise InstallError(
+                    _("o lançador do Matiz não está instalado; rode `install` antes. Nada foi alterado.")
+                )
+            target = self.roots.locate(LAYOUT_FILES[0])
+            found = swap_launcher(target.read_text(encoding="utf-8") if target.is_file() else "")[1]
+            if found == 0:
+                self._say(_("Nada a trocar: nenhum painel usa o menu de aplicativos padrão."))
+                return 0
+            self._require_tools(("systemctl",))
+            self._say(_("Trocar o menu de aplicativos da barra pelo lançador do Matiz, no mesmo lugar:"))
+            self._say("  - " + _("parar o Plasma, trocar o widget e iniciá-lo de novo"))
+            self._say("  - " + _("o atalho, o ícone, o texto e os demais widgets ficam como estão"))
+            self._say(_("O layout atual vai antes para um novo backup."))
+            if (code := self._gate(dry_run)) is not None:
+                return code
+            with self._shell_stopped():
+                # Com o Plasma parado, porque ele grava os painéis ao sair: o backup e a troca leem
+                # o arquivo completo.
+                before = create_backup(self.roots, list(LAYOUT_FILES), LAUNCHER_REASON)
+                state.backups.append(before.id)
+                save_state(self.roots, state)
+                self._say(_("Backup do layout atual: {id}").format(id=before.id))
+                text = target.read_text(encoding="utf-8")
+                swapped_text, swapped = swap_launcher(text)
+                if swapped:
+                    atomic_write(target, swapped_text.encode("utf-8"), mode=target.stat().st_mode & 0o777)
+            self._say(
+                _("Concluído: lançador do Matiz na barra. Para voltar ao menu anterior: restore {id}").format(
+                    id=before.id
+                )
+            )
             return 0
 
     def layout_revert(self, *, dry_run: bool = False) -> int:

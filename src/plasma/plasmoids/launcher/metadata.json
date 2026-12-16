@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ],
+    "KPlugin": {
+        "Id": "org.graphiteblue.launcher",
+        "Name": "Matiz: Lançador",
+        "Description": "Busca e grade de aplicativos por categoria; abre com a tecla Meta",
+        "Icon": "start-here-kde",
+        "Category": "Application Launchers",
+        "Authors": [
+            {
+                "Name": "Matiz"
+            }
+        ],
+        "License": "LGPL-2.1-or-later",
+        "Version": "0.1.0"
+    }
+}

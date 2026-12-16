@@ -48,6 +48,9 @@ QtObject {
     // O cartão do Plasma já recua frame_padding; o widget soma o resto até card_padding.
     readonly property int cardInset: cardPadding - framePadding
 
+    // Nome do modo (Glass ou Solid), como no instalador; não se traduz.
+    readonly property string modeTitle: {{ mode.title | json }}
+
     readonly property string uiFamily: {{ typography.ui_family | json }}
     readonly property string monoFamily: {{ typography.mono_family | json }}
     readonly property int uiSize: {{ typography.ui_size_pt | int }}
