@@ -9,6 +9,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Textos no idioma do sistema (ADR 0019): português, inglês, espanhol, italiano e alemão, e inglês em qualquer outro idioma. Valem para widgets, tela de login, Vitral, editor, instalador, script de sistema e gerador. Os catálogos ficam em `i18n/*.po`, conferidos por `make i18n-check`, que faz parte do `make check`. Os metadados dos widgets, do tema global, do papel de parede e da tela de login saem com o nome e a descrição em cada idioma. O rótulo do lançador segue o idioma do Plasma ao aplicar o layout.
 
 ### Corrigido
+
+- O botão "Aplicativos" do lançador voltou à barra superior: desde a janela centralizada, o widget não tinha `fullRepresentation`, e sem ela o Plasma não cria o botão (ficava um espaço vazio; a tecla Meta seguia funcionando). Um teste exige a `fullRepresentation` em todo widget com botão na barra.
 - Os widgets mostram como texto puro o que vem de fora: título e artista da mídia, nome da rede, cidade e condição do tempo, cidades na busca do Clima e o nome do app na dica do dock. Antes, o QML interpretava HTML nesses textos, e uma imagem embutida (num título definido por um site, por exemplo) fazia o Plasma acessar a rede. Um teste com um servidor local confere que nenhum pedido sai.
 - `restore` do backup que `layout revert` faz traz o layout de volta e também devolve ao registro o ponto de volta de antes do layout; antes, o registro ficava sem ele, e `layout revert` e `uninstall` não voltavam mais aos painéis originais.
 

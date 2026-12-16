@@ -210,6 +210,11 @@ PlasmoidItem {
         }
     }
 
+    // Nunca aberta (o painel é a janela abaixo), mas necessária: sem `fullRepresentation`, o Plasma
+    // não cria o `compactRepresentation` e o botão some da barra (libplasma, appletquickitem.cpp:
+    // "If no fullRepresentation was defined, we won't create compact and expander either").
+    fullRepresentation: Item {}
+
     PlasmaCore.Dialog {
         id: dialog
 

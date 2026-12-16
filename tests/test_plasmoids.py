@@ -104,6 +104,15 @@ def test_every_glyph_used_by_a_widget_exists() -> None:
     assert used <= defined, sorted(used - defined)
 
 
+@pytest.mark.parametrize("widget", WIDGETS)
+def test_compact_widgets_also_declare_a_full_representation(widget: str) -> None:
+    # Sem fullRepresentation, o Plasma nunca cria o compactRepresentation: o widget fica vazio na
+    # barra (libplasma, AppletQuickItem::init e appletShouldBeExpanded; visto no Plasma 6.8.4).
+    text = (SRC_DIR / PLASMOIDS / widget / "contents/ui/main.qml").read_text(encoding="utf-8")
+    if re.search(r"^\s+compactRepresentation:", text, re.MULTILINE):
+        assert re.search(r"^\s+fullRepresentation:", text, re.MULTILINE), widget
+
+
 @pytest.mark.skipif(QMLLINT is None, reason="qmllint (Qt 6) não encontrado")
 @pytest.mark.parametrize("widget", WIDGETS)
 def test_qmllint_has_no_warnings(token_data: dict[str, Any], tmp_path: Path, widget: str) -> None:
