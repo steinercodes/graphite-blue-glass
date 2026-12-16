@@ -301,13 +301,24 @@ Item {
         ListElement { display: "Configurações da tela"; description: "Monitores"; decoration: "video-display" }
         ListElement { display: "Spectacle"; description: "Captura de tela"; decoration: "spectacle" }
     }
+    ListModel { id: nothing }
+    ListModel {
+        id: web
+        ListElement { display: "Pesquisar em DuckDuckGo por tela"; description: ""; decoration: "text-html" }
+    }
+    ListModel {
+        id: site
+        ListElement { display: "Ir para https://kde.org"; description: ""; decoration: "text-html" }
+    }
     Launcher.LauncherView {
         id: view
         anchors.fill: parent
         tabs: [{ label: "Todos", model: all }, { label: "Desenvolvimento", model: dev }]
         results: found
+        web: web
         property var log: []
         onLaunched: function (model, row) { log.push([model === all ? "all" : model === dev ? "dev" : "found", row]); }
+        onOptionLaunched: function (kind) { log.push([kind]); }
         onCloseRequested: log.push(["close"])
     }
     // O item marcado pela grade (o que tem `highlighted` verdadeiro).
@@ -356,7 +367,45 @@ Item {
         view.launchCurrent();
         view.query = "outra";
         view.resultsReady = true;
+        // Busca na web: seta para cima da primeira linha marca a opção; para baixo, volta à grade.
+        view.query = "tela";
+        view.move(1);
+        view.up();
+        r.webUp = [view.optionIndex, view.markedOption, highlighted(view)];
+        view.enter(0);
+        view.down();
+        r.webDown = [view.optionIndex, view.markedOption, highlighted(view)];
+        view.enter(Qt.ControlModifier);  // Ctrl+Enter: sempre a web
+        // Endereço digitado: o endereço primeiro, depois a web; esquerda e direita trocam.
+        view.location = site;
+        view.query = "kde.org";
+        r.options = view.options;
+        view.up();
+        view.side(1);
+        r.right = view.markedOption;
+        view.side(1);
+        r.clampRight = view.markedOption;
+        view.side(-1);
+        r.left = view.markedOption;
+        view.enter(0);
+        view.enter(Qt.ControlModifier);
+        // Sem aplicativo encontrado, Enter abre a primeira opção: o endereço; sem endereço, a web.
+        view.results = nothing;
+        r.alone = view.markedOption;
+        view.enter(0);
+        view.location = null;
+        r.aloneWeb = view.markedOption;
+        view.enter(0);
+        // Opções ainda sendo montadas: Enter espera e abre a primeira da busca nova.
+        view.locationReady = false;
+        view.query = "tel";
+        view.enter(0);
+        r.optPending = [view.log.length, view.pendingOption];
+        view.locationReady = true;
+        view.results = found;
         view.query = "";
+        r.noOptions = [view.options.length, view.markedOption];
+        view.launchOption("web");  // busca vazia: nada
         r.cleared = [view.count, view.currentTab];
         view.closeRequested();
         r.log = view.log;
@@ -392,7 +441,27 @@ def test_launcher_view_logic(token_data: dict[str, Any], tmp_path: Path) -> None
     assert result["search"] == [2, 0, "Configurações da tela"]
     assert result["cleared"] == [1, 1]
     assert result["pending"] == [3, True]
-    assert result["log"] == [["all", 4], ["dev", 0], ["found", 0], ["found", 0], ["close"]]
+    assert result["webUp"] == [0, "web", ""]
+    assert result["webDown"] == [-1, "", "Spectacle"]  # volta ao item onde estava
+    assert result["options"] == ["location", "web"]
+    assert (result["right"], result["clampRight"], result["left"]) == ("web", "web", "location")
+    assert (result["alone"], result["aloneWeb"]) == ("location", "web")
+    assert result["optPending"] == [10, "first"]
+    assert result["noOptions"] == [0, ""]
+    assert result["log"] == [
+        ["all", 4],
+        ["dev", 0],
+        ["found", 0],
+        ["found", 0],
+        ["web"],
+        ["web"],
+        ["location"],
+        ["web"],
+        ["location"],
+        ["web"],
+        ["web"],
+        ["close"],
+    ]
     style = token_data["geometry"]
     assert result["size"][0] == 3 * 224 + 2 * 2 * style["spacing_unit"]
 
@@ -415,6 +484,8 @@ Item {
         width: 700; height: 450
         tabs: [{ label: bad, model: apps }]
         results: none
+        web: apps
+        location: apps
         Component.onCompleted: query = bad
     }
     Launcher.CardHeader { width: 300; title: bad; detail: bad }

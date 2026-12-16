@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.private.kicker as Kicker
 import "Strings.js" as S
@@ -12,6 +13,9 @@ import "Strings.js" as S
 // privado; o mesmo do Kickoff, verificado no Plasma 6.8.4): aplicativos e categorias do menu
 // do sistema, busca do KRunner e as ações do clique direito. Declarar
 // org.kde.plasma.launchermenu (metadata.json) faz a tecla Meta e o botão do dock abrirem este.
+//
+// O painel não é o popup do Plasma, que fica preso ao botão da barra: é uma janela de diálogo do
+// Plasma (PlasmaCore.Dialog, com a moldura e o Glass do tema) centralizada na tela da barra.
 PlasmoidItem {
     id: root
 
@@ -22,6 +26,11 @@ PlasmoidItem {
     property var tabs: []
 
     preferredRepresentation: compactRepresentation
+    // A tecla Meta (activated) abre e fecha a janela, não o popup do Plasma.
+    activationTogglesExpanded: false
+    // Sem dica no botão da barra: o texto dele já diz o que é.
+    toolTipMainText: ""
+    toolTipSubText: ""
 
     // Aplicativos: a primeira linha é "todos os aplicativos"; depois vêm as categorias do menu.
     Kicker.RootModel {
@@ -53,6 +62,50 @@ PlasmoidItem {
         runners: ["krunner_services", "krunner_systemsettings"]
     }
 
+    // Busca na web pelos atalhos web do KDE: o buscador padrão das Configurações (ou o de um prefixo,
+    // como gg:), aberto no navegador padrão. Montar o endereço é local; nada sai enquanto se digita.
+    Kicker.RunnerModel {
+        id: webSearch
+        appletInterface: root
+        mergeResults: true
+        runners: ["krunner_webshortcuts"]
+    }
+
+    // Endereço digitado: sites ("Ir para https://kde.org"), pastas e arquivos locais ("Abrir /etc")
+    // e mailto:, abertos no navegador e nos apps padrão. Separado da busca na web porque, juntos,
+    // o Plasma esconderia a busca na web quando há um endereço. Não roda comandos (verificado no
+    // Plasma 6.8.4: `ls -la` e `/usr/bin/ls` não dão resultado).
+    Kicker.RunnerModel {
+        id: locationSearch
+        appletInterface: root
+        mergeResults: true
+        runners: ["locations"]
+    }
+
+    Connections {
+        target: Plasmoid
+        function onActivated() {
+            root.toggle();
+        }
+    }
+
+    // Resolução ou tela trocada com o lançador aberto: volta ao centro.
+    onScreenGeometryChanged: {
+        if (dialog.visible) {
+            dialog.center();
+        }
+    }
+
+    // Um clique no botão da barra com a janela aberta: a janela fecha ao perder o foco, logo antes
+    // do clique; sem este intervalo, o clique a abriria de novo.
+    function toggle() {
+        if (dialog.visible) {
+            dialog.visible = false;
+        } else if (Date.now() - dialog.hiddenAt > 250) {
+            dialog.centerAndShow();
+        }
+    }
+
     function rebuildTabs() {
         const list = [];
         for (let row = 0; row < apps.count; row++) {
@@ -71,7 +124,7 @@ PlasmoidItem {
 
     function launch(model, row) {
         if (model && model.trigger(row, "", null)) {
-            root.expanded = false;
+            dialog.visible = false;
         }
     }
 
@@ -97,7 +150,7 @@ PlasmoidItem {
             enabled: modelData.type !== "title" && (modelData.enabled ?? true)
             onClicked: {
                 if (menu.model.trigger(menu.row, modelData.actionId, modelData.actionArgument)) {
-                    root.expanded = false;
+                    dialog.visible = false;
                 }
             }
         }
@@ -120,7 +173,7 @@ PlasmoidItem {
     compactRepresentation: Item {
         id: button
 
-        readonly property bool open: root.expanded
+        readonly property bool open: dialog.visible
 
         implicitWidth: row.implicitWidth + 2 * root.style.gap
         implicitHeight: 24
@@ -153,31 +206,62 @@ PlasmoidItem {
             id: mouse
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: root.expanded = !root.expanded
+            onClicked: root.toggle()
         }
     }
 
-    fullRepresentation: LauncherView {
-        id: view
-        tabs: root.tabs
-        results: search.count > 0 ? search.modelForRow(0) : null
-        resultsReady: !search.querying && search.query === query
-        onQueryChanged: search.query = query
-        onLaunched: (model, row) => root.launch(model, row)
-        onMenuRequested: (model, row, actions, item) => root.openMenu(model, row, actions, item)
-        onCloseRequested: root.expanded = false
-        Layout.preferredWidth: implicitWidth
-        Layout.preferredHeight: implicitHeight
-        Layout.minimumWidth: implicitWidth
-        Layout.minimumHeight: implicitHeight
+    PlasmaCore.Dialog {
+        id: dialog
 
-        Connections {
-            target: root
-            function onExpandedChanged() {
-                if (root.expanded) {
-                    view.reset();
-                }
+        property double hiddenAt: 0
+
+        location: PlasmaCore.Types.Floating
+        flags: Qt.WindowStaysOnTopHint
+        hideOnWindowDeactivate: true
+        backgroundHints: PlasmaCore.Dialog.StandardBackground
+        visible: false
+
+        // No centro da tela da barra, seja qual for a resolução.
+        function center() {
+            const screen = root.screenGeometry;
+            x = Math.round(screen.x + Math.max(0, (screen.width - width) / 2));
+            y = Math.round(screen.y + Math.max(0, (screen.height - height) / 2));
+        }
+
+        function centerAndShow() {
+            center();
+            visible = true;
+            view.reset();
+            requestActivate();
+        }
+
+        onVisibleChanged: {
+            if (!visible) {
+                hiddenAt = Date.now();
+                menu.close();
             }
+        }
+
+        mainItem: LauncherView {
+            id: view
+            width: implicitWidth
+            height: implicitHeight
+            tabs: root.tabs
+            results: search.count > 0 ? search.modelForRow(0) : null
+            resultsReady: !search.querying && search.query === query
+            location: locationSearch.count > 0 ? locationSearch.modelForRow(0) : null
+            locationReady: !locationSearch.querying && locationSearch.query === query
+            web: webSearch.count > 0 ? webSearch.modelForRow(0) : null
+            webReady: !webSearch.querying && webSearch.query === query
+            onQueryChanged: {
+                search.query = query;
+                locationSearch.query = query;
+                webSearch.query = query;
+            }
+            onLaunched: (model, row) => root.launch(model, row)
+            onOptionLaunched: kind => root.launch((kind === "web" ? webSearch : locationSearch).modelForRow(0), 0)
+            onMenuRequested: (model, row, actions, item) => root.openMenu(model, row, actions, item)
+            onCloseRequested: dialog.visible = false
         }
     }
 }

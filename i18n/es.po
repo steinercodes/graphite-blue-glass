@@ -429,8 +429,8 @@ msgid "Buscar"
 msgstr "Buscar"
 
 #: src/plasma/plasmoids/launcher/contents/ui/LauncherView.qml
-msgid "Buscar aplicativos, ferramentas ou configurações…"
-msgstr "Buscar aplicaciones, herramientas o ajustes…"
+msgid "Buscar aplicativos, configurações ou na web…"
+msgstr "Buscar aplicaciones, ajustes o en la web…"
 
 #: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml
 msgid "Buscar cidade:"
