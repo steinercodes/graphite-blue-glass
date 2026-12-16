@@ -1,8 +1,8 @@
 # Graphite Blue: padrões do tema global, modo {{ mode.title | text }}. Gerado por gbg. Não edite.
 # Só o que o projeto define: ícones, cursor, wallpaper e tela de abertura continuam os do usuário.
-
-[kdeglobals][KDE]
-widgetStyle=Breeze
+# Sem widgetStyle: o estilo dos aplicativos é do `gbg-install style apply` (Kvantum, reversível).
+# Com a chave, escolher este tema global nas Configurações trocaria o Kvantum por outro estilo
+# sem passar pelo registro do instalador.
 
 [kdeglobals][General]
 ColorScheme={{ meta.id | text }}{{ mode.title | text }}

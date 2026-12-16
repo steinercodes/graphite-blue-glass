@@ -282,3 +282,109 @@ def test_a_corrupted_shortcut_record_is_refused_before_any_change(installed: Har
         h.installer.settings_revert("vitral")
     assert (h.roots.config / MIMEAPPS).read_text(encoding="utf-8") == before
     assert h.runner.shortcuts[VITRAL_DESKTOP] == [META_E]
+
+
+def test_uninstall_validates_every_record_before_changing_anything(installed: Harness) -> None:
+    """Um registro de atalho corrompido recusa o uninstall inteiro, antes de desfazer outros conjuntos."""
+    h = installed
+    h.installer.settings_apply("decoration")
+    h.installer.settings_apply("vitral")
+    state = load_state(h.roots)
+    assert state is not None and state.vitral is not None
+    state.vitral[DOLPHIN_SHORTCUT] = "[[1, 2]]"
+    save_state(h.roots, state)
+    before = h.home()
+    with pytest.raises(InstallError, match="atalho inválido"):
+        h.installer.uninstall()
+    assert h.home() == before
+
+
+def test_uninstall_without_busctl_is_refused_before_any_change(installed: Harness) -> None:
+    h = installed
+    h.installer.settings_apply("decoration")
+    h.installer.settings_apply("vitral")
+    h.runner.tools.discard("busctl")
+    before = h.home()
+    with pytest.raises(InstallError, match="busctl é preciso"):
+        h.installer.uninstall()
+    assert h.home() == before
+
+
+def test_a_failure_midway_says_what_was_already_undone(installed: Harness) -> None:
+    h = installed
+    h.installer.settings_apply("decoration")
+    h.installer.settings_apply("vitral")
+    h.runner.failing.add("busctl")
+    with pytest.raises(InstallError, match="Já desfeito e registrado: decoração") as error:
+        h.installer.uninstall()
+    assert "nada foi alterado" not in str(error.value)
+    h.runner.failing.clear()
+    assert h.installer.uninstall() == 0, "a segunda vez conclui"
+    assert h.runner.shortcuts["org.kde.dolphin.desktop"] == [META_E]
+
+
+def test_a_replaced_service_file_does_not_block_the_revert(installed: Harness) -> None:
+    h = installed
+    h.installer.settings_apply("vitral")
+    foreign = "[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec=/usr/bin/outro\n"
+    (h.roots.data / VITRAL_SERVICE).write_text(foreign, encoding="utf-8")
+    h.out.truncate(0)
+    assert h.installer.settings_revert("vitral") == 0
+    assert "foi trocado por outro arquivo depois do apply; fica como está" in h.out.getvalue()
+    assert (h.roots.data / VITRAL_SERVICE).read_text(encoding="utf-8") == foreign
+    assert h.runner.shortcuts["org.kde.dolphin.desktop"] == [META_E]
+    assert mimeapps(h)[DEFAULTS]["inode/directory"] == "org.kde.dolphin.desktop"
+    state = load_state(h.roots)
+    assert state is not None and state.vitral is None
+
+
+def test_when_vitral_does_not_get_meta_e_dolphin_keeps_it(installed: Harness) -> None:
+    """Se o kglobalaccel não der a tecla ao Vitral, ela volta ao Dolphin: ninguém fica sem atalho."""
+    h = installed
+    h.runner.ignored_shortcuts.add(VITRAL_DESKTOP)
+    with pytest.raises(InstallError, match="O atalho continua como estava"):
+        h.installer.settings_apply("vitral")
+    assert h.runner.shortcuts["org.kde.dolphin.desktop"] == [META_E]
+    assert h.runner.signals.count(RELOAD) == 1, "o serviço já criado foi relido antes da falha"
+    assert h.installer.settings_revert("vitral") == 0
+
+
+def test_the_bus_rereads_after_the_service_is_written_and_after_it_is_removed(installed: Harness) -> None:
+    h = installed
+    seen: list[bool] = []
+    run = h.runner.run
+
+    def spy(args: list[str]) -> object:
+        if args[0] == "dbus-send" and args[-1] == "org.freedesktop.DBus.ReloadConfig":
+            seen.append((h.roots.data / VITRAL_SERVICE).exists())
+        return run(args)
+
+    h.runner.run = spy  # type: ignore[method-assign]
+    h.installer.settings_apply("vitral")
+    h.installer.settings_revert("vitral")
+    assert seen == [True, False]
+
+
+def test_doctor_warns_when_vitral_is_applied_but_gone(installed: Harness) -> None:
+    h = installed
+    h.installer.settings_apply("vitral")
+    # O programa do Exec= num arquivo real (o PATH simulado aponta para /usr/bin, que não o tem).
+    program = Path(h.env["HOME"]) / "bin-vitral"
+    program.write_text("#!/bin/sh\n", encoding="utf-8")
+    service = h.roots.data / VITRAL_SERVICE
+    service.write_text(service.read_text(encoding="utf-8").replace("/usr/bin/vitral", str(program)), encoding="utf-8")
+
+    def doctor() -> str:
+        h.out.seek(0)
+        h.out.truncate(0)
+        h.installer.doctor()
+        return h.out.getvalue()
+
+    assert "[ok] Vitral aplicado: programa, .desktop e serviço D-Bus presentes" in doctor()
+    h.runner.tools.discard("vitral")
+    (h.roots.data / "applications" / VITRAL_DESKTOP).unlink()
+    program.unlink()
+    out = doctor()
+    assert "[aviso] Vitral aplicado, mas o programa vitral não está no PATH" in out
+    assert f"[aviso] Vitral aplicado, mas {VITRAL_DESKTOP} não está em nenhuma pasta applications" in out
+    assert f"o serviço D-Bus inicia {program}, que não existe" in out

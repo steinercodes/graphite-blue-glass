@@ -80,6 +80,7 @@ class FakeRunner:
         # kglobalaccel: atalhos de iniciar por .desktop. O do Dolphin vem do X-KDE-Shortcuts dele.
         self.shortcuts: dict[str, list[list[int]]] = {"org.kde.dolphin.desktop": [list(META_E)]}
         self.registered: set[str] = {"org.kde.dolphin.desktop"}
+        self.ignored_shortcuts: set[str] = set()  # ações cuja troca o kglobalaccel ignora
 
     def which(self, name: str) -> str | None:
         return f"/usr/bin/{name}" if name in self.tools else None
@@ -183,7 +184,7 @@ class FakeRunner:
             self.registered.add(desktop)
             return CommandResult(0, "", "")
         if method == "setForeignShortcutKeys":
-            if desktop not in self.registered:
+            if desktop not in self.registered or desktop in self.ignored_shortcuts:
                 return CommandResult(0, "", "")  # o real ignora uma ação não registrada
             values = [int(v) for v in call[start + 11 :]]
             keys: list[list[int]] = []

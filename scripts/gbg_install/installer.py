@@ -244,6 +244,14 @@ SETTINGS_SETS = {s.name: s for s in (DECORATION, DOLPHIN, STYLE, VITRAL)}
 
 
 @dataclass(frozen=True)
+class RevertPlan:
+    """O que o revert de um conjunto vai fazer, validado antes de qualquer mudança."""
+
+    shortcuts: dict[str, list[KeySequence]]
+    foreign_service: bool  # o serviço D-Bus foi trocado por outro arquivo: fica como está
+
+
+@dataclass(frozen=True)
 class FileChange:
     path: str
     action: str
@@ -490,12 +498,18 @@ class Installer:
         return steps
 
     def _mode_settings_steps(self, state: State, mode: str) -> list[Step]:
-        """Na troca de modo, regrava as chaves dependentes do modo dos conjuntos aplicados (o tema do Kvantum)."""
+        """Regrava as chaves dependentes do modo (o tema do Kvantum) que não estão no valor do modo.
+
+        Compara com o valor gravado, não com o modo do registro: o diário registra o modo novo
+        antes dos passos, e uma troca interrompida, repetida, ainda precisa regravá-las.
+        """
         steps: list[Step] = []
         for settings in SETTINGS_SETS.values():
             if getattr(state, settings.name) is None or not settings.mode_keys:
                 continue
             for (file, group, key), value in self._settings_values(mode, settings, settings.mode_keys).items():
+                if self.kde.read(file, group, key) == value:
+                    continue
                 steps.append(
                     Step(
                         f"{file} [{group}] {key} = {value} (modo {mode})",
@@ -547,7 +561,7 @@ class Installer:
             originals = {bid: load_backup(self.roots, bid) for bid in backups_needed}
             written = {c.path for c in changes if c.writes}
             steps = self._activation(mode, selected, artifacts, active, written) if apply else []
-            if apply and state is not None and state.mode != mode:
+            if apply and state is not None:
                 steps += self._mode_settings_steps(state, mode)
             to_backup = [Location("data", c.path) for c in changes if c.backup]
             if state is None:
@@ -913,7 +927,10 @@ class Installer:
                 f"`{settings.name} apply`: {settings.desktop_file} não está em nenhuma pasta applications; "
                 f"{settings.tools_fix}. Nada foi alterado."
             )
-        if "kvantum" in settings.components and self.roots.data != self.roots.home / ".local/share":
+        if (
+            "kvantum" in settings.components
+            and self.roots.data.resolve() != (self.roots.home / ".local/share").resolve()
+        ):
             # O Kvantum 1.1.9 procura temas em ~/.local/share/themes fixo, sem ler $XDG_DATA_HOME.
             raise InstallError(
                 f"o Kvantum só procura temas em {self.roots.home / '.local/share/themes'}, e $XDG_DATA_HOME aponta "
@@ -923,6 +940,27 @@ class Installer:
             target = self._data(settings.dbus_service)
             if target.exists() and not target.read_text(encoding="utf-8").startswith(SERVICE_HEADER):
                 raise InstallError(f"{target}: existe e não foi criado por este instalador. Nada foi alterado.")
+
+    def _vitral_health(self) -> list[tuple[str, str]]:
+        """Com o Vitral aplicado, o programa, o .desktop e o serviço D-Bus ainda existem?
+
+        Sem eles, as pastas, o "mostrar na pasta" e o Meta+E apontam para nada.
+        """
+        fix = "reinstale com `make vitral-install` ou volte ao anterior com `vitral revert`"
+        problems: list[str] = []
+        if self.kde.runner.which(VITRAL.tools[0]) is None:
+            problems.append("o programa vitral não está no PATH")
+        if self._desktop_file(VITRAL.desktop_file) is None:
+            problems.append(f"{VITRAL.desktop_file} não está em nenhuma pasta applications")
+        service = self._data(VITRAL.dbus_service)
+        if service.is_file() and service.read_text(encoding="utf-8").startswith(SERVICE_HEADER):
+            for line in service.read_text(encoding="utf-8").splitlines():
+                program = line.removeprefix("Exec=").split(" ")[0] if line.startswith("Exec=") else ""
+                if program and not Path(program).is_file():
+                    problems.append(f"o serviço D-Bus inicia {program}, que não existe")
+        if not problems:
+            return [("ok", "Vitral aplicado: programa, .desktop e serviço D-Bus presentes")]
+        return [("aviso", f"Vitral aplicado, mas {problem}; {fix}") for problem in problems]
 
     def _desktop_file(self, name: str) -> Path | None:
         """O .desktop nas pastas applications do XDG, na ordem de precedência; None se não houver."""
@@ -959,12 +997,6 @@ class Installer:
             if not target.read_text(encoding="utf-8").startswith(SERVICE_HEADER):
                 raise InstallError(f"{target}: foi trocado por outro arquivo; remova-o à mão se quiser")
             target.unlink()
-        if "kvantum" in settings.components and self.roots.data != self.roots.home / ".local/share":
-            # O Kvantum 1.1.9 procura temas em ~/.local/share/themes fixo, sem ler $XDG_DATA_HOME.
-            raise InstallError(
-                f"o Kvantum só procura temas em {self.roots.home / '.local/share/themes'}, e $XDG_DATA_HOME aponta "
-                f"para {self.roots.data}; o tema instalado não seria encontrado. Nada foi alterado."
-            )
 
     def _move_shortcut(self, state: State, settings: SettingsSet) -> None:
         """Passa Meta+E de `shortcut_from` para `shortcut_to`, guardando antes os atalhos dos dois."""
@@ -981,13 +1013,19 @@ class Installer:
                 record[entry] = json.dumps([list(seq) for seq in self.kde.launch_shortcut(desktop)])
         save_state(self.roots, state)
         current = self.kde.launch_shortcut(settings.shortcut_from)
-        if META_E in current:
+        taken_from_source = META_E in current
+        if taken_from_source:
             self.kde.set_launch_shortcut(settings.shortcut_from, "", [seq for seq in current if seq != META_E])
         self.kde.set_launch_shortcut(settings.shortcut_to, settings.shortcut_name, [META_E])
         if META_E not in self.kde.launch_shortcut(settings.shortcut_to):
+            if taken_from_source:
+                # Ninguém fica sem a tecla: ela volta para onde estava.
+                self.kde.set_launch_shortcut(settings.shortcut_from, "", current)
             raise InstallError(
                 f"o kglobalaccel não aceitou Meta+E para {settings.shortcut_to}: a tecla deve estar em uso por outro "
-                "atalho. Libere-a em Configurações do Sistema > Atalhos e rode o apply de novo."
+                f"atalho. O atalho continua como estava; o resto do `{settings.name} apply` foi feito. Libere a "
+                "tecla em Configurações do Sistema > Atalhos e rode o apply de novo, ou desfaça com "
+                f"`{settings.name} revert`."
             )
 
     def _restore_shortcuts(self, settings: SettingsSet, stored: Mapping[str, list[KeySequence]]) -> None:
@@ -1038,19 +1076,39 @@ class Installer:
                 self.kde.write(file, group, key, value)
             if settings.dbus_service:
                 self._write_service(state, settings)
-            self._move_shortcut(state, settings)
             self._after_settings(settings)
+            self._move_shortcut(state, settings)
             self._say(settings.applied)
             return 0
 
-    def _revert_settings(self, settings: SettingsSet, previous: dict[str, str | None]) -> None:
-        known = {"/".join(entry): entry for entry in settings.keys}
+    def _revert_plan(self, settings: SettingsSet, previous: Mapping[str, str | None]) -> RevertPlan:
+        """Valida o registro de um conjunto antes de qualquer mudança (revert e uninstall)."""
+        known = {"/".join(entry) for entry in settings.keys}
         unknown = [name for name in previous if name not in known and name not in settings.shortcut_entries]
         if unknown:
             raise InstallError(f"registro: chave inesperada em `{settings.name}`: {unknown[0]!r}; nada foi alterado")
         shortcuts = {name: _stored_keys(previous[name]) for name in previous if name in settings.shortcut_entries}
         if shortcuts and self.kde.runner.which(SHORTCUT_TOOL) is None:
             raise InstallError(f"o {SHORTCUT_TOOL} é preciso para devolver o atalho Meta+E; nada foi alterado")
+        foreign = False
+        if settings.dbus_service:
+            target = self._data(settings.dbus_service)
+            foreign = target.exists() and not target.read_text(encoding="utf-8").startswith(SERVICE_HEADER)
+        return RevertPlan(shortcuts, foreign)
+
+    def _say_revert_plan(self, settings: SettingsSet, plan: RevertPlan) -> None:
+        if not settings.dbus_service:
+            return
+        if plan.foreign_service:
+            self._say(
+                f"  - {self._show(settings.dbus_service)}: foi trocado por outro arquivo depois do apply; "
+                "fica como está (remova-o à mão se não for seu)"
+            )
+        else:
+            self._say(f"  - remover {self._show(settings.dbus_service)}")
+
+    def _revert_settings(self, settings: SettingsSet, previous: dict[str, str | None], plan: RevertPlan) -> None:
+        known = {"/".join(entry): entry for entry in settings.keys}
         for name, value in previous.items():
             if name in settings.shortcut_entries:
                 continue
@@ -1059,9 +1117,9 @@ class Installer:
                 self.kde.delete(file, group, key)
             else:
                 self.kde.write(file, group, key, value)
-        if settings.dbus_service:
+        if settings.dbus_service and not plan.foreign_service:
             self._remove_service(settings)
-        self._restore_shortcuts(settings, shortcuts)
+        self._restore_shortcuts(settings, plan.shortcuts)
         self._after_settings(settings)
 
     def settings_revert(self, name: str, *, dry_run: bool = False) -> int:
@@ -1072,16 +1130,16 @@ class Installer:
             if previous is None:
                 raise InstallError(f"`{name} apply` não foi usado; nada a desfazer")
             self._say(f"Voltar ao que havia antes do `{name} apply`:")
+            plan = self._revert_plan(settings, previous)
             for key, value in previous.items():
                 if key in settings.shortcut_entries:
                     self._say(f"  - {key}: {_describe_keys(value)}")
                 else:
                     self._say(f"  - {key}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
-            if settings.dbus_service:
-                self._say(f"  - remover {self._show(settings.dbus_service)}")
+            self._say_revert_plan(settings, plan)
             if (code := self._gate(dry_run)) is not None:
                 return code
-            self._revert_settings(settings, previous)
+            self._revert_settings(settings, previous, plan)
             setattr(state, name, None)
             if settings.dbus_service:
                 # Só as pastas do serviço que o instalador criou, e só se ficaram vazias.
@@ -1179,6 +1237,11 @@ class Installer:
                 self._require_tools(("systemctl",))
             steps = self._revert_steps(state.previous, self.kde.active(), names_in(state.files), force)
             originals = {bid: load_backup(self.roots, bid) for bid in set(state.replaced.values())}
+            plans = {
+                settings.name: self._revert_plan(settings, previous)
+                for settings in SETTINGS_SETS.values()
+                if (previous := getattr(state, settings.name)) is not None
+            }
             remove: list[str] = []
             keep: list[str] = []
             for path, digest in sorted(state.files.items()):
@@ -1197,8 +1260,9 @@ class Installer:
             if state.fonts is not None:
                 self._say("Fontes: voltar às de antes do `fonts apply`")
             for settings in SETTINGS_SETS.values():
-                if getattr(state, settings.name) is not None:
+                if settings.name in plans:
                     self._say(f"{settings.label}: voltar ao que havia antes do `{settings.name} apply`")
+                    self._say_revert_plan(settings, plans[settings.name])
             if steps:
                 self._say("Na sessão do Plasma:")
                 for step in steps:
@@ -1211,22 +1275,33 @@ class Installer:
             if (code := self._gate(dry_run)) is not None:
                 return code
 
-            if layout_backup:
-                before = create_backup(self.roots, list(LAYOUT_FILES), "antes de remover o layout")
-                self._say(f"Backup do layout atual: {before.id}")
-                self._restore_shell_files(layout_backup, layout_entries)
-                state.layout = None
-                save_state(self.roots, state)
-            if state.fonts is not None:
-                self._revert_fonts(state.fonts)
-                state.fonts = None
-                save_state(self.roots, state)
-            for settings in SETTINGS_SETS.values():
-                previous = getattr(state, settings.name)
-                if previous is not None:
-                    self._revert_settings(settings, previous)
-                    setattr(state, settings.name, None)
+            done: list[str] = []
+            try:
+                if layout_backup:
+                    before = create_backup(self.roots, list(LAYOUT_FILES), "antes de remover o layout")
+                    self._say(f"Backup do layout atual: {before.id}")
+                    self._restore_shell_files(layout_backup, layout_entries)
+                    state.layout = None
                     save_state(self.roots, state)
+                    done.append("painéis")
+                if state.fonts is not None:
+                    self._revert_fonts(state.fonts)
+                    state.fonts = None
+                    save_state(self.roots, state)
+                    done.append("fontes")
+                for settings in SETTINGS_SETS.values():
+                    previous = getattr(state, settings.name)
+                    if previous is not None:
+                        self._revert_settings(settings, previous, plans[settings.name])
+                        setattr(state, settings.name, None)
+                        save_state(self.roots, state)
+                        done.append(settings.label.lower())
+            except InstallError as exc:
+                undone = ", ".join(done) or "nada"
+                raise InstallError(
+                    f"{exc}\nJá desfeito e registrado: {undone}. Nenhum arquivo do tema foi removido; "
+                    "resolva o problema e rode `uninstall` de novo para concluir."
+                ) from None
             for step in steps:
                 self._say(f"Aplicando: {step.description}")
                 try:
@@ -1398,6 +1473,8 @@ class Installer:
             else:
                 level = "aviso" if state.status == IN_PROGRESS else "ok"
                 results.append((level, f"instalação: {state.status}, modo {state.mode}"))
+                if state.vitral is not None:
+                    results += self._vitral_health()
         except InstallError as exc:
             results.append(("erro", str(exc)))
         invalid = [backup_id for backup_id, item in list_backups(self.roots) if not isinstance(item, Backup)]

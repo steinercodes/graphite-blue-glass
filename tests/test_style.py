@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import configparser
 import io
+import re
 from pathlib import Path
 from typing import Any
 
@@ -162,3 +163,56 @@ def test_cli_style_commands(installed: Harness) -> None:
     assert "Estilo: Kvantum" in out.getvalue()
     assert run("style", "revert", "--yes") == 0, err.getvalue()
     assert h.runner.value(SELECTOR, "General", "theme") == "KvArcDark"
+
+
+def test_an_interrupted_mode_switch_still_rewrites_the_kvantum_theme(installed: Harness) -> None:
+    """O diário grava o modo novo antes dos passos; repetir a troca precisa regravar o tema do Kvantum."""
+    h = installed
+    h.installer.settings_apply("style")
+    h.runner.failing.add("plasma-apply-colorscheme")
+    with pytest.raises(InstallError):
+        h.installer.install("solid")
+    h.runner.failing.clear()
+    assert h.installer.install("solid") == 0
+    assert values(h) == EXPECTED["solid"]
+
+
+def test_install_without_apply_then_mode_rewrites_the_kvantum_theme(installed: Harness) -> None:
+    h = installed
+    h.installer.settings_apply("style")
+    assert h.installer.install("solid", apply=False) == 0
+    assert h.installer.set_mode("solid") == 0
+    assert values(h) == EXPECTED["solid"]
+
+
+def test_a_symlinked_data_folder_is_where_kvantum_looks(user_env: dict[str, str], built: Path) -> None:
+    """~/.local/share como link para outro disco é o mesmo lugar que o Kvantum procura: não há motivo para recusar."""
+    share = Path(user_env["HOME"]) / ".local/share"
+    elsewhere = Path(user_env["HOME"]).parent / "outro-disco"
+    share.rename(elsewhere)
+    share.symlink_to(elsewhere)
+    h = Harness(user_env, built)
+    h.runner.tools.add(KVANTUM_TOOL)
+    assert h.installer.install("glass") == 0
+    assert h.installer.settings_apply("style") == 0
+
+
+def test_reinstalling_the_same_mode_with_the_style_applied_changes_nothing(installed: Harness) -> None:
+    h = installed
+    h.installer.settings_apply("style")
+    h.out.seek(0)
+    h.out.truncate(0)
+    calls = len(h.runner.applied)
+    assert h.installer.install("glass") == 0
+    assert "Nada a fazer" in h.out.getvalue()
+    assert len(h.runner.applied) == calls
+
+
+def test_the_global_theme_does_not_choose_the_application_style(built: Path) -> None:
+    """Escolher o tema global nas Configurações não pode desfazer o `style apply` (ADR 0012)."""
+    for mode in ("Glass", "Solid"):
+        defaults = (built / mode.lower() / f"plasma/look-and-feel/GraphiteBlue{mode}/contents/defaults").read_text(
+            encoding="utf-8"
+        )
+        assert not re.search(r"^\s*widgetStyle\s*=", defaults, re.MULTILINE)
+        assert "[kdeglobals][General]\nColorScheme=GraphiteBlue" in defaults

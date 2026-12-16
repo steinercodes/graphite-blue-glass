@@ -7,7 +7,7 @@ import json
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 
 from gbg.fsutil import atomic_write
@@ -15,7 +15,11 @@ from gbg_install.errors import InstallError
 from gbg_install.paths import Roots
 
 STATE_FILE = "installed.json"
-SCHEMA = 1
+# Versão gravada. 2 (2026-12-16): campos desconhecidos são recusados. Um código que só lê
+# o 1 recusa o 2 em vez de regravar o registro sem os campos que não conhece (o que
+# apagaria, por exemplo, o ponto de retorno do `vitral apply`).
+SCHEMA = 2
+READABLE_SCHEMAS = (1, 2)
 IN_PROGRESS = "em-andamento"
 INSTALLED = "instalado"
 MODES = ("glass", "solid")
@@ -73,8 +77,11 @@ def _settings_or_none(value: Any) -> bool:
 
 
 def _parse(roots: Roots, data: Any) -> State:
-    if not isinstance(data, dict) or data.get("schema") != SCHEMA:
-        raise _fail(roots, "versão desconhecida")
+    if not isinstance(data, dict) or data.get("schema") not in READABLE_SCHEMAS:
+        raise _fail(roots, "versão desconhecida; foi gravado por uma versão mais nova do instalador?")
+    unknown = sorted(set(data) - {"schema", *(f.name for f in fields(State))})
+    if unknown:
+        raise _fail(roots, f"campos desconhecidos: {', '.join(unknown)}; foi gravado por uma versão mais nova?")
     previous = data.get("previous")
     checks = {
         "status": data.get("status") in {IN_PROGRESS, INSTALLED},

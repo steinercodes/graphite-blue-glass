@@ -12,7 +12,7 @@ from gbg_install import backup as bk
 from gbg_install.artifacts import load_artifacts
 from gbg_install.errors import InstallError
 from gbg_install.paths import Location, Roots
-from gbg_install.state import IN_PROGRESS, Previous, State, load_state, locked, save_state
+from gbg_install.state import IN_PROGRESS, INSTALLED, Previous, State, load_state, locked, save_state
 
 
 def roots_for(env: dict[str, str]) -> Roots:
@@ -143,6 +143,28 @@ class TestState:
         (roots.state / "installed.json").write_text(text, encoding="utf-8")
         with pytest.raises(InstallError, match="registro inválido"):
             load_state(roots)
+
+    def test_unknown_fields_are_refused_instead_of_dropped(self, user_env: dict[str, str]) -> None:
+        """Um campo de uma versão mais nova (ou de um commit posterior) não some na próxima gravação."""
+        roots = roots_for(user_env)
+        save_state(roots, State(INSTALLED, "glass", ["konsole"], Previous(None, "default", None)))
+        path = roots.state / "installed.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert data["schema"] == 2
+        data["wallpaper"] = {"x": None}
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with pytest.raises(InstallError, match="campos desconhecidos: wallpaper"):
+            load_state(roots)
+
+    def test_records_of_schema_1_are_still_read(self, user_env: dict[str, str]) -> None:
+        roots = roots_for(user_env)
+        state = State(INSTALLED, "glass", ["konsole"], Previous(None, "default", None), vitral={"a/b/c": None})
+        save_state(roots, state)
+        path = roots.state / "installed.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["schema"] = 1
+        path.write_text(json.dumps(data), encoding="utf-8")
+        assert load_state(roots) == state
 
     def test_lock_refuses_a_second_operation(self, user_env: dict[str, str]) -> None:
         roots = roots_for(user_env)

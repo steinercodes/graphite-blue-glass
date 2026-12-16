@@ -62,8 +62,11 @@ VITRAL_PREFIX := $(HOME)/.local
 vitral-install: vitral
 	cmake --install $(VITRAL_BUILD) --prefix "$(VITRAL_PREFIX)"
 
+# Com o Vitral ainda aplicado como padrão, remover o programa deixaria as pastas, o "mostrar na
+# pasta" e o Meta+E apontando para nada: o alvo recusa e manda rodar `vitral revert` antes.
 vitral-uninstall:
 	@test -f $(VITRAL_BUILD)/install_manifest.txt || { echo 'Vitral: nada instalado por este build (sem install_manifest.txt).' >&2; exit 2; }
+	@$(PYTHON) -c 'import sys; from gbg_install.paths import Roots; from gbg_install.state import load_state; s = load_state(Roots.from_env()); sys.exit(3 if s is not None and s.vitral is not None else 0)' || { echo 'Vitral: ainda é o gerenciador de arquivos padrão (ou o registro da instalação não pôde ser lido). Rode `scripts/gbg-install vitral revert` antes de remover o programa.' >&2; exit 2; }
 	xargs -d '\n' -r rm -v -- < $(VITRAL_BUILD)/install_manifest.txt
 
 # Diagnóstico somente leitura do ambiente (não altera nada).
