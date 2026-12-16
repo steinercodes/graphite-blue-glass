@@ -22,6 +22,7 @@ from typing import Any
 
 from matiz.errors import UnsafePathError
 from matiz.fsutil import atomic_write, safe_relative
+from matiz.i18n import _
 from matiz_install.errors import InstallError
 from matiz_install.paths import Location, Roots
 
@@ -135,10 +136,10 @@ def _copy_in(roots: Roots, location: Location, staging: Path) -> Entry:
 
 def _entry(raw: Any, where: str) -> Entry:
     if not isinstance(raw, dict) or not isinstance(raw.get("present"), bool):
-        raise InstallError(f"{where}: entrada inválida")
+        raise InstallError(_("{where}: entrada inválida").format(where=where))
     root, path = raw.get("root"), raw.get("path")
     if root not in {"config", "data", "home"} or not isinstance(path, str):
-        raise InstallError(f"{where}: caminho inválido")
+        raise InstallError(_("{where}: caminho inválido").format(where=where))
     try:
         safe_relative(path)
     except UnsafePathError as exc:
@@ -147,31 +148,31 @@ def _entry(raw: Any, where: str) -> Entry:
         return Entry(Location(root, path), present=False)
     digest, mode = raw.get("sha256"), raw.get("mode")
     if not isinstance(digest, str) or not isinstance(mode, int) or not 0 <= mode <= 0o7777:
-        raise InstallError(f"{where}: sha256 ou permissões inválidos para {path}")
+        raise InstallError(_("{where}: sha256 ou permissões inválidos para {path}").format(where=where, path=path))
     return Entry(Location(root, path), present=True, sha256=digest, mode=mode)
 
 
 def load_backup(roots: Roots, backup_id: str) -> Backup:
     """Lê e verifica um backup inteiro. Qualquer divergência recusa o backup."""
     if not _ID.fullmatch(backup_id):
-        raise InstallError(f"identificador de backup inválido: {backup_id!r}")
+        raise InstallError(_("identificador de backup inválido: {id!r}").format(id=backup_id))
     directory = backups_dir(roots) / backup_id
     index_path = directory / INDEX
     if not index_path.is_file():
-        raise InstallError(f"backup {backup_id} não encontrado em {backups_dir(roots)}")
+        raise InstallError(_("backup {id} não encontrado em {folder}").format(id=backup_id, folder=backups_dir(roots)))
     try:
         raw = json.loads(index_path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise InstallError(f"backup {backup_id}: índice ilegível ({exc})") from None
+        raise InstallError(_("backup {id}: índice ilegível ({error})").format(id=backup_id, error=exc)) from None
     if not isinstance(raw, dict) or raw.get("schema") != SCHEMA or raw.get("id") != backup_id:
-        raise InstallError(f"backup {backup_id}: índice de versão desconhecida")
+        raise InstallError(_("backup {id}: índice de versão desconhecida").format(id=backup_id))
     if not isinstance(raw.get("entries"), list):
-        raise InstallError(f"backup {backup_id}: índice sem entradas")
+        raise InstallError(_("backup {id}: índice sem entradas").format(id=backup_id))
     backup = Backup(
         id=backup_id,
         created=str(raw.get("created", "")),
         reason=str(raw.get("reason", "")),
-        entries=tuple(_entry(item, f"backup {backup_id}") for item in raw["entries"]),
+        entries=tuple(_entry(item, _("backup {id}").format(id=backup_id)) for item in raw["entries"]),
         directory=directory,
     )
     for entry in backup.entries:
@@ -179,7 +180,9 @@ def load_backup(roots: Roots, backup_id: str) -> Backup:
             continue
         copy = backup.copy_of(entry)
         if copy.is_symlink() or not copy.is_file() or sha256(copy.read_bytes()) != entry.sha256:
-            raise InstallError(f"backup {backup_id}: cópia de {entry.location.path} ausente ou corrompida")
+            raise InstallError(
+                _("backup {id}: cópia de {path} ausente ou corrompida").format(id=backup_id, path=entry.location.path)
+            )
     return backup
 
 

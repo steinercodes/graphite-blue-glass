@@ -3,5 +3,15 @@
 set -Eeuo pipefail
 
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-echo "Aviso: scripts/gbg-install agora se chama scripts/matiz-install." >&2
+# O aviso nos idiomas do Matiz (ADR 0019): primeiro idioma de LANGUAGE ou a localidade; outro, inglês.
+language="${LANGUAGE:-}"
+language="${language%%:*}"
+language="${language:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}"
+case "${language%%[_.@-]*}" in
+pt) echo "Aviso: scripts/gbg-install agora se chama scripts/matiz-install." >&2 ;;
+es) echo "Aviso: scripts/gbg-install ahora se llama scripts/matiz-install." >&2 ;;
+it) echo "Avviso: scripts/gbg-install ora si chiama scripts/matiz-install." >&2 ;;
+de) echo "Hinweis: scripts/gbg-install heißt jetzt scripts/matiz-install." >&2 ;;
+*) echo "Warning: scripts/gbg-install is now called scripts/matiz-install." >&2 ;;
+esac
 exec "$here/matiz-install" "$@"

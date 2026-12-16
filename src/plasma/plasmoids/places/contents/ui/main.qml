@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
+import "Strings.js" as S
 
 PlasmoidItem {
     id: root
@@ -10,7 +11,7 @@ PlasmoidItem {
     preferredRepresentation: compactRepresentation
 
     compactRepresentation: MenuLabel {
-        text: "Locais"
+        text: S.t("Locais")
         open: root.expanded
         onClicked: root.expanded = !root.expanded
         Layout.minimumWidth: implicitWidth

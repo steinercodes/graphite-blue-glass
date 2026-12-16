@@ -114,9 +114,9 @@ FocusScope {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: root.folder.error !== "" ? root.folder.error
-                    : root.folder.query !== "" ? "Nada encontrado para “" + root.folder.query + "”"
-                    : root.folder.isSearch ? "Nenhum resultado para “" + root.folder.searchText + "”"
-                    : root.folder.isTrash ? "A lixeira está vazia" : "Pasta vazia"
+                    : root.folder.query !== "" ? i18n.t("Nada encontrado para “%1”").arg(root.folder.query)
+                    : root.folder.isSearch ? i18n.t("Nenhum resultado para “%1”").arg(root.folder.searchText)
+                    : root.folder.isTrash ? i18n.t("A lixeira está vazia") : i18n.t("Pasta vazia")
                 color: root.folder.error !== "" ? root.ui.color("color.state.negative") : root.ui.color("color.text.muted")
                 font.family: root.ui.typography.ui_family
                 font.pointSize: root.ui.typography.ui_size_pt
@@ -127,7 +127,7 @@ FocusScope {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 12
                 visible: root.folder.isSearch && root.folder.loading
-                text: "Buscando..."
+                text: i18n.t("Buscando...")
                 color: root.ui.color("color.text.muted")
                 font.family: root.ui.typography.ui_family
                 font.pointSize: root.ui.typography.small_size_pt + 1

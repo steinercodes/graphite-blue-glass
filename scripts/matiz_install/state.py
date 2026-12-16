@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 
 from matiz.fsutil import atomic_write
+from matiz.i18n import _
 from matiz.themes import SLUG
 from matiz_install.errors import InstallError
 from matiz_install.paths import Roots
@@ -73,7 +74,11 @@ class State:
 
 
 def _fail(roots: Roots, detail: str) -> InstallError:
-    return InstallError(f"{roots.state / STATE_FILE}: registro inválido ({detail}); nada foi alterado")
+    return InstallError(
+        _("{path}: registro inválido ({detail}); nada foi alterado").format(
+            path=roots.state / STATE_FILE, detail=detail
+        )
+    )
 
 
 def _str_or_none(value: Any) -> bool:
@@ -89,10 +94,15 @@ def _settings_or_none(value: Any) -> bool:
 
 def _parse(roots: Roots, data: Any) -> State:
     if not isinstance(data, dict) or data.get("schema") not in READABLE_SCHEMAS:
-        raise _fail(roots, "versão desconhecida; foi gravado por uma versão mais nova do instalador?")
+        raise _fail(roots, _("versão desconhecida; foi gravado por uma versão mais nova do instalador?"))
     unknown = sorted(set(data) - {"schema", *(f.name for f in fields(State))})
     if unknown:
-        raise _fail(roots, f"campos desconhecidos: {', '.join(unknown)}; foi gravado por uma versão mais nova?")
+        raise _fail(
+            roots,
+            _("campos desconhecidos: {fields}; foi gravado por uma versão mais nova?").format(
+                fields=", ".join(unknown)
+            ),
+        )
     previous = data.get("previous")
     checks = {
         "status": data.get("status") in {IN_PROGRESS, INSTALLED},
@@ -129,7 +139,7 @@ def _parse(roots: Roots, data: Any) -> State:
     }
     invalid = [name for name, ok in checks.items() if not ok]
     if invalid:
-        raise _fail(roots, f"campos inválidos: {', '.join(invalid)}")
+        raise _fail(roots, _("campos inválidos: {fields}").format(fields=", ".join(invalid)))
     assert isinstance(previous, dict)
     return State(
         status=data["status"],
@@ -183,7 +193,7 @@ def locked(roots: Roots) -> Iterator[None]:
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise InstallError("outra operação do instalador está em andamento; nada foi alterado") from None
+            raise InstallError(_("outra operação do instalador está em andamento; nada foi alterado")) from None
         yield
     finally:
         os.close(fd)

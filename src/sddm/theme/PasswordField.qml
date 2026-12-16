@@ -3,13 +3,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "Strings.js" as S
 
 FocusScope {
     id: root
 
     required property Style style
     required property string fontFamily
-    property string placeholder: "Senha"
+    property string placeholder: S.t("Senha")
     property bool secret: true
     property bool busy: false
     property bool showButton: true
@@ -162,6 +163,6 @@ FocusScope {
         }
 
         Accessible.role: Accessible.Button
-        Accessible.name: "Entrar"
+        Accessible.name: S.t("Entrar")
     }
 }

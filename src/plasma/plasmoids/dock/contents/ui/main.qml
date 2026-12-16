@@ -7,6 +7,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.workspace.dbus as DBus
 import org.kde.taskmanager as TaskManager
+import "Strings.js" as S
 
 // Dock pelo modelo de tarefas do Plasma (org.kde.taskmanager, o mesmo do gerenciador de
 // tarefas padrão; verificado no Plasma 6.8.4): atalhos fixos e janelas agrupadas por app.
@@ -88,12 +89,12 @@ PlasmoidItem {
         placement: PlasmaExtras.Menu.TopPosedLeftAlignedPopup
 
         PlasmaExtras.MenuItem {
-            text: "Nova janela"
+            text: S.t("Nova janela")
             icon: "window-new"
             onClicked: tasks.requestNewInstance(tasks.makeModelIndex(menu.row))
         }
         PlasmaExtras.MenuItem {
-            text: menu.pinned ? "Remover do dock" : "Fixar no dock"
+            text: menu.pinned ? S.t("Remover do dock") : S.t("Fixar no dock")
             icon: menu.pinned ? "window-unpin" : "window-pin"
             onClicked: {
                 if (menu.pinned) {
@@ -107,7 +108,7 @@ PlasmoidItem {
             separator: true
         }
         PlasmaExtras.MenuItem {
-            text: menu.task && menu.task.IsGroupParent ? "Fechar todas" : "Fechar"
+            text: menu.task && menu.task.IsGroupParent ? S.t("Fechar todas") : S.t("Fechar")
             icon: "window-close"
             visible: menu.task !== null && menu.task.IsWindow === true
             onClicked: tasks.requestClose(tasks.makeModelIndex(menu.row))
@@ -128,7 +129,7 @@ PlasmoidItem {
         Tile {
             glyph: "grid"
             glyphColor: root.style.violet
-            label: "Aplicativos"
+            label: S.t("Aplicativos")
             edge: root.edge
             onClicked: root.openLauncher()
         }
@@ -164,7 +165,7 @@ PlasmoidItem {
         Tile {
             glyph: "trash"
             glyphColor: root.style.textSecondary
-            label: "Lixeira"
+            label: S.t("Lixeira")
             edge: root.edge
             onClicked: Qt.openUrlExternally("trash:/")
         }

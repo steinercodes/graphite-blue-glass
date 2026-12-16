@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as Plasma5Support
+import "Strings.js" as S
 
 // Página "Local": busca a cidade em todos os provedores do motor de clima e grava a fonte.
 KCM.SimpleKCM {
@@ -67,20 +68,20 @@ KCM.SimpleKCM {
 
     Kirigami.FormLayout {
         QQC2.Label {
-            Kirigami.FormData.label: "Local atual:"
-            text: page.cfg_source.length > 0 ? page.cfg_source.split("|")[2] : "nenhum"
+            Kirigami.FormData.label: S.t("Local atual:")
+            text: page.cfg_source.length > 0 ? page.cfg_source.split("|")[2] : S.t("nenhum")
         }
         RowLayout {
-            Kirigami.FormData.label: "Buscar cidade:"
+            Kirigami.FormData.label: S.t("Buscar cidade:")
 
             QQC2.TextField {
                 id: query
-                placeholderText: "Nome da cidade"
+                placeholderText: S.t("Nome da cidade")
                 Layout.fillWidth: true
                 onAccepted: page.search(text)
             }
             QQC2.Button {
-                text: "Buscar"
+                text: S.t("Buscar")
                 icon.name: "search"
                 enabled: query.text.trim().length > 0 && Object.keys(page.providers).length > 0
                 onClicked: page.search(query.text)
@@ -92,12 +93,12 @@ KCM.SimpleKCM {
         }
         QQC2.Label {
             visible: page.pending === 0 && page.results.length === 0 && query.text.length > 0
-            text: "Nenhum resultado. Tente outro nome."
+            text: S.t("Nenhum resultado. Tente outro nome.")
         }
         // Um Repeater direto no FormLayout gera erros no Kirigami; a coluna o envolve.
         ColumnLayout {
             visible: page.results.length > 0
-            Kirigami.FormData.label: "Resultados:"
+            Kirigami.FormData.label: S.t("Resultados:")
 
             Repeater {
                 model: page.results

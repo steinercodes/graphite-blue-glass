@@ -22,6 +22,7 @@ from typing import Any, TypeGuard
 from matiz import expr as expr_mod
 from matiz.color import Color
 from matiz.errors import Issue, ValidationError
+from matiz.i18n import _
 
 SCHEMA_VERSION = 1
 MODES = ("glass", "solid")
@@ -33,11 +34,11 @@ Checker = Callable[[Any], str | None]
 
 def _color(value: Any) -> str | None:
     if not isinstance(value, str):
-        return "deve ser uma expressão de cor em texto (#RRGGBB, {ref} ou mix(...))"
+        return _("deve ser uma expressão de cor em texto (#RRGGBB, {ref} ou mix(...))")
     try:
         expr_mod.parse(value)
     except (expr_mod.ExprError, ValueError) as exc:
-        return f"expressão de cor inválida: {exc}"
+        return _("expressão de cor inválida: {error}").format(error=exc)
     return None
 
 
@@ -47,25 +48,25 @@ def _number(value: Any) -> TypeGuard[int | float]:
 
 def _opacity(value: Any) -> str | None:
     if not _number(value) or not 0.0 <= value <= 1.0:
-        return "deve ser um número entre 0 e 1"
+        return _("deve ser um número entre 0 e 1")
     return None
 
 
 def _nonneg_int(value: Any) -> str | None:
     if not isinstance(value, int) or isinstance(value, bool) or value < 0:
-        return "deve ser um inteiro maior ou igual a 0"
+        return _("deve ser um inteiro maior ou igual a 0")
     return None
 
 
 def _pos_int(value: Any) -> str | None:
     if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
-        return "deve ser um inteiro positivo"
+        return _("deve ser um inteiro positivo")
     return None
 
 
 def _text(value: Any) -> str | None:
     if not isinstance(value, str) or not value.strip():
-        return "deve ser um texto não vazio"
+        return _("deve ser um texto não vazio")
     return None
 
 
@@ -77,19 +78,19 @@ IDENT = re.compile(r"[A-Z][A-Za-z0-9]{0,47}")
 
 def _display_name(value: Any) -> str | None:
     if not isinstance(value, str) or DISPLAY_NAME.fullmatch(value) is None or value != value.strip():
-        return "deve ter até 48 letras, algarismos, espaços e - . ' ( ) +, começando por letra ou algarismo"
+        return _("deve ter até 48 letras, algarismos, espaços e - . ' ( ) +, começando por letra ou algarismo")
     return None
 
 
 def _ident(value: Any) -> str | None:
     if not isinstance(value, str) or IDENT.fullmatch(value) is None:
-        return "deve ser um identificador em CamelCase, sem espaços (ex.: Obsidiana)"
+        return _("deve ser um identificador em CamelCase, sem espaços (ex.: Obsidiana)")
     return None
 
 
 def _bool(value: Any) -> str | None:
     if not isinstance(value, bool):
-        return "deve ser true ou false"
+        return _("deve ser true ou false")
     return None
 
 
@@ -102,7 +103,7 @@ class IntRange:
 
     def __call__(self, value: Any) -> str | None:
         if not isinstance(value, int) or isinstance(value, bool) or not self.low <= value <= self.high:
-            return f"deve ser um inteiro entre {self.low} e {self.high}"
+            return _("deve ser um inteiro entre {low} e {high}").format(low=self.low, high=self.high)
         return None
 
 
@@ -114,7 +115,7 @@ class Choice:
 
     def __call__(self, value: Any) -> str | None:
         if value not in self.options:
-            return f"deve ser um de: {', '.join(self.options)}"
+            return _("deve ser um de: {options}").format(options=", ".join(self.options))
         return None
 
 
@@ -128,7 +129,7 @@ def _choice(*options: str) -> Checker:
 
 def _label(value: Any) -> str | None:
     if _text(value) is not None or len(value) > 40 or re.search(r"[\x00-\x1f]", value):
-        return "deve ser um texto curto (até 40 caracteres), sem quebras de linha"
+        return _("deve ser um texto curto (até 40 caracteres), sem quebras de linha")
     return None
 
 
@@ -138,18 +139,20 @@ _LAUNCHER = re.compile(r"preferred://[a-z]+|applications:[A-Za-z0-9][A-Za-z0-9._
 
 def _launchers(value: Any) -> str | None:
     if not isinstance(value, list) or not value or len(value) > 24:
-        return "deve ser uma lista com 1 a 24 atalhos"
+        return _("deve ser uma lista com 1 a 24 atalhos")
     for item in value:
         if not isinstance(item, str) or _LAUNCHER.fullmatch(item) is None:
-            return f"atalho inválido {item!r}: use preferred://<tipo> ou applications:<app>.desktop"
+            return _("atalho inválido {item!r}: use preferred://<tipo> ou applications:<app>.desktop").format(item=item)
     if len(set(value)) != len(value):
-        return "atalhos repetidos"
+        return _("atalhos repetidos")
     return None
 
 
 def _schema_version(value: Any) -> str | None:
     if value != SCHEMA_VERSION or isinstance(value, bool):
-        return f"versão de esquema não suportada {value!r}; esperado {SCHEMA_VERSION}"
+        return _("versão de esquema não suportada {value!r}; esperado {expected}").format(
+            value=value, expected=SCHEMA_VERSION
+        )
     return None
 
 
@@ -303,10 +306,14 @@ class Mode:
     def at_level(self, level: float) -> Mode:
         """Este modo com outro nível de Glass. Levanta ValueError fora da faixa."""
         if self.level is None or self.opacity_discreet is None or self.opacity_strong is None:
-            raise ValueError(f"o modo {self.name} não tem nível ajustável")
+            raise ValueError(_("o modo {mode} não tem nível ajustável").format(mode=self.name))
         assert self.level_min is not None and self.level_max is not None
         if not self.level_min <= level <= self.level_max:
-            raise ValueError(f"nível {level} fora da faixa {self.level_min}..{self.level_max}")
+            raise ValueError(
+                _("nível {level} fora da faixa {low}..{high}").format(
+                    level=level, low=self.level_min, high=self.level_max
+                )
+            )
         return replace(
             self,
             level=level,
@@ -347,7 +354,7 @@ class Tokens:
     def namespace(self, mode: str) -> dict[str, object]:
         """Todos os valores disponíveis aos templates para um modo."""
         if mode not in self.modes:
-            raise KeyError(f"modo desconhecido {mode!r}")
+            raise KeyError(_("modo desconhecido {mode!r}").format(mode=mode))
         current = self.modes[mode]
         ns: dict[str, object] = {}
         ns.update(self.colors)
@@ -386,22 +393,22 @@ def is_opacity(checker: Checker | None) -> bool:
 
 def _check_table(data: Any, schema: Mapping[str, Any], where: str, issues: list[Issue]) -> None:
     if not isinstance(data, dict):
-        issues.append(Issue(where or "<raiz>", "deve ser uma tabela"))
+        issues.append(Issue(where or _("<raiz>"), _("deve ser uma tabela")))
         return
     if WILDCARD in schema:
         if not data:
-            issues.append(Issue(where, "não pode ser vazia"))
+            issues.append(Issue(where, _("não pode ser vazia")))
         for key, value in data.items():
             if re.fullmatch(r"[a-z][a-z0-9_]*", key) is None:
-                issues.append(Issue(f"{where}.{key}", "nome inválido: use minúsculas, dígitos e _"))
+                issues.append(Issue(f"{where}.{key}", _("nome inválido: use minúsculas, dígitos e _")))
             _check_value(value, schema[WILDCARD], f"{where}.{key}", issues)
         return
     for key in sorted(set(data) - set(schema)):
-        issues.append(Issue(f"{where}.{key}" if where else key, "chave desconhecida"))
+        issues.append(Issue(f"{where}.{key}" if where else key, _("chave desconhecida")))
     for key, sub in schema.items():
         path = f"{where}.{key}" if where else key
         if key not in data:
-            issues.append(Issue(path, "obrigatório e ausente"))
+            issues.append(Issue(path, _("obrigatório e ausente")))
             continue
         _check_value(data[key], sub, path, issues)
 
@@ -418,32 +425,34 @@ def _check_value(value: Any, schema: Any, where: str, issues: list[Issue]) -> No
 def _check_contrast_rules(data: Any, issues: list[Issue]) -> list[ContrastRule]:
     rules: list[ContrastRule] = []
     if not isinstance(data, list) or not data:
-        issues.append(Issue("contrast", "deve ser uma lista não vazia de [[contrast]]"))
+        issues.append(Issue("contrast", _("deve ser uma lista não vazia de [[contrast]]")))
         return rules
     allowed = {"fg", "bg", "min", "surface", "label"}
     for index, item in enumerate(data):
         where = f"contrast[{index}]"
         if not isinstance(item, dict):
-            issues.append(Issue(where, "deve ser uma tabela"))
+            issues.append(Issue(where, _("deve ser uma tabela")))
             continue
         for key in sorted(set(item) - allowed):
-            issues.append(Issue(f"{where}.{key}", "chave desconhecida"))
+            issues.append(Issue(f"{where}.{key}", _("chave desconhecida")))
         fg, bg, minimum = item.get("fg"), item.get("bg"), item.get("min")
         surface, label = item.get("surface"), item.get("label")
         ok = True
         for key, value in (("fg", fg), ("bg", bg)):
             if not isinstance(value, str) or re.fullmatch(expr_mod.PATH_PATTERN, value) is None:
-                issues.append(Issue(f"{where}.{key}", "deve ser o caminho de um token de cor"))
+                issues.append(Issue(f"{where}.{key}", _("deve ser o caminho de um token de cor")))
                 ok = False
         min_value = float(minimum) if _number(minimum) else math.nan
         if not 1.0 <= min_value <= 21.0:
-            issues.append(Issue(f"{where}.min", "deve ser um número entre 1 e 21"))
+            issues.append(Issue(f"{where}.min", _("deve ser um número entre 1 e 21")))
             ok = False
         if surface is not None and surface not in OPACITY_KEYS:
-            issues.append(Issue(f"{where}.surface", f"deve ser uma de {', '.join(OPACITY_KEYS)}"))
+            issues.append(
+                Issue(f"{where}.surface", _("deve ser uma de {options}").format(options=", ".join(OPACITY_KEYS)))
+            )
             ok = False
         if label is not None and _text(label) is not None:
-            issues.append(Issue(f"{where}.label", "deve ser um texto não vazio"))
+            issues.append(Issue(f"{where}.label", _("deve ser um texto não vazio")))
             ok = False
         if ok:
             assert isinstance(fg, str) and isinstance(bg, str)
@@ -453,7 +462,7 @@ def _check_contrast_rules(data: Any, issues: list[Issue]) -> list[ContrastRule]:
                     bg=bg,
                     minimum=min_value,
                     surface=surface,
-                    label=label if isinstance(label, str) else f"{fg} sobre {bg}",
+                    label=label if isinstance(label, str) else _("{fg} sobre {bg}").format(fg=fg, bg=bg),
                 )
             )
     return rules
@@ -463,19 +472,24 @@ def _check_mode_rules(modes: Mapping[str, Any], issues: list[Issue]) -> None:
     solid = modes.get("solid")
     if isinstance(solid, dict):
         if solid.get("blur") is True:
-            issues.append(Issue("modes.solid.blur", "o modo Solid não usa blur"))
+            issues.append(Issue("modes.solid.blur", _("o modo Solid não usa blur")))
         opacity = solid.get("opacity")
         if isinstance(opacity, dict):
             for key, value in opacity.items():
                 if _number(value) and value != 1.0:
-                    issues.append(Issue(f"modes.solid.opacity.{key}", "o modo Solid deve ser opaco (1.0)"))
+                    issues.append(Issue(f"modes.solid.opacity.{key}", _("o modo Solid deve ser opaco (1.0)")))
     glass = modes.get("glass")
     if isinstance(glass, dict):
         low, level, high = glass.get("level_min"), glass.get("level"), glass.get("level_max")
         if _number(low) and _number(high) and not low < high:
-            issues.append(Issue("modes.glass.level_min", "deve ser menor que level_max"))
+            issues.append(Issue("modes.glass.level_min", _("deve ser menor que level_max")))
         if _number(low) and _number(high) and _number(level) and not low <= level <= high:
-            issues.append(Issue("modes.glass.level", f"deve estar entre level_min ({low}) e level_max ({high})"))
+            issues.append(
+                Issue(
+                    "modes.glass.level",
+                    _("deve estar entre level_min ({low}) e level_max ({high})").format(low=low, high=high),
+                )
+            )
         discreet, strong = glass.get("opacity"), glass.get("opacity_strong")
         if isinstance(discreet, dict) and isinstance(strong, dict):
             for key, value in strong.items():
@@ -484,7 +498,7 @@ def _check_mode_rules(modes: Mapping[str, Any], issues: list[Issue]) -> None:
                     issues.append(
                         Issue(
                             f"modes.glass.opacity_strong.{key}",
-                            f"não pode ser mais opaco que opacity.{key} ({base})",
+                            _("não pode ser mais opaco que opacity.{key} ({base})").format(key=key, base=base),
                         )
                     )
 
@@ -533,13 +547,13 @@ def _resolve_colors(raw: Mapping[str, str], issues: list[Issue]) -> dict[str, Co
             return None
         if path in stack:
             cycle = " -> ".join((*stack[stack.index(path) :], path))
-            issues.append(Issue(path, f"referência circular: {cycle}"))
+            issues.append(Issue(path, _("referência circular: {cycle}").format(cycle=cycle)))
             failed.add(path)
             return None
         node = parsed[path]
         for ref in sorted(expr_mod.references(node)):
             if ref not in parsed:
-                issues.append(Issue(path, f"referência a token de cor inexistente {{{ref}}}"))
+                issues.append(Issue(path, _("referência a token de cor inexistente {ref}").format(ref=f"{{{ref}}}")))
                 failed.add(path)
                 return None
         children: dict[str, Color] = {}
@@ -571,22 +585,22 @@ def merge_overrides(base: Mapping[str, Any], overlay: Mapping[str, Any]) -> dict
     issues: list[Issue] = []
     for key in OVERRIDE_FORBIDDEN:
         if key in overlay:
-            issues.append(Issue(f"overrides.{key}", "não pode ser alterado por sobreposição"))
+            issues.append(Issue(f"overrides.{key}", _("não pode ser alterado por sobreposição")))
 
     def merge(target: dict[str, Any], patch: Mapping[str, Any], schema: Mapping[str, Any], where: str) -> None:
         for key, value in patch.items():
             path = f"{where}.{key}" if where else key
             sub = schema.get(key, schema.get(WILDCARD))
             if sub is None or (key not in target and WILDCARD not in schema):
-                issues.append(Issue(f"overrides.{path}", "chave desconhecida"))
+                issues.append(Issue(f"overrides.{path}", _("chave desconhecida")))
                 continue
             if isinstance(sub, dict):
                 if not isinstance(value, dict) or not isinstance(target.get(key), dict):
-                    issues.append(Issue(f"overrides.{path}", "deve ser uma tabela"))
+                    issues.append(Issue(f"overrides.{path}", _("deve ser uma tabela")))
                     continue
                 merge(target[key], value, sub, path)
             elif isinstance(value, dict):
-                issues.append(Issue(f"overrides.{path}", "deve ser um valor, não uma tabela"))
+                issues.append(Issue(f"overrides.{path}", _("deve ser um valor, não uma tabela")))
             else:
                 target[key] = value
 
@@ -612,7 +626,9 @@ def _check_geometry(geometry: Mapping[str, Any], issues: list[Issue]) -> None:
     frame, card = geometry.get("frame_padding"), geometry.get("card_padding")
     if isinstance(frame, int) and isinstance(card, int) and card < frame:
         # O cartão do Plasma já recua o conteúdo em frame_padding; o widget só pode somar.
-        issues.append(Issue("geometry.card_padding", f"deve ser pelo menos frame_padding ({frame})"))
+        issues.append(
+            Issue("geometry.card_padding", _("deve ser pelo menos frame_padding ({frame})").format(frame=frame))
+        )
 
 
 def parse_tokens(data: Mapping[str, Any]) -> Tokens:
@@ -635,7 +651,9 @@ def parse_tokens(data: Mapping[str, Any]) -> Tokens:
     for rule_index, rule in enumerate(rules):
         for key, path in (("fg", rule.fg), ("bg", rule.bg)):
             if path not in color_paths:
-                issues.append(Issue(f"contrast[{rule_index}].{key}", f"token de cor inexistente {path!r}"))
+                issues.append(
+                    Issue(f"contrast[{rule_index}].{key}", _("token de cor inexistente {path!r}").format(path=path))
+                )
     if issues:
         raise ValidationError(issues)
 
@@ -682,11 +700,11 @@ def read_toml(path: Path) -> dict[str, Any]:
             data: dict[str, Any] = tomllib.load(handle)
             return data
     except FileNotFoundError:
-        raise ValidationError([Issue(str(path), "arquivo não encontrado")]) from None
+        raise ValidationError([Issue(str(path), _("arquivo não encontrado"))]) from None
     except tomllib.TOMLDecodeError as exc:
-        raise ValidationError([Issue(str(path), f"TOML inválido: {exc}")]) from None
+        raise ValidationError([Issue(str(path), _("TOML inválido: {error}").format(error=exc))]) from None
     except UnicodeDecodeError as exc:
-        raise ValidationError([Issue(str(path), f"não é UTF-8 válido: {exc}")]) from None
+        raise ValidationError([Issue(str(path), _("não é UTF-8 válido: {error}").format(error=exc))]) from None
 
 
 def load_tokens(path: Path, overrides: Path | None = None) -> Tokens:

@@ -21,9 +21,10 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from matiz import __version__, apptheme, cursors, frames, icons, kvantum, svgraster
+from matiz import __version__, apptheme, cursors, frames, i18n, icons, kvantum, svgraster
 from matiz.errors import Issue, MatizError, UnsafePathError, ValidationError
 from matiz.fsutil import atomic_write, check_output_dir, join_inside, safe_relative
+from matiz.i18n import N_, _
 from matiz.render import render
 from matiz.themes import check_slug, check_unique_ids
 from matiz.tokens import Tokens, read_toml
@@ -86,29 +87,31 @@ def load_components(src_dir: Path) -> list[Component]:
     known = {"component", "frameset", "asset", "bundle", "raster", "kvantum", "icontheme", "apptheme", "cursortheme"}
     unknown_tables = sorted(set(data) - known)
     if unknown_tables:
-        raise ValidationError([Issue("components.toml", f"tabelas desconhecidas: {unknown_tables}")])
+        raise ValidationError(
+            [Issue("components.toml", _("tabelas desconhecidas: {tables}").format(tables=unknown_tables))]
+        )
     items = data.get("component")
     issues: list[Issue] = []
     if not isinstance(items, list) or not items:
-        raise ValidationError([Issue("components.toml", "deve conter ao menos um [[component]]")])
+        raise ValidationError([Issue("components.toml", _("deve conter ao menos um [[component]]"))])
     components: list[Component] = []
     seen: set[str] = set()
     for index, item in enumerate(items):
         where = f"components.toml[{index}]"
         if not isinstance(item, dict) or set(item) != {"id", "template", "output", "format"}:
-            issues.append(Issue(where, "precisa exatamente de id, template, output e format"))
+            issues.append(Issue(where, _("precisa exatamente de id, template, output e format")))
             continue
         if not all(isinstance(item[key], str) for key in item):
-            issues.append(Issue(where, "todos os campos devem ser texto"))
+            issues.append(Issue(where, _("todos os campos devem ser texto")))
             continue
         if item["id"] in seen:
-            issues.append(Issue(where, f"id duplicado {item['id']!r}"))
+            issues.append(Issue(where, _("id duplicado {id!r}").format(id=item["id"])))
         seen.add(item["id"])
         if item["format"] not in FORMATS:
-            issues.append(Issue(where, f"formato desconhecido {item['format']!r}"))
+            issues.append(Issue(where, _("formato desconhecido {format!r}").format(format=item["format"])))
         unknown = set(_OUTPUT_FIELDS.findall(item["output"])) - {"id", "mode"}
         if unknown:
-            issues.append(Issue(where, f"campos desconhecidos em output: {sorted(unknown)}"))
+            issues.append(Issue(where, _("campos desconhecidos em output: {fields}").format(fields=sorted(unknown))))
         try:
             template = safe_relative(item["template"])
             safe_relative(_OUTPUT_FIELDS.sub("x", item["output"]))
@@ -116,7 +119,7 @@ def load_components(src_dir: Path) -> list[Component]:
             issues.append(Issue(where, str(exc)))
             continue
         if not (src_dir / template).is_file():
-            issues.append(Issue(where, f"template inexistente src/{template}"))
+            issues.append(Issue(where, _("template inexistente src/{template}").format(template=template)))
             continue
         components.append(Component(item["id"], template, item["output"], item["format"]))
     if issues:
@@ -128,7 +131,7 @@ def load_assets(src_dir: Path, vendor_dir: Path) -> tuple[list[Asset], dict[str,
     """Lê `[[asset]]` de components.toml e o conteúdo de cada um em `vendor_dir`, conferindo o sha256."""
     items = read_toml(src_dir / "components.toml").get("asset", [])
     if not isinstance(items, list):
-        return [], {}, [Issue("components.toml", "asset deve ser uma lista de [[asset]]")]
+        return [], {}, [Issue("components.toml", _("asset deve ser uma lista de [[asset]]"))]
     assets: list[Asset] = []
     contents: dict[str, bytes] = {}
     issues: list[Issue] = []
@@ -136,16 +139,16 @@ def load_assets(src_dir: Path, vendor_dir: Path) -> tuple[list[Asset], dict[str,
     for index, item in enumerate(items):
         where = f"components.toml asset[{index}]"
         if not isinstance(item, dict) or set(item) != {"id", "source", "output", "sha256"}:
-            issues.append(Issue(where, "precisa exatamente de id, source, output e sha256"))
+            issues.append(Issue(where, _("precisa exatamente de id, source, output e sha256")))
             continue
         if not all(isinstance(item[key], str) for key in item):
-            issues.append(Issue(where, "todos os campos devem ser texto"))
+            issues.append(Issue(where, _("todos os campos devem ser texto")))
             continue
         if item["id"] in seen:
-            issues.append(Issue(where, f"id duplicado {item['id']!r}"))
+            issues.append(Issue(where, _("id duplicado {id!r}").format(id=item["id"])))
         seen.add(item["id"])
         if re.fullmatch(r"[0-9a-f]{64}", item["sha256"]) is None:
-            issues.append(Issue(where, "sha256 deve ter 64 dígitos hexadecimais minúsculos"))
+            issues.append(Issue(where, _("sha256 deve ter 64 dígitos hexadecimais minúsculos")))
             continue
         try:
             source = safe_relative(item["source"])
@@ -155,11 +158,13 @@ def load_assets(src_dir: Path, vendor_dir: Path) -> tuple[list[Asset], dict[str,
             continue
         path = vendor_dir / source
         if path.is_symlink() or not path.is_file():
-            issues.append(Issue(where, f"arquivo inexistente vendor/{source}"))
+            issues.append(Issue(where, _("arquivo inexistente vendor/{source}").format(source=source)))
             continue
         data = path.read_bytes()
         if _sha256(data) != item["sha256"]:
-            message = f"vendor/{source} difere do sha256 registrado; o arquivo mudou ou está corrompido"
+            message = _("vendor/{source} difere do sha256 registrado; o arquivo mudou ou está corrompido").format(
+                source=source
+            )
             issues.append(Issue(where, message))
             continue
         assets.append(Asset(item["id"], source, output, item["sha256"]))
@@ -180,31 +185,31 @@ class Raster:
 def load_rasters(src_dir: Path) -> tuple[list[Raster], list[Issue]]:
     items = read_toml(src_dir / "components.toml").get("raster", [])
     if not isinstance(items, list):
-        return [], [Issue("components.toml", "raster deve ser uma lista de [[raster]]")]
+        return [], [Issue("components.toml", _("raster deve ser uma lista de [[raster]]"))]
     rasters: list[Raster] = []
     issues: list[Issue] = []
     seen: set[str] = set()
     for index, item in enumerate(items):
         where = f"components.toml raster[{index}]"
         if not isinstance(item, dict) or set(item) != {"id", "template", "output", "sizes"}:
-            issues.append(Issue(where, "precisa exatamente de id, template, output e sizes"))
+            issues.append(Issue(where, _("precisa exatamente de id, template, output e sizes")))
             continue
         if not all(isinstance(item[key], str) for key in ("id", "template", "output")):
-            issues.append(Issue(where, "id, template e output devem ser texto"))
+            issues.append(Issue(where, _("id, template e output devem ser texto")))
             continue
         sizes = item["sizes"]
         pattern = r"([1-9][0-9]{1,4})x([1-9][0-9]{1,4})"
         listed = sizes if isinstance(sizes, list) else []
         parsed = [re.fullmatch(pattern, s) if isinstance(s, str) else None for s in listed]
         if not parsed or None in parsed:
-            issues.append(Issue(where, 'sizes deve ser uma lista como ["2560x1080"]'))
+            issues.append(Issue(where, _('sizes deve ser uma lista como ["2560x1080"]')))
             continue
         if item["id"] in seen:
-            issues.append(Issue(where, f"id duplicado {item['id']!r}"))
+            issues.append(Issue(where, _("id duplicado {id!r}").format(id=item["id"])))
         seen.add(item["id"])
         unknown = set(_OUTPUT_FIELDS.findall(item["output"])) - {"id", "size"}
         if unknown or "{size}" not in item["output"] or not item["output"].endswith(".png"):
-            issues.append(Issue(where, "output precisa de {size}, terminar em .png e só usar {id} e {size}"))
+            issues.append(Issue(where, _("output precisa de {size}, terminar em .png e só usar {id} e {size}")))
             continue
         try:
             template = safe_relative(item["template"])
@@ -213,7 +218,7 @@ def load_rasters(src_dir: Path) -> tuple[list[Raster], list[Issue]]:
             issues.append(Issue(where, str(exc)))
             continue
         if not (src_dir / template).is_file():
-            issues.append(Issue(where, f"template inexistente src/{template}"))
+            issues.append(Issue(where, _("template inexistente src/{template}").format(template=template)))
             continue
         size_list = tuple((int(m.group(1)), int(m.group(2))) for m in parsed if m is not None)
         rasters.append(Raster(item["id"], template, item["output"], size_list))
@@ -227,11 +232,18 @@ def validate_raster(svg: str, sizes: tuple[tuple[int, int], ...], where: str) ->
         return issues
     box = (ET.fromstring(svg).get("viewBox") or "").split()
     if len(box) != 4:
-        return [Issue(where, "o SVG desenhado em PNG precisa de viewBox")]
+        return [Issue(where, _("o SVG desenhado em PNG precisa de viewBox"))]
     ratio = float(box[2]) / float(box[3])
     for width, height in sizes:
         if abs(width / height - ratio) > 0.005:
-            issues.append(Issue(where, f"{width}x{height} não tem a proporção do desenho ({box[2]}x{box[3]})"))
+            issues.append(
+                Issue(
+                    where,
+                    _("{size} não tem a proporção do desenho ({box})").format(
+                        size=f"{width}x{height}", box=f"{box[2]}x{box[3]}"
+                    ),
+                )
+            )
     return issues
 
 
@@ -251,24 +263,24 @@ class Bundle:
 def load_bundles(src_dir: Path) -> tuple[list[Bundle], list[Issue]]:
     items = read_toml(src_dir / "components.toml").get("bundle", [])
     if not isinstance(items, list):
-        return [], [Issue("components.toml", "bundle deve ser uma lista de [[bundle]]")]
+        return [], [Issue("components.toml", _("bundle deve ser uma lista de [[bundle]]"))]
     bundles: list[Bundle] = []
     issues: list[Issue] = []
     seen: set[str] = set()
     for index, item in enumerate(items):
         where = f"components.toml bundle[{index}]"
         if not isinstance(item, dict) or set(item) != {"id", "sources", "output"}:
-            issues.append(Issue(where, "precisa exatamente de id, sources e output"))
+            issues.append(Issue(where, _("precisa exatamente de id, sources e output")))
             continue
         sources = item["sources"]
         if not isinstance(item["id"], str) or not isinstance(item["output"], str):
-            issues.append(Issue(where, "id e output devem ser texto"))
+            issues.append(Issue(where, _("id e output devem ser texto")))
             continue
         if not isinstance(sources, list) or not sources or not all(isinstance(s, str) for s in sources):
-            issues.append(Issue(where, "sources deve ser uma lista de pastas de src/"))
+            issues.append(Issue(where, _("sources deve ser uma lista de pastas de src/")))
             continue
         if item["id"] in seen:
-            issues.append(Issue(where, f"id duplicado {item['id']!r}"))
+            issues.append(Issue(where, _("id duplicado {id!r}").format(id=item["id"])))
         seen.add(item["id"])
         try:
             paths = tuple(safe_relative(source) for source in sources)
@@ -278,7 +290,7 @@ def load_bundles(src_dir: Path) -> tuple[list[Bundle], list[Issue]]:
             continue
         missing = [str(path) for path in paths if not (src_dir / path).is_dir()]
         if missing:
-            issues.append(Issue(where, f"pasta inexistente em src/: {', '.join(missing)}"))
+            issues.append(Issue(where, _("pasta inexistente em src/: {folders}").format(folders=", ".join(missing))))
             continue
         bundles.append(Bundle(item["id"], paths, item["output"]))
     return bundles, issues
@@ -292,13 +304,20 @@ def _bundle_files(src_dir: Path, bundle: Bundle) -> tuple[dict[str, Path], list[
         root = src_dir / source
         for path in sorted(root.rglob("*")):
             if path.is_symlink():
-                issues.append(Issue(f"src/{source}", f"link simbólico não é aceito: {path.relative_to(src_dir)}"))
+                issues.append(
+                    Issue(
+                        f"src/{source}",
+                        _("link simbólico não é aceito: {path}").format(path=path.relative_to(src_dir)),
+                    )
+                )
                 continue
             if not path.is_file():
                 continue
             relative = path.relative_to(root).as_posix().removesuffix(".in")
             if relative in files:
-                issues.append(Issue(f"bundle {bundle.id}", f"{relative} aparece em mais de uma pasta"))
+                issues.append(
+                    Issue(f"bundle {bundle.id}", _("{path} aparece em mais de uma pasta").format(path=relative))
+                )
                 continue
             files[relative] = path
     return files, issues
@@ -316,13 +335,13 @@ def validate_kconfig(text: str, where: str) -> list[Issue]:
         # "/" e "+" aparecem nas chaves de tipos MIME (mimeapps.list: inode/directory, image/svg+xml).
         if re.fullmatch(r"[A-Za-z0-9_\-\[\]@./+]+=.*", stripped):
             continue
-        issues.append(Issue(f"{where}:{number}", f"linha KConfig inválida: {stripped!r}"))
+        issues.append(Issue(f"{where}:{number}", _("linha KConfig inválida: {line!r}").format(line=stripped)))
     parser = configparser.ConfigParser(interpolation=None, strict=True, delimiters=("=",), comment_prefixes=("#",))
     parser.optionxform = str  # type: ignore[assignment,method-assign]
     try:
         parser.read_string(text, source=where)
     except configparser.Error as exc:
-        issues.append(Issue(where, f"KConfig inválido: {exc}".replace("\n", " ")))
+        issues.append(Issue(where, _("KConfig inválido: {error}").format(error=str(exc).replace("\n", " "))))
     return issues
 
 
@@ -331,34 +350,34 @@ def validate_svg(text: str, where: str) -> list[Issue]:
     try:
         root = ET.fromstring(text)
     except ET.ParseError as exc:
-        return [Issue(where, f"SVG malformado: {exc}")]
+        return [Issue(where, _("SVG malformado: {error}").format(error=exc))]
     issues: list[Issue] = []
     if root.tag != f"{_SVG_NS}svg":
-        issues.append(Issue(where, f"raiz deve ser <svg>, não {root.tag}"))
+        issues.append(Issue(where, _("raiz deve ser <svg>, não {tag}").format(tag=root.tag)))
     ids: set[str] = set()
     for element in root.iter():
         tag = element.tag.removeprefix(_SVG_NS)
         if tag in {"script", "foreignObject"}:
-            issues.append(Issue(where, f"elemento proibido <{tag}>"))
+            issues.append(Issue(where, _("elemento proibido <{tag}>").format(tag=tag)))
         element_id = element.get("id")
         if element_id is not None:
             if element_id in ids:
-                issues.append(Issue(where, f"id duplicado {element_id!r}"))
+                issues.append(Issue(where, _("id duplicado {id!r}").format(id=element_id)))
             ids.add(element_id)
         for name, value in element.attrib.items():
             if name.startswith("on"):
-                issues.append(Issue(where, f"atributo de evento proibido {name!r}"))
+                issues.append(Issue(where, _("atributo de evento proibido {name!r}").format(name=name)))
             if name in {"href", _XLINK_HREF} and not value.startswith("#"):
-                issues.append(Issue(where, f"referência externa proibida {value!r}"))
+                issues.append(Issue(where, _("referência externa proibida {value!r}").format(value=value)))
     for element in root.iter():
         for name in ("href", _XLINK_HREF):
             target = element.get(name)
             if target is not None and target.startswith("#") and target[1:] not in ids:
-                issues.append(Issue(where, f"referência interna inexistente {target!r}"))
+                issues.append(Issue(where, _("referência interna inexistente {target!r}").format(target=target)))
         for value in element.attrib.values():
             for ref in re.findall(r"url\(#([^)]+)\)", value):
                 if ref not in ids:
-                    issues.append(Issue(where, f"url(#{ref}) inexistente"))
+                    issues.append(Issue(where, _("{reference} inexistente").format(reference=f"url(#{ref})")))
     return issues
 
 
@@ -382,7 +401,7 @@ def validate_js(text: str, where: str) -> list[Issue]:
             elif char == quote:
                 quote = None
             elif char == "\n" and quote != "`":  # só a crase (template) atravessa linhas
-                return [Issue(f"{where}:{line - 1}", "texto não fechado")]
+                return [Issue(f"{where}:{line - 1}", _("texto não fechado"))]
         elif text.startswith("//", index):
             end = text.find("\n", index)
             index = len(text) if end == -1 else end
@@ -390,7 +409,7 @@ def validate_js(text: str, where: str) -> list[Issue]:
         elif text.startswith("/*", index):
             end = text.find("*/", index + 2)
             if end == -1:
-                return [Issue(f"{where}:{line}", "comentário /* não fechado")]
+                return [Issue(f"{where}:{line}", _("comentário /* não fechado"))]
             line += text.count("\n", index, end)
             index = end + 2
             continue
@@ -400,14 +419,14 @@ def validate_js(text: str, where: str) -> list[Issue]:
             stack.append((char, line))
         elif char in pairs:
             if not stack or stack[-1][0] != pairs[char]:
-                return [Issue(f"{where}:{line}", f"{char!r} sem abertura correspondente")]
+                return [Issue(f"{where}:{line}", _("{char!r} sem abertura correspondente").format(char=char))]
             stack.pop()
         index += 1
     if quote:
-        return [Issue(where, "texto não fechado no fim do arquivo")]
+        return [Issue(where, _("texto não fechado no fim do arquivo"))]
     if stack:
         char, opened = stack[-1]
-        return [Issue(f"{where}:{opened}", f"{char!r} não fechado")]
+        return [Issue(f"{where}:{opened}", _("{char!r} não fechado").format(char=char))]
     return []
 
 
@@ -415,7 +434,7 @@ def validate_xml(text: str, where: str) -> list[Issue]:
     try:
         ET.fromstring(text)
     except ET.ParseError as exc:
-        return [Issue(where, f"XML inválido: {exc}")]
+        return [Issue(where, _("XML inválido: {error}").format(error=exc))]
     return []
 
 
@@ -423,8 +442,8 @@ def validate_json(text: str, where: str) -> list[Issue]:
     try:
         data = json.loads(text)
     except json.JSONDecodeError as exc:
-        return [Issue(where, f"JSON inválido: {exc}")]
-    return [] if isinstance(data, dict) else [Issue(where, "a raiz do JSON deve ser um objeto")]
+        return [Issue(where, _("JSON inválido: {error}").format(error=exc))]
+    return [] if isinstance(data, dict) else [Issue(where, _("a raiz do JSON deve ser um objeto"))]
 
 
 def validate_frame(text: str, where: str, variant: str) -> list[Issue]:
@@ -435,8 +454,66 @@ def validate_frame(text: str, where: str, variant: str) -> list[Issue]:
     ids = {element.get("id") for element in ET.fromstring(text).iter()}
     missing = sorted(frames.required_ids(variant) - ids)
     if missing:
-        issues.append(Issue(where, f"elementos ausentes: {', '.join(missing)}"))
+        issues.append(Issue(where, _("elementos ausentes: {elements}").format(elements=", ".join(missing))))
     return issues
+
+
+def _localized(
+    name: str, template: str, text: str, namespace: Mapping[str, object], source: str, catalogs: i18n.Catalogs
+) -> str:
+    """Um metadata.json ou metadata.desktop com os nomes e descrições em cada idioma (ADR 0019)."""
+    if name not in i18n.METADATA_NAMES:
+        return text
+    return i18n.localize_metadata(
+        template,
+        text,
+        i18n.metadata_kind(name),
+        i18n.lookup(catalogs),
+        lambda marker: render(marker, namespace, source),
+    )
+
+
+def _strings_files(
+    files: Mapping[str, bytes], mode: str, catalogs: i18n.Catalogs
+) -> tuple[dict[str, bytes], list[Issue]]:
+    """Um Strings.js em cada pasta de QML que o importa, com as traduções dos textos das QML da pasta.
+
+    Uma QML com `S.t(...)` precisa de `import "Strings.js" as S`; o arquivo é gerado, nunca escrito à mão.
+    """
+    keys: dict[str, set[str]] = {}
+    importers: set[str] = set()
+    issues: list[Issue] = []
+    for relative, data in files.items():
+        path = PurePosixPath(relative)
+        if not relative.startswith(f"{mode}/") or path.suffix not in (".qml", ".js"):
+            continue
+        folder = str(path.parent)
+        if path.name == i18n.STRINGS_FILE:
+            issues.append(
+                Issue(
+                    relative, _("{file} é gerado dos catálogos; não o escreva em src/").format(file=i18n.STRINGS_FILE)
+                )
+            )
+            continue
+        text = data.decode("utf-8")
+        try:
+            found = i18n.qml_keys(text, relative)
+        except ValidationError as exc:
+            issues.extend(exc.issues)
+            continue
+        imports = bool(i18n.STRINGS_IMPORT.search(text))
+        if found and not imports:
+            issues.append(Issue(relative, _('usa S.t(...) sem import "{file}" as S').format(file=i18n.STRINGS_FILE)))
+        if imports:
+            importers.add(folder)
+        keys.setdefault(folder, set()).update(found)
+    result = {
+        f"{folder}/{i18n.STRINGS_FILE}": i18n.strings_js(keys.get(folder, set()), catalogs).encode("utf-8")
+        for folder in sorted(importers)
+    }
+    for relative, data in result.items():
+        issues.extend(validate_js(data.decode("utf-8"), relative))
+    return result, issues
 
 
 def plan(
@@ -456,6 +533,7 @@ def plan(
     SVG no mesmo tamanho é desenhado uma vez só, para todos os modos e saídas.
     """
     issues = contrast.check(tokens)
+    catalogs = i18n.load_catalogs()
     components = load_components(src_dir)
     assets, asset_data, asset_issues = load_assets(src_dir, vendor_dir or src_dir.parent / "vendor")
     issues.extend(asset_issues)
@@ -471,23 +549,23 @@ def plan(
         bundle_files.append((bundle, files))
     raw_framesets = read_toml(src_dir / "components.toml").get("frameset", [])
     if not isinstance(raw_framesets, list):
-        raise ValidationError([Issue("components.toml", "frameset deve ser uma lista de [[frameset]]")])
+        raise ValidationError([Issue("components.toml", _("frameset deve ser uma lista de [[frameset]]"))])
     framesets = frames.load_framesets(src_dir, raw_framesets, tokens)
     raw_kvantum = read_toml(src_dir / "components.toml").get("kvantum", [])
     if not isinstance(raw_kvantum, list):
-        raise ValidationError([Issue("components.toml", "kvantum deve ser uma lista de [[kvantum]]")])
+        raise ValidationError([Issue("components.toml", _("kvantum deve ser uma lista de [[kvantum]]"))])
     kvantum_specs = kvantum.load_kvantum(src_dir, raw_kvantum, tokens)
     raw_icons = read_toml(src_dir / "components.toml").get("icontheme", [])
     if not isinstance(raw_icons, list):
-        raise ValidationError([Issue("components.toml", "icontheme deve ser uma lista de [[icontheme]]")])
+        raise ValidationError([Issue("components.toml", _("icontheme deve ser uma lista de [[icontheme]]"))])
     icon_themes = icons.load_icon_themes(src_dir, raw_icons, tokens)
     raw_apps = read_toml(src_dir / "components.toml").get("apptheme", [])
     if not isinstance(raw_apps, list):
-        raise ValidationError([Issue("components.toml", "apptheme deve ser uma lista de [[apptheme]]")])
+        raise ValidationError([Issue("components.toml", _("apptheme deve ser uma lista de [[apptheme]]"))])
     app_themes = apptheme.load_app_themes(src_dir, raw_apps)
     raw_cursors = read_toml(src_dir / "components.toml").get("cursortheme", [])
     if not isinstance(raw_cursors, list):
-        raise ValidationError([Issue("components.toml", "cursortheme deve ser uma lista de [[cursortheme]]")])
+        raise ValidationError([Issue("components.toml", _("cursortheme deve ser uma lista de [[cursortheme]]"))])
     cursor_themes = cursors.load_cursor_themes(src_dir, raw_cursors, tokens)
     # Os cursores são iguais nos dois modos: renderizados (e convertidos) uma vez só.
     cursor_files: dict[str, bytes] = {}
@@ -516,7 +594,7 @@ def plan(
                 )
                 issues.extend(validate_frame(text, relative, variant))
                 if relative in result.files:
-                    issues.append(Issue(relative, "saída duplicada"))
+                    issues.append(Issue(relative, _("saída duplicada")))
                 result.files[relative] = text.encode("utf-8")
         namespace = tokens.namespace(mode)
         kvantum_svgs: dict[str, str] = {}
@@ -526,7 +604,7 @@ def plan(
                 relative = f"{mode}/{safe_relative(relative_output)}"
                 issues.extend(validate_svg(text, relative))
                 if relative in result.files:
-                    issues.append(Issue(relative, "saída duplicada"))
+                    issues.append(Issue(relative, _("saída duplicada")))
                 result.files[relative] = text.encode("utf-8")
                 kvantum_svgs[relative] = text
         for theme in icon_themes:
@@ -537,14 +615,14 @@ def plan(
                 else:
                     issues.extend(validate_kconfig(text, relative))
                 if relative in result.files:
-                    issues.append(Issue(relative, "saída duplicada"))
+                    issues.append(Issue(relative, _("saída duplicada")))
                 result.files[relative] = text.encode("utf-8")
         for app in app_themes:
             for relative_output, text in apptheme.render_app_theme(app, tokens, mode).items():
                 relative = f"{mode}/{safe_relative(relative_output)}"
                 issues.extend(validate_json(text, relative))
                 if relative in result.files:
-                    issues.append(Issue(relative, "saída duplicada"))
+                    issues.append(Issue(relative, _("saída duplicada")))
                 result.files[relative] = text.encode("utf-8")
         for component in components:
             source = f"src/{component.template}"
@@ -556,8 +634,9 @@ def plan(
                 continue
             output = component.output.format(id=tokens.id, mode=tokens.modes[mode].title)
             relative = f"{mode}/{safe_relative(output)}"
+            text = _localized(PurePosixPath(output).name, template, text, namespace, source, catalogs)
             if relative in result.files:
-                issues.append(Issue(source, f"saída duplicada {relative}"))
+                issues.append(Issue(source, _("saída duplicada {path}").format(path=relative)))
             if component.format == "kconfig":
                 issues.extend(validate_kconfig(text, relative))
             elif component.format == "svg":
@@ -573,15 +652,17 @@ def plan(
                 relative = f"{mode}/{safe_relative(bundle.output.format(id=tokens.id))}/{relative_output}"
                 fmt = BUNDLE_FORMATS.get(PurePosixPath(relative_output).suffix)
                 if fmt is None:
-                    issues.append(Issue(source, "extensão sem validador; use .qml, .json, .xml, .svg ou .js"))
+                    issues.append(Issue(source, _("extensão sem validador; use .qml, .json, .xml, .svg ou .js")))
                     continue
-                text = path.read_text(encoding="utf-8")
+                template = path.read_text(encoding="utf-8")
+                text = template
                 if path.name.endswith(".in"):
                     try:
-                        text = render(text, namespace, source)
+                        text = render(template, namespace, source)
                     except ValidationError as exc:
                         issues.extend(exc.issues)
                         continue
+                text = _localized(PurePosixPath(relative_output).name, template, text, namespace, source, catalogs)
                 if fmt in ("qml", "js"):
                     issues.extend(validate_js(text, relative))
                 elif fmt == "json":
@@ -591,8 +672,14 @@ def plan(
                 else:
                     issues.extend(validate_svg(text, relative))
                 if relative in result.files:
-                    issues.append(Issue(source, f"saída duplicada {relative}"))
+                    issues.append(Issue(source, _("saída duplicada {path}").format(path=relative)))
                 result.files[relative] = text.encode("utf-8")
+        strings, strings_issues = _strings_files(result.files, mode, catalogs)
+        issues.extend(strings_issues)
+        for relative, data in strings.items():
+            if relative in result.files:
+                issues.append(Issue(relative, _("saída duplicada")))
+            result.files[relative] = data
         for drawing in rasters:
             source = f"src/{drawing.template}"
             try:
@@ -613,27 +700,31 @@ def plan(
                 data = drawn.get((key, (width, height)), b"")
                 relative = f"{mode}/{safe_relative(drawing.output.format(id=tokens.id, size=f'{width}x{height}'))}"
                 if not issues and svgraster.png_size(data) != (width, height):
-                    issues.append(Issue(relative, f"o desenho não gerou um PNG de {width}x{height}"))
+                    issues.append(
+                        Issue(relative, _("o desenho não gerou um PNG de {size}").format(size=f"{width}x{height}"))
+                    )
                 if relative in result.files:
-                    issues.append(Issue(source, f"saída duplicada {relative}"))
+                    issues.append(Issue(source, _("saída duplicada {path}").format(path=relative)))
                 result.files[relative] = data
         # O .kvconfig ao lado de cada SVG do Kvantum só pode citar elementos que o SVG tem.
         for relative, svg_text in kvantum_svgs.items():
             config_path = relative.removesuffix(".svg") + ".kvconfig"
             config = result.files.get(config_path)
             if config is None:
-                issues.append(Issue(relative, f"falta {config_path}, gerado por um [[component]]"))
+                issues.append(Issue(relative, _("falta {path}, gerado por um [[component]]").format(path=config_path)))
             else:
                 issues.extend(kvantum.validate_theme(config.decode("utf-8"), svg_text, config_path))
         for relative_output, data in cursor_files.items():
             relative = f"{mode}/{relative_output}"
             if relative in result.files:
-                issues.append(Issue(relative, "saída duplicada"))
+                issues.append(Issue(relative, _("saída duplicada")))
             result.files[relative] = data
         for asset in assets:
             relative = f"{mode}/{safe_relative(asset.output.format(id=tokens.id))}"
             if relative in result.files:
-                issues.append(Issue(f"components.toml asset {asset.id}", f"saída duplicada {relative}"))
+                issues.append(
+                    Issue(f"components.toml asset {asset.id}", _("saída duplicada {path}").format(path=relative))
+                )
             result.files[relative] = asset_data[asset.id]
     if issues:
         raise ValidationError(issues)
@@ -673,7 +764,9 @@ def read_manifest(out: Path) -> dict[str, str] | None:
     try:
         data: Any = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise MatizError(f"{path}: manifesto ilegível ({exc}); recuse-se a usar este diretório") from None
+        raise MatizError(
+            _("{path}: manifesto ilegível ({error}); recuse-se a usar este diretório").format(path=path, error=exc)
+        ) from None
     files = data.get("files") if isinstance(data, dict) else None
     if (
         not isinstance(data, dict)
@@ -681,7 +774,7 @@ def read_manifest(out: Path) -> dict[str, str] | None:
         or not isinstance(files, dict)
         or not all(isinstance(k, str) and isinstance(v, str) for k, v in files.items())
     ):
-        raise MatizError(f"{path}: manifesto não pertence ao gerador do Matiz")
+        raise MatizError(_("{path}: manifesto não pertence ao gerador do Matiz").format(path=path))
     for name in files:
         safe_relative(name)
     return dict(files)
@@ -693,7 +786,7 @@ class Difference:
     kind: str  # "ausente", "alterado", "obsoleto", "editado à mão"
 
     def __str__(self) -> str:
-        return f"{self.kind}: {self.path}"
+        return _("{kind}: {path}").format(kind=_(self.kind), path=self.path)
 
 
 def diff(result: Plan, out: Path) -> list[Difference]:
@@ -703,18 +796,18 @@ def diff(result: Plan, out: Path) -> list[Difference]:
     for path, content in sorted(result.files.items()):
         target = join_inside(out, PurePosixPath(path))
         if not target.is_file():
-            differences.append(Difference(path, "ausente"))
+            differences.append(Difference(path, N_("ausente")))
             continue
         current = target.read_bytes()
         if current != content:
             edited = previous is not None and path in previous and _sha256(current) != previous[path]
-            differences.append(Difference(path, "editado à mão" if edited else "alterado"))
+            differences.append(Difference(path, N_("editado à mão") if edited else N_("alterado")))
     for path in sorted(set(previous or {}) - set(result.files)):
         if join_inside(out, PurePosixPath(path)).exists():
-            differences.append(Difference(path, "obsoleto"))
+            differences.append(Difference(path, N_("obsoleto")))
     manifest = out / MANIFEST
     if not manifest.is_file() or manifest.read_bytes() != result.manifest_bytes():
-        differences.append(Difference(MANIFEST, "alterado" if manifest.is_file() else "ausente"))
+        differences.append(Difference(MANIFEST, N_("alterado") if manifest.is_file() else N_("ausente")))
     return differences
 
 
@@ -726,14 +819,18 @@ def write(result: Plan, out: Path, repo_root: Path, *, force: bool = False) -> l
     """
     out = check_output_dir(out, repo_root)
     if out.exists() and not out.is_dir():
-        raise UnsafePathError(f"{out}: existe e não é um diretório")
+        raise UnsafePathError(_("{out}: existe e não é um diretório").format(out=out))
     if out.exists() and any(out.iterdir()) and not (out / MANIFEST).is_file():
-        raise UnsafePathError(f"{out}: diretório não vazio que não foi criado pelo gerador; escolha outro destino")
+        raise UnsafePathError(
+            _("{out}: diretório não vazio que não foi criado pelo gerador; escolha outro destino").format(out=out)
+        )
     changes = diff(result, out)
     edited = [change for change in changes if change.kind == "editado à mão"]
     if edited and not force:
         listing = ", ".join(change.path for change in edited)
-        raise MatizError(f"arquivos gerados foram editados à mão: {listing}. Use --force para sobrescrever.")
+        raise MatizError(
+            _("arquivos gerados foram editados à mão: {files}. Use --force para sobrescrever.").format(files=listing)
+        )
 
     for change in changes:
         if change.path == MANIFEST:
@@ -741,7 +838,9 @@ def write(result: Plan, out: Path, repo_root: Path, *, force: bool = False) -> l
         target = join_inside(out, PurePosixPath(change.path))
         if change.kind == "obsoleto":
             if target.is_symlink() or not target.is_file():
-                raise UnsafePathError(f"{target}: listado no manifesto, mas não é um arquivo comum")
+                raise UnsafePathError(
+                    _("{target}: listado no manifesto, mas não é um arquivo comum").format(target=target)
+                )
             target.unlink()
             _remove_empty_parents(target.parent, out)
         else:

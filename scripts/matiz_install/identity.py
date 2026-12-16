@@ -12,6 +12,7 @@ import json
 import re
 from dataclasses import dataclass
 
+from matiz.i18n import _
 from matiz_install.errors import InstallError
 
 WALLPAPER_PLUGIN = "org.kde.image"
@@ -89,12 +90,15 @@ def parse_read(output: str) -> list[Wallpaper]:
             or not _PLUGIN.fullmatch(item["plugin"])
             or not isinstance(item.get("image"), str)
         ):
-            raise InstallError(f"papel de parede: resposta inesperada do Plasma: {line!r}; nada foi alterado")
+            raise InstallError(
+                _("papel de parede: resposta inesperada do Plasma: {line!r}; nada foi alterado").format(line=line)
+            )
         result.append(Wallpaper(item["id"], item["plugin"], item["image"]))
     if not result:
         raise InstallError(
-            f"papel de parede: o Plasma não listou nenhuma área de trabalho (saída: {output.strip() or 'vazia'}); "
-            "nada foi alterado"
+            _(
+                "papel de parede: o Plasma não listou nenhuma área de trabalho (saída: {output}); nada foi alterado"
+            ).format(output=output.strip() or _("vazia"))
         )
     return result
 
@@ -123,15 +127,17 @@ def parse_record(record: dict[str, str | None]) -> WallpaperRecord:
             continue
         match = _DESKTOP_ENTRY.fullmatch(name)
         if match is None:
-            raise InstallError(f"registro: chave inesperada em `wallpaper`: {name!r}; nada foi alterado")
+            raise InstallError(
+                _("registro: chave inesperada em `wallpaper`: {key!r}; nada foi alterado").format(key=name)
+            )
         desktop = int(match.group(1))
         if match.group(2) == "plugin":
             if value is None or not _PLUGIN.fullmatch(value):
-                raise InstallError(f"registro: plugin inválido em {name!r}; nada foi alterado")
+                raise InstallError(_("registro: plugin inválido em {key!r}; nada foi alterado").format(key=name))
             plugins[desktop] = value
         else:
             images[desktop] = value
     if set(plugins) != set(images):
-        raise InstallError("registro: área de trabalho sem plugin ou sem imagem em `wallpaper`; nada foi alterado")
+        raise InstallError(_("registro: área de trabalho sem plugin ou sem imagem em `wallpaper`; nada foi alterado"))
     desktops = [Wallpaper(d, plugins[d], images[d] or "") for d in sorted(plugins)]
     return WallpaperRecord(desktops, record.get(LOCKSCREEN_ENTRY))

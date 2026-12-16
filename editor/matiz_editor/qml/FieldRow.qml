@@ -66,8 +66,8 @@ ColumnLayout {
             enabled: row.info.changed && !row.readOnly
             opacity: row.info.changed ? 1 : 0.3
             display: QQC2.AbstractButton.IconOnly
-            text: "Voltar ao padrão"
-            QQC2.ToolTip.text: "Voltar ao padrão: " + row.info.defaultValue
+            text: i18n.t("Voltar ao padrão")
+            QQC2.ToolTip.text: i18n.t("Voltar ao padrão: %1").arg(row.info.defaultValue)
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             onClicked: row.editor.reset(row.path)
@@ -174,7 +174,7 @@ ColumnLayout {
             text: row.info.value
             font.family: "monospace"
             wrapMode: TextEdit.NoWrap
-            placeholderText: "um item por linha"
+            placeholderText: i18n.t("um item por linha")
             onEditingFinished: if (text !== row.info.value) row.commit(text, false)
         }
     }

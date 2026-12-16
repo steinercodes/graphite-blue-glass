@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import "Strings.js" as S
 
 // Cartão "Clima": condição atual num círculo, temperatura grande, máxima e mínima do dia
 // e previsão dos três dias seguintes. Sem cidade configurada, convida a configurar.
@@ -47,7 +48,7 @@ Card {
     CardHeader {
         glyph: view.report ? view.report.glyph : "cloud-sun"
         glyphColor: view.tint(glyph)
-        title: "Clima"
+        title: S.t("Clima")
         detail: view.report ? view.report.place : ""
         Layout.fillWidth: true
     }
@@ -217,7 +218,7 @@ Card {
             }
 
             Text {
-                text: view.configured ? "Buscando a previsão…" : "Escolha a cidade da previsão."
+                text: view.configured ? S.t("Buscando a previsão…") : S.t("Escolha a cidade da previsão.")
                 color: view.style.textMuted
                 font.family: view.style.uiFamily
                 font.pointSize: view.style.smallSize
@@ -237,7 +238,7 @@ Card {
                 Text {
                     id: configureLabel
                     anchors.centerIn: parent
-                    text: "Configurar"
+                    text: S.t("Configurar")
                     color: view.style.text
                     font.family: view.style.uiFamily
                     font.pointSize: view.style.smallSize

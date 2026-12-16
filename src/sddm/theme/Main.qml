@@ -5,6 +5,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "Strings.js" as S
 
 Item {
     id: root
@@ -125,7 +126,7 @@ Item {
             askUserName: !root.listUsers || root.manualUser
             connected: root.connected
             presetUser: root.listUsers ? "" : (userModel.lastUser ?? "")
-            blockReason: sessions.count === 0 ? "Nenhuma sessão de desktop instalada: não há o que abrir." : ""
+            blockReason: sessions.count === 0 ? S.t("Nenhuma sessão de desktop instalada: não há o que abrir.") : ""
             userName: root.user?.name ?? ""
             realName: root.user?.realName ?? ""
             icon: root.user?.icon ?? ""
@@ -142,7 +143,7 @@ Item {
             visible: root.listUsers
             anchors { horizontalCenter: parent.horizontalCenter; top: others.visible ? others.bottom : card.bottom }
             anchors.topMargin: Math.round(18 * root.unit)
-            text: root.manualUser ? "Voltar à lista de usuários" : "Outro usuário"
+            text: root.manualUser ? S.t("Voltar à lista de usuários") : S.t("Outro usuário")
             color: otherArea.containsMouse || activeFocus ? theme.text : theme.textSecondary
             font.family: root.fontFamily
             font.pixelSize: Math.round(14 * root.unit)
@@ -255,7 +256,7 @@ Item {
                 border.color: activeFocus ? theme.focus : theme.borderStrong
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: "Teclado: " + layoutText.text
+                Accessible.name: S.t("Teclado: %1").arg(layoutText.text)
                 Keys.onReturnPressed: next()
                 Keys.onEnterPressed: next()
                 Keys.onSpacePressed: next()
@@ -302,7 +303,7 @@ Item {
                 fontFamily: root.fontFamily
                 unit: root.unit
                 glyph: "suspend"
-                label: "Suspender"
+                label: S.t("Suspender")
                 visible: sddm.canSuspend
                 onClicked: sddm.suspend()
             }
@@ -313,7 +314,7 @@ Item {
                 fontFamily: root.fontFamily
                 unit: root.unit
                 glyph: "hibernate"
-                label: "Hibernar"
+                label: S.t("Hibernar")
                 visible: sddm.canHibernate ?? false
                 onClicked: sddm.hibernate()
             }
@@ -324,7 +325,7 @@ Item {
                 fontFamily: root.fontFamily
                 unit: root.unit
                 glyph: "restart"
-                label: "Reiniciar"
+                label: S.t("Reiniciar")
                 visible: sddm.canReboot
                 onClicked: sddm.reboot()
             }
@@ -335,7 +336,7 @@ Item {
                 fontFamily: root.fontFamily
                 unit: root.unit
                 glyph: "power"
-                label: "Desligar"
+                label: S.t("Desligar")
                 visible: sddm.canPowerOff
                 onClicked: sddm.powerOff()
             }

@@ -68,7 +68,7 @@ Item {
                     IconButton {
                         ui: root.ui
                         glyph: "close"
-                        tip: "Fechar aba (Ctrl+W)"
+                        tip: i18n.t("Fechar aba (Ctrl+W)")
                         implicitWidth: 22
                         implicitHeight: 22
                         opacity: tab.current || tabArea.containsMouse || hovered ? 1 : 0
@@ -109,7 +109,7 @@ Item {
         IconButton {
             ui: root.ui
             glyph: "plus"
-            tip: "Nova aba (Ctrl+T)"
+            tip: i18n.t("Nova aba (Ctrl+T)")
             onClicked: root.tabs.openTab(root.tabs.activeFolder.searchRoot, true)
         }
     }

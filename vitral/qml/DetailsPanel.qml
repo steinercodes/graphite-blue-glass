@@ -103,7 +103,7 @@ Rectangle {
                         text: modelData[1]
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         color: root.ui.color("color.text.secondary")
-                        font.family: modelData[0] === "Permissões" ? root.ui.typography.mono_family : root.ui.typography.ui_family
+                        font.family: modelData[0] === i18n.t("Permissões") ? root.ui.typography.mono_family : root.ui.typography.ui_family
                         font.pointSize: root.ui.typography.small_size_pt + 1
                     }
                 }
@@ -114,8 +114,8 @@ Rectangle {
             Layout.fillWidth: true
             visible: root.details.hint
             text: root.folder.isTrash
-                ? "Selecione itens para restaurá-los ao lugar de onde vieram."
-                : "Selecione um arquivo ou pasta para visualizar seu conteúdo e metadados."
+                ? i18n.t("Selecione itens para restaurá-los ao lugar de onde vieram.")
+                : i18n.t("Selecione um arquivo ou pasta para visualizar seu conteúdo e metadados.")
             wrapMode: Text.WordWrap
             color: root.ui.color("color.text.secondary")
             font.family: root.ui.typography.ui_family
@@ -133,7 +133,7 @@ Rectangle {
             ActionButton {
                 Layout.fillWidth: true
                 ui: root.ui
-                text: "Restaurar"
+                text: i18n.t("Restaurar")
                 role: "accent"
                 enabled: root.folder.selectedCount > 0
                 onClicked: root.operations.restore(root.folder.selectedUrls())
@@ -141,7 +141,7 @@ Rectangle {
             ActionButton {
                 Layout.fillWidth: true
                 ui: root.ui
-                text: "Esvaziar a lixeira"
+                text: i18n.t("Esvaziar a lixeira")
                 role: "destructive"
                 enabled: root.places.trashCount > 0
                 onClicked: root.emptyTrashRequested()
@@ -154,7 +154,7 @@ Rectangle {
             visible: !root.folder.isTrash
             spacing: 4
             Text {
-                text: "Dica: Use"
+                text: i18n.t("Dica: Use")
                 color: root.ui.color("color.text.muted")
                 font.family: root.ui.typography.ui_family
                 font.pointSize: root.ui.typography.small_size_pt

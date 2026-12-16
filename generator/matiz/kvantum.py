@@ -27,6 +27,7 @@ from pathlib import Path
 from matiz.errors import Issue, ValidationError
 from matiz.frames import PIECES, SIDES, TILE, Svg, corner_piece, edge_piece
 from matiz.fsutil import safe_relative
+from matiz.i18n import _
 from matiz.kvantum_keys import KVANTUM_KEYS
 from matiz.tokens import OPACITY_KEYS, Tokens, read_toml
 
@@ -86,27 +87,27 @@ def _color_ref(value: object, tokens: Tokens, where: str, issues: list[Issue], a
     if allow_none and value == _NONE:
         return None
     if not isinstance(value, str) or value not in tokens.colors:
-        issues.append(Issue(where, f"token de cor inexistente {value!r}"))
+        issues.append(Issue(where, _("token de cor inexistente {token!r}").format(token=value)))
         return None
     return value
 
 
 def _alpha(value: object, where: str, issues: list[Issue]) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
-        issues.append(Issue(where, "alpha deve ser um número de 0 a 1"))
+        issues.append(Issue(where, _("alpha deve ser um número de 0 a 1")))
         return 1.0
     return float(value)
 
 
 def _paint(data: object, tokens: Tokens, where: str, issues: list[Issue]) -> Paint:
     if not isinstance(data, dict) or not set(data) <= {"fill", "border", "alpha", "surface"} or not data:
-        issues.append(Issue(where, "estado precisa de fill e/ou border (e opcionalmente alpha e surface)"))
+        issues.append(Issue(where, _("estado precisa de fill e/ou border (e opcionalmente alpha e surface)")))
         return Paint(None, None, 1.0, None)
     fill = _color_ref(data.get("fill", _NONE), tokens, f"{where}.fill", issues, allow_none=True)
     border = _color_ref(data.get("border", _NONE), tokens, f"{where}.border", issues, allow_none=True)
     surface = data.get("surface")
     if surface is not None and surface not in OPACITY_KEYS:
-        issues.append(Issue(f"{where}.surface", f"deve ser uma de {', '.join(OPACITY_KEYS)}"))
+        issues.append(Issue(f"{where}.surface", _("deve ser uma de {options}").format(options=", ".join(OPACITY_KEYS))))
         surface = None
     return Paint(fill, border, _alpha(data.get("alpha", 1), f"{where}.alpha", issues), surface)
 
@@ -117,43 +118,45 @@ _NAME = re.compile(r"[a-z][a-z0-9-]*")
 def _panel(item: object, tokens: Tokens, where: str, issues: list[Issue]) -> Panel | None:
     allowed = {"name", "radius", "expand", "stateless", "states"}
     if not isinstance(item, dict) or not {"name", "radius", "states"} <= set(item) or not set(item) <= allowed:
-        issues.append(Issue(where, "painel precisa de name, radius e states (expand e stateless opcionais)"))
+        issues.append(Issue(where, _("painel precisa de name, radius e states (expand e stateless opcionais)")))
         return None
     name = item["name"]
     if not isinstance(name, str) or not _NAME.fullmatch(name):
-        issues.append(Issue(where, f"nome inválido {name!r}"))
+        issues.append(Issue(where, _("nome inválido {name!r}").format(name=name)))
         return None
     radius = item["radius"]
     value = tokens.values.get(radius) if isinstance(radius, str) else None
     if not isinstance(value, int) or isinstance(value, bool) or value < _int(tokens, "geometry.border_width"):
-        issues.append(Issue(where, f"radius: token inteiro (não menor que a borda) inexistente {radius!r}"))
+        issues.append(
+            Issue(where, _("radius: token inteiro (não menor que a borda) inexistente {token!r}").format(token=radius))
+        )
         return None
     states = item["states"]
     stateless = item.get("stateless", False) is True
     expected = {"normal"} if stateless else None
     if not isinstance(states, dict) or "normal" not in states or not set(states) <= set(STATES):
-        issues.append(Issue(where, f"states precisa de normal e só aceita {', '.join(STATES)}"))
+        issues.append(Issue(where, _("states precisa de normal e só aceita {states}").format(states=", ".join(STATES))))
         return None
     if expected is not None and set(states) != expected:
-        issues.append(Issue(where, "elemento sem estado só tem normal"))
+        issues.append(Issue(where, _("elemento sem estado só tem normal")))
     paints = {state: _paint(states[state], tokens, f"{where}.states.{state}", issues) for state in states}
     return Panel(name, radius, item.get("expand", False) is True, stateless, paints)
 
 
 def _glyph(item: object, tokens: Tokens, where: str, issues: list[Issue]) -> Glyph | None:
     if not isinstance(item, dict) or set(item) != {"name", "kind", "colors"}:
-        issues.append(Issue(where, "indicador precisa exatamente de name, kind e colors"))
+        issues.append(Issue(where, _("indicador precisa exatamente de name, kind e colors")))
         return None
     name, kind, colors = item["name"], item["kind"], item["colors"]
     if not isinstance(name, str) or not _NAME.fullmatch(name):
-        issues.append(Issue(where, f"nome inválido {name!r}"))
+        issues.append(Issue(where, _("nome inválido {name!r}").format(name=name)))
         return None
     if kind not in GLYPH_KINDS:
-        issues.append(Issue(where, f"kind deve ser um de {', '.join(GLYPH_KINDS)}"))
+        issues.append(Issue(where, _("kind deve ser um de {options}").format(options=", ".join(GLYPH_KINDS))))
         return None
     roles = _ROLES[kind]
     if not isinstance(colors, dict) or set(colors) != set(roles):
-        issues.append(Issue(where, f"colors precisa exatamente de {', '.join(roles)}"))
+        issues.append(Issue(where, _("colors precisa exatamente de {roles}").format(roles=", ".join(roles))))
         return None
     refs = {role: _color_ref(colors[role], tokens, f"{where}.colors.{role}", issues, False) for role in roles}
     return Glyph(name, kind, {role: ref for role, ref in refs.items() if ref is not None})
@@ -174,10 +177,10 @@ _ROLES: dict[str, tuple[str, ...]] = {
 
 def _line(item: object, tokens: Tokens, where: str, issues: list[Issue]) -> Line | None:
     if not isinstance(item, dict) or not {"id", "kind", "color"} <= set(item) <= {"id", "kind", "color", "alpha"}:
-        issues.append(Issue(where, "linha precisa de id, kind e color (alpha opcional)"))
+        issues.append(Issue(where, _("linha precisa de id, kind e color (alpha opcional)")))
         return None
     if not isinstance(item["id"], str) or not _NAME.fullmatch(item["id"]) or item["kind"] not in LINE_KINDS:
-        issues.append(Issue(where, f"id inválido ou kind fora de {', '.join(LINE_KINDS)}"))
+        issues.append(Issue(where, _("id inválido ou kind fora de {options}").format(options=", ".join(LINE_KINDS))))
         return None
     color = _color_ref(item["color"], tokens, f"{where}.color", issues, False)
     if color is None:
@@ -192,13 +195,15 @@ def load_kvantum(src_dir: Path, entries: list[dict[str, object]], tokens: Tokens
     for index, entry in enumerate(entries):
         where = f"components.toml kvantum[{index}]"
         if set(entry) != {"id", "spec", "output"} or not all(isinstance(v, str) for v in entry.values()):
-            issues.append(Issue(where, "precisa exatamente de id, spec e output (texto)"))
+            issues.append(Issue(where, _("precisa exatamente de id, spec e output (texto)")))
             continue
         spec_name = f"src/{entry['spec']}"
         data = read_toml(src_dir / safe_relative(str(entry["spec"])))
         unknown = set(data) - {"panel", "glyph", "line", "blank"}
         if unknown:
-            issues.append(Issue(spec_name, f"tabelas desconhecidas: {', '.join(sorted(unknown))}"))
+            issues.append(
+                Issue(spec_name, _("tabelas desconhecidas: {tables}").format(tables=", ".join(sorted(unknown))))
+            )
         panels = [
             _panel(item, tokens, f"{spec_name} panel[{n}]", issues) for n, item in enumerate(_list(data, "panel"))
         ]
@@ -209,7 +214,7 @@ def load_kvantum(src_dir: Path, entries: list[dict[str, object]], tokens: Tokens
         blank_data = data.get("blank", {})
         blanks = blank_data.get("ids", []) if isinstance(blank_data, dict) else None
         if not isinstance(blanks, list) or not all(isinstance(b, str) and _NAME.fullmatch(b) for b in blanks):
-            issues.append(Issue(f"{spec_name} blank", "ids deve ser uma lista de ids"))
+            issues.append(Issue(f"{spec_name} blank", _("ids deve ser uma lista de ids")))
             blanks = []
         spec = KvantumSpec(
             str(entry["id"]),
@@ -222,7 +227,7 @@ def load_kvantum(src_dir: Path, entries: list[dict[str, object]], tokens: Tokens
         ids = element_ids(spec)
         repeated = sorted({i for i in ids if ids.count(i) > 1})
         if repeated:
-            issues.append(Issue(spec_name, f"ids repetidos: {', '.join(repeated[:5])}"))
+            issues.append(Issue(spec_name, _("ids repetidos: {ids}").format(ids=", ".join(repeated[:5]))))
         result.append(spec)
     if issues:
         raise ValidationError(issues)
@@ -489,18 +494,53 @@ def validate_theme(kvconfig: str, svg: str, where: str) -> list[Issue]:
         values = parser[section]
         unknown = sorted(set(values) - KVANTUM_KEYS)
         if unknown:
-            issues.append(Issue(where, f"[{section}] chaves que o Kvantum 1.1.9 não lê: {', '.join(unknown)}"))
+            issues.append(
+                Issue(
+                    where,
+                    _("[{section}] chaves que o Kvantum 1.1.9 não lê: {keys}").format(
+                        section=section, keys=", ".join(unknown)
+                    ),
+                )
+            )
         frame_name = values.get("frame.element")
         drawn = frame_name is not None and ({f"{frame_name}-normal-top", f"{frame_name}-top"} & ids)
         if frame_name and values.get("frame", "true") == "true" and not drawn:  # "-top": sem estado (foco)
-            issues.append(Issue(where, f"[{section}] frame.element={frame_name}: sem peças no SVG"))
+            issues.append(
+                Issue(
+                    where,
+                    _("[{section}] frame.element={element}: sem peças no SVG").format(
+                        section=section, element=frame_name
+                    ),
+                )
+            )
         interior = values.get("interior.element")
         if interior and values.get("interior", "true") == "true" and f"{interior}-normal" not in ids:
-            issues.append(Issue(where, f"[{section}] interior.element={interior}: sem {interior}-normal no SVG"))
+            issues.append(
+                Issue(
+                    where,
+                    _("[{section}] interior.element={element}: sem {element}-normal no SVG").format(
+                        section=section, element=interior
+                    ),
+                )
+            )
         indicator = values.get("indicator.element")
         if indicator and not any(i.startswith(f"{indicator}-") for i in ids):
-            issues.append(Issue(where, f"[{section}] indicator.element={indicator}: nada no SVG"))
+            issues.append(
+                Issue(
+                    where,
+                    _("[{section}] indicator.element={element}: nada no SVG").format(
+                        section=section, element=indicator
+                    ),
+                )
+            )
         expansion = values.get("frame.expansion")
         if frame_name and expansion and expansion != "0" and f"expand-{frame_name}-normal" not in ids:
-            issues.append(Issue(where, f"[{section}] frame.expansion sem o marcador expand-{frame_name}-normal"))
+            issues.append(
+                Issue(
+                    where,
+                    _("[{section}] frame.expansion sem o marcador expand-{element}-normal").format(
+                        section=section, element=frame_name
+                    ),
+                )
+            )
     return issues

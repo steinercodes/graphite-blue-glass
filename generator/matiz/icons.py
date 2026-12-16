@@ -17,6 +17,7 @@ from pathlib import Path
 
 from matiz.errors import Issue, ValidationError
 from matiz.fsutil import safe_relative
+from matiz.i18n import _
 from matiz.tokens import Tokens, read_toml
 
 KINDS = ("folder", "symbol")
@@ -55,18 +56,18 @@ def parse_glyphs(items: object, where: str, issues: list[Issue]) -> dict[str, st
     """Símbolos `[[glyph]]` (id e caminho SVG de 24 x 24). Também usados pelo Vitral (matiz/apptheme.py)."""
     glyphs: dict[str, str] = {}
     if not isinstance(items, list):
-        issues.append(Issue(where, "glyph deve ser uma lista de [[glyph]]"))
+        issues.append(Issue(where, _("glyph deve ser uma lista de [[glyph]]")))
         return glyphs
     for number, item in enumerate(items):
         here = f"{where} glyph[{number}]"
         if not isinstance(item, dict) or set(item) != {"id", "path"}:
-            issues.append(Issue(here, "precisa exatamente de id e path"))
+            issues.append(Issue(here, _("precisa exatamente de id e path")))
             continue
         glyph_id, path = item["id"], item["path"]
         if not isinstance(glyph_id, str) or not _ID.fullmatch(glyph_id) or glyph_id in glyphs:
-            issues.append(Issue(here, f"id inválido ou repetido {glyph_id!r}"))
+            issues.append(Issue(here, _("id inválido ou repetido {id!r}").format(id=glyph_id)))
         elif not isinstance(path, str) or not _PATH.fullmatch(path):
-            issues.append(Issue(here, "path deve conter só comandos e números de caminho SVG"))
+            issues.append(Issue(here, _("path deve conter só comandos e números de caminho SVG")))
         else:
             glyphs[glyph_id] = path
     return glyphs
@@ -79,7 +80,7 @@ def load_icon_themes(src_dir: Path, entries: list[dict[str, object]], tokens: To
     for index, entry in enumerate(entries):
         where = f"components.toml icontheme[{index}]"
         if set(entry) != {"id", "spec", "output"} or not all(isinstance(v, str) for v in entry.values()):
-            issues.append(Issue(where, "precisa exatamente de id, spec e output (texto)"))
+            issues.append(Issue(where, _("precisa exatamente de id, spec e output (texto)")))
             continue
         spec = f"src/{entry['spec']}"
         data = read_toml(src_dir / safe_relative(str(entry["spec"])))
@@ -87,30 +88,34 @@ def load_icon_themes(src_dir: Path, entries: list[dict[str, object]], tokens: To
         style: dict[str, str] = {}
         strokes: dict[str, float] = {}
         if not isinstance(style_data, dict):
-            issues.append(Issue(spec, "falta [style]"))
+            issues.append(Issue(spec, _("falta [style]")))
         else:
             for key in _STYLE_COLORS:
                 ref = style_data.get(key)
                 if not isinstance(ref, str) or ref not in tokens.colors:
-                    issues.append(Issue(f"{spec} style.{key}", f"token de cor inexistente {ref!r}"))
+                    issues.append(
+                        Issue(f"{spec} style.{key}", _("token de cor inexistente {token!r}").format(token=ref))
+                    )
                 else:
                     style[key] = ref
             for key in _STYLE_STROKES:
                 width = _number(style_data.get(key), 0.5, 4)
                 if width is None:
-                    issues.append(Issue(f"{spec} style.{key}", "espessura de 0,5 a 4 obrigatória"))
+                    issues.append(Issue(f"{spec} style.{key}", _("espessura de 0,5 a 4 obrigatória")))
                 else:
                     strokes[key] = width
             extra = set(style_data) - set(_STYLE_COLORS) - set(_STYLE_STROKES)
             if extra:
-                issues.append(Issue(f"{spec} style", f"chaves desconhecidas: {', '.join(sorted(extra))}"))
+                issues.append(
+                    Issue(f"{spec} style", _("chaves desconhecidas: {keys}").format(keys=", ".join(sorted(extra))))
+                )
         glyphs = parse_glyphs(data.get("glyph", []), spec, issues)
         icons: list[Icon] = []
         seen: set[str] = set()
         for number, item in enumerate(data.get("icon", [])):
             here = f"{spec} icon[{number}]"
             if not isinstance(item, dict) or set(item) != {"names", "kind", "glyph", "tint"}:
-                issues.append(Issue(here, "precisa exatamente de names, kind, glyph e tint"))
+                issues.append(Issue(here, _("precisa exatamente de names, kind, glyph e tint")))
                 continue
             names = item["names"]
             if (
@@ -118,26 +123,26 @@ def load_icon_themes(src_dir: Path, entries: list[dict[str, object]], tokens: To
                 or not names
                 or not all(isinstance(n, str) and _ID.fullmatch(n) for n in names)
             ):
-                issues.append(Issue(here, "names deve ser uma lista de nomes de ícone"))
+                issues.append(Issue(here, _("names deve ser uma lista de nomes de ícone")))
                 continue
             repeated = seen & set(names)
             if repeated:
-                issues.append(Issue(here, f"nome repetido: {', '.join(sorted(repeated))}"))
+                issues.append(Issue(here, _("nome repetido: {names}").format(names=", ".join(sorted(repeated)))))
             seen |= set(names)
             if item["kind"] not in KINDS:
-                issues.append(Issue(here, f"kind deve ser um de {', '.join(KINDS)}"))
+                issues.append(Issue(here, _("kind deve ser um de {options}").format(options=", ".join(KINDS))))
             if item["glyph"] not in glyphs:
-                issues.append(Issue(here, f"símbolo inexistente {item['glyph']!r}"))
+                issues.append(Issue(here, _("símbolo inexistente {glyph!r}").format(glyph=item["glyph"])))
             if item["tint"] not in tokens.colors:
-                issues.append(Issue(here, f"token de cor inexistente {item['tint']!r}"))
+                issues.append(Issue(here, _("token de cor inexistente {token!r}").format(token=item["tint"])))
             icons.append(Icon(tuple(names), str(item["kind"]), str(item["glyph"]), str(item["tint"])))
         unknown = set(data) - {"style", "glyph", "icon"}
         if unknown:
-            issues.append(Issue(spec, f"tabelas desconhecidas: {', '.join(sorted(unknown))}"))
+            issues.append(Issue(spec, _("tabelas desconhecidas: {tables}").format(tables=", ".join(sorted(unknown)))))
         if len(strokes) == len(_STYLE_STROKES) and "folder" in glyphs:
             result.append(IconTheme(str(entry["id"]), str(entry["output"]), style, strokes, glyphs, tuple(icons)))
         elif "folder" not in glyphs:
-            issues.append(Issue(spec, "falta o símbolo `folder`, usado nas pastas grandes"))
+            issues.append(Issue(spec, _("falta o símbolo `folder`, usado nas pastas grandes")))
     if issues:
         raise ValidationError(issues)
     return result

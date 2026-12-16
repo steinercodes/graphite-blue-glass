@@ -17,6 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from matiz.color import Color
+from matiz.i18n import _
 
 PATH_PATTERN = r"[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*"
 
@@ -63,7 +64,9 @@ def _tokenize(text: str) -> list[tuple[str, str]]:
     while pos < len(stripped):
         match = _TOKEN.match(stripped, pos)
         if match is None or match.end() == pos:
-            raise ExprError(f"trecho inesperado na posição {pos + 1}: {stripped[pos:]!r}")
+            raise ExprError(
+                _("trecho inesperado na posição {position}: {text!r}").format(position=pos + 1, text=stripped[pos:])
+            )
         kind = match.lastgroup
         assert kind is not None
         tokens.append((kind, match.group(kind)))
@@ -79,7 +82,7 @@ class _Parser:
 
     def _next(self) -> tuple[str, str]:
         if self.pos >= len(self.tokens):
-            raise ExprError("expressão incompleta")
+            raise ExprError(_("expressão incompleta"))
         token = self.tokens[self.pos]
         self.pos += 1
         return token
@@ -87,12 +90,12 @@ class _Parser:
     def _expect(self, value: str) -> None:
         kind, got = self._next()
         if kind != "punct" or got != value:
-            raise ExprError(f"esperado {value!r}, encontrado {got!r}")
+            raise ExprError(_("esperado {expected!r}, encontrado {found!r}").format(expected=value, found=got))
 
     def parse(self) -> Expr:
         expr = self._expr()
         if self.pos != len(self.tokens):
-            raise ExprError(f"conteúdo extra após a expressão: {self.tokens[self.pos][1]!r}")
+            raise ExprError(_("conteúdo extra após a expressão: {text!r}").format(text=self.tokens[self.pos][1]))
         return expr
 
     def _expr(self) -> Expr:
@@ -103,7 +106,7 @@ class _Parser:
             return Ref(value)
         if kind == "name":
             if value != "mix":
-                raise ExprError(f"função desconhecida {value!r}; só existe mix()")
+                raise ExprError(_("função desconhecida {name!r}; só existe mix()").format(name=value))
             self._expect("(")
             a = self._expr()
             self._expect(",")
@@ -111,19 +114,19 @@ class _Parser:
             self._expect(",")
             num_kind, num = self._next()
             if num_kind != "number":
-                raise ExprError(f"mix(): o terceiro argumento deve ser um número, não {num!r}")
+                raise ExprError(_("mix(): o terceiro argumento deve ser um número, não {value!r}").format(value=num))
             amount = float(num)
             if not 0.0 <= amount <= 1.0:
-                raise ExprError(f"mix(): proporção {amount} fora de 0..1")
+                raise ExprError(_("mix(): proporção {amount} fora de 0..1").format(amount=amount))
             self._expect(")")
             return Mix(a, b, amount)
-        raise ExprError(f"início de expressão inválido: {value!r}")
+        raise ExprError(_("início de expressão inválido: {text!r}").format(text=value))
 
 
 def parse(text: str) -> Expr:
     """Converte o texto em árvore de expressão ou levanta `ExprError`."""
     if not isinstance(text, str) or not text.strip():
-        raise ExprError("expressão vazia")
+        raise ExprError(_("expressão vazia"))
     return _Parser(text).parse()
 
 

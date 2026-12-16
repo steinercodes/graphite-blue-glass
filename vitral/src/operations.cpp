@@ -1,6 +1,7 @@
 #include "operations.h"
 
 #include "foldermodel.h"
+#include "i18n.h"
 #include "text.h"
 
 #include <KFileItemActions>
@@ -47,7 +48,7 @@ Operations::Operations(QObject *parent)
     connect(undo, &KIO::FileUndoManager::undoAvailable, this, &Operations::undoChanged);
     connect(undo, &KIO::FileUndoManager::undoTextChanged, this, &Operations::undoChanged);
     connect(undo, &KIO::FileUndoManager::undoJobFinished, this, [this] {
-        Q_EMIT message(QStringLiteral("Desfeito"), false);
+        Q_EMIT message(T("Desfeito"), false);
     });
 }
 
@@ -94,7 +95,7 @@ void Operations::copy(const QList<QUrl> &urls)
     data->setUrls(urls);
     KIO::setClipboardDataCut(data, false);
     QGuiApplication::clipboard()->setMimeData(data);
-    Q_EMIT message(countLabel(urls.size(), QStringLiteral("item copiado"), QStringLiteral("itens copiados")), false);
+    Q_EMIT message(countLabel(urls.size(), T("%1 item copiado"), T("%1 itens copiados")), false);
 }
 
 void Operations::cut(const QList<QUrl> &urls)
@@ -106,7 +107,7 @@ void Operations::cut(const QList<QUrl> &urls)
     data->setUrls(urls);
     KIO::setClipboardDataCut(data, true);
     QGuiApplication::clipboard()->setMimeData(data);
-    Q_EMIT message(countLabel(urls.size(), QStringLiteral("item recortado"), QStringLiteral("itens recortados")), false);
+    Q_EMIT message(countLabel(urls.size(), T("%1 item recortado"), T("%1 itens recortados")), false);
 }
 
 void Operations::paste(const QUrl &folder)
@@ -118,7 +119,7 @@ void Operations::paste(const QUrl &folder)
     const bool cut = KIO::isClipboardDataCut(data);
     for (const QUrl &source : data->urls()) {
         if (cut && (source == folder || source.isParentOf(folder))) {
-            Q_EMIT message(QStringLiteral("Não dá para mover “%1” para dentro de si mesmo.").arg(source.fileName()), true);
+            Q_EMIT message(T("Não dá para mover “%1” para dentro de si mesmo.").arg(source.fileName()), true);
             return;
         }
     }
@@ -142,7 +143,7 @@ void Operations::moveTo(const QList<QUrl> &urls, const QUrl &folder)
 {
     for (const QUrl &source : urls) {
         if (source == folder || source.isParentOf(folder)) {
-            Q_EMIT message(QStringLiteral("Não dá para mover “%1” para dentro de si mesmo.").arg(source.fileName()), true);
+            Q_EMIT message(T("Não dá para mover “%1” para dentro de si mesmo.").arg(source.fileName()), true);
             return;
         }
     }
@@ -184,7 +185,7 @@ void Operations::drop(const QList<QUrl> &dropped, const QUrl &folder)
     }
     const QList<QUrl> urls = dropSources(dropped, folder);
     if (urls.size() < dropped.size()) {
-        Q_EMIT message(QStringLiteral("Uma pasta não vai para dentro dela mesma: ficou de fora."), false);
+        Q_EMIT message(T("Uma pasta não vai para dentro dela mesma: ficou de fora."), false);
         if (urls.isEmpty()) {
             return;
         }
@@ -215,11 +216,11 @@ void Operations::drop(const QList<QUrl> &dropped, const QUrl &folder)
             QAction *action = menu->addAction(text, slot);
             action->setShortcut(QKeySequence(shortcut));
         };
-        add(QStringLiteral("Mover aqui"), QStringLiteral("Shift"), [this, urls, folder] { moveTo(urls, folder); });
-        add(QStringLiteral("Copiar aqui"), QStringLiteral("Ctrl"), [this, urls, folder] { copyTo(urls, folder); });
-        add(QStringLiteral("Vincular aqui"), QStringLiteral("Ctrl+Shift"), [this, urls, folder] { linkTo(urls, folder); });
+        add(T("Mover aqui"), QStringLiteral("Shift"), [this, urls, folder] { moveTo(urls, folder); });
+        add(T("Copiar aqui"), QStringLiteral("Ctrl"), [this, urls, folder] { copyTo(urls, folder); });
+        add(T("Vincular aqui"), QStringLiteral("Ctrl+Shift"), [this, urls, folder] { linkTo(urls, folder); });
         menu->addSeparator();
-        add(QStringLiteral("Cancelar"), QStringLiteral("Esc"), [] {});
+        add(T("Cancelar"), QStringLiteral("Esc"), [] {});
         popup(menu);
     }
 }
@@ -233,34 +234,34 @@ void Operations::trash(const QList<QUrl> &urls)
     }
     KIO::CopyJob *job = KIO::trash(urls);
     KIO::FileUndoManager::self()->recordJob(KIO::FileUndoManager::Trash, urls, QUrl(QStringLiteral("trash:/")), job);
-    watch(job, countLabel(urls.size(), QStringLiteral("item movido para a lixeira"), QStringLiteral("itens movidos para a lixeira")));
+    watch(job, countLabel(urls.size(), T("%1 item movido para a lixeira"), T("%1 itens movidos para a lixeira")));
 }
 
 void Operations::deletePermanently(const QList<QUrl> &urls)
 {
     // A confirmação é feita pela interface antes (Shift+Del, "Excluir permanentemente").
     if (!urls.isEmpty()) {
-        watch(KIO::del(urls), countLabel(urls.size(), QStringLiteral("item excluído"), QStringLiteral("itens excluídos")));
+        watch(KIO::del(urls), countLabel(urls.size(), T("%1 item excluído"), T("%1 itens excluídos")));
     }
 }
 
 void Operations::restore(const QList<QUrl> &urls)
 {
     if (!urls.isEmpty()) {
-        watch(KIO::restoreFromTrash(urls), countLabel(urls.size(), QStringLiteral("item restaurado"), QStringLiteral("itens restaurados")));
+        watch(KIO::restoreFromTrash(urls), countLabel(urls.size(), T("%1 item restaurado"), T("%1 itens restaurados")));
     }
 }
 
 void Operations::emptyTrash()
 {
-    watch(KIO::emptyTrash(), QStringLiteral("Lixeira esvaziada"));
+    watch(KIO::emptyTrash(), T("Lixeira esvaziada"));
 }
 
 // --- Criar e renomear ----------------------------------------------------------------
 
 void Operations::create(const QUrl &folder, bool isFile)
 {
-    const QString base = isFile ? QStringLiteral("Novo arquivo.txt") : QStringLiteral("Nova pasta");
+    const QString base = isFile ? T("Novo arquivo") + QStringLiteral(".txt") : T("Nova pasta");
     QString name = base;
     if (folder.isLocalFile()) {
         const QString path = folder.toLocalFile();
@@ -316,7 +317,7 @@ void Operations::rename(const QUrl &url, const QString &name)
         const bool sameItem = existing.exists() && QFileInfo(url.toLocalFile()).canonicalFilePath() == existing.canonicalFilePath()
             && url.fileName().compare(name, Qt::CaseInsensitive) == 0;
         if ((existing.exists() || existing.isSymLink()) && !sameItem) {
-            Q_EMIT message(QStringLiteral("Já existe um item chamado “%1”.").arg(name), true);
+            Q_EMIT message(T("Já existe um item chamado “%1”.").arg(name), true);
             return;
         }
     }
@@ -372,7 +373,7 @@ QVariantMap Operations::batchPreview(const QList<QUrl> &urls, const QString &mod
         if (!problem.isEmpty()) {
             error = QStringLiteral("“%1”: %2").arg(name, problem);
         } else if (seen.contains(name)) {
-            error = QStringLiteral("Dois itens ficariam com o nome “%1”.").arg(name);
+            error = T("Dois itens ficariam com o nome “%1”.").arg(name);
         } else {
             QUrl target = urls.at(i).adjusted(QUrl::RemoveFilename);
             target.setPath(target.path() + name);
@@ -381,8 +382,8 @@ QVariantMap Operations::batchPreview(const QList<QUrl> &urls, const QString &mod
                 // outro item da seleção (trocar nomes, renumerar a partir de 2) cai no diálogo
                 // "já existe", e "Sobrescrever" apagaria esse outro item.
                 error = sources.contains(target.toString())
-                    ? QStringLiteral("“%1” é o nome atual de outro item da seleção. Renomeie em duas etapas, passando por outro nome.").arg(name)
-                    : QStringLiteral("Já existe um item chamado “%1”.").arg(name);
+                    ? T("“%1” é o nome atual de outro item da seleção. Renomeie em duas etapas, passando por outro nome.").arg(name)
+                    : T("Já existe um item chamado “%1”.").arg(name);
             }
         }
         seen.insert(name);
@@ -409,7 +410,7 @@ void Operations::batchRename(const QList<QUrl> &urls, const QString &mode, const
         },
         KIO::HideProgressInfo);
     KIO::FileUndoManager::self()->recordJob(KIO::FileUndoManager::BatchRename, urls, QUrl(), job);
-    watch(job, countLabel(urls.size(), QStringLiteral("item renomeado"), QStringLiteral("itens renomeados")));
+    watch(job, countLabel(urls.size(), T("%1 item renomeado"), T("%1 itens renomeados")));
 }
 
 void Operations::undo()
@@ -469,7 +470,7 @@ void Operations::copyLocation(const QList<QUrl> &urls)
         lines.append(url.toDisplayString(QUrl::PreferLocalFile));
     }
     QGuiApplication::clipboard()->setText(lines.join(QLatin1Char('\n')));
-    Q_EMIT message(QStringLiteral("Caminho copiado"), false);
+    Q_EMIT message(T("Caminho copiado"), false);
 }
 
 QString Operations::readText(const QUrl &url, int limit)
@@ -515,7 +516,7 @@ void Operations::updateSpace(const QUrl &folder)
             m_freeSpace.clear();
             m_usedFraction = 0.0;
         } else {
-            m_freeSpace = formatSize(qint64(job->availableSize())) + QStringLiteral(" livres");
+            m_freeSpace = T("%1 livres").arg(formatSize(qint64(job->availableSize())));
             m_usedFraction = 1.0 - double(job->availableSize()) / double(job->size());
         }
         Q_EMIT spaceChanged();
@@ -557,21 +558,21 @@ void Operations::contextMenu(FolderModel *model, int row)
         // Menu da pasta.
         if (!inTrash) {
             // Numa busca, a "pasta" é a lista de resultados (filenamesearch:): não recebe itens.
-            add(QStringLiteral("Nova pasta"), QStringLiteral("Ctrl+Shift+N"), [this, folder] { newFolder(folder); }, !inSearch);
-            add(QStringLiteral("Novo arquivo"), QString(), [this, folder] { newFile(folder); }, !inSearch);
+            add(T("Nova pasta"), QStringLiteral("Ctrl+Shift+N"), [this, folder] { newFolder(folder); }, !inSearch);
+            add(T("Novo arquivo"), QString(), [this, folder] { newFile(folder); }, !inSearch);
             menu->addSeparator();
-            add(QStringLiteral("Colar"), QStringLiteral("Ctrl+V"), [this, folder] { paste(folder); }, canPaste() && !inSearch);
+            add(T("Colar"), QStringLiteral("Ctrl+V"), [this, folder] { paste(folder); }, canPaste() && !inSearch);
         } else {
-            add(QStringLiteral("Esvaziar a lixeira"), QString(), [this] { Q_EMIT emptyTrashRequested(); }, model->count() > 0);
+            add(T("Esvaziar a lixeira"), QString(), [this] { Q_EMIT emptyTrashRequested(); }, model->count() > 0);
         }
-        add(QStringLiteral("Desfazer: ") + undoText(), QStringLiteral("Ctrl+Z"), [this] { undo(); }, canUndo());
+        add(T("Desfazer: %1").arg(undoText()), QStringLiteral("Ctrl+Z"), [this] { undo(); }, canUndo());
         menu->addSeparator();
-        add(QStringLiteral("Selecionar tudo"), QStringLiteral("Ctrl+A"), [guarded] {
+        add(T("Selecionar tudo"), QStringLiteral("Ctrl+A"), [guarded] {
             if (guarded) {
                 guarded->selectAll();
             }
         });
-        QAction *hidden = add(QStringLiteral("Mostrar ocultos"), QStringLiteral("Ctrl+H"), [guarded] {
+        QAction *hidden = add(T("Mostrar ocultos"), QStringLiteral("Ctrl+H"), [guarded] {
             if (guarded) {
                 guarded->toggleHidden();
             }
@@ -580,15 +581,15 @@ void Operations::contextMenu(FolderModel *model, int row)
         hidden->setChecked(model->showHidden());
         if (!inTrash) {
             menu->addSeparator();
-            add(QStringLiteral("Abrir terminal aqui"), QStringLiteral("Alt+Shift+F4"), [this, folder] { openTerminal(folder); }, folder.isLocalFile());
-            add(QStringLiteral("Copiar caminho"), QStringLiteral("Ctrl+Alt+C"), [this, folder] { copyLocation({folder}); });
+            add(T("Abrir terminal aqui"), QStringLiteral("Alt+Shift+F4"), [this, folder] { openTerminal(folder); }, folder.isLocalFile());
+            add(T("Copiar caminho"), QStringLiteral("Ctrl+Alt+C"), [this, folder] { copyLocation({folder}); });
             // Ações de serviço da própria pasta (por exemplo, "Compactar" do Ark não se aplica,
             // mas "Abrir com" e os plugins de pasta sim).
             auto *actions = new KFileItemActions(menu);
             actions->setItemListProperties(KFileItemListProperties(KFileItemList{KFileItem(folder)}));
             actions->addActionsTo(menu);
             menu->addSeparator();
-            add(QStringLiteral("Propriedades"), QStringLiteral("Alt+Return"), [this, folder] { properties({folder}); });
+            add(T("Propriedades"), QStringLiteral("Alt+Return"), [this, folder] { properties({folder}); });
         }
         popup(menu);
         return;
@@ -603,25 +604,25 @@ void Operations::contextMenu(FolderModel *model, int row)
     const bool single = items.size() == 1;
 
     if (inTrash) {
-        add(QStringLiteral("Restaurar"), QString(), [this, urls] { restore(urls); });
-        add(QStringLiteral("Excluir permanentemente"), QStringLiteral("Shift+Del"), [this, urls] { Q_EMIT deleteRequested(urls); });
+        add(T("Restaurar"), QString(), [this, urls] { restore(urls); });
+        add(T("Excluir permanentemente"), QStringLiteral("Shift+Del"), [this, urls] { Q_EMIT deleteRequested(urls); });
         menu->addSeparator();
-        add(QStringLiteral("Propriedades"), QStringLiteral("Alt+Return"), [this, urls] { properties(urls); });
+        add(T("Propriedades"), QStringLiteral("Alt+Return"), [this, urls] { properties(urls); });
         popup(menu);
         return;
     }
 
     const QUrl clicked = single ? items.first().url() : QUrl();
     if (single && items.first().isDir()) {
-        add(QStringLiteral("Abrir"), QStringLiteral("Return"), [guarded, clicked] {
+        add(T("Abrir"), QStringLiteral("Return"), [guarded, clicked] {
             const int current = guarded ? guarded->rowForUrl(clicked) : -1;
             if (current >= 0) {
                 guarded->activate(current);
             }
         });
-        add(QStringLiteral("Abrir em nova aba"), QStringLiteral("Ctrl+Return"), [this, items] { Q_EMIT newTabRequested(items.first().targetUrl()); });
+        add(T("Abrir em nova aba"), QStringLiteral("Ctrl+Return"), [this, items] { Q_EMIT newTabRequested(items.first().targetUrl()); });
     } else if (single) {
-        add(QStringLiteral("Abrir"), QStringLiteral("Return"), [this, items] { openItem(items.first()); });
+        add(T("Abrir"), QStringLiteral("Return"), [this, items] { openItem(items.first()); });
     }
     // "Abrir com" (aplicativos associados ao tipo) e ações de serviço de outros apps
     // (compactar/extrair com o Ark, enviar, editar como root etc.).
@@ -632,15 +633,15 @@ void Operations::contextMenu(FolderModel *model, int row)
     });
     actions->insertOpenWithActionsTo(nullptr, menu, {});
     menu->addSeparator();
-    add(QStringLiteral("Recortar"), QStringLiteral("Ctrl+X"), [this, urls] { cut(urls); });
-    add(QStringLiteral("Copiar"), QStringLiteral("Ctrl+C"), [this, urls] { copy(urls); });
-    add(QStringLiteral("Copiar caminho"), QStringLiteral("Ctrl+Alt+C"), [this, urls] { copyLocation(urls); });
+    add(T("Recortar"), QStringLiteral("Ctrl+X"), [this, urls] { cut(urls); });
+    add(T("Copiar"), QStringLiteral("Ctrl+C"), [this, urls] { copy(urls); });
+    add(T("Copiar caminho"), QStringLiteral("Ctrl+Alt+C"), [this, urls] { copyLocation(urls); });
     if (single && items.first().isDir()) {
-        add(QStringLiteral("Colar dentro"), QString(), [this, items] { paste(items.first().targetUrl()); }, canPaste());
+        add(T("Colar dentro"), QString(), [this, items] { paste(items.first().targetUrl()); }, canPaste());
     }
     menu->addSeparator();
     add(
-        QStringLiteral("Renomear"),
+        T("Renomear"),
         QStringLiteral("F2"),
         [this, guarded, clicked] {
             const int current = guarded ? guarded->rowForUrl(clicked) : -1;
@@ -649,15 +650,15 @@ void Operations::contextMenu(FolderModel *model, int row)
             }
         },
         single);
-    add(QStringLiteral("Mover para a lixeira"), QStringLiteral("Del"), [this, urls] { trash(urls); });
-    add(QStringLiteral("Excluir permanentemente"), QStringLiteral("Shift+Del"), [this, urls] { Q_EMIT deleteRequested(urls); });
+    add(T("Mover para a lixeira"), QStringLiteral("Del"), [this, urls] { trash(urls); });
+    add(T("Excluir permanentemente"), QStringLiteral("Shift+Del"), [this, urls] { Q_EMIT deleteRequested(urls); });
     menu->addSeparator();
     actions->addActionsTo(menu);
     if (single && items.first().isDir() && items.first().isLocalFile()) {
         const QUrl target = items.first().targetUrl();
-        add(QStringLiteral("Abrir terminal aqui"), QString(), [this, target] { openTerminal(target); });
+        add(T("Abrir terminal aqui"), QString(), [this, target] { openTerminal(target); });
     }
     menu->addSeparator();
-    add(QStringLiteral("Propriedades"), QStringLiteral("Alt+Return"), [this, urls] { properties(urls); });
+    add(T("Propriedades"), QStringLiteral("Alt+Return"), [this, urls] { properties(urls); });
     popup(menu);
 }

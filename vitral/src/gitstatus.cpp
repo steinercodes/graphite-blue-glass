@@ -1,5 +1,7 @@
 #include "gitstatus.h"
 
+#include "i18n.h"
+
 #include <QProcess>
 #include <QStandardPaths>
 
@@ -208,8 +210,7 @@ void GitStatus::checkConfig(const QString &prefix)
                   return;
               }
               if (process->exitCode() == 0) {
-                  qInfo("Vitral: %s declara filtros ou fsmonitor na configuração local; estado do Git desligado nesta pasta",
-                        qPrintable(m_folder));
+                  qInfo("%s", qPrintable(T("Vitral: %1 declara filtros ou fsmonitor na configuração local; estado do Git desligado nesta pasta").arg(m_folder)));
                   clear();
                   return;
               }
@@ -228,7 +229,7 @@ void GitStatus::finishStatus(const QString &prefix)
            QStringLiteral("--untracked-files=normal"), QStringLiteral("--"), QStringLiteral(".")},
           [this, prefix](QProcess *process) {
               if (process->exitStatus() != QProcess::NormalExit || process->exitCode() != 0) {
-                  qWarning("Vitral: git status falhou em %s: %s", qPrintable(m_folder), process->readAllStandardError().constData());
+                  qWarning("%s", qPrintable(T("Vitral: git status falhou em %1: %2").arg(m_folder, QString::fromLocal8Bit(process->readAllStandardError()))));
                   clear();
                   return;
               }

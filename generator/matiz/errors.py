@@ -32,8 +32,11 @@ class ValidationError(MatizError):
         self.issues: tuple[Issue, ...] = tuple(sorted(set(issues)))
         if not self.issues:
             raise ValueError("ValidationError exige ao menos um Issue")
+        # Import local: matiz.i18n importa este módulo.
+        from matiz.i18n import _
+
         summary = "\n".join(f"  - {issue}" for issue in self.issues)
-        super().__init__(f"{len(self.issues)} problema(s):\n{summary}")
+        super().__init__(_("{count} problema(s):").format(count=len(self.issues)) + f"\n{summary}")
 
 
 class UnsafePathError(MatizError):

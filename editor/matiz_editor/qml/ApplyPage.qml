@@ -31,12 +31,12 @@ ColumnLayout {
         Layout.rightMargin: Kirigami.Units.largeSpacing
 
         QQC2.Label {
-            text: !row.modelData.known ? "?" : row.modelData.applied ? "Aplicado" : "—"
+            text: !row.modelData.known ? "?" : row.modelData.applied ? i18n.t("Aplicado") : "—"
             color: row.modelData.applied ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.disabledTextColor
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
             Layout.preferredWidth: Kirigami.Units.gridUnit * 5
-            Accessible.name: row.modelData.applied ? "aplicado" : "não aplicado"
+            Accessible.name: row.modelData.applied ? i18n.t("aplicado") : i18n.t("não aplicado")
         }
         ColumnLayout {
             spacing: 0
@@ -60,7 +60,7 @@ ColumnLayout {
             text: row.modelData.applyLabel
             icon.name: row.modelData.system ? "object-locked" : "dialog-ok-apply"
             enabled: !page.editor.busy && !page.editor.dirty && row.modelData.canApply
-            QQC2.ToolTip.text: row.modelData.canApply ? "Mostra o plano antes de aplicar" : "Instale o tema primeiro"
+            QQC2.ToolTip.text: row.modelData.canApply ? i18n.t("Mostra o plano antes de aplicar") : i18n.t("Instale o tema primeiro")
             QQC2.ToolTip.visible: hovered
             onClicked: page.editor.prepare(row.modelData.key, "apply", page.mode)
         }
@@ -76,14 +76,12 @@ ColumnLayout {
 
     Kirigami.Heading {
         level: 2
-        text: "Aplicar no desktop"
+        text: i18n.t("Aplicar no desktop")
         Layout.margins: Kirigami.Units.largeSpacing
         Layout.bottomMargin: 0
     }
     QQC2.Label {
-        text: "Cada ação gera o tema com a sobreposição gravada e mostra o plano antes de mudar qualquer coisa. "
-            + "O instalador faz backup do que troca, e Desfazer volta ao que havia antes. "
-            + "O que é do sistema (a tela de login) pede a senha de administrador."
+        text: i18n.t("Cada ação gera o tema com a sobreposição gravada e mostra o plano antes de mudar qualquer coisa. O instalador faz backup do que troca, e Desfazer volta ao que havia antes. O que é do sistema (a tela de login) pede a senha de administrador.")
         wrapMode: Text.Wrap
         Layout.fillWidth: true
         Layout.leftMargin: Kirigami.Units.largeSpacing
@@ -95,7 +93,7 @@ ColumnLayout {
         Layout.rightMargin: Kirigami.Units.largeSpacing
         visible: page.editor.dirty
         type: Kirigami.MessageType.Warning
-        text: "Há alterações não salvas. Salve antes de aplicar: o que vai para o desktop é o que está gravado."
+        text: i18n.t("Há alterações não salvas. Salve antes de aplicar: o que vai para o desktop é o que está gravado.")
     }
     Kirigami.InlineMessage {
         Layout.fillWidth: true
@@ -104,10 +102,11 @@ ColumnLayout {
         // Outro tema instalado: as partes da pasta pessoal vêm dele; Instalar troca de tema.
         visible: page.editor.installedTheme !== "" && page.editor.installedTheme !== page.editor.theme
         type: Kirigami.MessageType.Information
-        text: (page.editor.installedTheme === "?" ? "O tema instalado é o Graphite Blue, de antes dos temas do Matiz."
-                : "O tema instalado é outro (" + page.editor.installedTheme + ").")
-            + " Instalar troca pelo " + page.editor.themeName
-            + ", reaplica o que estiver aplicado e mantém os pontos de volta; as outras partes ficam disponíveis depois."
+        text: page.editor.installedTheme === "?"
+            ? i18n.t("O tema instalado é o Graphite Blue, de antes dos temas do Matiz. Instalar troca pelo %1, reaplica o que estiver aplicado e mantém os pontos de volta; as outras partes ficam disponíveis depois.")
+                .arg(page.editor.themeName)
+            : i18n.t("O tema instalado é outro (%1). Instalar troca pelo %2, reaplica o que estiver aplicado e mantém os pontos de volta; as outras partes ficam disponíveis depois.")
+                .arg(page.editor.installedTheme).arg(page.editor.themeName)
     }
     Kirigami.InlineMessage {
         Layout.fillWidth: true
@@ -122,7 +121,7 @@ ColumnLayout {
         Layout.rightMargin: Kirigami.Units.largeSpacing
 
         QQC2.Label {
-            text: "Modo ao instalar:"
+            text: i18n.t("Modo ao instalar:")
         }
         QQC2.ButtonGroup {
             id: modes
@@ -147,7 +146,7 @@ ColumnLayout {
             Layout.preferredHeight: Kirigami.Units.gridUnit * 1.5
         }
         QQC2.Button {
-            text: "Atualizar estado"
+            text: i18n.t("Atualizar estado")
             icon.name: "view-refresh"
             enabled: !page.editor.busy
             onClicked: page.editor.refreshStatus()
@@ -156,7 +155,7 @@ ColumnLayout {
 
     Kirigami.Heading {
         level: 3
-        text: "Na sua sessão"
+        text: i18n.t("Na sua sessão")
         Layout.leftMargin: Kirigami.Units.largeSpacing
     }
     Repeater {
@@ -166,7 +165,7 @@ ColumnLayout {
 
     Kirigami.Heading {
         level: 3
-        text: "No sistema (pede a senha de administrador)"
+        text: i18n.t("No sistema (pede a senha de administrador)")
         Layout.leftMargin: Kirigami.Units.largeSpacing
         Layout.topMargin: Kirigami.Units.largeSpacing
     }
@@ -184,8 +183,9 @@ ColumnLayout {
         delegate: ItemRow {}
     }
     QQC2.Label {
-        text: "Se o login gráfico não aparecer depois de trocar para o SDDM: Ctrl+Alt+F3, entre com seu usuário e rode "
-            + "sudo systemctl enable --force plasmalogin.service; depois, sudo reboot."
+        // Os comandos ficam fora do texto traduzido.
+        text: i18n.t("Se o login gráfico não aparecer depois de trocar para o SDDM: Ctrl+Alt+F3, entre com seu usuário e rode %1; depois, %2.")
+            .arg("sudo systemctl enable --force plasmalogin.service").arg("sudo reboot")
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         color: Kirigami.Theme.disabledTextColor
@@ -196,7 +196,7 @@ ColumnLayout {
 
     Kirigami.Heading {
         level: 3
-        text: "Saída do último comando"
+        text: i18n.t("Saída do último comando")
         visible: page.editor.log.length > 0
         Layout.leftMargin: Kirigami.Units.largeSpacing
         Layout.topMargin: Kirigami.Units.largeSpacing

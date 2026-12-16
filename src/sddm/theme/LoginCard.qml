@@ -6,6 +6,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "Strings.js" as S
 
 FocusScope {
     id: root
@@ -42,7 +43,7 @@ FocusScope {
 
     readonly property string shownName: realName !== "" ? realName : userName
     readonly property bool capsActive: capsLock || password.capsState === 1 || userField.capsState === 1
-    readonly property string warning: error ? message : (capsActive ? "Caps Lock ativado" : message)
+    readonly property string warning: error ? message : (capsActive ? S.t("Caps Lock ativado") : message)
 
     signal loginRequest(string user, string password)
 
@@ -68,7 +69,7 @@ FocusScope {
             // verdade respondendo, fail() e o login funcionam normalmente.
             loginRequest(user, password.text)
             password.text = ""
-            message = "Modo de teste: sem o serviço do SDDM, a senha não é conferida."
+            message = S.t("Modo de teste: sem o serviço do SDDM, a senha não é conferida.")
             return
         }
         busy = true
@@ -91,7 +92,7 @@ FocusScope {
         if (systemMessage !== "")
             message = systemMessage
         else
-            message = askUserName ? "Usuário ou senha incorretos." : "Senha incorreta. Tente de novo."
+            message = askUserName ? S.t("Usuário ou senha incorretos.") : S.t("Senha incorreta. Tente de novo.")
         if (waiting) {
             password.text = ""
             shake.restart()
@@ -140,7 +141,7 @@ FocusScope {
         onTriggered: {
             root.busy = false
             root.error = true
-            root.message = "O sistema de login não respondeu. Tente de novo."
+            root.message = S.t("O sistema de login não respondeu. Tente de novo.")
             root.focusInput()
         }
     }
@@ -183,7 +184,7 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: root.askUserName ? "Entrar" : root.shownName
+            text: root.askUserName ? S.t("Entrar") : root.shownName
             elide: Text.ElideRight
             color: root.style.text
             font.family: root.fontFamily
@@ -202,7 +203,7 @@ FocusScope {
             unit: root.unit
             style: root.style
             fontFamily: root.fontFamily
-            placeholder: "Usuário"
+            placeholder: S.t("Usuário")
             secret: false
             showButton: false
             busy: root.busy
@@ -219,7 +220,7 @@ FocusScope {
             unit: root.unit
             style: root.style
             fontFamily: root.fontFamily
-            placeholder: root.needsPassword || root.askUserName ? "Senha" : "Sem senha: aperte Enter"
+            placeholder: root.needsPassword || root.askUserName ? S.t("Senha") : S.t("Sem senha: aperte Enter")
             busy: root.busy
             focus: true
             onAccepted: root.request()

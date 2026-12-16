@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+from matiz.i18n import _
 from matiz_install.errors import InstallError
 
 REQUIRED_TOOLS = ("kreadconfig6", "kwriteconfig6", "plasma-apply-colorscheme", "plasma-apply-desktoptheme")
@@ -50,9 +51,11 @@ class SystemRunner:
         try:
             done = subprocess.run(list(args), capture_output=True, text=True, timeout=self.timeout, check=False)
         except FileNotFoundError:
-            raise InstallError(f"{args[0]}: comando não encontrado") from None
+            raise InstallError(_("{command}: comando não encontrado").format(command=args[0])) from None
         except subprocess.TimeoutExpired:
-            raise InstallError(f"{args[0]}: sem resposta em {self.timeout:g} s") from None
+            raise InstallError(
+                _("{command}: sem resposta em {seconds} s").format(command=args[0], seconds=f"{self.timeout:g}")
+            ) from None
         return CommandResult(done.returncode, done.stdout, done.stderr)
 
     def which(self, name: str) -> str | None:
@@ -71,7 +74,7 @@ class ActiveNames:
 def check_name(name: str) -> str:
     """Recusa nomes que uma ferramenta poderia ler como opção ou caminho."""
     if not _NAME.fullmatch(name):
-        raise InstallError(f"nome de tema inválido: {name!r}")
+        raise InstallError(_("nome de tema inválido: {name!r}").format(name=name))
     return name
 
 
@@ -90,8 +93,12 @@ class Kde:
     def _run(self, args: list[str]) -> str:
         result = self.runner.run(args)
         if result.returncode != 0:
-            detail = (result.stderr or result.stdout).strip() or "sem mensagem"
-            raise InstallError(f"`{' '.join(args)}` falhou (código {result.returncode}): {detail}")
+            detail = (result.stderr or result.stdout).strip() or _("sem mensagem")
+            raise InstallError(
+                _("{command} falhou (código {code}): {detail}").format(
+                    command=f"`{' '.join(args)}`", code=result.returncode, detail=detail
+                )
+            )
         return result.stdout
 
     def missing_tools(self, names: Sequence[str] = REQUIRED_TOOLS) -> list[str]:
@@ -195,7 +202,11 @@ class Kde:
                 "",
             ]
         )
-        unexpected = InstallError(f"atalhos de {desktop}: resposta inesperada do kglobalaccel: {out.strip()!r}")
+        unexpected = InstallError(
+            _("atalhos de {app}: resposta inesperada do kglobalaccel: {output!r}").format(
+                app=desktop, output=out.strip()
+            )
+        )
         try:
             structs = json.loads(out)["data"][0]
             sequences = [[int(k) for k in struct[0]] for struct in structs]

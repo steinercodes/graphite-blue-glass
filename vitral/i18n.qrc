@@ -1,0 +1,9 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<!-- Catálogos de tradução do repositório (ADR 0019), embutidos no programa. -->
+<qresource prefix="/i18n">
+    <file alias="en.po">../i18n/en.po</file>
+    <file alias="es.po">../i18n/es.po</file>
+    <file alias="it.po">../i18n/it.po</file>
+    <file alias="de.po">../i18n/de.po</file>
+</qresource>
+</RCC>

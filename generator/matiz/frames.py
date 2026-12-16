@@ -23,6 +23,7 @@ from pathlib import Path
 from matiz.color import Color
 from matiz.errors import Issue, ValidationError
 from matiz.fsutil import safe_relative
+from matiz.i18n import _
 from matiz.tokens import OPACITY_KEYS, Tokens, read_toml
 
 VARIANTS: dict[str, str] = {"base": "", "opaque": "opaque/", "solid": "solid/", "translucent": "translucent/"}
@@ -54,37 +55,44 @@ def load_framesets(src_dir: Path, entries: list[dict[str, object]], tokens: Toke
     for index, entry in enumerate(entries):
         where = f"components.toml frameset[{index}]"
         if set(entry) != {"id", "spec", "output"} or not all(isinstance(v, str) for v in entry.values()):
-            issues.append(Issue(where, "precisa exatamente de id, spec e output (texto)"))
+            issues.append(Issue(where, _("precisa exatamente de id, spec e output (texto)")))
             continue
         spec_path = src_dir / safe_relative(str(entry["spec"]))
         data = read_toml(spec_path)
         frames: list[FrameSpec] = []
         items = data.get("frame")
         if not isinstance(items, list) or not items:
-            issues.append(Issue(f"src/{entry['spec']}", "deve conter ao menos um [[frame]]"))
+            issues.append(Issue(f"src/{entry['spec']}", _("deve conter ao menos um [[frame]]")))
             continue
         for number, item in enumerate(items):
             here = f"src/{entry['spec']} frame[{number}]"
             if not isinstance(item, dict) or set(item) != {"file", "surface", "fill", "border", "radius"}:
-                issues.append(Issue(here, "precisa exatamente de file, surface, fill, border e radius"))
+                issues.append(Issue(here, _("precisa exatamente de file, surface, fill, border e radius")))
                 continue
             frame = FrameSpec(**{key: str(value) for key, value in item.items()})
             if re.fullmatch(r"(dialogs|widgets)/[a-z-]+\.svg", frame.file) is None:
-                issues.append(Issue(here, f"arquivo inesperado {frame.file!r}"))
+                issues.append(Issue(here, _("arquivo inesperado {file!r}").format(file=frame.file)))
             if frame.surface not in OPACITY_KEYS:
-                issues.append(Issue(here, f"surface deve ser uma de {', '.join(OPACITY_KEYS)}"))
+                issues.append(
+                    Issue(here, _("surface deve ser uma de {options}").format(options=", ".join(OPACITY_KEYS)))
+                )
             for key in ("fill", "border"):
                 if getattr(frame, key) not in tokens.colors:
-                    issues.append(Issue(here, f"{key}: token de cor inexistente {getattr(frame, key)!r}"))
+                    issues.append(
+                        Issue(
+                            here,
+                            _("{key}: token de cor inexistente {token!r}").format(key=key, token=getattr(frame, key)),
+                        )
+                    )
             radius = tokens.values.get(frame.radius)
             if not isinstance(radius, int) or isinstance(radius, bool):
-                issues.append(Issue(here, f"radius: token inteiro inexistente {frame.radius!r}"))
+                issues.append(Issue(here, _("radius: token inteiro inexistente {token!r}").format(token=frame.radius)))
             elif radius < _int(tokens, "geometry.border_width"):
-                issues.append(Issue(here, "o raio não pode ser menor que a borda"))
+                issues.append(Issue(here, _("o raio não pode ser menor que a borda")))
             frames.append(frame)
         files = [frame.file for frame in frames]
         if len(set(files)) != len(files):
-            issues.append(Issue(f"src/{entry['spec']}", "arquivo de moldura repetido"))
+            issues.append(Issue(f"src/{entry['spec']}", _("arquivo de moldura repetido")))
         result.append(FrameSet(str(entry["id"]), str(entry["output"]), tuple(frames)))
     if issues:
         raise ValidationError(issues)

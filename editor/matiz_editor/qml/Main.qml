@@ -49,9 +49,9 @@ Kirigami.ApplicationWindow {
     }
 
     readonly property var specialPages: [
-        { key: "glass", title: "Intensidade do Glass" },
-        { key: "contrast", title: "Contraste" },
-        { key: "apply", title: "Aplicar no desktop" }
+        { key: "glass", title: i18n.t("Intensidade do Glass") },
+        { key: "contrast", title: i18n.t("Contraste") },
+        { key: "apply", title: i18n.t("Aplicar no desktop") }
     ]
 
     pageStack.initialPage: Kirigami.Page {
@@ -61,34 +61,34 @@ Kirigami.ApplicationWindow {
 
         actions: [
             Kirigami.Action {
-                text: "Desfazer"
+                text: i18n.t("Desfazer")
                 icon.name: "edit-undo"
                 shortcut: StandardKey.Undo
                 enabled: root.editor.canUndo && !root.editor.readOnly
                 onTriggered: root.editor.undo()
             },
             Kirigami.Action {
-                text: "Refazer"
+                text: i18n.t("Refazer")
                 icon.name: "edit-redo"
                 shortcut: StandardKey.Redo
                 enabled: root.editor.canRedo && !root.editor.readOnly
                 onTriggered: root.editor.redo()
             },
             Kirigami.Action {
-                text: "Restaurar padrões"
+                text: i18n.t("Restaurar padrões")
                 icon.name: "edit-reset"
                 enabled: !root.editor.readOnly
                 onTriggered: resetDialog.open()
             },
             Kirigami.Action {
-                text: root.editor.busy ? "Trabalhando…" : "Gerar"
+                text: root.editor.busy ? i18n.t("Trabalhando…") : i18n.t("Gerar")
                 icon.name: "run-build"
-                tooltip: "Gera o tema da edição atual em " + root.editor.buildDir
+                tooltip: i18n.t("Gera o tema da edição atual em %1").arg(root.editor.buildDir)
                 enabled: root.editor.valid && !root.editor.busy
                 onTriggered: root.editor.build()
             },
             Kirigami.Action {
-                text: "Salvar…"
+                text: i18n.t("Salvar…")
                 icon.name: "document-save"
                 shortcut: StandardKey.Save
                 enabled: root.editor.dirty && !root.editor.readOnly
@@ -104,13 +104,14 @@ Kirigami.ApplicationWindow {
                 Layout.fillWidth: true
                 visible: root.editor.readOnly
                 type: Kirigami.MessageType.Error
-                text: "Somente leitura: " + root.editor.readOnlyReason
+                text: i18n.t("Somente leitura: %1").arg(root.editor.readOnlyReason)
             }
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
                 visible: !root.editor.valid && !root.editor.readOnly
                 type: Kirigami.MessageType.Warning
-                text: "A edição atual não pode ser salva: " + root.editor.issues.length + " problema(s). " + root.editor.issues.slice(0, 3).join(" · ")
+                text: i18n.t("A edição atual não pode ser salva: %1 problema(s). %2")
+                    .arg(root.editor.issues.length).arg(root.editor.issues.slice(0, 3).join(" · "))
             }
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
@@ -143,7 +144,8 @@ Kirigami.ApplicationWindow {
                         enabled: root.editor.canSwitchTheme
                         // Busca na lista, não indexOfValue: este roda antes de o modelo carregar e devolve -1.
                         currentIndex: root.editor.themes.findIndex(entry => entry.slug === root.editor.theme)
-                        QQC2.ToolTip.text: root.editor.canSwitchTheme ? "Tema em edição" : "Tema em edição (a sobreposição indicada vale só para ele)"
+                        QQC2.ToolTip.text: root.editor.canSwitchTheme ? i18n.t("Tema em edição")
+                            : i18n.t("Tema em edição (a sobreposição indicada vale só para ele)")
                         QQC2.ToolTip.visible: hovered
                         onActivated: {
                             if (!root.editor.selectTheme(currentValue))
@@ -221,7 +223,7 @@ Kirigami.ApplicationWindow {
 
                         Kirigami.Heading {
                             level: 4
-                            text: "Prévia"
+                            text: i18n.t("Prévia")
                             Layout.fillWidth: true
                         }
                         QQC2.ButtonGroup {
@@ -243,9 +245,9 @@ Kirigami.ApplicationWindow {
                         }
                         QQC2.ToolButton {
                             icon.name: "insert-image"
-                            text: "Fundo"
+                            text: i18n.t("Fundo")
                             display: QQC2.AbstractButton.IconOnly
-                            QQC2.ToolTip.text: "Escolher a imagem de fundo da prévia"
+                            QQC2.ToolTip.text: i18n.t("Escolher a imagem de fundo da prévia")
                             QQC2.ToolTip.visible: hovered
                             onClicked: wallpaperDialog.open()
                         }
@@ -260,8 +262,8 @@ Kirigami.ApplicationWindow {
                     }
                     QQC2.Label {
                         text: root.previewMode === "glass"
-                            ? "Barra, cartões, dock e dicas com a opacidade do Glass e blur. Janelas de aplicativos ficam opacas (Breeze)."
-                            : "Solid: todas as superfícies opacas."
+                            ? i18n.t("Barra, cartões, dock e dicas com a opacidade do Glass e blur. Janelas de aplicativos ficam opacas (Breeze).")
+                            : i18n.t("Solid: todas as superfícies opacas.")
                         wrapMode: Text.Wrap
                         font: Kirigami.Theme.smallFont
                         color: Kirigami.Theme.disabledTextColor
@@ -271,7 +273,7 @@ Kirigami.ApplicationWindow {
             }
 
             QQC2.Label {
-                text: "Sobreposição: " + root.editor.overridesPath
+                text: i18n.t("Sobreposição: %1").arg(root.editor.overridesPath)
                 font: Kirigami.Theme.smallFont
                 color: Kirigami.Theme.disabledTextColor
                 elide: Text.ElideMiddle
@@ -326,12 +328,11 @@ Kirigami.ApplicationWindow {
 
             Kirigami.Heading {
                 level: 2
-                text: "Intensidade do Glass"
+                text: i18n.t("Intensidade do Glass")
                 Layout.margins: Kirigami.Units.largeSpacing
             }
             QQC2.Label {
-                text: "Um único controle regula a translucidez da barra, dos menus, das dicas, dos widgets e do terminal. "
-                    + "O limite é o maior nível em que todas as regras de contraste continuam valendo."
+                text: i18n.t("Um único controle regula a translucidez da barra, dos menus, das dicas, dos widgets e do terminal. O limite é o maior nível em que todas as regras de contraste continuam valendo.")
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
                 Layout.leftMargin: Kirigami.Units.largeSpacing
@@ -343,7 +344,7 @@ Kirigami.ApplicationWindow {
                 Layout.margins: Kirigami.Units.largeSpacing
 
                 QQC2.Label {
-                    text: "Discreto"
+                    text: i18n.t("Discreto")
                 }
                 QQC2.Slider {
                     from: root.editor.glassRange.length === 2 ? root.editor.glassRange[0] : 0
@@ -354,7 +355,7 @@ Kirigami.ApplicationWindow {
                     onMoved: root.editor.setValue("modes.glass.level", value, true)
                 }
                 QQC2.Label {
-                    text: "Intenso"
+                    text: i18n.t("Intenso")
                 }
                 QQC2.Label {
                     text: Number(root.editor.glassLevel).toFixed(2)
@@ -364,8 +365,8 @@ Kirigami.ApplicationWindow {
             }
             QQC2.Label {
                 text: root.editor.glassRange.length === 2
-                    ? "Máximo legível com as cores atuais: " + Number(root.editor.glassRange[1]).toFixed(2)
-                    : "Corrija os problemas da edição para ajustar o Glass."
+                    ? i18n.t("Máximo legível com as cores atuais: %1").arg(Number(root.editor.glassRange[1]).toFixed(2))
+                    : i18n.t("Corrija os problemas da edição para ajustar o Glass.")
                 color: Kirigami.Theme.disabledTextColor
                 Layout.leftMargin: Kirigami.Units.largeSpacing
             }
@@ -375,15 +376,15 @@ Kirigami.ApplicationWindow {
                 // Só o que o nível controla: as janelas de aplicativos ficam opacas (ADR 0006).
                 Repeater {
                     model: root.editor.preview.opacity ? [
-                        ["panel", "Barra, dock e widgets"],
-                        ["popup", "Menus e popups"],
-                        ["tooltip", "Dicas"],
-                        ["terminal", "Terminal"]
+                        ["panel", i18n.t("Barra, dock e widgets")],
+                        ["popup", i18n.t("Menus e popups")],
+                        ["tooltip", i18n.t("Dicas")],
+                        ["terminal", i18n.t("Terminal")]
                     ] : []
                     delegate: QQC2.Label {
                         required property var modelData
                         Kirigami.FormData.label: modelData[1] + ":"
-                        text: Math.round(root.editor.preview.opacity.glass[modelData[0]] * 100) + "% de opacidade"
+                        text: i18n.t("%1% de opacidade").arg(Math.round(root.editor.preview.opacity.glass[modelData[0]] * 100))
                     }
                 }
             }
@@ -398,11 +399,11 @@ Kirigami.ApplicationWindow {
 
             Kirigami.Heading {
                 level: 2
-                text: "Contraste"
+                text: i18n.t("Contraste")
                 Layout.margins: Kirigami.Units.largeSpacing
             }
             QQC2.Label {
-                text: "Em superfícies translúcidas vale o pior fundo: a superfície sobre preto ou sobre branco."
+                text: i18n.t("Em superfícies translúcidas vale o pior fundo: a superfície sobre preto ou sobre branco.")
                 wrapMode: Text.Wrap
                 color: Kirigami.Theme.disabledTextColor
                 Layout.fillWidth: true
@@ -442,12 +443,12 @@ Kirigami.ApplicationWindow {
                         color: Kirigami.Theme.disabledTextColor
                     }
                     QQC2.Label {
-                        text: Number(check.modelData.ratio).toFixed(2) + ":1 (mín. " + check.modelData.minimum + ")"
+                        text: i18n.t("%1:1 (mín. %2)").arg(Number(check.modelData.ratio).toFixed(2)).arg(check.modelData.minimum)
                         font.family: "monospace"
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                     }
                     QQC2.Label {
-                        text: check.modelData.passed ? check.modelData.grade : "falha"
+                        text: check.modelData.passed ? check.modelData.gradeLabel : i18n.t("falha")
                         color: !check.modelData.passed ? Kirigami.Theme.negativeTextColor
                             : check.modelData.grade === "AA" ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.neutralTextColor
                         font.weight: Font.DemiBold
@@ -460,13 +461,13 @@ Kirigami.ApplicationWindow {
 
     Kirigami.PromptDialog {
         id: saveDialog
-        title: "Salvar a sobreposição?"
+        title: i18n.t("Salvar a sobreposição?")
         standardButtons: Kirigami.Dialog.Save | Kirigami.Dialog.Cancel
         onAccepted: root.editor.save()
 
         ColumnLayout {
             QQC2.Label {
-                text: "Tokens que mudam em relação ao arquivo gravado:"
+                text: i18n.t("Tokens que mudam em relação ao arquivo gravado:")
             }
             Repeater {
                 model: root.editor.changes
@@ -490,8 +491,8 @@ Kirigami.ApplicationWindow {
 
         objectName: "planDialog"
         subtitle: needsPassword
-            ? "Depois de Aplicar, o sistema pede a senha de administrador; nada muda se ela for cancelada."
-            : "O instalador faz backup do que troca."
+            ? i18n.t("Depois de Aplicar, o sistema pede a senha de administrador; nada muda se ela for cancelada.")
+            : i18n.t("O instalador faz backup do que troca.")
         standardButtons: Kirigami.Dialog.Apply | Kirigami.Dialog.Cancel
         preferredWidth: Kirigami.Units.gridUnit * 44
         onApplied: {
@@ -515,16 +516,16 @@ Kirigami.ApplicationWindow {
 
     Kirigami.PromptDialog {
         id: resetDialog
-        title: "Restaurar todos os padrões?"
-        subtitle: "Todos os tokens voltam aos valores do projeto. Dá para desfazer."
+        title: i18n.t("Restaurar todos os padrões?")
+        subtitle: i18n.t("Todos os tokens voltam aos valores do projeto. Dá para desfazer.")
         standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
         onAccepted: root.editor.resetAll()
     }
 
     FileDialog {
         id: wallpaperDialog
-        title: "Imagem de fundo da prévia"
-        nameFilters: ["Imagens (*.png *.jpg *.jpeg *.webp)"]
+        title: i18n.t("Imagem de fundo da prévia")
+        nameFilters: [i18n.t("Imagens (*.png *.jpg *.jpeg *.webp)")]
         onAccepted: root.wallpaper = selectedFile
     }
 }

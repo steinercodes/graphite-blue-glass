@@ -3,5 +3,15 @@
 set -Eeuo pipefail
 
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-echo "Aviso: scripts/gbg-editor agora se chama scripts/matiz-editor." >&2
+# O aviso nos idiomas do Matiz (ADR 0019): primeiro idioma de LANGUAGE ou a localidade; outro, inglês.
+language="${LANGUAGE:-}"
+language="${language%%:*}"
+language="${language:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}"
+case "${language%%[_.@-]*}" in
+pt) echo "Aviso: scripts/gbg-editor agora se chama scripts/matiz-editor." >&2 ;;
+es) echo "Aviso: scripts/gbg-editor ahora se llama scripts/matiz-editor." >&2 ;;
+it) echo "Avviso: scripts/gbg-editor ora si chiama scripts/matiz-editor." >&2 ;;
+de) echo "Hinweis: scripts/gbg-editor heißt jetzt scripts/matiz-editor." >&2 ;;
+*) echo "Warning: scripts/gbg-editor is now called scripts/matiz-editor." >&2 ;;
+esac
 exec "$here/matiz-editor" "$@"

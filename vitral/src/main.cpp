@@ -1,6 +1,7 @@
 // Vitral: gerenciador de arquivos do Matiz (ADR 0014).
 #include "filemanagerservice.h"
 #include "foldermodel.h"
+#include "i18n.h"
 #include "operations.h"
 #include "placesmodel.h"
 #include "tabmodel.h"
@@ -20,6 +21,7 @@
 #include <QDBusError>
 #include <QDir>
 #include <QIcon>
+#include <QLocale>
 #include <QPainterPath>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -48,10 +50,15 @@ void updateBlur(QQuickWindow *window, const Theme &theme)
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
+    // Idioma dos textos: o do sistema (ADR 0019), antes de qualquer texto, inclusive o do --help.
+    QString languageError;
+    if (!Vitral::loadLanguage(Vitral::chooseLanguage(QLocale::system().uiLanguages()), &languageError)) {
+        qWarning("Vitral: %s; textos em português.", qPrintable(languageError));
+    }
     KAboutData about(QStringLiteral("vitral"),
                      QStringLiteral("Vitral"),
                      QStringLiteral("0.1.0"),
-                     QStringLiteral("Gerenciador de arquivos do Matiz"),
+                     T("Gerenciador de arquivos do Matiz"),
                      KAboutLicense::GPL_V3);
     about.setDesktopFileName(QStringLiteral("org.graphiteblue.vitral"));
     about.setOrganizationDomain(QByteArrayLiteral("graphiteblue.org")); // D-Bus: org.graphiteblue.vitral
@@ -60,25 +67,25 @@ int main(int argc, char **argv)
 
     QCommandLineParser parser;
     about.setupCommandLine(&parser);
-    parser.addPositionalArgument(QStringLiteral("urls"), QStringLiteral("Pastas a abrir, uma aba para cada (padrão: a pasta pessoal)."), QStringLiteral("[url...]"));
-    const QCommandLineOption themeOption(QStringLiteral("theme"), QStringLiteral("Arquivo do tema (padrão: vitral/theme.json nas pastas de dados)."), QStringLiteral("arquivo"));
-    const QCommandLineOption viewOption(QStringLiteral("view"), QStringLiteral("grid, list ou columns."), QStringLiteral("modo"), QStringLiteral("grid"));
-    const QCommandLineOption shotOption(QStringLiteral("screenshot"), QStringLiteral("Salva uma captura da janela e sai (verificação)."), QStringLiteral("arquivo"));
-    const QCommandLineOption splitOption(QStringLiteral("split"), QStringLiteral("Abre com o painel dividido."));
+    parser.addPositionalArgument(QStringLiteral("urls"), T("Pastas a abrir, uma aba para cada (padrão: a pasta pessoal)."), QStringLiteral("[url...]"));
+    const QCommandLineOption themeOption(QStringLiteral("theme"), T("Arquivo do tema (padrão: vitral/theme.json nas pastas de dados)."), T("arquivo"));
+    const QCommandLineOption viewOption(QStringLiteral("view"), T("grid, list ou columns."), T("modo"), QStringLiteral("grid"));
+    const QCommandLineOption shotOption(QStringLiteral("screenshot"), T("Salva uma captura da janela e sai (verificação)."), T("arquivo"));
+    const QCommandLineOption splitOption(QStringLiteral("split"), T("Abre com o painel dividido."));
     const QCommandLineOption daemonOption(QStringLiteral("daemon"),
-                                          QStringLiteral("Espera, sem janela, pelos pedidos do D-Bus (org.freedesktop.FileManager1)."));
+                                          T("Espera, sem janela, pelos pedidos do D-Bus (org.freedesktop.FileManager1)."));
     parser.addOptions({themeOption, viewOption, shotOption, splitOption, daemonOption});
     parser.process(app);
     about.processCommandLine(&parser);
 
     const QString themePath = parser.isSet(themeOption) ? parser.value(themeOption) : Theme::defaultPath();
     if (themePath.isEmpty()) {
-        qCritical("Erro: tema do Vitral não encontrado (vitral/theme.json). Instale o tema ou use --theme build/obsidiana/glass/vitral/theme.json.");
+        qCritical("%s", qPrintable(T("Erro: tema do Vitral não encontrado (vitral/theme.json). Instale o tema ou use --theme build/obsidiana/glass/vitral/theme.json.")));
         return 1;
     }
     Theme theme(themePath);
     if (!theme.isValid()) {
-        qCritical("Erro: %s", qPrintable(theme.error()));
+        qCritical("%s", qPrintable(T("Erro: %1").arg(theme.error())));
         return 1;
     }
     // Uma janela só: outra execução do vitral (com pastas ou não) vira abas nesta, pelo D-Bus.
@@ -160,6 +167,8 @@ int main(int argc, char **argv)
     qmlRegisterType<FolderModel>("Vitral", 1, 0, "FolderModel");
 
     QQmlApplicationEngine engine;
+    Translator translator;
+    engine.rootContext()->setContextProperty(QStringLiteral("i18n"), &translator);
     engine.addImageProvider(QStringLiteral("thumb"), new ThumbnailProvider);
     engine.setInitialProperties({
         {QStringLiteral("theme"), QVariant::fromValue(&theme)},
@@ -171,7 +180,7 @@ int main(int argc, char **argv)
     });
     engine.load(QUrl(QStringLiteral("qrc:/vitral/qml/Main.qml")));
     if (engine.rootObjects().isEmpty()) {
-        qCritical("Erro: a interface QML não carregou (veja as mensagens acima).");
+        qCritical("%s", qPrintable(T("Erro: a interface QML não carregou (veja as mensagens acima).")));
         return 1;
     }
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
@@ -208,7 +217,7 @@ int main(int argc, char **argv)
         }
         QDBusConnection bus = QDBusConnection::sessionBus();
         if (!bus.registerObject(QStringLiteral("/org/freedesktop/FileManager1"), &fileManager, QDBusConnection::ExportScriptableSlots)) {
-            qWarning("Vitral: não deu para exportar /org/freedesktop/FileManager1: %s", qPrintable(bus.lastError().message()));
+            qWarning("%s", qPrintable(T("Vitral: não deu para exportar /org/freedesktop/FileManager1: %1").arg(bus.lastError().message())));
             return;
         }
         claimed = true;
@@ -216,14 +225,14 @@ int main(int argc, char **argv)
                                              QDBusConnectionInterface::DontQueueService,
                                              QDBusConnectionInterface::DontAllowReplacement)
             != QDBusConnectionInterface::ServiceRegistered) {
-            qInfo("Vitral: org.freedesktop.FileManager1 já tem dono (outro gerenciador de arquivos aberto); os pedidos seguem para ele.");
+            qInfo("%s", qPrintable(T("Vitral: org.freedesktop.FileManager1 já tem dono (outro gerenciador de arquivos aberto); os pedidos seguem para ele.")));
         }
     };
     if (unique) {
         QObject::connect(unique.get(), &KDBusService::activateRequested, &fileManager,
                          [&fileManager, &parser, &daemonOption, &claimFileManager](const QStringList &arguments, const QString &workingDirectory) {
                              if (!parser.parse(arguments)) {
-                                 qWarning("Vitral: argumentos de outra execução ignorados: %s", qPrintable(parser.errorText()));
+                                 qWarning("%s", qPrintable(T("Vitral: argumentos de outra execução ignorados: %1").arg(parser.errorText())));
                                  return;
                              }
                              if (parser.isSet(daemonOption)) {
@@ -265,7 +274,7 @@ int main(int argc, char **argv)
         const QString target = parser.value(shotOption);
         QTimer::singleShot(2000, window, [window, target] {
             if (!window->grabWindow().save(target)) {
-                qCritical("Erro: não foi possível salvar %s", qPrintable(target));
+                qCritical("%s", qPrintable(T("Erro: não foi possível salvar %1").arg(target)));
                 QCoreApplication::exit(1);
                 return;
             }

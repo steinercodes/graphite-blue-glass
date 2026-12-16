@@ -7,7 +7,7 @@ Popup {
     id: dialog
     required property var ui
     property string title: ""
-    property string acceptText: "OK"
+    property string acceptText: i18n.t("OK")
     property bool destructive: false
     property bool acceptEnabled: true
     default property alias content: body.data
@@ -54,7 +54,7 @@ Popup {
             spacing: 8
             ActionButton {
                 ui: dialog.ui
-                text: "Cancelar"
+                text: i18n.t("Cancelar")
                 onClicked: dialog.close()
             }
             ActionButton {

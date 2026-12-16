@@ -93,7 +93,7 @@ Item {
                 color: preview.c("color_accent_base")
             }
             Repeater {
-                model: ["Aplicativos", "Locais", "Sistema"]
+                model: [i18n.t("Aplicativos"), i18n.t("Locais"), i18n.t("Sistema")]
                 delegate: Text {
                     required property string modelData
                     text: modelData
@@ -104,7 +104,8 @@ Item {
             }
             Item { Layout.fillWidth: true }
             Text {
-                text: "Ter, 15 de Dez"
+                // Uma data de exemplo, fixa, como a barra a mostraria.
+                text: i18n.t("Ter, 15 de Dez")
                 color: preview.c("color_text_secondary")
                 font.family: preview.uiFamily
                 font.pixelSize: 12
@@ -146,7 +147,7 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     x: 12
-                    text: "Arquivos — Início"
+                    text: i18n.t("Arquivos — Início")
                     color: preview.c("color_text_primary")
                     font.family: preview.uiFamily
                     font.pixelSize: 12
@@ -187,7 +188,8 @@ Item {
                         spacing: 2
 
                         Text {
-                            text: "LOCAIS"
+                            text: i18n.t("Locais")
+                            font.capitalization: Font.AllUppercase
                             color: preview.c("color_text_muted")
                             font.family: preview.uiFamily
                             font.pixelSize: 9
@@ -195,7 +197,7 @@ Item {
                             bottomPadding: 4
                         }
                         Repeater {
-                            model: ["Início", "Documentos", "Downloads", "Imagens"]
+                            model: [i18n.t("Início"), i18n.t("Documentos"), i18n.t("Downloads"), i18n.t("Imagens")]
                             delegate: Rectangle {
                                 id: place
                                 required property string modelData
@@ -238,32 +240,32 @@ Item {
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 x: 8
-                                text: "Buscar…"
+                                text: i18n.t("Buscar…")
                                 color: preview.c("color_text_muted")
                                 font.family: preview.uiFamily
                                 font.pixelSize: 11
                             }
                         }
                         Text {
-                            text: "Texto principal"
+                            text: i18n.t("Texto principal")
                             color: preview.c("color_text_primary")
                             font.family: preview.uiFamily
                             font.pixelSize: 12
                         }
                         Text {
-                            text: "Texto secundário"
+                            text: i18n.t("Texto secundário")
                             color: preview.c("color_text_secondary")
                             font.family: preview.uiFamily
                             font.pixelSize: 11
                         }
                         Text {
-                            text: "Desabilitado"
+                            text: i18n.t("Desabilitado")
                             color: preview.c("color_text_disabled")
                             font.family: preview.uiFamily
                             font.pixelSize: 11
                         }
                         Text {
-                            text: "Link"
+                            text: i18n.t("Link")
                             color: preview.c("color_state_link")
                             font.family: preview.uiFamily
                             font.pixelSize: 11
@@ -280,7 +282,7 @@ Item {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "Confirmar"
+                                    text: i18n.t("Confirmar")
                                     color: preview.c("color_text_on_accent")
                                     font.family: preview.uiFamily
                                     font.pixelSize: 11
@@ -296,7 +298,7 @@ Item {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "Cancelar"
+                                    text: i18n.t("Cancelar")
                                     color: preview.c("color_text_primary")
                                     font.family: preview.uiFamily
                                     font.pixelSize: 11
@@ -329,14 +331,14 @@ Item {
             spacing: 6
 
             Text {
-                text: "Sistema"
+                text: i18n.t("Sistema")
                 color: preview.c("color_text_primary")
                 font.family: preview.uiFamily
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
             }
             Repeater {
-                model: [["CPU", 0.32, "color_tint_violet"], ["Memória", 0.58, "color_tint_cyan"]]
+                model: [["CPU", 0.32, "color_tint_violet"], [i18n.t("Memória"), 0.58, "color_tint_cyan"]]
                 delegate: Column {
                     id: meter
                     required property var modelData
@@ -381,7 +383,7 @@ Item {
         Text {
             anchors.fill: parent
             anchors.margins: 10
-            text: "Dica: texto do tema sobre a dica"
+            text: i18n.t("Dica: texto do tema sobre a dica")
             color: preview.c("color_text_primary")
             font.family: preview.uiFamily
             font.pixelSize: 11

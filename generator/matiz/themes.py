@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from matiz.errors import Issue, ValidationError
+from matiz.i18n import _
 from matiz.tokens import Tokens, merge_overrides, parse_tokens, read_toml
 
 TOKENS_FILE = "tokens.toml"
@@ -34,7 +35,7 @@ class ThemeInfo:
 
 def check_slug(slug: str) -> str:
     if SLUG.fullmatch(slug) is None:
-        raise ValidationError([Issue(slug, "nome de tema inválido: use letras minúsculas, dígitos e hífen")])
+        raise ValidationError([Issue(slug, _("nome de tema inválido: use letras minúsculas, dígitos e hífen"))])
     return slug
 
 
@@ -57,7 +58,7 @@ def theme_data(themes_dir: Path, slug: str) -> dict[str, Any]:
 def _resolve(themes_dir: Path, slug: str, chain: tuple[str, ...]) -> dict[str, Any]:
     path = themes_dir / slug / TOKENS_FILE
     if not path.is_file():
-        raise ValidationError([Issue(str(path), f"tema {slug!r} não encontrado")])
+        raise ValidationError([Issue(str(path), _("tema {slug!r} não encontrado").format(slug=slug))])
     data = read_toml(path)
     meta = data.get("meta")
     base_slug = meta.get("extends") if isinstance(meta, dict) else None
@@ -65,13 +66,17 @@ def _resolve(themes_dir: Path, slug: str, chain: tuple[str, ...]) -> dict[str, A
         return data
     where = f"{path}: meta.extends"
     if not isinstance(base_slug, str) or SLUG.fullmatch(base_slug) is None:
-        raise ValidationError([Issue(where, "deve ser o nome da pasta de outro tema")])
+        raise ValidationError([Issue(where, _("deve ser o nome da pasta de outro tema"))])
     if base_slug in (*chain, slug):
-        raise ValidationError([Issue(where, f"herança circular: {' -> '.join((*chain, slug, base_slug))}")])
+        raise ValidationError(
+            [Issue(where, _("herança circular: {chain}").format(chain=" -> ".join((*chain, slug, base_slug))))]
+        )
     assert isinstance(meta, dict)
     unknown = sorted(set(meta) - set(DERIVED_META))
     if unknown:
-        raise ValidationError([Issue(f"{path}: meta", f"chave(s) desconhecida(s): {', '.join(unknown)}")])
+        raise ValidationError(
+            [Issue(f"{path}: meta", _("chave(s) desconhecida(s): {keys}").format(keys=", ".join(unknown)))]
+        )
     base = _resolve(themes_dir, base_slug, (*chain, slug))
     merged = merge_overrides(base, {key: value for key, value in data.items() if key != "meta"})
     merged["meta"] = {**base["meta"], **{key: value for key, value in meta.items() if key != "extends"}}
@@ -90,7 +95,7 @@ def load_themes(themes_dir: Path, slugs: list[str] | None = None) -> dict[str, T
     """Vários temas de uma vez; ids repetidos são recusados, porque viram os mesmos nomes no Plasma."""
     chosen = available(themes_dir) if slugs is None else slugs
     if not chosen:
-        raise ValidationError([Issue(str(themes_dir), "nenhum tema encontrado")])
+        raise ValidationError([Issue(str(themes_dir), _("nenhum tema encontrado"))])
     themes = {slug: load_theme(themes_dir, slug) for slug in chosen}
     check_unique_ids(themes)
     return themes
@@ -101,7 +106,12 @@ def check_unique_ids(themes: Mapping[str, Tokens]) -> None:
     issues = []
     for slug, tokens in themes.items():
         if tokens.id in seen:
-            issues.append(Issue(f"themes/{slug}", f"meta.id {tokens.id!r} repete o do tema {seen[tokens.id]!r}"))
+            issues.append(
+                Issue(
+                    f"themes/{slug}",
+                    _("meta.id {id!r} repete o do tema {other!r}").format(id=tokens.id, other=seen[tokens.id]),
+                )
+            )
         seen.setdefault(tokens.id, slug)
     if issues:
         raise ValidationError(issues)

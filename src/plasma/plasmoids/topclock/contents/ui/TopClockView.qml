@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import "Strings.js" as S
 
 // Data e hora da barra superior: "Ter, 15 de Dez" em texto secundário e a hora em negrito.
 Item {
@@ -9,7 +10,8 @@ Item {
 
     property date now: new Date()
     property var locale: Qt.locale()
-    property string dateFormat: "ddd, d 'de' MMM"
+    // Padrão de data do Qt (QLocale::toString): cada idioma traduz o seu.
+    property string dateFormat: S.t("ddd, d 'de' MMM")
     property bool open: false
     signal clicked()
 

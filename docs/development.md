@@ -11,7 +11,9 @@ O `Makefile` define `PYTHONPATH=generator:scripts:editor`, então nada precisa s
 
 | Comando | O que faz |
 |---|---|
-| `make check` | `lint`, `format-check`, `typecheck`, `test` e `validate` |
+| `make check` | `lint`, `format-check`, `typecheck`, `test`, `validate` e `i18n-check` |
+| `make i18n-check` | Confere as traduções (ADR 0019): cada texto marcado no código tem tradução em `i18n/en.po`, `es.po`, `it.po` e `de.po`, com os mesmos marcadores |
+| `make i18n-update` | Regrava `i18n/matiz.pot` e os catálogos com os textos do código: os novos entram vazios, os que saíram saem |
 | `make validate` | Valida os tokens, o contraste e os templates de cada tema de `themes/`; não escreve nada |
 | `make build` | Gera `build/<tema>/glass/` e `build/<tema>/solid/` de cada tema, com `build/<tema>/theme.json` e um `manifest.json` na raiz (ADR 0018). Os cursores XCursor saem do `kcursorgen` (pacote `breeze`) e do `xcursorgen` (pacote `xorg-xcursorgen`); sem eles, o build falha e diz o que falta (ADR 0015). O papel de parede é desenhado em PNG pelo PySide6 (pacote `pyside6`), cerca de 8 s. `make validate` não precisa de nenhum deles; `make check` usa o PySide6 só nos testes do desenho real, pulados sem ele |
 | `make build-check` | Compara `build/` com o que seria gerado; não escreve nada |
@@ -36,8 +38,19 @@ O gerador recusa destinos dentro das pastas de fonte do repositório, a pasta pe
 ## Tokens e templates
 - Cada tema fica em `themes/<tema>/tokens.toml`; o nome da pasta é o do tema (`[a-z][a-z0-9-]*`). Cores aceitam `#RRGGBB`, `{referência}` e `mix(a, b, t)`.
 - Um tema derivado declara `[meta] extends = "<tema>"` e só o que muda, como `themes/brasa/tokens.toml`. Ele herda as regras de contraste, que não podem ser alteradas, e é validado inteiro (ADR 0018). `name` e `id` do `[meta]` são do próprio tema, e o `id` não pode repetir o de outro.
-- Os componentes são declarados em `src/components.toml`. Os templates usam `{{ caminho | filtro }}`, com os filtros `rgb`, `hex`, `num`, `int`, `bool`, `text` e `json`. Marcador sem filtro é erro.
+- Os componentes são declarados em `src/components.toml`. Os templates usam `{{ caminho | filtro }}`, com os filtros `rgb`, `hex`, `num`, `int`, `bool`, `text`, `json` e `translations` (o texto nos cinco idiomas, em JSON). Marcador sem filtro é erro.
 - Valores de modo ficam disponíveis como `mode.name`, `mode.title`, `mode.blur` e `mode.opacity.*`.
+
+## Textos e traduções
+Todo texto que o usuário vê segue o idioma do sistema: português, inglês, espanhol, italiano ou alemão, e inglês em qualquer outro idioma (ADR 0019). O texto em português fica no código e é a chave da tradução.
+
+- Python: `from matiz.i18n import _, N_`. Use `_("Copiando {count} arquivo(s)").format(count=n)`, nunca uma f-string dentro de `_()`. Para constantes do módulo, use `N_("...")` na definição e `_(constante)` onde o texto aparece.
+- QML de `src/` (widgets e tela de login): `import "Strings.js" as S` e `S.t("Abrir %1").arg(nome)`. O `Strings.js` é gerado na pasta de saída; não o crie em `src/`.
+- Vitral: `T("...")` no C++ (`vitral/src/i18n.h`) e `i18n.t("...")` na QML. O editor usa `i18n.t("...")` na QML.
+- Metadados (`metadata.json`, `metadata.desktop`): escreva `Name` e `Description` em português. O gerador grava o inglês e os outros idiomas.
+- Não se marca o que é código ou é gravado e lido de volta: chaves, caminhos, ids, cabeçalhos gravados em arquivos, valores do registro.
+
+Depois de mudar textos, rode `make i18n-update` e preencha as traduções novas, editando `i18n/<idioma>.po` ou com `python -m matiz i18n todo --lang de` e `python -m matiz i18n fill --lang de arquivo.json`. Por fim, `make i18n-check`. Para ver um componente em outro idioma: `LANGUAGE=de scripts/matiz-install status`.
 
 ## Fluxo recomendado
 1. Abrir uma tarefa pequena e definir critérios de aceitação.

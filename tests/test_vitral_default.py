@@ -315,7 +315,7 @@ def test_a_failure_midway_says_what_was_already_undone(installed: Harness) -> No
     h.installer.settings_apply("decoration")
     h.installer.settings_apply("vitral")
     h.runner.failing.add("busctl")
-    with pytest.raises(InstallError, match="Já desfeito e registrado: decoração") as error:
+    with pytest.raises(InstallError, match="Já desfeito e registrado: Decoração") as error:
         h.installer.uninstall()
     assert "nada foi alterado" not in str(error.value)
     h.runner.failing.clear()

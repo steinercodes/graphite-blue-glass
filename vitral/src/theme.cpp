@@ -1,5 +1,7 @@
 #include "theme.h"
 
+#include "i18n.h"
+
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -27,18 +29,18 @@ QVariantMap Theme::read(const QString &path, QString *error)
 {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
-        *error = QStringLiteral("não foi possível ler o tema %1: %2").arg(path, file.errorString());
+        *error = T("não foi possível ler o tema %1: %2").arg(path, file.errorString());
         return {};
     }
     QJsonParseError parse;
     const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parse);
     if (parse.error != QJsonParseError::NoError || !document.isObject()) {
-        *error = QStringLiteral("tema %1 inválido: %2").arg(path, parse.errorString());
+        *error = T("tema %1 inválido: %2").arg(path, parse.errorString());
         return {};
     }
     const QJsonObject object = document.object();
     if (object.value(QStringLiteral("format")).toInt() != Format) {
-        *error = QStringLiteral("tema %1 tem formato %2; esta versão do Vitral lê o formato %3. Gere de novo com `make build`.")
+        *error = T("tema %1 tem formato %2; esta versão do Vitral lê o formato %3. Gere de novo com `make build`.")
                      .arg(path)
                      .arg(object.value(QStringLiteral("format")).toInt())
                      .arg(Format);
@@ -46,7 +48,7 @@ QVariantMap Theme::read(const QString &path, QString *error)
     }
     for (const char *key : {"colors", "opacity", "geometry", "typography", "glyphs"}) {
         if (!object.value(QLatin1String(key)).isObject()) {
-            *error = QStringLiteral("tema %1 sem a seção %2").arg(path, QLatin1String(key));
+            *error = T("tema %1 sem a seção %2").arg(path, QLatin1String(key));
             return {};
         }
     }

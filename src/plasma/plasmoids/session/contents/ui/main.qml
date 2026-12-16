@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.private.sessions as Sessions
+import "Strings.js" as S
 
 // Ações da sessão pelo módulo de sessões do Plasma (privado; o mesmo do lançador padrão,
 // verificado no Plasma 6.8.4). Sair, reiniciar e desligar pedem confirmação do Plasma.
@@ -46,7 +47,7 @@ PlasmoidItem {
     }
 
     compactRepresentation: MenuLabel {
-        text: "Sistema"
+        text: S.t("Sistema")
         open: root.expanded
         onClicked: root.expanded = !root.expanded
         Layout.minimumWidth: implicitWidth

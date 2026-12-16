@@ -11,26 +11,36 @@ from typing import Any
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from matiz.errors import MatizError, ValidationError
+from matiz.i18n import N_, _, translate
 from matiz.themes import available, theme_data
 from matiz.tokens import parse_tokens
 from matiz_editor import actions
 from matiz_editor.session import GLASS_LEVEL, Field, Report, Session, write_build
 
-# Seções na ordem da barra lateral. `modes` aparece só como o controle do Glass.
+# Seções na ordem da barra lateral. `modes` aparece só como o controle do Glass. Os títulos são
+# traduzidos ao ir para a QML.
 SECTIONS = (
-    ("palette", "Paleta"),
-    ("color", "Papéis de cor"),
-    ("geometry", "Geometria"),
-    ("typography", "Tipografia"),
-    ("effects", "Efeitos"),
-    ("decoration", "Decoração das janelas"),
-    ("dolphin", "Dolphin"),
-    ("layout", "Layout da área de trabalho"),
-    ("terminal", "Terminal"),
-    ("ansi", "Cores ANSI"),
+    ("palette", N_("Paleta")),
+    ("color", N_("Papéis de cor")),
+    ("geometry", N_("Geometria")),
+    ("typography", N_("Tipografia")),
+    ("effects", N_("Efeitos")),
+    ("decoration", N_("Decoração das janelas")),
+    ("dolphin", N_("Dolphin")),
+    ("layout", N_("Layout da área de trabalho")),
+    ("terminal", N_("Terminal")),
+    ("ansi", N_("Cores ANSI")),
 )
 SEPARATOR = " \N{SINGLE RIGHT-POINTING ANGLE QUOTATION MARK} "
 PREVIEW_OPACITY = ("window", "view", "header", "sidebar", "panel", "popup", "tooltip", "terminal")
+
+
+class Translator(QObject):
+    """O objeto `i18n` da QML: `i18n.t("texto %1").arg(valor)`, no idioma do sistema (ADR 0019)."""
+
+    @Slot(str, result=str)
+    def t(self, text: str) -> str:
+        return translate(text)
 
 
 def _plain(value: Any) -> Any:
@@ -45,18 +55,18 @@ def _theme_list(themes_dir: Path) -> list[dict[str, str]]:
         try:
             name = parse_tokens(theme_data(themes_dir, slug)).name
         except ValidationError:
-            name = f"{slug} (inválido)"
+            name = _("{theme} (inválido)").format(theme=slug)
         result.append({"slug": slug, "name": name})
     return result
 
 
 def _apply_label(item: actions.Item, applied: bool, other_theme: bool = False) -> str:
     if not applied:
-        return item.apply_label
+        return _(item.apply_label)
     if item.key in {"theme", "login-theme"}:
         # Instalado, mas outro tema: o botão troca de tema.
-        return "Trocar" if other_theme else "Atualizar"
-    return "Reaplicar"
+        return _("Trocar") if other_theme else _("Atualizar")
+    return _("Reaplicar")
 
 
 class EditorBridge(QObject):
@@ -124,13 +134,18 @@ class EditorBridge(QObject):
         if slug == self._session.theme:
             return True
         if self._overrides_for is None:
-            self.message.emit("O arquivo de sobreposição foi indicado com --overrides: ele vale para um tema só.", True)
+            self.message.emit(
+                _("O arquivo de sobreposição foi indicado com {option}: ele vale para um tema só.").format(
+                    option="--overrides"
+                ),
+                True,
+            )
             return False
         if self._busy:
-            self.message.emit("Aguarde a tarefa em andamento terminar.", True)
+            self.message.emit(_("Aguarde a tarefa em andamento terminar."), True)
             return False
         if self._session.dirty:
-            self.message.emit("Salve ou desfaça as alterações antes de abrir outro tema.", True)
+            self.message.emit(_("Salve ou desfaça as alterações antes de abrir outro tema."), True)
             return False
         try:
             session = Session(self._session.themes_dir, slug, self._overrides_for(slug))
@@ -143,7 +158,7 @@ class EditorBridge(QObject):
         self._refresh()
         self.statusChanged.emit()
         self.themeSwitched.emit()
-        self.message.emit(f"Tema {session.theme_name} aberto.", False)
+        self.message.emit(_("Tema {name} aberto.").format(name=session.theme_name), False)
         return True
 
     # --- Estado -------------------------------------------------------------------
@@ -179,7 +194,7 @@ class EditorBridge(QObject):
         result = []
         for key, title in SECTIONS:
             own = [f for f in fields if f.section == key]
-            result.append({"key": key, "title": title, "count": len(own), "changed": sum(f.changed for f in own)})
+            result.append({"key": key, "title": _(title), "count": len(own), "changed": sum(f.changed for f in own)})
         return result
 
     @Slot(str, result="QStringList")
@@ -227,12 +242,14 @@ class EditorBridge(QObject):
     def checks(self) -> list[dict[str, Any]]:
         return [
             {
-                "label": c.label,
+                # O rótulo vem da regra de contraste do tema; o extrator o leva aos catálogos.
+                "label": _(c.label),
                 "mode": c.mode,
                 "ratio": round(c.ratio, 2),
                 "minimum": c.minimum,
                 "passed": c.passed,
-                "grade": c.grade,
+                "grade": c.grade,  # comparado na QML ("AA"); gradeLabel é o que aparece
+                "gradeLabel": _(c.grade),
                 "foreground": c.foreground,
                 "background": c.background,
             }
@@ -318,8 +335,12 @@ class EditorBridge(QObject):
     def save(self) -> bool:
         def action() -> None:
             backup = self._session.save()
-            extra = f"; versão anterior em {backup}" if backup else ""
-            self.message.emit(f"Salvo em {self._session.overrides_path}{extra}.", False)
+            path = self._session.overrides_path
+            if backup:
+                text = _("Salvo em {path}; versão anterior em {backup}.").format(path=path, backup=backup)
+            else:
+                text = _("Salvo em {path}.").format(path=path)
+            self.message.emit(text, False)
 
         return self._run(action)
 
@@ -350,7 +371,7 @@ class EditorBridge(QObject):
                 self._finished.emit(lambda: self.message.emit(text, True))
                 return
             except BaseException as exc:
-                text = f"Erro inesperado: {type(exc).__name__}: {exc}"
+                text = _("Erro inesperado: {kind}: {error}").format(kind=type(exc).__name__, error=exc)
                 self._finished.emit(lambda: self.message.emit(text, True))
                 raise
             self._finished.emit(then)
@@ -393,13 +414,15 @@ class EditorBridge(QObject):
             def then() -> None:
                 self._built_for = snapshot
                 self.message.emit(
-                    f"{count} arquivo(s) atualizado(s) em {self._build_dir}. Para usar no desktop: página Aplicar.",
+                    _("{count} arquivo(s) atualizado(s) em {folder}. Para usar no desktop: página Aplicar.").format(
+                        count=count, folder=self._build_dir
+                    ),
                     False,
                 )
 
             return then
 
-        return self._start("Gerando o tema (cursores e papel de parede levam alguns segundos)…", work)
+        return self._start(_("Gerando o tema (cursores e papel de parede levam alguns segundos)…"), work)
 
     # --- Aplicar no desktop -----------------------------------------------------------
 
@@ -421,13 +444,13 @@ class EditorBridge(QObject):
             result.append(
                 {
                     "key": item.key,
-                    "title": item.title,
-                    "summary": item.summary,
+                    "title": _(item.title),
+                    "summary": _(item.summary),
                     "system": item.tool == actions.SYSTEM,
                     "applied": state is True,
                     "known": state is not None,
                     "applyLabel": _apply_label(item, state is True, other.get(item.key, False)),
-                    "revertLabel": item.revert_label,
+                    "revertLabel": _(item.revert_label),
                     # Trocar para o SDDM de novo não faz nada; as outras partes podem ser reaplicadas.
                     "canApply": (not needs_theme or same) and not (item.key == "login-manager" and state),
                     "canRevert": item.revert is not None and state is True,
@@ -462,12 +485,13 @@ class EditorBridge(QObject):
         data = self._system_status
         if data is None:
             return ""
-        manager = data["display_manager"] or "nenhum"
-        parts = [f"Gerenciador de login: {manager}"]
+        manager = data["display_manager"] or _("nenhum")
+        # Afirmações independentes, separadas por "; ".
+        parts = [_("Gerenciador de login: {manager}").format(manager=manager)]
         if data["previous"]:
-            parts.append(f"anterior registrado: {data['previous']}")
+            parts.append(_("anterior registrado: {previous}").format(previous=data["previous"]))
         if data["overridden"]:
-            parts.append("/etc/sddm.conf escolhe outro tema e vence")
+            parts.append(_("{file} escolhe outro tema e vence").format(file="/etc/sddm.conf"))
         if data["problem"]:
             parts.append(str(data["problem"]))
         return "; ".join(parts)
@@ -489,13 +513,14 @@ class EditorBridge(QObject):
         """Os dois `status --json` (só leitura, sem root). O do sistema pode faltar sem impedir o resto."""
         code, out = self._runner(actions.status_argv(actions.INSTALLER, self._repo_root, self._build_dir), 60)
         if code != 0:
-            raise actions.ActionError(f"matiz-install status falhou ({code}): {out.strip()}")
+            message = _("{command} falhou ({code}): {output}")
+            raise actions.ActionError(message.format(command="matiz-install status", code=code, output=out.strip()))
         install = actions.parse_install_status(out)
         code, out = self._runner(actions.status_argv(actions.SYSTEM, self._repo_root, self._build_dir), 60)
         try:
             system = actions.parse_system_status(out)
         except actions.ActionError as exc:
-            return install, None, f"Tela de login: estado não lido ({exc})"
+            return install, None, _("Tela de login: estado não lido ({error})").format(error=exc)
         return install, system, ""
 
     def _show_status(self, found: tuple[dict[str, Any], dict[str, Any] | None, str]) -> None:
@@ -509,20 +534,20 @@ class EditorBridge(QObject):
 
             def then() -> None:
                 self._show_status(found)
-                self.message.emit("Estado atualizado.", False)
+                self.message.emit(_("Estado atualizado."), False)
 
             return then
 
-        return self._start("Lendo o estado da instalação…", work)
+        return self._start(_("Lendo o estado da instalação…"), work)
 
     def _can_act(self) -> str:
         """Motivo para não aplicar agora; vazio quando pode."""
         if self._session.read_only:
-            return "O arquivo de sobreposição está somente leitura; nada pode ser aplicado."
+            return _("O arquivo de sobreposição está somente leitura; nada pode ser aplicado.")
         if not self._report.valid:
-            return "A edição atual tem problemas; corrija-os antes de aplicar."
+            return _("A edição atual tem problemas; corrija-os antes de aplicar.")
         if self._session.dirty:
-            return "Salve as alterações antes de aplicar: o que vai para o desktop é o que está gravado."
+            return _("Salve as alterações antes de aplicar: o que vai para o desktop é o que está gravado.")
         return ""
 
     @Slot(str, str, str, result=bool)
@@ -554,12 +579,12 @@ class EditorBridge(QObject):
                     self.message.emit(text, True)
                     return
                 self._pending = (command, snapshot)
-                self.message.emit(f"{command.title}: confira o plano.", False)
+                self.message.emit(_("{action}: confira o plano.").format(action=command.title), False)
                 self.planReady.emit(command.title, text, command.needs_password)
 
             return then
 
-        note = "Gerando o tema e montando o plano…" if write is not None else "Montando o plano…"
+        note = _("Gerando o tema e montando o plano…") if write is not None else _("Montando o plano…")
         return self._start(note, work)
 
     @Slot(result=bool)
@@ -567,12 +592,12 @@ class EditorBridge(QObject):
         """Roda a ação do último plano. Se a edição mudou desde o plano, recusa: o plano seria outro."""
         pending, self._pending = self._pending, None
         if pending is None:
-            self.message.emit("Não há plano para confirmar.", True)
+            self.message.emit(_("Não há plano para confirmar."), True)
             return False
         command, snapshot = pending
         reason = self._can_act()
         if not reason and snapshot != self._snapshot():
-            reason = "A edição mudou desde o plano; peça o plano de novo."
+            reason = _("A edição mudou desde o plano; peça o plano de novo.")
         if reason:
             self.message.emit(reason, True)
             return False
@@ -596,11 +621,11 @@ class EditorBridge(QObject):
 
             return then
 
-        note = "Aguardando a senha de administrador…" if command.needs_password else f"{command.title}…"
+        note = _("Aguardando a senha de administrador…") if command.needs_password else f"{command.title}…"
         return self._start(note, work)
 
     @Slot()
     def cancelPlan(self) -> None:
         if self._pending is not None:
             self._pending = None
-            self.message.emit("Cancelado: nada foi alterado.", False)
+            self.message.emit(_("Cancelado: nada foi alterado."), False)

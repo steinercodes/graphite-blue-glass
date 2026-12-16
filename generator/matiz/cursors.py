@@ -24,6 +24,7 @@ from pathlib import Path
 
 from matiz.errors import Issue, ValidationError
 from matiz.fsutil import safe_relative
+from matiz.i18n import _
 from matiz.tokens import Tokens, read_toml
 
 CANVAS = 32
@@ -104,7 +105,7 @@ def _paths(value: object) -> tuple[str, ...] | None:
 def _parse_shape(item: object, here: str, issues: list[Issue]) -> Shape | None:
     allowed = {"id", "fill", "line", "width", "detail", "color"}
     if not isinstance(item, dict) or "id" not in item or not set(item) <= allowed:
-        issues.append(Issue(here, f"forma precisa de id e só aceita {', '.join(sorted(allowed))}"))
+        issues.append(Issue(here, _("forma precisa de id e só aceita {keys}").format(keys=", ".join(sorted(allowed)))))
         return None
     fill = _paths(item.get("fill", []))
     line = _paths(item.get("line", []))
@@ -112,15 +113,15 @@ def _parse_shape(item: object, here: str, issues: list[Issue]) -> Shape | None:
     width = item.get("width", 2.0)
     color = item.get("color", "body")
     if not isinstance(item["id"], str) or not _ID.fullmatch(item["id"]):
-        issues.append(Issue(here, f"id inválido {item['id']!r}"))
+        issues.append(Issue(here, _("id inválido {id!r}").format(id=item["id"])))
     elif None in (fill, line, detail):
-        issues.append(Issue(here, "fill, line e detail devem conter só comandos e números de caminho SVG"))
+        issues.append(Issue(here, _("fill, line e detail devem conter só comandos e números de caminho SVG")))
     elif not fill and not line:
-        issues.append(Issue(here, "a forma precisa de fill ou line"))
+        issues.append(Issue(here, _("a forma precisa de fill ou line")))
     elif isinstance(width, bool) or not isinstance(width, (int, float)) or not 0.5 <= width <= 6:
-        issues.append(Issue(here, "width de 0,5 a 6"))
+        issues.append(Issue(here, _("width de 0,5 a 6")))
     elif color not in _SHAPE_COLORS:
-        issues.append(Issue(here, f"color deve ser um de {', '.join(_SHAPE_COLORS)}"))
+        issues.append(Issue(here, _("color deve ser um de {options}").format(options=", ".join(_SHAPE_COLORS))))
     else:
         assert fill is not None and line is not None and detail is not None
         return Shape(item["id"], fill, line, float(width), " ".join(detail), color)
@@ -132,30 +133,34 @@ def _parse_cursor(
 ) -> Cursor | None:
     allowed = {"name", "shapes", "hotspot", "rotate", "mirror", "badge", "spinner"}
     if not isinstance(item, dict) or not {"name", "hotspot"} <= set(item) or not set(item) <= allowed:
-        issues.append(Issue(here, f"cursor precisa de name e hotspot e só aceita {', '.join(sorted(allowed))}"))
+        issues.append(
+            Issue(
+                here, _("cursor precisa de name e hotspot e só aceita {keys}").format(keys=", ".join(sorted(allowed)))
+            )
+        )
         return None
     name, hotspot = item["name"], item["hotspot"]
     names = item.get("shapes", [])
     rotate, mirror = item.get("rotate", 0), item.get("mirror", False)
     badge, spinner = item.get("badge", ""), item.get("spinner", "")
     if not isinstance(name, str) or not _NAME.fullmatch(name):
-        issues.append(Issue(here, f"nome inválido {name!r}"))
+        issues.append(Issue(here, _("nome inválido {name!r}").format(name=name)))
     elif (
         not isinstance(hotspot, list)
         or len(hotspot) != 2
         or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= CANVAS for v in hotspot)
     ):
-        issues.append(Issue(here, f"hotspot deve ser [x, y] dentro do quadro de {CANVAS}"))
+        issues.append(Issue(here, _("hotspot deve ser [x, y] dentro do quadro de {size}").format(size=CANVAS)))
     elif not isinstance(names, list) or any(n not in shapes for n in names):
-        issues.append(Issue(here, f"formas inexistentes em {names!r}"))
+        issues.append(Issue(here, _("formas inexistentes em {shapes!r}").format(shapes=names)))
     elif isinstance(rotate, bool) or not isinstance(rotate, (int, float)) or not isinstance(mirror, bool):
-        issues.append(Issue(here, "rotate deve ser número e mirror, verdadeiro ou falso"))
+        issues.append(Issue(here, _("rotate deve ser número e mirror, verdadeiro ou falso")))
     elif badge and badge not in badges:
-        issues.append(Issue(here, f"selo inexistente {badge!r}"))
+        issues.append(Issue(here, _("selo inexistente {badge!r}").format(badge=badge)))
     elif spinner not in ("", "full", "badge") or (spinner == "badge" and badge):
-        issues.append(Issue(here, "spinner deve ser full ou badge, e badge não combina com outro selo"))
+        issues.append(Issue(here, _("spinner deve ser full ou badge, e badge não combina com outro selo")))
     elif not names and spinner != "full":
-        issues.append(Issue(here, "o cursor precisa de formas"))
+        issues.append(Issue(here, _("o cursor precisa de formas")))
     else:
         return Cursor(name, tuple(names), (float(hotspot[0]), float(hotspot[1])), float(rotate), mirror, badge, spinner)
     return None
@@ -168,40 +173,44 @@ def load_cursor_themes(src_dir: Path, entries: list[dict[str, object]], tokens: 
     for index, entry in enumerate(entries):
         where = f"components.toml cursortheme[{index}]"
         if set(entry) != {"id", "spec", "output"} or not all(isinstance(v, str) for v in entry.values()):
-            issues.append(Issue(where, "precisa exatamente de id, spec e output (texto)"))
+            issues.append(Issue(where, _("precisa exatamente de id, spec e output (texto)")))
             continue
         spec = f"src/{entry['spec']}"
         data = read_toml(src_dir / safe_relative(str(entry["spec"])))
         unknown = set(data) - {"style", "shape", "badge", "cursor", "aliases"}
         if unknown:
-            issues.append(Issue(spec, f"tabelas desconhecidas: {', '.join(sorted(unknown))}"))
+            issues.append(Issue(spec, _("tabelas desconhecidas: {tables}").format(tables=", ".join(sorted(unknown)))))
         style = data.get("style")
         colors: dict[str, str] = {}
         numbers: dict[str, float] = {}
         if not isinstance(style, dict):
-            issues.append(Issue(spec, "falta [style]"))
+            issues.append(Issue(spec, _("falta [style]")))
             style = {}
         for key in _COLORS:
             ref = style.get(key)
             if not isinstance(ref, str) or ref not in tokens.colors:
-                issues.append(Issue(f"{spec} style.{key}", f"token de cor inexistente {ref!r}"))
+                issues.append(Issue(f"{spec} style.{key}", _("token de cor inexistente {token!r}").format(token=ref)))
             else:
                 colors[key] = tokens.colors[ref].hex
         for key, (low, high) in _NUMBERS.items():
             value = style.get(key)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
-                issues.append(Issue(f"{spec} style.{key}", f"número de {low} a {high} obrigatório"))
+                issues.append(
+                    Issue(f"{spec} style.{key}", _("número de {low} a {high} obrigatório").format(low=low, high=high))
+                )
             else:
                 numbers[key] = float(value)
         extra = set(style) - set(_COLORS) - set(_NUMBERS)
         if extra:
-            issues.append(Issue(f"{spec} style", f"chaves desconhecidas: {', '.join(sorted(extra))}"))
+            issues.append(
+                Issue(f"{spec} style", _("chaves desconhecidas: {keys}").format(keys=", ".join(sorted(extra))))
+            )
 
         shapes: dict[str, Shape] = {}
         for number, item in enumerate(data.get("shape", [])):
             shape = _parse_shape(item, f"{spec} shape[{number}]", issues)
             if shape and shape.id in shapes:
-                issues.append(Issue(f"{spec} shape[{number}]", f"forma repetida {shape.id!r}"))
+                issues.append(Issue(f"{spec} shape[{number}]", _("forma repetida {shape!r}").format(shape=shape.id)))
             elif shape:
                 shapes[shape.id] = shape
         badges: dict[str, Badge] = {}
@@ -212,35 +221,44 @@ def load_cursor_themes(src_dir: Path, entries: list[dict[str, object]], tokens: 
                 or not {"id", "line"} <= set(item)
                 or not set(item) <= {"id", "line", "color"}
             ):
-                issues.append(Issue(here, "selo precisa de id e line (e aceita color)"))
+                issues.append(Issue(here, _("selo precisa de id e line (e aceita color)")))
             elif not isinstance(item["line"], str) or not _PATH.fullmatch(item["line"]):
-                issues.append(Issue(here, "line deve conter só comandos e números de caminho SVG"))
+                issues.append(Issue(here, _("line deve conter só comandos e números de caminho SVG")))
             elif item.get("color", "accent") not in _BADGE_COLORS or item["id"] in badges:
-                issues.append(Issue(here, "cor inválida ou selo repetido"))
+                issues.append(Issue(here, _("cor inválida ou selo repetido")))
             else:
                 badges[item["id"]] = Badge(item["id"], item["line"], item.get("color", "accent"))
         cursors: list[Cursor] = []
         for number, item in enumerate(data.get("cursor", [])):
             cursor = _parse_cursor(item, f"{spec} cursor[{number}]", shapes, badges, issues)
             if cursor and any(c.name == cursor.name for c in cursors):
-                issues.append(Issue(f"{spec} cursor[{number}]", f"cursor repetido {cursor.name!r}"))
+                issues.append(
+                    Issue(f"{spec} cursor[{number}]", _("cursor repetido {cursor!r}").format(cursor=cursor.name))
+                )
             elif cursor:
                 cursors.append(cursor)
         aliases_data = data.get("aliases", {})
         aliases: dict[str, str] = {}
         names = {c.name for c in cursors}
         if not isinstance(aliases_data, dict):
-            issues.append(Issue(spec, "[aliases] deve ser uma tabela nome = cursor"))
+            issues.append(Issue(spec, _("[aliases] deve ser uma tabela nome = cursor")))
             aliases_data = {}
         for alias, target in aliases_data.items():
             if not _NAME.fullmatch(alias) or alias in names:
-                issues.append(Issue(f"{spec} aliases", f"apelido inválido ou igual a um cursor: {alias!r}"))
+                issues.append(
+                    Issue(f"{spec} aliases", _("apelido inválido ou igual a um cursor: {alias!r}").format(alias=alias))
+                )
             elif target not in names:
-                issues.append(Issue(f"{spec} aliases", f"{alias} aponta para cursor inexistente {target!r}"))
+                issues.append(
+                    Issue(
+                        f"{spec} aliases",
+                        _("{alias} aponta para cursor inexistente {target!r}").format(alias=alias, target=target),
+                    )
+                )
             else:
                 aliases[alias] = target
         if "default" not in names:
-            issues.append(Issue(spec, "falta o cursor default"))
+            issues.append(Issue(spec, _("falta o cursor default")))
         result.append(
             CursorTheme(
                 str(entry["id"]), str(entry["output"]), colors, numbers, shapes, badges, tuple(cursors), aliases
@@ -436,12 +454,14 @@ def render_xcursors(theme: CursorTheme, tokens: Tokens, scalable: dict[str, str]
     """
     tool = shutil.which(KCURSORGEN)
     missing_tools = [
-        f"{name} (pacote {package})"
+        _("{tool} (pacote {package})").format(tool=name, package=package)
         for name, package in ((KCURSORGEN, "breeze"), (XCURSORGEN, "xorg-xcursorgen"))
         if shutil.which(name) is None
     ]
     if tool is None or missing_tools:
-        raise ValidationError([Issue("cursores", f"para gerar os XCursor falta: {', '.join(missing_tools)}")])
+        raise ValidationError(
+            [Issue(_("cursores"), _("para gerar os XCursor falta: {tools}").format(tools=", ".join(missing_tools)))]
+        )
     base = theme.output.format(id=tokens.id)
     prefix = f"{base}/cursors_scalable/"
     names = {cursor.name for cursor in theme.cursors}
@@ -473,11 +493,22 @@ def render_xcursors(theme: CursorTheme, tokens: Tokens, scalable: dict[str, str]
             env={**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_FORCE_STDERR_LOGGING": "1"},
         )
         if done.returncode != 0:
-            raise ValidationError([Issue("cursores", f"kcursorgen falhou ({done.returncode}): {done.stderr.strip()}")])
+            raise ValidationError(
+                [
+                    Issue(
+                        _("cursores"),
+                        _("kcursorgen falhou ({code}): {error}").format(
+                            code=done.returncode, error=done.stderr.strip()
+                        ),
+                    )
+                ]
+            )
         made = {path.name: path.read_bytes() for path in out_dir.iterdir() if path.is_file()}
     missing = sorted(names - set(made))
     if missing:
-        raise ValidationError([Issue("cursores", f"kcursorgen não gerou: {', '.join(missing)}")])
+        raise ValidationError(
+            [Issue(_("cursores"), _("kcursorgen não gerou: {cursors}").format(cursors=", ".join(missing)))]
+        )
     files = {f"{base}/cursors/{name}": made[name] for name in sorted(names)}
     for alias, cursor_name in theme.aliases.items():
         files[f"{base}/cursors/{alias}"] = made[cursor_name]
@@ -489,19 +520,20 @@ def validate_metadata(text: str, where: str) -> list[Issue]:
     try:
         data = json.loads(text)
     except json.JSONDecodeError as exc:
-        return [Issue(where, f"JSON inválido: {exc}")]
+        return [Issue(where, _("JSON inválido: {error}").format(error=exc))]
     required = {"filename", "hotspot_x", "hotspot_y", "nominal_size"}
     if not isinstance(data, list) or not data:
-        return [Issue(where, "a raiz deve ser uma lista de quadros")]
+        return [Issue(where, _("a raiz deve ser uma lista de quadros"))]
     for index, entry in enumerate(data):
         if not isinstance(entry, dict) or not required <= set(entry) or not set(entry) <= required | {"delay"}:
             return [
                 Issue(
-                    f"{where}[{index}]", f"cada quadro precisa de {', '.join(sorted(required))} (e delay, se animado)"
+                    f"{where}[{index}]",
+                    _("cada quadro precisa de {keys} (e delay, se animado)").format(keys=", ".join(sorted(required))),
                 )
             ]
         if len(data) > 1 and "delay" not in entry:
-            return [Issue(f"{where}[{index}]", "quadro de cursor animado sem delay")]
+            return [Issue(f"{where}[{index}]", _("quadro de cursor animado sem delay"))]
     return []
 
 
@@ -511,9 +543,11 @@ def validate_xcursors(theme: CursorTheme, tokens: Tokens, files: dict[str, bytes
     by_name = {cursor.name: cursor for cursor in theme.cursors}
     expected = {name: by_name[name] for name in by_name} | {a: by_name[t] for a, t in theme.aliases.items()}
     got = {path.removeprefix(base): data for path, data in files.items() if path.startswith(base)}
-    issues = [Issue(path, "arquivo XCursor fora do tema") for path in files if not path.startswith(base)]
-    issues += [Issue(f"{base}{name}", "XCursor ausente") for name in sorted(set(expected) - set(got))]
-    issues += [Issue(f"{base}{name}", "XCursor sem cursor correspondente") for name in sorted(set(got) - set(expected))]
+    issues = [Issue(path, _("arquivo XCursor fora do tema")) for path in files if not path.startswith(base)]
+    issues += [Issue(f"{base}{name}", _("XCursor ausente")) for name in sorted(set(expected) - set(got))]
+    issues += [
+        Issue(f"{base}{name}", _("XCursor sem cursor correspondente")) for name in sorted(set(got) - set(expected))
+    ]
     for name in sorted(set(got) & set(expected)):
         issues += validate_xcursor(got[name], _frames(theme, expected[name]), f"{base}{name}")
     return issues
@@ -522,11 +556,16 @@ def validate_xcursors(theme: CursorTheme, tokens: Tokens, files: dict[str, bytes
 def validate_xcursor(data: bytes, frames: int, where: str) -> list[Issue]:
     """Cabeçalho `Xcur` e uma imagem por tamanho e quadro."""
     if len(data) < 16 or data[:4] != b"Xcur":
-        return [Issue(where, "não é um arquivo XCursor")]
+        return [Issue(where, _("não é um arquivo XCursor"))]
     count = int.from_bytes(data[12:16], "little")
     expected = len(XCURSOR_SIZES) * frames
     if count != expected:
         return [
-            Issue(where, f"{count} imagens; esperado {expected} ({len(XCURSOR_SIZES)} tamanhos x {frames} quadros)")
+            Issue(
+                where,
+                _("{count} imagens; esperado {expected} ({sizes} tamanhos x {frames} quadros)").format(
+                    count=count, expected=expected, sizes=len(XCURSOR_SIZES), frames=frames
+                ),
+            )
         ]
     return []

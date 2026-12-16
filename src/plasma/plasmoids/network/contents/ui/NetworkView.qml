@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import "Strings.js" as S
 
 // Cartão "Rede": nome da conexão, download e upload em fonte monoespaçada e o gráfico do download.
 Card {
@@ -26,7 +27,7 @@ Card {
     CardHeader {
         glyph: "wifi"
         glyphColor: view.style.cyan
-        title: "Rede"
+        title: S.t("Rede")
         detail: view.connection
         Layout.fillWidth: true
     }
@@ -37,8 +38,8 @@ Card {
 
         Repeater {
             model: [
-                { glyph: "arrow-down", label: "Download", value: view.download },
-                { glyph: "arrow-up", label: "Upload", value: view.upload }
+                { glyph: "arrow-down", label: S.t("Download"), value: view.download },
+                { glyph: "arrow-up", label: S.t("Upload"), value: view.upload }
             ]
             delegate: RowLayout {
                 id: line

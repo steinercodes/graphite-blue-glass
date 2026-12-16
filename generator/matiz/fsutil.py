@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
 
 from matiz.errors import UnsafePathError
+from matiz.i18n import _
 
 # Diretórios do repositório que só contêm fontes: o gerador nunca escreve neles.
 SOURCE_DIRS = ("themes", "src", "generator", "docs", "tests", "editor", "scripts", ".git")
@@ -53,18 +54,26 @@ def check_output_dir(out: Path, repo_root: Path, env: Mapping[str, str] | None =
     home = Path(env.get("HOME", str(Path.home()))).resolve()
 
     if target == root or root.is_relative_to(target):
-        raise UnsafePathError(f"{target}: não pode ser o repositório nem um ancestral dele")
+        raise UnsafePathError(_("{target}: não pode ser o repositório nem um ancestral dele").format(target=target))
     for name in SOURCE_DIRS:
         if target.is_relative_to(root / name):
-            raise UnsafePathError(f"{target}: {name}/ contém fontes; use build/ ou outro diretório")
+            raise UnsafePathError(
+                _("{target}: {folder}/ contém fontes; use build/ ou outro diretório").format(target=target, folder=name)
+            )
     if target == home or home.is_relative_to(target):
-        raise UnsafePathError(f"{target}: não pode ser a pasta pessoal nem um ancestral dela")
+        raise UnsafePathError(_("{target}: não pode ser a pasta pessoal nem um ancestral dela").format(target=target))
     for protected in _user_protected_dirs(env):
         if target.is_relative_to(protected.resolve()):
-            raise UnsafePathError(f"{target}: dentro de {protected}; o gerador não instala nada")
+            raise UnsafePathError(
+                _("{target}: dentro de {protected}; o gerador não instala nada").format(
+                    target=target, protected=protected
+                )
+            )
     for system in _SYSTEM_DIRS:
         if target.is_relative_to(system):
-            raise UnsafePathError(f"{target}: dentro de {system}; pasta do sistema")
+            raise UnsafePathError(
+                _("{target}: dentro de {system}; pasta do sistema").format(target=target, system=system)
+            )
     return target
 
 
@@ -72,9 +81,11 @@ def safe_relative(path: str) -> PurePosixPath:
     """Valida um caminho relativo declarado em configuração (sem `..`, sem absoluto)."""
     candidate = PurePosixPath(path)
     if not path or candidate.is_absolute() or any(part in {"..", ""} for part in candidate.parts):
-        raise UnsafePathError(f"caminho relativo inválido: {path!r}")
+        raise UnsafePathError(_("caminho relativo inválido: {path!r}").format(path=path))
     if str(candidate) != path:
-        raise UnsafePathError(f"caminho não normalizado: {path!r} (esperado {str(candidate)!r})")
+        raise UnsafePathError(
+            _("caminho não normalizado: {path!r} (esperado {expected!r})").format(path=path, expected=str(candidate))
+        )
     return candidate
 
 
@@ -82,7 +93,7 @@ def join_inside(base: Path, relative: PurePosixPath) -> Path:
     """Junta `relative` a `base` e confirma que o resultado continua dentro de `base`."""
     result = (base / relative).resolve()
     if not result.is_relative_to(base.resolve()):
-        raise UnsafePathError(f"{relative}: escaparia de {base}")
+        raise UnsafePathError(_("{relative}: escaparia de {base}").format(relative=relative, base=base))
     return result
 
 

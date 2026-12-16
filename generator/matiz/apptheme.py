@@ -14,6 +14,7 @@ from pathlib import Path
 
 from matiz.errors import Issue, ValidationError
 from matiz.fsutil import safe_relative
+from matiz.i18n import _
 from matiz.icons import parse_glyphs
 from matiz.tokens import Tokens, read_toml
 
@@ -49,17 +50,18 @@ def load_app_themes(src_dir: Path, entries: list[dict[str, object]]) -> list[App
         raw_files = entry.get("glyphs")
         files = [f for f in raw_files if isinstance(f, str)] if isinstance(raw_files, list) else []
         if set(entry) != {"id", "glyphs", "output"} or not files or files != raw_files:
-            issues.append(Issue(where, "precisa exatamente de id, glyphs (lista de arquivos) e output"))
+            issues.append(Issue(where, _("precisa exatamente de id, glyphs (lista de arquivos) e output")))
             continue
         if not isinstance(entry["id"], str) or not isinstance(entry["output"], str):
-            issues.append(Issue(where, "id e output devem ser texto"))
+            issues.append(Issue(where, _("id e output devem ser texto")))
             continue
         glyphs: dict[str, str] = {}
         for name in files:
             source = f"src/{name}"
             found = parse_glyphs(read_toml(src_dir / safe_relative(name)).get("glyph", []), source, issues)
             issues.extend(
-                Issue(source, f"símbolo {g!r} já definido em outro arquivo") for g in sorted(set(found) & set(glyphs))
+                Issue(source, _("símbolo {glyph!r} já definido em outro arquivo").format(glyph=g))
+                for g in sorted(set(found) & set(glyphs))
             )
             glyphs.update(found)
         result.append(AppTheme(entry["id"], entry["output"], glyphs))

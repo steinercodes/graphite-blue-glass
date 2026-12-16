@@ -20,6 +20,7 @@ from pathlib import Path, PurePosixPath
 
 from matiz.build import MANIFEST, THEME_INFO, read_manifest
 from matiz.errors import MatizError
+from matiz.i18n import N_, _
 from matiz.tokens import DISPLAY_NAME, IDENT
 from matiz_install.backup import sha256
 from matiz_install.errors import InstallError
@@ -41,23 +42,23 @@ class Component:
 
 
 COMPONENTS = (
-    Component("color-scheme", "Esquema de cores", ("color-schemes/",)),
-    Component("plasma-theme", "Tema do Plasma", ("plasma/desktoptheme/",)),
-    Component("konsole", "Konsole (esquema e perfil)", ("konsole/",)),
+    Component("color-scheme", N_("Esquema de cores"), ("color-schemes/",)),
+    Component("plasma-theme", N_("Tema do Plasma"), ("plasma/desktoptheme/",)),
+    Component("konsole", N_("Konsole (esquema e perfil)"), ("konsole/",)),
     # O tema de ícones tem o id do tema; `icons/hicolor/` (o ícone do lançador) é do global-theme.
-    Component("icons", "Ícones de pastas e lixeira", ("icons/",), excludes=("icons/hicolor/",)),
-    Component("cursors", "Cursores", ("home/.icons/",)),
-    Component("wallpaper", "Papel de parede Noite na serra", ("wallpapers/",)),
-    Component("kvantum", "Estilo Kvantum dos aplicativos Qt", ("themes/",)),
+    Component("icons", N_("Ícones de pastas e lixeira"), ("icons/",), excludes=("icons/hicolor/",)),
+    Component("cursors", N_("Cursores"), ("home/.icons/",)),
+    Component("wallpaper", N_("Papel de parede Noite na serra"), ("wallpapers/",)),
+    Component("kvantum", N_("Estilo Kvantum dos aplicativos Qt"), ("themes/",)),
     # O tema do Vitral (ADR 0014): só o do modo ativo; trocar de modo o regrava, e o Vitral
     # aberto recarrega sozinho.
-    Component("vitral", "Tema do gerenciador de arquivos Vitral", ("vitral/",)),
+    Component("vitral", N_("Tema do gerenciador de arquivos Vitral"), ("vitral/",)),
     Component(
         "global-theme",
-        "Tema global (layout, widgets e ícone do lançador)",
+        N_("Tema global (layout, widgets e ícone do lançador)"),
         ("plasma/look-and-feel/", "plasma/plasmoids/", "icons/hicolor/"),
     ),
-    Component("fonts", "Fontes Inter e JetBrains Mono", ("fonts/",)),
+    Component("fonts", N_("Fontes Inter e JetBrains Mono"), ("fonts/",)),
 )
 COMPONENT_IDS = tuple(component.id for component in COMPONENTS)
 # Gerados, mas não instalados. `installer/` traz dados que o próprio instalador lê;
@@ -85,7 +86,9 @@ def component_of(path: str) -> Component | None:
             return component
     if path.startswith(NOT_INSTALLED):
         return None
-    raise InstallError(f"build: {path} não pertence a nenhum componente instalável; atualize o instalador")
+    raise InstallError(
+        _("build: {path} não pertence a nenhum componente instalável; atualize o instalador").format(path=path)
+    )
 
 
 HOME_PREFIX = "home/"
@@ -166,21 +169,25 @@ def names_in(paths: Iterable[str]) -> NameSets:
 
 def _single(values: frozenset[str], what: str, mode: str) -> str:
     if len(values) != 1:
-        raise InstallError(f"build/<tema>/{mode}: esperado exatamente um {what}, encontrado(s) {sorted(values)}")
+        raise InstallError(
+            _("{folder}: esperado exatamente um {what}, encontrado(s) {found}").format(
+                folder=f"build/<tema>/{mode}", what=_(what), found=sorted(values)
+            )
+        )
     return check_name(next(iter(values)))
 
 
 def _names(files: Iterable[str], mode: str) -> Names:
     found = names_in(files)
     return Names(
-        color_scheme=_single(found.color_schemes, "esquema de cores", mode),
-        desktop_theme=_single(found.desktop_themes, "tema do Plasma", mode),
-        konsole_profile=_single(found.konsole_profiles, "perfil do Konsole", mode),
-        global_theme=_single(found.global_themes, "tema global", mode),
+        color_scheme=_single(found.color_schemes, N_("esquema de cores"), mode),
+        desktop_theme=_single(found.desktop_themes, N_("tema do Plasma"), mode),
+        konsole_profile=_single(found.konsole_profiles, N_("perfil do Konsole"), mode),
+        global_theme=_single(found.global_themes, N_("tema global"), mode),
     )
 
 
-HINT = "rode `make build` (ou `python -m matiz build`) e tente de novo"
+HINT = N_("rode `make build` (ou `python -m matiz build`) e tente de novo")
 
 
 def _no_links(build_dir: Path, key: str) -> Path:
@@ -193,37 +200,43 @@ def _no_links(build_dir: Path, key: str) -> Path:
     for part in PurePosixPath(key).parts:
         current = current / part
         if current.is_symlink():
-            raise InstallError(f"{current}: link simbólico no build; {HINT}")
+            raise InstallError(_("{path}: link simbólico no build; {hint}").format(path=current, hint=_(HINT)))
     return current
 
 
 def _manifest(build_dir: Path) -> dict[str, str]:
     path = _no_links(build_dir, MANIFEST)
     if path.exists() and not path.is_file():
-        raise InstallError(f"{path}: não é um arquivo; {HINT}")
+        raise InstallError(_("{path}: não é um arquivo; {hint}").format(path=path, hint=_(HINT)))
     try:
         manifest = read_manifest(build_dir)
     except InstallError:
         raise
     except MatizError as exc:
         # Manifesto ilegível ou alheio: erro do build, com a mesma orientação dos outros.
-        raise InstallError(f"{exc}; {HINT}") from None
+        raise InstallError(_("{error}; {hint}").format(error=exc, hint=_(HINT))) from None
     except OSError as exc:
-        raise InstallError(f"{path}: não foi possível ler ({exc.strerror or exc}); {HINT}") from None
+        raise InstallError(
+            _("{path}: não foi possível ler ({error}); {hint}").format(
+                path=path, error=exc.strerror or exc, hint=_(HINT)
+            )
+        ) from None
     if manifest is None:
-        raise InstallError(f"{build_dir}: sem manifest.json; {HINT}")
+        raise InstallError(_("{path}: sem manifest.json; {hint}").format(path=build_dir, hint=_(HINT)))
     if any(key.partition("/")[0] in MODES for key in manifest):
-        raise InstallError(f"{build_dir}: build de antes dos temas (sem build/<tema>/); {HINT}")
+        raise InstallError(
+            _("{path}: build de antes dos temas (sem build/<tema>/); {hint}").format(path=build_dir, hint=_(HINT))
+        )
     return manifest
 
 
 def _read_checked(build_dir: Path, key: str, digest: str) -> bytes:
     source = _no_links(build_dir, key)
     if not source.is_file():
-        raise InstallError(f"{source}: ausente; {HINT}")
+        raise InstallError(_("{path}: ausente; {hint}").format(path=source, hint=_(HINT)))
     data = source.read_bytes()
     if sha256(data) != digest:
-        raise InstallError(f"{source}: difere do manifesto (editado à mão?); {HINT}")
+        raise InstallError(_("{path}: difere do manifesto (editado à mão?); {hint}").format(path=source, hint=_(HINT)))
     return data
 
 
@@ -231,7 +244,9 @@ def _theme_info(build_dir: Path, slug: str, data: bytes) -> ThemeInfo:
     try:
         info = json.loads(data.decode("utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise InstallError(f"{build_dir / slug / THEME_INFO}: ilegível ({exc}); {HINT}") from None
+        raise InstallError(
+            _("{path}: ilegível ({error}); {hint}").format(path=build_dir / slug / THEME_INFO, error=exc, hint=_(HINT))
+        ) from None
     if (
         not isinstance(info, dict)
         or info.get("slug") != slug
@@ -240,7 +255,7 @@ def _theme_info(build_dir: Path, slug: str, data: bytes) -> ThemeInfo:
         or not isinstance(info.get("id"), str)
         or IDENT.fullmatch(info["id"]) is None
     ):
-        raise InstallError(f"{build_dir / slug / THEME_INFO}: inválido; {HINT}")
+        raise InstallError(_("{path}: inválido; {hint}").format(path=build_dir / slug / THEME_INFO, hint=_(HINT)))
     return ThemeInfo(slug, info["name"], check_name(info["id"]))
 
 
@@ -249,7 +264,7 @@ def build_themes(build_dir: Path) -> list[ThemeInfo]:
     manifest = _manifest(build_dir)
     infos = []
     for key, digest in sorted(manifest.items()):
-        slug, _, rest = key.partition("/")
+        slug, _sep, rest = key.partition("/")
         if rest == THEME_INFO:
             infos.append(_theme_info(build_dir, slug, _read_checked(build_dir, key, digest)))
     return infos
@@ -262,17 +277,27 @@ def load_artifacts(build_dir: Path, theme: str) -> Artifacts:
     entries = {key.removeprefix(prefix): digest for key, digest in manifest.items() if key.startswith(prefix)}
     if THEME_INFO not in entries:
         found = sorted({key.partition("/")[0] for key in manifest})
-        raise InstallError(f"{build_dir}: o tema {theme!r} não está no build (temas: {', '.join(found)}); {HINT}")
+        raise InstallError(
+            _("{path}: o tema {theme!r} não está no build (temas: {themes}); {hint}").format(
+                path=build_dir, theme=theme, themes=", ".join(found), hint=_(HINT)
+            )
+        )
     info = _theme_info(build_dir, theme, _read_checked(build_dir, prefix + THEME_INFO, entries.pop(THEME_INFO)))
     files: dict[str, dict[str, bytes]] = {mode: {} for mode in MODES}
     for key, digest in sorted(entries.items()):
-        mode, _, path = key.partition("/")
+        mode, _sep, path = key.partition("/")
         if mode not in files or not path:
-            raise InstallError(f"{build_dir}: entrada inesperada no manifesto: {prefix}{key}")
+            raise InstallError(
+                _("{path}: entrada inesperada no manifesto: {entry}").format(path=build_dir, entry=f"{prefix}{key}")
+            )
         data = _read_checked(build_dir, prefix + key, digest)
         if component_of(path) is not None or path.startswith(INSTALLER_DATA):
             files[mode][path] = data
     for mode, mode_files in files.items():
         if not mode_files:
-            raise InstallError(f"{build_dir}: modo {mode} do tema {theme} ausente; {HINT}")
+            raise InstallError(
+                _("{path}: modo {mode} do tema {theme} ausente; {hint}").format(
+                    path=build_dir, mode=mode, theme=theme, hint=_(HINT)
+                )
+            )
     return Artifacts(files=files, names={mode: _names(files[mode], mode) for mode in MODES}, theme=info)

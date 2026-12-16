@@ -9,6 +9,7 @@ from pathlib import Path
 
 from matiz.errors import UnsafePathError
 from matiz.fsutil import join_inside, safe_relative
+from matiz.i18n import _
 from matiz_install.errors import InstallError
 
 # Pasta do registro e dos backups em $XDG_STATE_HOME. Mantém o nome de antes do Matiz: os pontos de
@@ -43,7 +44,7 @@ class Roots:
         home_text = env.get("HOME", "")
         home = Path(home_text)
         if not home_text or not home.is_absolute() or not home.is_dir():
-            raise InstallError(f"HOME inválido: {home_text!r}")
+            raise InstallError(_("HOME inválido: {value!r}").format(value=home_text))
 
         def xdg(variable: str, default: str) -> Path:
             value = env.get(variable, "")
@@ -64,7 +65,7 @@ class Roots:
             return self.data
         if root == "home":
             return self.home
-        raise InstallError(f"raiz desconhecida: {root!r}")
+        raise InstallError(_("raiz desconhecida: {root!r}").format(root=root))
 
     def locate(self, location: Location) -> Path:
         """Caminho do arquivo. Recusa `..`, links simbólicos e tudo que escape da raiz."""
@@ -73,12 +74,14 @@ class Roots:
             relative = safe_relative(location.path)
             target = base / relative
             if target.is_symlink():
-                raise InstallError(f"{target}: é um link simbólico; o instalador não altera nem segue links")
+                raise InstallError(
+                    _("{path}: é um link simbólico; o instalador não altera nem segue links").format(path=target)
+                )
             join_inside(base, relative)
         except UnsafePathError as exc:
             raise InstallError(str(exc)) from None
         if target.exists() and not target.is_file():
-            raise InstallError(f"{target}: existe e não é um arquivo comum")
+            raise InstallError(_("{path}: existe e não é um arquivo comum").format(path=target))
         return target
 
     def display(self, location: Location) -> str:

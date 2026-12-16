@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from matiz.errors import MatizError
+from matiz.i18n import N_, _
 from matiz.themes import SLUG
 
 INSTALLER = "install"  # scripts/matiz-install: só a pasta pessoal
@@ -47,100 +48,119 @@ class Item:
     summary: str
     apply: tuple[str, ...]  # "{mode}" vira o modo escolhido; "{theme}", o tema editado
     revert: tuple[str, ...] | None
-    apply_label: str = "Aplicar"
-    revert_label: str = "Desfazer"
+    # Textos marcados com N_ (title, summary e rótulos): traduzidos onde aparecem, com _().
+    apply_label: str = N_("Aplicar")
+    revert_label: str = N_("Desfazer")
 
 
 ITEMS: tuple[Item, ...] = (
     Item(
         "theme",
         INSTALLER,
-        "Tema",
-        "Esquema de cores, tema do Plasma, perfil do Konsole, ícones, cursores, papel de parede, Kvantum, "
-        "Vitral, tema global e fontes, na sua pasta pessoal; aplica cores, tema do Plasma e Konsole. "
-        "Com outro tema instalado, troca de tema e reaplica o que estiver aplicado.",
+        N_("Tema"),
+        N_(
+            "Esquema de cores, tema do Plasma, perfil do Konsole, ícones, cursores, papel de parede, Kvantum, "
+            "Vitral, tema global e fontes, na sua pasta pessoal; aplica cores, tema do Plasma e Konsole. "
+            "Com outro tema instalado, troca de tema e reaplica o que estiver aplicado."
+        ),
         ("install", "--theme", "{theme}", "--mode", "{mode}"),
         ("uninstall",),
-        apply_label="Instalar",
-        revert_label="Desinstalar",
+        apply_label=N_("Instalar"),
+        revert_label=N_("Desinstalar"),
     ),
     Item(
         "layout",
         INSTALLER,
-        "Layout da área de trabalho",
-        "Barra superior, dock e widgets; os painéis atuais ficam num backup.",
+        N_("Layout da área de trabalho"),
+        N_("Barra superior, dock e widgets; os painéis atuais ficam num backup."),
         ("layout", "apply"),
         ("layout", "revert"),
     ),
     Item(
         "fonts",
         INSTALLER,
-        "Fontes",
-        "Inter e JetBrains Mono em todos os aplicativos.",
+        N_("Fontes"),
+        N_("Inter e JetBrains Mono em todos os aplicativos."),
         ("fonts", "apply"),
         ("fonts", "revert"),
     ),
     Item(
         "decoration",
         INSTALLER,
-        "Decoração das janelas",
-        "Breeze com as cores e os botões do tema.",
+        N_("Decoração das janelas"),
+        N_("Breeze com as cores e os botões do tema."),
         ("decoration", "apply"),
         ("decoration", "revert"),
     ),
-    Item("dolphin", INSTALLER, "Dolphin", "Ajustes do tema no Dolphin.", ("dolphin", "apply"), ("dolphin", "revert")),
+    Item(
+        "dolphin",
+        INSTALLER,
+        N_("Dolphin"),
+        N_("Ajustes do tema no Dolphin."),
+        ("dolphin", "apply"),
+        ("dolphin", "revert"),
+    ),
     Item(
         "style",
         INSTALLER,
-        "Estilo dos aplicativos",
-        "Kvantum com o tema do modo e os ícones do tema.",
+        N_("Estilo dos aplicativos"),
+        N_("Kvantum com o tema do modo e os ícones do tema."),
         ("style", "apply"),
         ("style", "revert"),
     ),
     Item(
         "vitral",
         INSTALLER,
-        "Vitral",
-        "Vitral como gerenciador de arquivos padrão, com o Meta+E.",
+        N_("Vitral"),
+        N_("Vitral como gerenciador de arquivos padrão, com o Meta+E."),
         ("vitral", "apply"),
         ("vitral", "revert"),
     ),
     Item(
         "wallpaper",
         INSTALLER,
-        "Papel de parede",
-        "Noite na serra em todas as áreas de trabalho e na tela de bloqueio.",
+        N_("Papel de parede"),
+        N_("Noite na serra em todas as áreas de trabalho e na tela de bloqueio."),
         ("wallpaper", "apply"),
         ("wallpaper", "revert"),
     ),
-    Item("cursors", INSTALLER, "Cursores", "Os cursores do tema.", ("cursors", "apply"), ("cursors", "revert")),
+    Item(
+        "cursors",
+        INSTALLER,
+        N_("Cursores"),
+        N_("Os cursores do tema."),
+        ("cursors", "apply"),
+        ("cursors", "revert"),
+    ),
     Item(
         "splash",
         INSTALLER,
-        "Tela de abertura",
-        "Aparece depois do login, enquanto o Plasma carrega.",
+        N_("Tela de abertura"),
+        N_("Aparece depois do login, enquanto o Plasma carrega."),
         ("splash", "apply"),
         ("splash", "revert"),
     ),
     Item(
         "login-theme",
         SYSTEM,
-        "Tela de login: tema",
-        "Copia o tema do SDDM e os cursores para o sistema e os escolhe; não troca o gerenciador de login.",
+        N_("Tela de login: tema"),
+        N_("Copia o tema do SDDM e os cursores para o sistema e os escolhe; não troca o gerenciador de login."),
         ("install", "--theme", "{theme}", "--mode", "{mode}"),
         None,
-        apply_label="Instalar",
+        apply_label=N_("Instalar"),
     ),
     Item(
         "login-manager",
         SYSTEM,
-        "Tela de login: usar o SDDM",
-        "Troca o gerenciador de login pelo SDDM no próximo boot. "
-        "Desfazer volta ao anterior e remove o tema do sistema.",
+        N_("Tela de login: usar o SDDM"),
+        N_(
+            "Troca o gerenciador de login pelo SDDM no próximo boot. "
+            "Desfazer volta ao anterior e remove o tema do sistema."
+        ),
         ("enable",),
         ("revert",),
-        apply_label="Usar o SDDM",
-        revert_label="Voltar ao anterior",
+        apply_label=N_("Usar o SDDM"),
+        revert_label=N_("Voltar ao anterior"),
     ),
 )
 ITEMS_BY_KEY = {item.key: item for item in ITEMS}
@@ -152,7 +172,7 @@ class Command:
 
     tool: str
     args: tuple[str, ...]
-    title: str
+    title: str  # já traduzido: vai para a janela de confirmação e para as mensagens
 
     @property
     def needs_password(self) -> bool:
@@ -167,19 +187,21 @@ def follows_installed_theme(item: Item) -> bool:
 def command_for(key: str, action: str, mode: str, theme: str) -> Command:
     item = ITEMS_BY_KEY.get(key)
     if item is None:
-        raise ActionError(f"ação desconhecida: {key}")
+        raise ActionError(_("ação desconhecida: {key}").format(key=key))
     if mode not in MODES:
-        raise ActionError(f"modo desconhecido: {mode}")
+        raise ActionError(_("modo desconhecido: {mode}").format(mode=mode))
     if SLUG.fullmatch(theme) is None:
-        raise ActionError(f"tema inválido: {theme!r}")
+        raise ActionError(_("tema inválido: {theme!r}").format(theme=theme))
     if action == APPLY:
         args, label = item.apply, item.apply_label
     elif action == REVERT and item.revert is not None:
         args, label = item.revert, item.revert_label
     else:
-        raise ActionError(f"{item.title}: não há como {action}")
+        raise ActionError(_("{item}: a ação `{action}` não existe").format(item=_(item.title), action=action))
     values = {"{mode}": mode, "{theme}": theme}
-    return Command(item.tool, tuple(values.get(a, a) for a in args), f"{label}: {item.title}")
+    # "Instalar: Tema", "Desfazer: Fontes"...: a ação e a parte do tema.
+    title = _("{action}: {item}").format(action=_(label), item=_(item.title))
+    return Command(item.tool, tuple(values.get(a, a) for a in args), title)
 
 
 def _script(repo_root: Path, tool: str) -> Path:
@@ -206,16 +228,19 @@ def outcome(command: Command, code: int, output: str, *, dry_run: bool) -> tuple
         if dry_run:
             return text, False
         last = [line for line in text.splitlines() if line.strip()]
-        return (last[-1] if last else f"{command.title}: concluído."), False
+        return (last[-1] if last else _("{action}: concluído.").format(action=command.title)), False
     if command.needs_password and not dry_run:
         if code == PKEXEC_DISMISSED:
-            return "A senha de administrador não foi confirmada. Nada foi alterado.", True
+            return _("A senha de administrador não foi confirmada. Nada foi alterado."), True
         if code == PKEXEC_FAILED:
-            detail = f": {text}" if text else ""
-            return f"O pkexec não conseguiu pedir a senha (há um agente de autenticação na sessão?){detail}", True
-    return text or f"{command.title}: falhou (código {code}).", True
+            if text:
+                message = _("O pkexec não conseguiu pedir a senha (há um agente de autenticação na sessão?): {detail}")
+                return message.format(detail=text), True
+            return _("O pkexec não conseguiu pedir a senha (há um agente de autenticação na sessão?)"), True
+    return text or _("{action}: falhou (código {code}).").format(action=command.title, code=code), True
 
 
+_UNEXPECTED = N_("{source}: resposta inesperada: {text}")
 INSTALL_APPLIED = ("layout", "fonts", "wallpaper", "cursors", "decoration", "dolphin", "style", "vitral", "splash")
 
 
@@ -229,7 +254,7 @@ def parse_install_status(text: str) -> dict[str, Any]:
         or not isinstance(applied, dict)
         or any(not isinstance(applied.get(key), bool) for key in INSTALL_APPLIED)
     ):
-        raise ActionError(f"matiz-install status: resposta inesperada: {text.strip()[:200]}")
+        raise ActionError(_(_UNEXPECTED).format(source="matiz-install status", text=text.strip()[:200]))
     return data
 
 
@@ -238,7 +263,7 @@ def parse_system_status(text: str) -> dict[str, Any]:
     if not all(isinstance(data.get(key), bool) for key in ("theme", "cursors", "config", "overridden")) or not all(
         isinstance(data.get(key), (str, type(None))) for key in ("display_manager", "previous", "problem")
     ):
-        raise ActionError(f"matiz-system status: resposta inesperada: {text.strip()[:200]}")
+        raise ActionError(_(_UNEXPECTED).format(source="matiz-system status", text=text.strip()[:200]))
     return data
 
 
@@ -246,9 +271,10 @@ def _json(text: str, source: str) -> dict[str, Any]:
     try:
         data = json.loads(text)
     except json.JSONDecodeError as exc:
-        raise ActionError(f"{source}: resposta que não é JSON ({exc}): {text.strip()[:200]}") from exc
+        message = _("{source}: resposta que não é JSON ({error}): {text}")
+        raise ActionError(message.format(source=source, error=exc, text=text.strip()[:200])) from exc
     if not isinstance(data, dict):
-        raise ActionError(f"{source}: resposta inesperada: {text.strip()[:200]}")
+        raise ActionError(_(_UNEXPECTED).format(source=source, text=text.strip()[:200]))
     return data
 
 
@@ -284,7 +310,8 @@ def run_process(command: Sequence[str], timeout: float | None) -> tuple[int, str
             check=False,
         )
     except subprocess.TimeoutExpired as exc:
-        raise ActionError(f"{Path(command[0]).name} não terminou em {timeout:.0f} s e foi encerrado") from exc
+        message = _("{program} não terminou em {seconds:.0f} s e foi encerrado")
+        raise ActionError(message.format(program=Path(command[0]).name, seconds=timeout)) from exc
     except FileNotFoundError as exc:
-        raise ActionError(f"{command[0]} não encontrado") from exc
+        raise ActionError(_("{program} não encontrado").format(program=command[0])) from exc
     return done.returncode, done.stdout

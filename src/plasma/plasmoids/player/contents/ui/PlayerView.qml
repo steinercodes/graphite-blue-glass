@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
+import "Strings.js" as S
 
 // Cartão do player: capa, faixa e artista, barra de progresso e cinco controles.
 Card {
@@ -88,7 +89,7 @@ Card {
             Layout.fillWidth: true
 
             Text {
-                text: view.hasPlayer ? (view.title || "Sem título") : "Nada tocando"
+                text: view.hasPlayer ? (view.title || S.t("Sem título")) : S.t("Nada tocando")
                 color: view.hasPlayer ? view.style.text : view.style.textMuted
                 font.family: view.style.uiFamily
                 font.pointSize: view.style.uiSize

@@ -1,0 +1,5004 @@
+# Traduções do Matiz (ADR 0019). O msgid é o texto em português do código.
+# Idioma: es. Atualize com `make i18n-update`; confira com `make i18n-check`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+#: scripts/matiz_install/system.py:467
+msgid "  - manter {path} (de outro tema): {config} a escolhe; `revert` a remove"
+msgstr "  - conservar {path} (de otro tema): {config} lo elige; `revert` lo elimina"
+
+#: scripts/matiz_install/system.py:464
+msgid "  - remover {path} (de outro tema), depois da troca"
+msgstr "  - eliminar {path} (de otro tema), después del cambio"
+
+#: scripts/matiz_install/system.py:454
+msgid "  - {path} ({count} arquivos de {source})"
+msgstr "  - {path} ({count} archivos de {source})"
+
+#: scripts/matiz_install/system.py:459
+msgid "  - {path}: tema {theme} e cursores {cursors}"
+msgstr "  - {path}: tema {theme} y cursores {cursors}"
+
+#: vitral/src/text.h:36
+msgid "%1 item"
+msgstr "%1 elemento"
+
+#: vitral/src/operations.cpp:98
+msgid "%1 item copiado"
+msgstr "%1 elemento copiado"
+
+#: vitral/src/operations.cpp:244
+msgid "%1 item excluído"
+msgstr "%1 elemento eliminado"
+
+#: vitral/src/operations.cpp:237
+msgid "%1 item movido para a lixeira"
+msgstr "%1 elemento movido a la papelera"
+
+#: vitral/src/operations.cpp:110
+msgid "%1 item recortado"
+msgstr "%1 elemento cortado"
+
+#: vitral/src/operations.cpp:413
+msgid "%1 item renomeado"
+msgstr "%1 elemento renombrado"
+
+#: vitral/src/operations.cpp:251
+msgid "%1 item restaurado"
+msgstr "%1 elemento restaurado"
+
+#: vitral/src/foldermodel.cpp:883
+msgid "%1 item selecionado"
+msgstr "%1 elemento seleccionado"
+
+#: vitral/src/foldermodel.cpp:894
+msgid "%1 item visível"
+msgstr "%1 elemento visible"
+
+#: vitral/src/text.h:36
+msgid "%1 itens"
+msgstr "%1 elementos"
+
+#: vitral/src/operations.cpp:98
+msgid "%1 itens copiados"
+msgstr "%1 elementos copiados"
+
+#: vitral/src/operations.cpp:244
+msgid "%1 itens excluídos"
+msgstr "%1 elementos eliminados"
+
+#: vitral/src/operations.cpp:237
+msgid "%1 itens movidos para a lixeira"
+msgstr "%1 elementos movidos a la papelera"
+
+#: vitral/src/operations.cpp:110
+msgid "%1 itens recortados"
+msgstr "%1 elementos cortados"
+
+#: vitral/src/operations.cpp:413
+msgid "%1 itens renomeados"
+msgstr "%1 elementos renombrados"
+
+#: vitral/src/operations.cpp:251
+msgid "%1 itens restaurados"
+msgstr "%1 elementos restaurados"
+
+#: vitral/src/foldermodel.cpp:883
+msgid "%1 itens selecionados"
+msgstr "%1 elementos seleccionados"
+
+#: vitral/src/foldermodel.cpp:894
+msgid "%1 itens visíveis"
+msgstr "%1 elementos visibles"
+
+#: vitral/src/operations.cpp:519
+msgid "%1 livres"
+msgstr "%1 libres"
+
+#: vitral/src/text.h:35
+msgid "%1 pasta"
+msgstr "%1 carpeta"
+
+#: vitral/src/text.h:35
+msgid "%1 pastas"
+msgstr "%1 carpetas"
+
+#: vitral/src/foldermodel.cpp:810
+msgid "%1 selecionado"
+msgstr "%1 seleccionado"
+
+#: vitral/src/foldermodel.cpp:810
+msgid "%1 selecionados"
+msgstr "%1 seleccionados"
+
+#: src/wallpaper/metadata.json.in:8
+msgid "%1 — Noite na serra"
+msgstr "%1 — Noche en la sierra"
+
+#: vitral/qml/Main.qml:35
+msgid "%1 — Vitral"
+msgstr "%1 — Vitral"
+
+#: editor/matiz_editor/qml/Main.qml:387
+msgid "%1% de opacidade"
+msgstr "%1% de opacidad"
+
+#: editor/matiz_editor/qml/Main.qml:446
+msgid "%1:1 (mín. %2)"
+msgstr "%1:1 (mín. %2)"
+
+#: scripts/matiz_install/installer.py:2296
+msgid "(padrão)"
+msgstr "(predeterminado)"
+
+#: generator/matiz/cli.py:82
+msgid "--overrides vale para um tema só: indique-o com --theme"
+msgstr "--overrides vale para un solo tema: indíquelo con --theme"
+
+#: generator/matiz/tokens.py:396
+msgid "<raiz>"
+msgstr "<raíz>"
+
+#: editor/matiz_editor/qml/Main.qml:113
+msgid "A edição atual não pode ser salva: %1 problema(s). %2"
+msgstr "La edición actual no se puede guardar: %1 problema(s). %2"
+
+#: editor/matiz_editor/bridge.py:548
+msgid "A edição atual tem problemas; corrija-os antes de aplicar."
+msgstr "La edición actual tiene problemas; corríjalos antes de aplicar."
+
+#: editor/matiz_editor/bridge.py:600
+msgid "A edição mudou desde o plano; peça o plano de novo."
+msgstr "La edición cambió desde el plan; vuelva a solicitar el plan."
+
+#: vitral/qml/FolderPane.qml:119
+msgid "A lixeira está vazia"
+msgstr "La papelera está vacía"
+
+#: editor/matiz_editor/actions.py:234
+msgid "A senha de administrador não foi confirmada. Nada foi alterado."
+msgstr "No se confirmó la contraseña de administrador. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:2272
+msgid "A última operação foi interrompida: repita `install` para concluir ou use `uninstall`."
+msgstr "La última operación se interrumpió: repita `install` para completarla o use `uninstall`."
+
+#: vitral/src/main.cpp:74
+msgid "Abre com o painel dividido."
+msgstr "Abre con el panel dividido."
+
+#: vitral/qml/QuickPreview.qml:109
+#: vitral/qml/Sidebar.qml:240
+#: vitral/qml/Sidebar.qml:250
+msgid "Abrir"
+msgstr "Abrir"
+
+#: vitral/qml/Sidebar.qml:241
+#: vitral/src/operations.cpp:623
+msgid "Abrir em nova aba"
+msgstr "Abrir en una pestaña nueva"
+
+#: vitral/qml/Sidebar.qml:242
+#: vitral/src/operations.cpp:584
+#: vitral/src/operations.cpp:659
+msgid "Abrir terminal aqui"
+msgstr "Abrir terminal aquí"
+
+#: editor/matiz_editor/bridge.py:624
+msgid "Aguardando a senha de administrador…"
+msgstr "Esperando la contraseña de administrador…"
+
+#: editor/matiz_editor/bridge.py:145
+msgid "Aguarde a tarefa em andamento terminar."
+msgstr "Espere a que termine la tarea en curso."
+
+#: editor/matiz_editor/actions.py:99
+msgid "Ajustes do tema no Dolphin."
+msgstr "Ajustes del tema en Dolphin."
+
+#: scripts/matiz_install/system.py:573
+msgid "Antes, o tema instalado é aberto no greeter de teste ({greeter}, como usuário {user})."
+msgstr "Antes, el tema instalado se abre en el greeter de prueba ({greeter}, como usuario {user})."
+
+#: vitral/src/foldermodel.cpp:841
+msgid "Apagado"
+msgstr "Eliminado"
+
+#: editor/matiz_editor/actions.py:139
+msgid "Aparece depois do login, enquanto o Plasma carrega."
+msgstr "Aparece después de iniciar sesión, mientras Plasma se carga."
+
+#: editor/matiz_editor/qml/ApplyPage.qml:34
+msgid "Aplicado"
+msgstr "Aplicado"
+
+#: scripts/matiz_install/installer.py:2298
+msgid "Aplicado agora: esquema {scheme}, tema do Plasma {theme}, perfil do Konsole {profile}"
+msgstr "Aplicado ahora: esquema {scheme}, tema de Plasma {theme}, perfil de Konsole {profile}"
+
+#: scripts/matiz_install/installer.py:1148
+msgid "Aplicando o layout no Plasma..."
+msgstr "Aplicando la disposición en Plasma..."
+
+#: scripts/matiz_install/installer.py:2107
+#: scripts/matiz_install/installer.py:2216
+#: scripts/matiz_install/installer.py:994
+msgid "Aplicando: {step}"
+msgstr "Aplicando: {step}"
+
+#: editor/matiz_editor/actions.py:52
+msgid "Aplicar"
+msgstr "Aplicar"
+
+#: editor/matiz_editor/qml/ApplyPage.qml:79
+#: editor/matiz_editor/qml/Main.qml:54
+msgid "Aplicar no desktop"
+msgstr "Aplicar en el escritorio"
+
+#: scripts/matiz_install/installer.py:1127
+msgid "Aplicar o layout {theme} ({mode}):"
+msgstr "Aplicar la disposición {theme} ({mode}):"
+
+#: editor/matiz_editor/qml/Preview.qml:96
+#: src/plasma/plasmoids/dock/contents/ui/main.qml:132
+#: themes/obsidiana/tokens.toml: layout.topbar.launcher_label
+msgid "Aplicativos"
+msgstr "Aplicaciones"
+
+#: scripts/matiz_install/installer.py:1463
+msgid "Aplicativos X11 e GTK 3 abertos antes trocam o cursor ao reabrir."
+msgstr "Las aplicaciones X11 y GTK 3 abiertas antes cambian el cursor al volver a abrirse."
+
+#: scripts/matiz_install/installer.py:1257
+msgid "Aplicativos abertos antes de as fontes serem instaladas só as enxergam ao reabrir; os painéis e as barras de título, ao sair e entrar na sessão."
+msgstr "Las aplicaciones abiertas antes de instalar los tipos de letra solo los ven al volver a abrirse; los paneles y las barras de título, al cerrar e iniciar sesión de nuevo."
+
+#: vitral/src/foldermodel.cpp:849
+msgid "Aponta para"
+msgstr "Apunta a"
+
+#: src/plasma/plasmoids/dock/metadata.json:7
+msgid "Apps fixos e abertos em cartões tingidos, com indicadores de janela aberta e ativa"
+msgstr "Aplicaciones fijadas y abiertas en tarjetas tintadas, con indicadores de ventana abierta y activa"
+
+#: vitral/qml/Sidebar.qml:205
+msgid "Armazenamento"
+msgstr "Almacenamiento"
+
+#: vitral/src/text.cpp:38
+msgid "Arquivo"
+msgstr "Archivo"
+
+#: vitral/qml/BatchRenameDialog.qml:20
+#: vitral/qml/BatchRenameDialog.qml:64
+msgid "Arquivo ###"
+msgstr "Archivo ###"
+
+#: vitral/src/text.cpp:35
+msgid "Arquivo compactado"
+msgstr "Archivo comprimido"
+
+#: vitral/src/main.cpp:71
+msgid "Arquivo do tema (padrão: vitral/theme.json nas pastas de dados)."
+msgstr "Archivo del tema (predeterminado: vitral/theme.json en las carpetas de datos)."
+
+#: vitral/src/foldermodel.cpp:880
+msgid "Arquivos"
+msgstr "Archivos"
+
+#: scripts/matiz_install/installer.py:777
+msgid "Arquivos em {where}: {summary}"
+msgstr "Archivos en {where}: {summary}"
+
+#: editor/matiz_editor/qml/Preview.qml:150
+msgid "Arquivos — Início"
+msgstr "Archivos — Inicio"
+
+#: scripts/matiz_install/installer.py:2056
+msgid "Arquivos: {removed} a remover, {restored} original(is) a devolver"
+msgstr "Archivos: {removed} por eliminar, {restored} original(es) por restaurar"
+
+#: scripts/matiz_install/installer.py:1743
+msgid "As chaves novas desde o primeiro `{name} apply` também ficam registradas."
+msgstr "Las claves nuevas desde el primer `{name} apply` también quedan registradas."
+
+#: scripts/matiz_install/installer.py:2229
+msgid "Atalhos e efeitos do KWin podem exigir sair e entrar na sessão."
+msgstr "Los atajos y efectos de KWin pueden requerir cerrar e iniciar sesión de nuevo."
+
+#: scripts/matiz_install/installer.py:925
+msgid "Atenção: estas chaves continuam no modo anterior e apontam para arquivos que saem; repita `install --mode {mode}` sem --no-apply para acertá-las:"
+msgstr "Atención: estas claves siguen en el modo anterior y apuntan a archivos que se eliminan; repita `install --mode {mode}` sin --no-apply para corregirlas:"
+
+#: generator/matiz/cli.py:130
+msgid "Atualizado: {target}"
+msgstr "Actualizado: {target}"
+
+#: editor/matiz_editor/bridge.py:68
+msgid "Atualizar"
+msgstr "Actualizar"
+
+#: editor/matiz_editor/qml/ApplyPage.qml:149
+msgid "Atualizar estado"
+msgstr "Actualizar estado"
+
+#: scripts/matiz_install/installer.py:879
+msgid "Atualizar {theme} {mode}: {components}"
+msgstr "Actualizar {theme} {mode}: {components}"
+
+#: vitral/qml/Main.qml:235
+msgid "Avançar (Alt+→)"
+msgstr "Avanzar (Alt+→)"
+
+#: scripts/matiz_install/system.py:473
+msgid "Aviso: {config} escolhe outro tema (Current=) e vence este arquivo."
+msgstr "Aviso: {config} elige otro tema (Current=) y prevalece sobre este archivo."
+
+#: scripts/matiz_install/system.py:689
+msgid "Aviso: {config} escolhe outro tema (Current=) e vence o deste script."
+msgstr "Aviso: {config} elige otro tema (Current=) y prevalece sobre el de este script."
+
+#: scripts/matiz_install/system.py:696
+msgid "Aviso: {error}"
+msgstr "Aviso: {error}"
+
+#: scripts/matiz_install/system.py:530
+msgid "Aviso: {error}. O gerenciador ativo já é {unit}."
+msgstr "Aviso: {error}. El gestor activo ya es {unit}."
+
+#: scripts/matiz_install/installer.py:2227
+msgid "Aviso: {warning}"
+msgstr "Aviso: {warning}"
+
+#: scripts/matiz_install/installer.py:1147
+#: scripts/matiz_install/installer.py:941
+msgid "Backup criado: {id}"
+msgstr "Copia de seguridad creada: {id}"
+
+#: scripts/matiz_install/installer.py:2126
+msgid "Backup criado: {id} ({present} de {total} arquivos existem) em {folder}"
+msgstr "Copia de seguridad creada: {id} (existen {present} de {total} archivos) en {folder}"
+
+#: scripts/matiz_install/installer.py:887
+msgid "Backup de {count} arquivo(s) (inclui as configurações de aparência e layout) em {folder}"
+msgstr "Copia de seguridad de {count} archivo(s) (incluye la configuración de apariencia y disposición) en {folder}"
+
+#: scripts/matiz_install/installer.py:891
+msgid "Backup de {count} arquivo(s) em {folder}"
+msgstr "Copia de seguridad de {count} archivo(s) en {folder}"
+
+#: scripts/matiz_install/installer.py:2213
+msgid "Backup do estado atual: {id}"
+msgstr "Copia de seguridad del estado actual: {id}"
+
+#: scripts/matiz_install/installer.py:1897
+#: scripts/matiz_install/installer.py:2072
+msgid "Backup do layout atual: {id}"
+msgstr "Copia de seguridad de la disposición actual: {id}"
+
+#: scripts/matiz_install/installer.py:1133
+msgid "Backup dos painéis em {folder}; `layout revert` volta a eles."
+msgstr "Copia de seguridad de los paneles en {folder}; `layout revert` vuelve a ellos."
+
+#: scripts/matiz_install/installer.py:2308
+msgid "Backups: {count}"
+msgstr "Copias de seguridad: {count}"
+
+#: scripts/matiz_install/installer.py:2306
+msgid "Backups: {count} (mais recente: {id})"
+msgstr "Copias de seguridad: {count} (la más reciente: {id})"
+
+#: src/plasma/look-and-feel/metadata.json.in:10
+msgid "Barra superior, dock e widgets do %1, modo %2"
+msgstr "Barra superior, dock y widgets de %1, modo %2"
+
+#: editor/matiz_editor/actions.py:75
+msgid "Barra superior, dock e widgets; os painéis atuais ficam num backup."
+msgstr "Barra superior, dock y widgets; los paneles actuales se guardan en una copia de seguridad."
+
+#: editor/matiz_editor/qml/Main.qml:265
+msgid "Barra, cartões, dock e dicas com a opacidade do Glass e blur. Janelas de aplicativos ficam opacas (Breeze)."
+msgstr "Barra, tarjetas, dock y consejos emergentes con la opacidad de Glass y desenfoque. Las ventanas de las aplicaciones quedan opacas (Breeze)."
+
+#: editor/matiz_editor/qml/Main.qml:379
+msgid "Barra, dock e widgets"
+msgstr "Barra, dock y widgets"
+
+#: src/plasma/plasmoids/session/contents/ui/SessionView.qml:41
+msgid "Bloquear a tela"
+msgstr "Bloquear la pantalla"
+
+#: editor/matiz_editor/actions.py:91
+msgid "Breeze com as cores e os botões do tema."
+msgstr "Breeze con los colores y los botones del tema."
+
+#: vitral/src/foldermodel.cpp:446
+msgid "Busca: “%1”"
+msgstr "Búsqueda: “%1”"
+
+#: src/plasma/plasmoids/weather/contents/ui/WeatherView.qml:221
+msgid "Buscando a previsão…"
+msgstr "Obteniendo el pronóstico…"
+
+#: vitral/qml/FolderPane.qml:130
+msgid "Buscando..."
+msgstr "Buscando..."
+
+#: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml:84
+msgid "Buscar"
+msgstr "Buscar"
+
+#: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml:75
+msgid "Buscar cidade:"
+msgstr "Buscar ciudad:"
+
+#: vitral/qml/Main.qml:295
+msgid "Buscar..."
+msgstr "Buscar..."
+
+#: editor/matiz_editor/qml/Preview.qml:243
+msgid "Buscar…"
+msgstr "Buscar…"
+
+#: src/plasma/plasmoids/system/contents/ui/SystemView.qml:37
+msgid "CPU"
+msgstr "CPU"
+
+#: vitral/qml/BatchRenameDialog.qml:110
+msgid "Cada Palavra"
+msgstr "Cada Palabra"
+
+#: editor/matiz_editor/qml/ApplyPage.qml:84
+msgid "Cada ação gera o tema com a sobreposição gravada e mostra o plano antes de mudar qualquer coisa. O instalador faz backup do que troca, e Desfazer volta ao que havia antes. O que é do sistema (a tela de login) pede a senha de administrador."
+msgstr "Cada acción genera el tema con la superposición guardada y muestra el plan antes de cambiar nada. El instalador hace una copia de seguridad de lo que cambia, y Deshacer vuelve a lo que había antes. Lo que es del sistema (la pantalla de inicio de sesión) pide la contraseña de administrador."
+
+#: vitral/src/operations.cpp:473
+msgid "Caminho copiado"
+msgstr "Ruta copiada"
+
+#: editor/matiz_editor/bridge.py:631
+#: scripts/matiz_install/installer.py:485
+#: scripts/matiz_install/system.py:486
+msgid "Cancelado: nada foi alterado."
+msgstr "Cancelado: no se modificó nada."
+
+#: editor/matiz_editor/qml/Preview.qml:301
+#: vitral/qml/ThemedDialog.qml:57
+#: vitral/src/operations.cpp:223
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: src/sddm/theme/LoginCard.qml:46
+msgid "Caps Lock ativado"
+msgstr "Bloq Mayús activado"
+
+#: vitral/qml/Main.qml:520
+msgid "Carregando..."
+msgstr "Cargando..."
+
+#: scripts/matiz_install/installer.py:919
+msgid "Chaves novas desde o `apply` ficam registradas antes de gravadas: {names}."
+msgstr "Las claves nuevas desde el `apply` se registran antes de escribirse: {names}."
+
+#: src/plasma/plasmoids/weather/contents/ui/WeatherView.qml:51
+msgid "Clima"
+msgstr "Clima"
+
+#: vitral/src/operations.cpp:564
+msgid "Colar"
+msgstr "Pegar"
+
+#: vitral/src/operations.cpp:640
+msgid "Colar dentro"
+msgstr "Pegar dentro"
+
+#: vitral/qml/Main.qml:341
+msgid "Colunas (Ctrl+3)"
+msgstr "Columnas (Ctrl+3)"
+
+#: vitral/qml/BatchRenameDialog.qml:84
+msgid "Começar em"
+msgstr "Empezar en"
+
+#: scripts/matiz_install/installer.py:2228
+msgid "Concluído. Para desfazer: restore {id}"
+msgstr "Completado. Para deshacer: restore {id}"
+
+#: scripts/matiz_install/installer.py:265
+msgid "Concluído: ajustes anteriores do Dolphin restaurados."
+msgstr "Completado: ajustes anteriores de Dolphin restaurados."
+
+#: scripts/matiz_install/installer.py:264
+msgid "Concluído: ajustes do Dolphin aplicados."
+msgstr "Completado: ajustes de Dolphin aplicados."
+
+#: scripts/matiz_install/installer.py:1504
+msgid "Concluído: cursores anteriores restaurados."
+msgstr "Completado: cursores anteriores restaurados."
+
+#: scripts/matiz_install/installer.py:1462
+msgid "Concluído: cursores aplicados."
+msgstr "Completado: cursores aplicados."
+
+#: scripts/matiz_install/installer.py:254
+msgid "Concluído: decoração anterior restaurada."
+msgstr "Completado: decoración anterior restaurada."
+
+#: scripts/matiz_install/installer.py:253
+msgid "Concluído: decoração aplicada."
+msgstr "Completado: decoración aplicada."
+
+#: scripts/matiz_install/installer.py:1875
+msgid "Concluído: dock {position}."
+msgstr "Completado: dock {position}."
+
+#: scripts/matiz_install/installer.py:276
+msgid "Concluído: estilo e ícones anteriores restaurados; valem ao reabrir os aplicativos."
+msgstr "Completado: estilo e iconos anteriores restaurados; se aplican al volver a abrir las aplicaciones."
+
+#: scripts/matiz_install/installer.py:275
+msgid "Concluído: estilo e ícones aplicados. Reabra os aplicativos (o Dolphin, por exemplo) para ver."
+msgstr "Completado: estilo e iconos aplicados. Vuelva a abrir las aplicaciones (Dolphin, por ejemplo) para verlos."
+
+#: scripts/matiz_install/installer.py:1292
+msgid "Concluído: fontes anteriores restauradas."
+msgstr "Completado: tipos de letra anteriores restaurados."
+
+#: scripts/matiz_install/installer.py:1255
+msgid "Concluído: fontes aplicadas."
+msgstr "Completado: tipos de letra aplicados."
+
+#: scripts/matiz_install/installer.py:1163
+msgid "Concluído: layout aplicado. A tecla Meta abre o lançador da barra superior."
+msgstr "Completado: disposición aplicada. La tecla Meta abre el lanzador de la barra superior."
+
+#: scripts/matiz_install/system.py:605
+msgid "Concluído: o SDDM entra no próximo boot. Para voltar: `matiz-system revert`."
+msgstr "Completado: SDDM se usará en el próximo arranque. Para volver: `matiz-system revert`."
+
+#: scripts/matiz_install/installer.py:295
+msgid "Concluído: o Vitral é o gerenciador de arquivos padrão."
+msgstr "Completado: Vitral es el gestor de archivos predeterminado."
+
+#: scripts/matiz_install/installer.py:296
+msgid "Concluído: o gerenciador de arquivos anterior voltou a ser o padrão."
+msgstr "Completado: el gestor de archivos anterior vuelve a ser el predeterminado."
+
+#: scripts/matiz_install/installer.py:1903
+msgid "Concluído: painéis restaurados. Para voltar ao layout desfeito: restore {id}"
+msgstr "Completado: paneles restaurados. Para volver a la disposición deshecha: restore {id}"
+
+#: scripts/matiz_install/installer.py:1427
+msgid "Concluído: papel de parede anterior restaurado."
+msgstr "Completado: fondo de escritorio anterior restaurado."
+
+#: scripts/matiz_install/installer.py:1363
+msgid "Concluído: papel de parede aplicado."
+msgstr "Completado: fondo de escritorio aplicado."
+
+#: scripts/matiz_install/installer.py:316
+msgid "Concluído: tela de abertura anterior restaurada."
+msgstr "Completado: pantalla de bienvenida anterior restaurada."
+
+#: scripts/matiz_install/installer.py:315
+msgid "Concluído: tela de abertura aplicada; aparece no próximo login."
+msgstr "Completado: pantalla de bienvenida aplicada; aparece en el próximo inicio de sesión."
+
+#: scripts/matiz_install/system.py:651
+msgid "Concluído: tela de login anterior restaurada."
+msgstr "Completado: pantalla de inicio de sesión anterior restaurada."
+
+#: scripts/matiz_install/system.py:512
+msgid "Concluído: tema instalado."
+msgstr "Completado: tema instalado."
+
+#: scripts/matiz_install/installer.py:2116
+msgid "Concluído: tema removido. Backups em {folder}."
+msgstr "Completado: tema eliminado. Copias de seguridad en {folder}."
+
+#: scripts/matiz_install/installer.py:1026
+msgid "Concluído: {theme} {mode} instalado."
+msgstr "Completado: {theme} {mode} instalado."
+
+#: src/plasma/plasmoids/weather/contents/ui/WeatherView.qml:241
+msgid "Configurar"
+msgstr "Configurar"
+
+#: scripts/matiz_install/system.py:686
+msgid "Configuração {path}: {state}"
+msgstr "Configuración {path}: {state}"
+
+#: src/plasma/plasmoids/session/contents/ui/SessionView.qml:19
+msgid "Configurações do Sistema"
+msgstr "Preferencias del sistema"
+
+#: editor/matiz_editor/qml/Preview.qml:285
+msgid "Confirmar"
+msgstr "Confirmar"
+
+#: vitral/qml/Main.qml:411
+#: vitral/src/foldermodel.cpp:831
+msgid "Conteúdo"
+msgstr "Contenido"
+
+#: scripts/matiz_install/installer.py:484
+#: scripts/matiz_install/system.py:485
+#: scripts/matiz_install/system.py:593
+msgid "Continuar?"
+msgstr "¿Continuar?"
+
+#: editor/matiz_editor/qml/Main.qml:402
+#: editor/matiz_editor/qml/Main.qml:53
+msgid "Contraste"
+msgstr "Contraste"
+
+#: editor/matiz_editor/actions.py:147
+msgid "Copia o tema do SDDM e os cursores para o sistema e os escolhe; não troca o gerenciador de login."
+msgstr "Copia el tema de SDDM y los cursores al sistema y los selecciona; no cambia el gestor de inicio de sesión."
+
+#: vitral/src/operations.cpp:637
+msgid "Copiar"
+msgstr "Copiar"
+
+#: vitral/src/operations.cpp:220
+msgid "Copiar aqui"
+msgstr "Copiar aquí"
+
+#: vitral/qml/Main.qml:662
+msgid "Copiar arquivos para %1"
+msgstr "Copiar archivos a %1"
+
+#: vitral/qml/Main.qml:304
+msgid "Copiar arquivos para cá"
+msgstr "Copiar archivos aquí"
+
+#: vitral/src/operations.cpp:585
+#: vitral/src/operations.cpp:638
+msgid "Copiar caminho"
+msgstr "Copiar ruta"
+
+#: editor/matiz_editor/bridge.py:32
+msgid "Cores ANSI"
+msgstr "Colores ANSI"
+
+#: editor/matiz_editor/qml/Main.qml:369
+msgid "Corrija os problemas da edição para ajustar o Glass."
+msgstr "Corrija los problemas de la edición para ajustar Glass."
+
+#: editor/matiz_editor/actions.py:130
+#: scripts/matiz_install/artifacts.py:50
+msgid "Cursores"
+msgstr "Cursores"
+
+#: scripts/matiz_install/system.py:678
+msgid "Cursores {path}: instalados"
+msgstr "Cursores {path}: instalados"
+
+#: scripts/matiz_install/installer.py:2290
+msgid "Cursores: os do tema; `cursors revert` volta aos anteriores."
+msgstr "Cursores: los del tema; `cursors revert` vuelve a los anteriores."
+
+#: scripts/matiz_install/installer.py:2039
+msgid "Cursores: voltar a {theme}"
+msgstr "Cursores: volver a {theme}"
+
+#: vitral/src/text.cpp:36
+msgid "Código-fonte"
+msgstr "Código fuente"
+
+#: src/plasma/plasmoids/topclock/metadata.json:7
+msgid "Data e hora da barra superior, com calendário"
+msgstr "Fecha y hora de la barra superior, con calendario"
+
+#: vitral/src/foldermodel.cpp:203
+#: vitral/src/foldermodel.cpp:205
+msgid "De: %1"
+msgstr "De: %1"
+
+#: scripts/matiz_install/installer.py:251
+msgid "Decoração"
+msgstr "Decoración"
+
+#: editor/matiz_editor/actions.py:90
+#: editor/matiz_editor/bridge.py:28
+msgid "Decoração das janelas"
+msgstr "Decoraciones de ventanas"
+
+#: scripts/matiz_install/installer.py:255
+msgid "Decoração: Breeze do tema; `decoration revert` volta à anterior."
+msgstr "Decoración: Breeze del tema; `decoration revert` vuelve a la anterior."
+
+#: editor/matiz_editor/qml/Main.qml:494
+msgid "Depois de Aplicar, o sistema pede a senha de administrador; nada muda se ela for cancelada."
+msgstr "Después de Aplicar, el sistema pide la contraseña de administrador; no cambia nada si se cancela."
+
+#: editor/matiz_editor/qml/Preview.qml:262
+msgid "Desabilitado"
+msgstr "Desactivado"
+
+#: generator/matiz/cli.py:126
+msgid "Desatualizado: {count} diferença(s) em {target}."
+msgstr "Desactualizado: {count} diferencia(s) en {target}."
+
+#: editor/matiz_editor/actions.py:53
+#: editor/matiz_editor/qml/Main.qml:64
+msgid "Desfazer"
+msgstr "Deshacer"
+
+#: vitral/src/operations.cpp:568
+msgid "Desfazer: %1"
+msgstr "Deshacer: %1"
+
+#: vitral/src/operations.cpp:51
+msgid "Desfeito"
+msgstr "Deshecho"
+
+#: editor/matiz_editor/actions.py:69
+msgid "Desinstalar"
+msgstr "Desinstalar"
+
+#: src/sddm/theme/Main.qml:339
+msgid "Desligar"
+msgstr "Apagar"
+
+#: src/plasma/plasmoids/session/contents/ui/SessionView.qml:44
+msgid "Desligar…"
+msgstr "Apagar…"
+
+#: vitral/qml/DetailsPanel.qml:157
+msgid "Dica: Use"
+msgstr "Consejo: use"
+
+#: editor/matiz_editor/qml/Preview.qml:386
+msgid "Dica: texto do tema sobre a dica"
+msgstr "Consejo: texto del tema sobre el consejo emergente"
+
+#: editor/matiz_editor/qml/Main.qml:381
+msgid "Dicas"
+msgstr "Consejos emergentes"
+
+#: src/plasma/plasmoids/system/contents/ui/SystemView.qml:39
+msgid "Disco"
+msgstr "Disco"
+
+#: editor/matiz_editor/qml/Main.qml:347
+msgid "Discreto"
+msgstr "Discreto"
+
+#: vitral/src/placesmodel.cpp:170
+msgid "Dispositivos"
+msgstr "Dispositivos"
+
+#: vitral/qml/Main.qml:352
+msgid "Dividir (F3)"
+msgstr "Dividir (F3)"
+
+#: vitral/src/text.cpp:31
+msgid "Documento"
+msgstr "Documento"
+
+#: editor/matiz_editor/qml/Preview.qml:200
+#: src/plasma/plasmoids/places/contents/ui/PlacesView.qml:18
+msgid "Documentos"
+msgstr "Documentos"
+
+#: vitral/src/operations.cpp:376
+msgid "Dois itens ficariam com o nome “%1”."
+msgstr "Dos elementos quedarían con el nombre “%1”."
+
+#: editor/matiz_editor/actions.py:98
+#: editor/matiz_editor/bridge.py:29
+#: scripts/matiz_install/installer.py:262
+msgid "Dolphin"
+msgstr "Dolphin"
+
+#: scripts/matiz_install/installer.py:266
+msgid "Dolphin: ajustes do tema; `dolphin revert` volta aos anteriores."
+msgstr "Dolphin: ajustes del tema; `dolphin revert` vuelve a los anteriores."
+
+#: src/plasma/plasmoids/network/contents/ui/NetworkView.qml:41
+msgid "Download"
+msgstr "Descarga"
+
+#: src/plasma/plasmoids/network/metadata.json:7
+msgid "Download, upload e gráfico do tráfego"
+msgstr "Descarga, subida y gráfico del tráfico"
+
+#: editor/matiz_editor/qml/Preview.qml:200
+#: src/plasma/plasmoids/places/contents/ui/PlacesView.qml:19
+msgid "Downloads"
+msgstr "Descargas"
+
+#: editor/matiz_editor/app.py:52
+msgid "Editor de temas do Matiz."
+msgstr "Editor de temas de Matiz."
+
+#: editor/matiz_editor/bridge.py:27
+msgid "Efeitos"
+msgstr "Efectos"
+
+#: vitral/qml/Sidebar.qml:106
+msgid "Ejetar / desmontar"
+msgstr "Expulsar / desmontar"
+
+#: editor/matiz_editor/qml/Main.qml:406
+msgid "Em superfícies translúcidas vale o pior fundo: a superfície sobre preto ou sobre branco."
+msgstr "En superficies translúcidas cuenta el peor fondo: la superficie sobre negro o sobre blanco."
+
+#: vitral/src/foldermodel.cpp:210
+msgid "Em: %1"
+msgstr "En: %1"
+
+#: vitral/qml/Main.qml:257
+msgid "Enter: buscar também nas subpastas"
+msgstr "Intro: buscar también en las subcarpetas"
+
+#: src/sddm/theme/LoginCard.qml:187
+#: src/sddm/theme/PasswordField.qml:166
+msgid "Entrar"
+msgstr "Iniciar sesión"
+
+#: scripts/matiz_install/cli.py:262
+msgid "Erro de sistema: {error}\nO que já foi feito está registrado; rode `status` e repita a operação."
+msgstr "Error del sistema: {error}\nLo que ya se hizo está registrado; ejecute `status` y repita la operación."
+
+#: generator/matiz/cli.py:225
+msgid "Erro de validação — {error}"
+msgstr "Error de validación — {error}"
+
+#: editor/matiz_editor/bridge.py:374
+msgid "Erro inesperado: {kind}: {error}"
+msgstr "Error inesperado: {kind}: {error}"
+
+#: vitral/src/main.cpp:88
+msgid "Erro: %1"
+msgstr "Error: %1"
+
+#: editor/matiz_editor/app.py:111
+#: vitral/src/main.cpp:183
+msgid "Erro: a interface QML não carregou (veja as mensagens acima)."
+msgstr "Error: la interfaz QML no se cargó (vea los mensajes anteriores)."
+
+#: scripts/matiz_install/system.py:748
+msgid "Erro: nome de tema inválido: {name!r}"
+msgstr "Error: nombre de tema no válido: {name!r}"
+
+#: vitral/src/main.cpp:277
+msgid "Erro: não foi possível salvar %1"
+msgstr "Error: no se pudo guardar %1"
+
+#: editor/matiz_editor/app.py:119
+msgid "Erro: não foi possível salvar {path}"
+msgstr "Error: no se pudo guardar {path}"
+
+#: scripts/matiz_install/system.py:735
+msgid "Erro: rode como root (pkexec scripts/matiz-system ...); para ver o plano, use --dry-run."
+msgstr "Error: ejecute como root (pkexec scripts/matiz-system ...); para ver el plan, use --dry-run."
+
+#: vitral/src/main.cpp:83
+msgid "Erro: tema do Vitral não encontrado (vitral/theme.json). Instale o tema ou use --theme build/obsidiana/glass/vitral/theme.json."
+msgstr "Error: no se encontró el tema de Vitral (vitral/theme.json). Instale el tema o use --theme build/obsidiana/glass/vitral/theme.json."
+
+#: editor/matiz_editor/app.py:87
+#: generator/matiz/cli.py:228
+#: scripts/matiz_install/cli.py:258
+msgid "Erro: {error}"
+msgstr "Error: {error}"
+
+#: src/plasma/plasmoids/weather/contents/ui/WeatherView.qml:221
+msgid "Escolha a cidade da previsão."
+msgstr "Elija la ciudad del pronóstico."
+
+#: editor/matiz_editor/qml/Main.qml:250
+msgid "Escolher a imagem de fundo da prévia"
+msgstr "Elegir la imagen de fondo de la vista previa"
+
+#: vitral/qml/Main.qml:657
+msgid "Esconder ocultos (Ctrl+H)"
+msgstr "Ocultar archivos ocultos (Ctrl+H)"
+
+#: vitral/src/main.cpp:76
+msgid "Espera, sem janela, pelos pedidos do D-Bus (org.freedesktop.FileManager1)."
+msgstr "Espera, sin ventana, las solicitudes de D-Bus (org.freedesktop.FileManager1)."
+
+#: scripts/matiz_install/artifacts.py:45
+msgid "Esquema de cores"
+msgstr "Esquema de color"
+
+#: editor/matiz_editor/actions.py:61
+msgid "Esquema de cores, tema do Plasma, perfil do Konsole, ícones, cursores, papel de parede, Kvantum, Vitral, tema global e fontes, na sua pasta pessoal; aplica cores, tema do Plasma e Konsole. Com outro tema instalado, troca de tema e reaplica o que estiver aplicado."
+msgstr "Esquema de color, tema de Plasma, perfil de Konsole, iconos, cursores, fondo de escritorio, Kvantum, Vitral, tema global y tipos de letra, en su carpeta personal; aplica colores, tema de Plasma y Konsole. Con otro tema instalado, cambia de tema y vuelve a aplicar lo que esté aplicado."
+
+#: editor/matiz_editor/bridge.py:537
+msgid "Estado atualizado."
+msgstr "Estado actualizado."
+
+#: scripts/matiz_install/installer.py:273
+msgid "Estilo"
+msgstr "Estilo"
+
+#: scripts/matiz_install/artifacts.py:52
+msgid "Estilo Kvantum dos aplicativos Qt"
+msgstr "Estilo Kvantum de las aplicaciones Qt"
+
+#: editor/matiz_editor/actions.py:106
+msgid "Estilo dos aplicativos"
+msgstr "Estilo de las aplicaciones"
+
+#: scripts/matiz_install/installer.py:277
+msgid "Estilo: Kvantum com o tema do modo e ícones do tema; `style revert` volta aos anteriores."
+msgstr "Estilo: Kvantum con el tema del modo e iconos del tema; `style revert` vuelve a los anteriores."
+
+#: vitral/qml/Main.qml:746
+msgid "Esvaziar"
+msgstr "Vaciar"
+
+#: vitral/qml/DetailsPanel.qml:144
+#: vitral/qml/Sidebar.qml:251
+#: vitral/src/operations.cpp:566
+msgid "Esvaziar a lixeira"
+msgstr "Vaciar la papelera"
+
+#: vitral/qml/Main.qml:745
+msgid "Esvaziar a lixeira?"
+msgstr "¿Vaciar la papelera?"
+
+#: vitral/qml/Main.qml:726
+msgid "Excluir"
+msgstr "Eliminar"
+
+#: vitral/src/operations.cpp:608
+#: vitral/src/operations.cpp:654
+msgid "Excluir permanentemente"
+msgstr "Eliminar permanentemente"
+
+#: vitral/qml/Main.qml:725
+msgid "Excluir permanentemente?"
+msgstr "¿Eliminar permanentemente?"
+
+#: generator/matiz/cli.py:162
+msgid "FALHA"
+msgstr "FALLO"
+
+#: src/plasma/plasmoids/dock/contents/ui/main.qml:111
+#: vitral/qml/Main.qml:186
+msgid "Fechar"
+msgstr "Cerrar"
+
+#: vitral/qml/QuickPreview.qml:119
+msgid "Fechar (Espaço)"
+msgstr "Cerrar (Espacio)"
+
+#: vitral/qml/TabStrip.qml:71
+msgid "Fechar aba (Ctrl+W)"
+msgstr "Cerrar pestaña (Ctrl+W)"
+
+#: vitral/qml/Main.qml:352
+msgid "Fechar este painel (F3)"
+msgstr "Cerrar este panel (F3)"
+
+#: src/plasma/plasmoids/dock/contents/ui/main.qml:111
+msgid "Fechar todas"
+msgstr "Cerrar todas"
+
+#: src/plasma/plasmoids/dock/contents/ui/main.qml:97
+msgid "Fixar no dock"
+msgstr "Fijar en el dock"
+
+#: editor/matiz_editor/actions.py:82
+msgid "Fontes"
+msgstr "Tipos de letra"
+
+#: scripts/matiz_install/artifacts.py:61
+msgid "Fontes Inter e JetBrains Mono"
+msgstr "Tipos de letra Inter y JetBrains Mono"
+
+#: scripts/matiz_install/installer.py:2285
+msgid "Fontes: Inter e JetBrains Mono em todos os aplicativos; `fonts revert` volta às anteriores."
+msgstr "Tipos de letra: Inter y JetBrains Mono en todas las aplicaciones; `fonts revert` vuelve a los anteriores."
+
+#: scripts/matiz_install/installer.py:2033
+msgid "Fontes: voltar às de antes do `fonts apply`"
+msgstr "Tipos de letra: volver a los de antes de `fonts apply`"
+
+#: vitral/qml/BatchRenameDialog.qml:81
+msgid "Foto ### (# vira o número)"
+msgstr "Foto ### (# se convierte en el número)"
+
+#: editor/matiz_editor/qml/Main.qml:248
+msgid "Fundo"
+msgstr "Fondo"
+
+#: editor/matiz_editor/bridge.py:25
+msgid "Geometria"
+msgstr "Geometría"
+
+#: editor/matiz_editor/qml/Main.qml:86
+msgid "Gera o tema da edição atual em %1"
+msgstr "Genera el tema de la edición actual en %1"
+
+#: generator/matiz/cli.py:41
+msgid "Gerador de temas do Matiz."
+msgstr "Generador de temas de Matiz."
+
+#: editor/matiz_editor/bridge.py:425
+msgid "Gerando o tema (cursores e papel de parede levam alguns segundos)…"
+msgstr "Generando el tema (los cursores y el fondo de escritorio tardan unos segundos)…"
+
+#: editor/matiz_editor/bridge.py:587
+msgid "Gerando o tema e montando o plano…"
+msgstr "Generando el tema y preparando el plan…"
+
+#: vitral/qml/QuickPreview.qml:176
+msgid "Gerando prévia..."
+msgstr "Generando vista previa..."
+
+#: editor/matiz_editor/qml/Main.qml:84
+msgid "Gerar"
+msgstr "Generar"
+
+#: scripts/matiz_install/system.py:699
+msgid "Gerenciador anterior registrado: {unit}"
+msgstr "Gestor anterior registrado: {unit}"
+
+#: scripts/matiz_install/installer.py:293
+msgid "Gerenciador de arquivos"
+msgstr "Gestor de archivos"
+
+#: vitral/src/main.cpp:61
+msgid "Gerenciador de arquivos do Matiz"
+msgstr "Gestor de archivos de Matiz"
+
+#: scripts/matiz_install/installer.py:297
+msgid "Gerenciador de arquivos: Vitral; `vitral revert` volta ao anterior."
+msgstr "Gestor de archivos: Vitral; `vitral revert` vuelve al anterior."
+
+#: editor/matiz_editor/bridge.py:490
+msgid "Gerenciador de login: {manager}"
+msgstr "Gestor de inicio de sesión: {manager}"
+
+#: scripts/matiz_install/system.py:672
+msgid "Gerenciador de login: {unit}"
+msgstr "Gestor de inicio de sesión: {unit}"
+
+#: vitral/qml/Main.qml:323
+msgid "Grade (Ctrl+1)"
+msgstr "Cuadrícula (Ctrl+1)"
+
+#: scripts/matiz_install/paths.py:47
+msgid "HOME inválido: {value!r}"
+msgstr "HOME no válido: {value!r}"
+
+#: src/sddm/theme/Main.qml:317
+msgid "Hibernar"
+msgstr "Hibernar"
+
+#: vitral/src/text.cpp:146
+msgid "Hoje, %1"
+msgstr "Hoy, %1"
+
+#: src/plasma/plasmoids/clock/metadata.json:7
+msgid "Hora grande, data por extenso e o progresso do dia"
+msgstr "Hora grande, fecha completa y el progreso del día"
+
+#: editor/matiz_editor/qml/ApplyPage.qml:96
+msgid "Há alterações não salvas. Salve antes de aplicar: o que vai para o desktop é o que está gravado."
+msgstr "Hay cambios sin guardar. Guarde antes de aplicar: lo que se aplica al escritorio es lo que está guardado."
+
+#: vitral/src/text.cpp:32
+msgid "Imagem"
+msgstr "Imagen"
+
+#: editor/matiz_editor/qml/Main.qml:527
+msgid "Imagem de fundo da prévia"
+msgstr "Imagen de fondo de la vista previa"
+
+#: editor/matiz_editor/qml/Preview.qml:200
+#: src/plasma/plasmoids/places/contents/ui/PlacesView.qml:20
+msgid "Imagens"
+msgstr "Imágenes"
+
+#: editor/matiz_editor/qml/Main.qml:528
+msgid "Imagens (*.png *.jpg *.jpeg *.webp)"
+msgstr "Imágenes (*.png *.jpg *.jpeg *.webp)"
+
+#: scripts/matiz_install/installer.py:1113
+msgid "Iniciando o Plasma..."
+msgstr "Iniciando Plasma..."
+
+#: scripts/matiz_install/installer.py:1118
+msgid "Inicie o Plasma com: {command}"
+msgstr "Inicie Plasma con: {command}"
+
+#: scripts/matiz_install/cli.py:40
+msgid "Instalador do Matiz. Mostra o plano e pede confirmação antes de alterar algo."
+msgstr "Instalador de Matiz. Muestra el plan y pide confirmación antes de cambiar nada."
+
+#: editor/matiz_editor/actions.py:150
+#: editor/matiz_editor/actions.py:68
+msgid "Instalar"
+msgstr "Instalar"
+
+#: scripts/matiz_install/system.py:451
+msgid "Instalar a tela de login {theme} (modo {mode}):"
+msgstr "Instalar la pantalla de inicio de sesión {theme} (modo {mode}):"
+
+#: scripts/matiz_install/installer.py:881
+msgid "Instalar {theme} {mode}: {components}"
+msgstr "Instalar {theme} {mode}: {components}"
+
+#: editor/matiz_editor/qml/ApplyPage.qml:63
+msgid "Instale o tema primeiro"
+msgstr "Instale primero el tema"
+
+#: editor/matiz_editor/qml/Main.qml:331
+#: editor/matiz_editor/qml/Main.qml:52
+msgid "Intensidade do Glass"
+msgstr "Intensidad de Glass"
+
+#: editor/matiz_editor/qml/Main.qml:358
+msgid "Intenso"
+msgstr "Intenso"
+
+#: editor/matiz_editor/actions.py:83
+msgid "Inter e JetBrains Mono em todos os aplicativos."
+msgstr "Inter y JetBrains Mono en todas las aplicaciones."
+
+#: editor/matiz_editor/qml/Preview.qml:200
+msgid "Início"
+msgstr "Inicio"
+
+#: generator/matiz/build.py:445
+#: generator/matiz/cursors.py:523
+msgid "JSON inválido: {error}"
+msgstr "JSON no válido: {error}"
+
+#: scripts/matiz_install/installer.py:2101
+msgid "Já desfeito e registrado: {undone}. Nenhum arquivo do tema foi removido; resolva o problema e rode `uninstall` de novo para concluir."
+msgstr "Ya deshecho y registrado: {undone}. No se eliminó ningún archivo del tema; resuelva el problema y vuelva a ejecutar `uninstall` para completar."
+
+#: vitral/src/operations.cpp:320
+#: vitral/src/operations.cpp:386
+msgid "Já existe um item chamado “%1”."
+msgstr "Ya existe un elemento llamado “%1”."
+
+#: generator/matiz/build.py:344
+msgid "KConfig inválido: {error}"
+msgstr "KConfig no válido: {error}"
+
+#: scripts/matiz_install/artifacts.py:47
+msgid "Konsole (esquema e perfil)"
+msgstr "Konsole (esquema y perfil)"
+
+#: scripts/matiz_install/installer.py:1028
+msgid "Konsole: o perfil vale para janelas novas."
+msgstr "Konsole: el perfil se aplica a las ventanas nuevas."
+
+#: editor/matiz_editor/actions.py:107
+msgid "Kvantum com o tema do modo e os ícones do tema."
+msgstr "Kvantum con el tema del modo y los iconos del tema."
+
+#: editor/matiz_editor/actions.py:74
+#: editor/matiz_editor/bridge.py:30
+msgid "Layout da área de trabalho"
+msgstr "Disposición del escritorio"
+
+#: scripts/matiz_install/installer.py:2280
+msgid "Layout: aplicado; `layout revert` volta ao backup {id}."
+msgstr "Disposición: aplicada; `layout revert` vuelve a la copia de seguridad {id}."
+
+#: scripts/matiz_install/installer.py:2282
+msgid "Layout: não aplicado por este instalador."
+msgstr "Disposición: no aplicada por este instalador."
+
+#: scripts/matiz_install/installer.py:909
+msgid "Layout: os painéis ficam como estão, e os widgets passam a usar as cores do tema novo (`layout apply` aplica o arranjo do tema novo)."
+msgstr "Disposición: los paneles quedan como están, y los widgets pasan a usar los colores del tema nuevo (`layout apply` aplica la organización del tema nuevo)."
+
+#: editor/matiz_editor/bridge.py:541
+msgid "Lendo o estado da instalação…"
+msgstr "Leyendo el estado de la instalación…"
+
+#: editor/matiz_editor/qml/Preview.qml:268
+msgid "Link"
+msgstr "Enlace"
+
+#: vitral/qml/Main.qml:332
+msgid "Lista (Ctrl+2)"
+msgstr "Lista (Ctrl+2)"
+
+#: src/plasma/plasmoids/dock/contents/ui/main.qml:168
+#: src/plasma/plasmoids/places/contents/ui/PlacesView.qml:23
+#: vitral/qml/Sidebar.qml:174
+msgid "Lixeira"
+msgstr "Papelera"
+
+#: vitral/src/operations.cpp:257
+msgid "Lixeira esvaziada"
+msgstr "Papelera vaciada"
+
+#: editor/matiz_editor/qml/Preview.qml:191
+#: editor/matiz_editor/qml/Preview.qml:96
+#: src/plasma/plasmoids/places/contents/ui/main.qml:14
+msgid "Locais"
+msgstr "Lugares"
+
+#: src/plasma/plasmoids/weather/contents/config/config.qml:7
+#: vitral/src/foldermodel.cpp:852
+msgid "Local"
+msgstr "Ubicación"
+
+#: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml:71
+msgid "Local atual:"
+msgstr "Ubicación actual:"
+
+#: vitral/src/foldermodel.cpp:836
+msgid "Local original"
+msgstr "Ubicación original"
+
+#: vitral/qml/BatchRenameDialog.qml:77
+msgid "Localizar"
+msgstr "Buscar"
+
+#: vitral/qml/BatchRenameDialog.qml:110
+msgid "MAIÚSCULAS"
+msgstr "MAYÚSCULAS"
+
+#: vitral/qml/BatchRenameDialog.qml:56
+msgid "Maiúsculas"
+msgstr "Mayúsculas/minúsculas"
+
+#: src/plasma/plasmoids/weather/metadata.json:6
+msgid "Matiz: Clima"
+msgstr "Matiz: Clima"
+
+#: src/plasma/plasmoids/topclock/metadata.json:6
+msgid "Matiz: Data e hora"
+msgstr "Matiz: Fecha y hora"
+
+#: src/plasma/plasmoids/dock/metadata.json:6
+msgid "Matiz: Dock"
+msgstr "Matiz: Dock"
+
+#: src/plasma/plasmoids/places/metadata.json:6
+msgid "Matiz: Locais"
+msgstr "Matiz: Lugares"
+
+#: src/plasma/plasmoids/player/metadata.json:6
+msgid "Matiz: Player"
+msgstr "Matiz: Reproductor"
+
+#: src/plasma/plasmoids/network/metadata.json:6
+msgid "Matiz: Rede"
+msgstr "Matiz: Red"
+
+#: src/plasma/plasmoids/clock/metadata.json:6
+msgid "Matiz: Relógio"
+msgstr "Matiz: Reloj"
+
+#: src/plasma/plasmoids/system/metadata.json:6
+msgid "Matiz: Sistema"
+msgstr "Matiz: Sistema"
+
+#: src/plasma/plasmoids/session/metadata.json:6
+msgid "Matiz: Sistema (menu)"
+msgstr "Matiz: Sistema (menú)"
+
+#: src/plasma/plasmoids/workspaces/metadata.json:6
+msgid "Matiz: Áreas de trabalho"
+msgstr "Matiz: Escritorios virtuales"
+
+#: vitral/qml/Main.qml:180
+msgid "Maximizar"
+msgstr "Maximizar"
+
+#: editor/matiz_editor/qml/Preview.qml:341
+#: src/plasma/plasmoids/system/contents/ui/SystemView.qml:38
+msgid "Memória"
+msgstr "Memoria"
+
+#: src/plasma/plasmoids/places/metadata.json:7
+msgid "Menu da barra superior com as pastas do usuário"
+msgstr "Menú de la barra superior con las carpetas del usuario"
+
+#: src/plasma/plasmoids/session/metadata.json:7
+msgid "Menu da barra superior: configurações, monitor, terminal e sessão"
+msgstr "Menú de la barra superior: preferencias, monitor, terminal y sesión"
+
+#: editor/matiz_editor/qml/Main.qml:380
+msgid "Menus e popups"
+msgstr "Menús y ventanas emergentes"
+
+#: vitral/qml/Main.qml:174
+msgid "Minimizar"
+msgstr "Minimizar"
+
+#: vitral/qml/BatchRenameDialog.qml:77
+msgid "Modelo"
+msgstr "Plantilla"
+
+#: vitral/qml/FileView.qml:580
+#: vitral/qml/Main.qml:655
+#: vitral/src/foldermodel.cpp:846
+msgid "Modificado"
+msgstr "Modificado"
+
+#: editor/matiz_editor/qml/ApplyPage.qml:124
+msgid "Modo ao instalar:"
+msgstr "Modo al instalar:"
+
+#: src/sddm/theme/LoginCard.qml:72
+msgid "Modo de teste: sem o serviço do SDDM, a senha não é conferida."
+msgstr "Modo de prueba: sin el servicio de SDDM, la contraseña no se comprueba."
+
+#: src/plasma/plasmoids/system/contents/ui/SystemView.qml:25
+msgid "Monitor"
+msgstr "Monitor"
+
+#: src/plasma/plasmoids/session/contents/ui/SessionView.qml:20
+msgid "Monitor do Sistema"
+msgstr "Monitor del sistema"
+
+#: editor/matiz_editor/bridge.py:587
+msgid "Montando o plano…"
+msgstr "Preparando el plan…"
+
+#: editor/matiz_editor/qml/ApplyPage.qml:63
+msgid "Mostra o plano antes de aplicar"
+msgstr "Muestra el plan antes de aplicar"
+
+#: vitral/src/operations.cpp:575
+msgid "Mostrar ocultos"
+msgstr "Mostrar archivos ocultos"
+
+#: vitral/qml/Main.qml:657
+msgid "Mostrar ocultos (Ctrl+H)"
+msgstr "Mostrar archivos ocultos (Ctrl+H)"
+
+#: vitral/src/operations.cpp:219
+msgid "Mover aqui"
+msgstr "Mover aquí"
+
+#: scripts/matiz_install/installer.py:1868
+msgid "Mover o dock para {position}."
+msgstr "Mover el dock {position}."
+
+#: vitral/src/operations.cpp:653
+msgid "Mover para a lixeira"
+msgstr "Mover a la papelera"
+
+#: editor/matiz_editor/qml/Main.qml:368
+msgid "Máximo legível com as cores atuais: %1"
+msgstr "Máximo legible con los colores actuales: %1"
+
+#: src/plasma/plasmoids/player/metadata.json:7
+msgid "Mídia tocando (MPRIS): capa, faixa, progresso e controles"
+msgstr "Contenido multimedia en reproducción (MPRIS): portada, pista, progreso y controles"
+
+#: src/plasma/plasmoids/places/contents/ui/PlacesView.qml:21
+msgid "Músicas"
+msgstr "Música"
+
+#: scripts/matiz_install/installer.py:2051
+#: scripts/matiz_install/installer.py:894
+msgid "Na sessão do Plasma:"
+msgstr "En la sesión de Plasma:"
+
+#: scripts/matiz_install/installer.py:898
+msgid "Na sessão do Plasma: nada (--no-apply)."
+msgstr "En la sesión de Plasma: nada (--no-apply)."
+
+#: editor/matiz_editor/qml/ApplyPage.qml:158
+msgid "Na sua sessão"
+msgstr "En su sesión"
+
+#: scripts/matiz_install/system.py:624
+msgid "Nada a desfazer."
+msgstr "Nada que deshacer."
+
+#: scripts/matiz_install/installer.py:870
+msgid "Nada a fazer: {theme} {mode} já está instalado e atualizado."
+msgstr "Nada que hacer: {theme} {mode} ya está instalado y actualizado."
+
+#: scripts/matiz_install/installer.py:2189
+msgid "Nada a restaurar: os arquivos já estão como no backup {id}."
+msgstr "Nada que restaurar: los archivos ya están como en la copia de seguridad {id}."
+
+#: vitral/qml/FolderPane.qml:117
+msgid "Nada encontrado para “%1”"
+msgstr "No se encontró nada para “%1”"
+
+#: src/plasma/plasmoids/player/contents/ui/PlayerView.qml:92
+msgid "Nada tocando"
+msgstr "No se reproduce nada"
+
+#: scripts/matiz_install/installer.py:2111
+msgid "Nenhum arquivo foi removido."
+msgstr "No se eliminó ningún archivo."
+
+#: scripts/matiz_install/installer.py:2135
+msgid "Nenhum backup em {folder}."
+msgstr "No hay copias de seguridad en {folder}."
+
+#: vitral/qml/FolderPane.qml:118
+msgid "Nenhum resultado para “%1”"
+msgstr "No hay resultados para “%1”"
+
+#: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml:96
+msgid "Nenhum resultado. Tente outro nome."
+msgstr "No hay resultados. Pruebe con otro nombre."
+
+#: scripts/matiz_install/installer.py:2259
+msgid "Nenhum tema do Matiz instalado."
+msgstr "No hay ningún tema de Matiz instalado."
+
+#: src/sddm/theme/Main.qml:129
+msgid "Nenhuma sessão de desktop instalada: não há o que abrir."
+msgstr "No hay ninguna sesión de escritorio instalada: no hay nada que abrir."
+
+#: editor/matiz_editor/qml/ApplyPage.qml:168
+msgid "No sistema (pede a senha de administrador)"
+msgstr "En el sistema (pide la contraseña de administrador)"
+
+#: editor/matiz_editor/actions.py:123
+msgid "Noite na serra em todas as áreas de trabalho e na tela de bloqueio."
+msgstr "Noche en la sierra en todos los escritorios y en la pantalla de bloqueo."
+
+#: vitral/qml/FileView.qml:580
+#: vitral/qml/Main.qml:653
+msgid "Nome"
+msgstr "Nombre"
+
+#: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml:79
+msgid "Nome da cidade"
+msgstr "Nombre de la ciudad"
+
+#: vitral/src/text.cpp:177
+msgid "Nome reservado: %1"
+msgstr "Nombre reservado: %1"
+
+#: vitral/qml/Main.qml:404
+msgid "Nomes"
+msgstr "Nombres"
+
+#: vitral/qml/TabStrip.qml:112
+msgid "Nova aba (Ctrl+T)"
+msgstr "Nueva pestaña (Ctrl+T)"
+
+#: src/plasma/plasmoids/dock/contents/ui/main.qml:92
+msgid "Nova janela"
+msgstr "Nueva ventana"
+
+#: vitral/src/operations.cpp:264
+#: vitral/src/operations.cpp:561
+msgid "Nova pasta"
+msgstr "Nueva carpeta"
+
+#: vitral/qml/Main.qml:302
+msgid "Nova pasta (Ctrl+Shift+N)"
+msgstr "Nueva carpeta (Ctrl+Mayús+N)"
+
+#: vitral/qml/Main.qml:303
+#: vitral/src/operations.cpp:264
+#: vitral/src/operations.cpp:562
+msgid "Novo arquivo"
+msgstr "Nuevo archivo"
+
+#: vitral/qml/BatchRenameDialog.qml:56
+msgid "Numerar"
+msgstr "Numerar"
+
+#: vitral/src/operations.cpp:122
+#: vitral/src/operations.cpp:146
+msgid "Não dá para mover “%1” para dentro de si mesmo."
+msgstr "No se puede mover “%1” dentro de sí mismo."
+
+#: editor/matiz_editor/bridge.py:595
+msgid "Não há plano para confirmar."
+msgstr "No hay ningún plan que confirmar."
+
+#: generator/matiz/cli.py:112
+msgid "Nível Glass: {level} (faixa {low} a {high}; máximo legível: {safe})"
+msgstr "Nivel de Glass: {level} (rango de {low} a {high}; máximo legible: {safe})"
+
+#: scripts/matiz_install/installer.py:1164
+msgid "O Clima pede a cidade na primeira vez (botão Configurar no cartão)."
+msgstr "El widget Clima pide la ciudad la primera vez (botón Configurar en la tarjeta)."
+
+#: scripts/matiz_install/system.py:552
+msgid "O SDDM já é o gerenciador de login."
+msgstr "SDDM ya es el gestor de inicio de sesión."
+
+#: scripts/matiz_install/system.py:479
+msgid "O SDDM já é o gerenciador: o tema novo é aberto no greeter de teste antes de substituir."
+msgstr "SDDM ya es el gestor: el tema nuevo se abre en el greeter de prueba antes de reemplazarlo."
+
+#: editor/matiz_editor/bridge.py:546
+msgid "O arquivo de sobreposição está somente leitura; nada pode ser aplicado."
+msgstr "El archivo de superposición es de solo lectura; no se puede aplicar nada."
+
+#: editor/matiz_editor/bridge.py:138
+msgid "O arquivo de sobreposição foi indicado com {option}: ele vale para um tema só."
+msgstr "El archivo de superposición se indicó con {option}: vale para un solo tema."
+
+#: scripts/matiz_install/system.py:565
+msgid "O atual fica registrado em {path}; `revert` volta a ele."
+msgstr "El actual queda registrado en {path}; `revert` vuelve a él."
+
+#: scripts/matiz_install/installer.py:2208
+msgid "O estado atual desses arquivos vai antes para um novo backup."
+msgstr "El estado actual de esos archivos se guarda antes en una nueva copia de seguridad."
+
+#: scripts/matiz_install/system.py:481
+msgid "O gerenciador de login não muda; use `enable` para trocar."
+msgstr "El gestor de inicio de sesión no cambia; use `enable` para cambiarlo."
+
+#: editor/matiz_editor/qml/Main.qml:495
+msgid "O instalador faz backup do que troca."
+msgstr "El instalador hace una copia de seguridad de lo que cambia."
+
+#: vitral/qml/Main.qml:754
+msgid "O item da lixeira será apagado de vez. Não dá para desfazer."
+msgstr "El elemento de la papelera se eliminará definitivamente. No se puede deshacer."
+
+#: vitral/qml/Main.qml:734
+msgid "O item será apagado sem passar pela lixeira. Não dá para desfazer."
+msgstr "El elemento se eliminará sin pasar por la papelera. No se puede deshacer."
+
+#: scripts/matiz_install/installer.py:1893
+msgid "O layout atual vai antes para um novo backup."
+msgstr "La disposición actual se guarda antes en una nueva copia de seguridad."
+
+#: scripts/matiz_install/installer.py:1158
+msgid "O layout pode ter sido aplicado em parte; `layout revert` volta ao backup {id}."
+msgstr "Es posible que la disposición se haya aplicado en parte; `layout revert` vuelve a la copia de seguridad {id}."
+
+#: vitral/src/text.cpp:174
+msgid "O nome não pode conter barra (/)."
+msgstr "El nombre no puede contener una barra (/)."
+
+#: vitral/src/text.cpp:171
+msgid "O nome não pode ser vazio nem começar ou terminar com espaço."
+msgstr "El nombre no puede estar vacío ni empezar o terminar con un espacio."
+
+#: vitral/src/text.cpp:180
+msgid "O nome passa de 255 bytes."
+msgstr "El nombre supera los 255 bytes."
+
+#: scripts/matiz_install/installer.py:1347
+msgid "O papel de parede atual fica registrado; `wallpaper revert` e `uninstall` voltam a ele."
+msgstr "El fondo de escritorio actual queda registrado; `wallpaper revert` y `uninstall` vuelven a él."
+
+#: scripts/matiz_install/installer.py:906
+msgid "O papel de parede atualizado aparece no próximo login."
+msgstr "El fondo de escritorio actualizado aparece en el próximo inicio de sesión."
+
+#: editor/matiz_editor/actions.py:239
+msgid "O pkexec não conseguiu pedir a senha (há um agente de autenticação na sessão?)"
+msgstr "pkexec no pudo pedir la contraseña (¿hay un agente de autenticación en la sesión?)"
+
+#: editor/matiz_editor/actions.py:237
+msgid "O pkexec não conseguiu pedir a senha (há um agente de autenticação na sessão?): {detail}"
+msgstr "pkexec no pudo pedir la contraseña (¿hay un agente de autenticación en la sesión?): {detail}"
+
+#: src/sddm/theme/LoginCard.qml:144
+msgid "O sistema de login não respondeu. Tente de novo."
+msgstr "El sistema de inicio de sesión no respondió. Inténtelo de nuevo."
+
+#: scripts/matiz_install/system.py:589
+msgid "O tema abriu sem erros no greeter de teste ({greeter}, como usuário {user})."
+msgstr "El tema se abrió sin errores en el greeter de prueba ({greeter}, como usuario {user})."
+
+#: scripts/matiz_install/installer.py:1448
+msgid "O tema atual fica registrado; `cursors revert` e `uninstall` voltam a ele."
+msgstr "El tema actual queda registrado; `cursors revert` y `uninstall` vuelven a él."
+
+#: editor/matiz_editor/qml/ApplyPage.qml:106
+msgid "O tema instalado é o Graphite Blue, de antes dos temas do Matiz. Instalar troca pelo %1, reaplica o que estiver aplicado e mantém os pontos de volta; as outras partes ficam disponíveis depois."
+msgstr "El tema instalado es Graphite Blue, de antes de los temas de Matiz. Instalar lo cambia por %1, vuelve a aplicar lo que esté aplicado y conserva los puntos de restauración; las demás partes quedan disponibles después."
+
+#: editor/matiz_editor/qml/ApplyPage.qml:108
+msgid "O tema instalado é outro (%1). Instalar troca pelo %2, reaplica o que estiver aplicado e mantém os pontos de volta; as outras partes ficam disponíveis depois."
+msgstr "El tema instalado es otro (%1). Instalar lo cambia por %2, vuelve a aplicar lo que esté aplicado y conserva los puntos de restauración; las demás partes quedan disponibles después."
+
+#: vitral/qml/ThemedDialog.qml:10
+msgid "OK"
+msgstr "Aceptar"
+
+#: generator/matiz/cli.py:186
+msgid "OK: {count} textos traduzidos em {languages}."
+msgstr "OK: {count} textos traducidos en {languages}."
+
+#: generator/matiz/cli.py:91
+msgid "OK: {theme} ({slug}): {colors} cores, {rules} regras de contraste x {modes} modos, {files} arquivos renderizados e validados."
+msgstr "OK: {theme} ({slug}): {colors} colores, {rules} reglas de contraste x {modes} modos, {files} archivos renderizados y validados."
+
+#: vitral/src/text.cpp:149
+msgid "Ontem, %1"
+msgstr "Ayer, %1"
+
+#: vitral/qml/Main.qml:309
+msgid "Ordenar"
+msgstr "Ordenar"
+
+#: vitral/qml/Main.qml:755
+msgid "Os %1 itens da lixeira serão apagados de vez. Não dá para desfazer."
+msgstr "Los %1 elementos de la papelera se eliminarán definitivamente. No se puede deshacer."
+
+#: vitral/qml/Main.qml:735
+msgid "Os %1 itens serão apagados sem passar pela lixeira. Não dá para desfazer."
+msgstr "Los %1 elementos se eliminarán sin pasar por la papelera. No se puede deshacer."
+
+#: scripts/matiz_install/installer.py:2064
+msgid "Os backups são mantidos."
+msgstr "Las copias de seguridad se conservan."
+
+#: editor/matiz_editor/actions.py:131
+msgid "Os cursores do tema."
+msgstr "Los cursores del tema."
+
+#: scripts/matiz_install/installer.py:915
+msgid "Os pontos de volta continuam os de antes do primeiro `install` e de cada `apply`."
+msgstr "Los puntos de restauración siguen siendo los de antes del primer `install` y de cada `apply`."
+
+#: scripts/matiz_install/installer.py:1243
+msgid "Os valores atuais ficam registrados; `fonts revert` e `uninstall` voltam a eles."
+msgstr "Los valores actuales quedan registrados; `fonts revert` y `uninstall` vuelven a ellos."
+
+#: scripts/matiz_install/installer.py:1737
+msgid "Os valores atuais ficam registrados; `{name} revert` e `uninstall` voltam a eles."
+msgstr "Los valores actuales quedan registrados; `{name} revert` y `uninstall` vuelven a ellos."
+
+#: src/sddm/theme/Main.qml:146
+msgid "Outro usuário"
+msgstr "Otro usuario"
+
+#: vitral/qml/Main.qml:359
+msgid "Painel de detalhes (F11)"
+msgstr "Panel de detalles (F11)"
+
+#: scripts/matiz_install/installer.py:2031
+msgid "Painéis: voltar ao backup {id} (o Plasma é reiniciado)"
+msgstr "Paneles: volver a la copia de seguridad {id} (Plasma se reinicia)"
+
+#: editor/matiz_editor/bridge.py:23
+msgid "Paleta"
+msgstr "Paleta"
+
+#: editor/matiz_editor/actions.py:122
+msgid "Papel de parede"
+msgstr "Fondo de escritorio"
+
+#: scripts/matiz_install/artifacts.py:51
+msgid "Papel de parede Noite na serra"
+msgstr "Fondo de escritorio Noche en la sierra"
+
+#: scripts/matiz_install/installer.py:2288
+msgid "Papel de parede: o do tema; `wallpaper revert` volta ao anterior."
+msgstr "Fondo de escritorio: el del tema; `wallpaper revert` vuelve al anterior."
+
+#: scripts/matiz_install/installer.py:2035
+msgid "Papel de parede: voltar ao de antes do `wallpaper apply`"
+msgstr "Fondo de escritorio: volver al de antes de `wallpaper apply`"
+
+#: editor/matiz_editor/bridge.py:24
+msgid "Papéis de cor"
+msgstr "Roles de color"
+
+#: scripts/matiz_install/installer.py:1106
+msgid "Parando o Plasma (os painéis somem por alguns segundos)..."
+msgstr "Deteniendo Plasma (los paneles desaparecen unos segundos)..."
+
+#: vitral/src/text.cpp:30
+msgid "Pasta"
+msgstr "Carpeta"
+
+#: vitral/src/placesmodel.cpp:147
+msgid "Pasta Pessoal"
+msgstr "Carpeta personal"
+
+#: src/plasma/plasmoids/places/contents/ui/PlacesView.qml:16
+msgid "Pasta pessoal"
+msgstr "Carpeta personal"
+
+#: vitral/qml/FolderPane.qml:119
+msgid "Pasta vazia"
+msgstr "Carpeta vacía"
+
+#: vitral/src/foldermodel.cpp:877
+msgid "Pastas"
+msgstr "Carpetas"
+
+#: vitral/src/main.cpp:70
+msgid "Pastas a abrir, uma aba para cada (padrão: a pasta pessoal)."
+msgstr "Carpetas que abrir, una pestaña para cada una (predeterminado: la carpeta personal)."
+
+#: vitral/qml/DetailsPanel.qml:106
+#: vitral/src/foldermodel.cpp:854
+msgid "Permissões"
+msgstr "Permisos"
+
+#: scripts/matiz_install/installer.py:2324
+msgid "Plasma {version}"
+msgstr "Plasma {version}"
+
+#: scripts/matiz_install/installer.py:2326
+msgid "Plasma {version} (verificado só no {verified})"
+msgstr "Plasma {version} (verificado solo en {verified})"
+
+#: scripts/matiz_install/installer.py:1138
+msgid "Ponto de retorno: backup {id} (`layout revert`)."
+msgstr "Punto de restauración: copia de seguridad {id} (`layout revert`)."
+
+#: vitral/qml/Sidebar.qml:243
+#: vitral/src/operations.cpp:592
+#: vitral/src/operations.cpp:610
+msgid "Propriedades"
+msgstr "Propiedades"
+
+#: editor/matiz_editor/qml/Main.qml:226
+msgid "Prévia"
+msgstr "Vista previa"
+
+#: vitral/src/foldermodel.cpp:61
+msgid "Raiz"
+msgstr "Raíz"
+
+#: editor/matiz_editor/bridge.py:69
+msgid "Reaplicar"
+msgstr "Volver a aplicar"
+
+#: vitral/src/operations.cpp:636
+msgid "Recortar"
+msgstr "Cortar"
+
+#: src/plasma/plasmoids/network/contents/ui/NetworkView.qml:30
+#: vitral/src/placesmodel.cpp:167
+msgid "Rede"
+msgstr "Red"
+
+#: editor/matiz_editor/qml/Main.qml:71
+msgid "Refazer"
+msgstr "Rehacer"
+
+#: scripts/matiz_install/installer.py:2275
+msgid "Registro de antes dos temas: `install --mode {mode}` troca o tema pelo {theme}."
+msgstr "Registro de antes de los temas: `install --mode {mode}` cambia el tema por {theme}."
+
+#: src/sddm/theme/Main.qml:328
+msgid "Reiniciar"
+msgstr "Reiniciar"
+
+#: src/plasma/plasmoids/session/contents/ui/SessionView.qml:43
+msgid "Reiniciar…"
+msgstr "Reiniciar…"
+
+#: src/plasma/plasmoids/dock/contents/ui/main.qml:97
+msgid "Remover do dock"
+msgstr "Quitar del dock"
+
+#: vitral/qml/Sidebar.qml:244
+msgid "Remover dos locais"
+msgstr "Quitar de los lugares"
+
+#: scripts/matiz_install/system.py:633
+#: scripts/matiz_install/system.py:635
+msgid "Remover {path}"
+msgstr "Eliminar {path}"
+
+#: scripts/matiz_install/installer.py:2026
+msgid "Remover {theme} ({mode}): {components}"
+msgstr "Eliminar {theme} ({mode}): {components}"
+
+#: vitral/qml/BatchRenameDialog.qml:17
+#: vitral/qml/Main.qml:692
+#: vitral/qml/Main.qml:693
+msgid "Renomear"
+msgstr "Renombrar"
+
+#: vitral/qml/BatchRenameDialog.qml:16
+msgid "Renomear %1 itens"
+msgstr "Renombrar %1 elementos"
+
+#: scripts/matiz_install/installer.py:1002
+msgid "Repita `install --theme {theme} --mode {mode}` para concluir a troca, `install --mode {mode}` para voltar ao tema anterior ou `uninstall` para desfazer."
+msgstr "Repita `install --theme {theme} --mode {mode}` para completar el cambio, `install --mode {mode}` para volver al tema anterior o `uninstall` para deshacer."
+
+#: scripts/matiz_install/installer.py:1009
+msgid "Repita `install` para tentar de novo ou use `uninstall` para desfazer."
+msgstr "Repita `install` para volver a intentarlo o use `uninstall` para deshacer."
+
+#: vitral/qml/DetailsPanel.qml:136
+#: vitral/qml/Main.qml:180
+#: vitral/src/operations.cpp:607
+msgid "Restaurar"
+msgstr "Restaurar"
+
+#: scripts/matiz_install/installer.py:2196
+msgid "Restaurar o backup {id} ({created}, {reason}):"
+msgstr "Restaurar la copia de seguridad {id} ({created}, {reason}):"
+
+#: editor/matiz_editor/qml/Main.qml:78
+msgid "Restaurar padrões"
+msgstr "Restaurar valores predeterminados"
+
+#: editor/matiz_editor/qml/Main.qml:519
+msgid "Restaurar todos os padrões?"
+msgstr "¿Restaurar todos los valores predeterminados?"
+
+#: vitral/qml/Main.qml:396
+msgid "Resultados em %1"
+msgstr "Resultados en %1"
+
+#: vitral/qml/Main.qml:396
+msgid "Resultados em %1 — buscando..."
+msgstr "Resultados en %1 — buscando..."
+
+#: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml:101
+msgid "Resultados:"
+msgstr "Resultados:"
+
+#: generator/matiz/build.py:353
+msgid "SVG malformado: {error}"
+msgstr "SVG mal formado: {error}"
+
+#: vitral/qml/Main.qml:419
+msgid "Sair da busca"
+msgstr "Salir de la búsqueda"
+
+#: src/plasma/plasmoids/session/contents/ui/SessionView.qml:42
+msgid "Sair…"
+msgstr "Cerrar sesión…"
+
+#: vitral/src/main.cpp:73
+msgid "Salva uma captura da janela e sai (verificação)."
+msgstr "Guarda una captura de la ventana y sale (verificación)."
+
+#: editor/matiz_editor/qml/Main.qml:464
+msgid "Salvar a sobreposição?"
+msgstr "¿Guardar la superposición?"
+
+#: editor/matiz_editor/qml/Main.qml:91
+msgid "Salvar…"
+msgstr "Guardar…"
+
+#: editor/matiz_editor/bridge.py:550
+msgid "Salve as alterações antes de aplicar: o que vai para o desktop é o que está gravado."
+msgstr "Guarde los cambios antes de aplicar: lo que se aplica al escritorio es lo que está guardado."
+
+#: editor/matiz_editor/bridge.py:148
+msgid "Salve ou desfaça as alterações antes de abrir outro tema."
+msgstr "Guarde o deshaga los cambios antes de abrir otro tema."
+
+#: editor/matiz_editor/bridge.py:342
+msgid "Salvo em {path}."
+msgstr "Guardado en {path}."
+
+#: editor/matiz_editor/bridge.py:340
+msgid "Salvo em {path}; versão anterior em {backup}."
+msgstr "Guardado en {path}; versión anterior en {backup}."
+
+#: editor/matiz_editor/qml/ApplyPage.qml:199
+msgid "Saída do último comando"
+msgstr "Salida del último comando"
+
+#: vitral/src/text.cpp:37
+msgid "Script"
+msgstr "Script"
+
+#: scripts/matiz_install/system.py:567
+msgid "Se o login gráfico falhar: Ctrl+Alt+F3, entre e rode `sudo systemctl enable --force {unit}`\ne reinicie."
+msgstr "Si falla el inicio de sesión gráfico: Ctrl+Alt+F3, inicie sesión y ejecute `sudo systemctl enable --force {unit}`\ny reinicie."
+
+#: editor/matiz_editor/qml/ApplyPage.qml:187
+msgid "Se o login gráfico não aparecer depois de trocar para o SDDM: Ctrl+Alt+F3, entre com seu usuário e rode %1; depois, %2."
+msgstr "Si el inicio de sesión gráfico no aparece después de cambiar a SDDM: Ctrl+Alt+F3, inicie sesión con su usuario y ejecute %1; después, %2."
+
+#: vitral/src/operations.cpp:570
+msgid "Selecionar tudo"
+msgstr "Seleccionar todo"
+
+#: vitral/qml/DetailsPanel.qml:117
+msgid "Selecione itens para restaurá-los ao lugar de onde vieram."
+msgstr "Seleccione elementos para restaurarlos a su ubicación original."
+
+#: vitral/qml/DetailsPanel.qml:118
+msgid "Selecione um arquivo ou pasta para visualizar seu conteúdo e metadados."
+msgstr "Seleccione un archivo o una carpeta para ver su contenido y metadatos."
+
+#: src/plasma/plasmoids/workspaces/metadata.json:7
+msgid "Seletor de áreas de trabalho em pílula"
+msgstr "Selector de escritorios virtuales en forma de píldora"
+
+#: scripts/matiz_install/installer.py:1535
+msgid "Sem o dbus-send, a troca do serviço D-Bus vale a partir da próxima sessão."
+msgstr "Sin dbus-send, el cambio del servicio D-Bus se aplica a partir de la próxima sesión."
+
+#: scripts/matiz_install/installer.py:1672
+msgid "Sem o {tool}, o atalho Meta+E ficou como estava."
+msgstr "Sin {tool}, el atajo Meta+E quedó como estaba."
+
+#: src/sddm/theme/LoginCard.qml:223
+msgid "Sem senha: aperte Enter"
+msgstr "Sin contraseña: pulse Intro"
+
+#: src/plasma/plasmoids/player/contents/ui/PlayerView.qml:92
+msgid "Sem título"
+msgstr "Sin título"
+
+#: src/sddm/theme/LoginCard.qml:223
+#: src/sddm/theme/PasswordField.qml:13
+msgid "Senha"
+msgstr "Contraseña"
+
+#: src/sddm/theme/LoginCard.qml:95
+msgid "Senha incorreta. Tente de novo."
+msgstr "Contraseña incorrecta. Inténtelo de nuevo."
+
+#: src/wallpaper/metadata.json.in:5
+msgid "Serra noturna sobre um lago, desenhada com as cores do tema"
+msgstr "Sierra nocturna sobre un lago, dibujada con los colores del tema"
+
+#: src/sddm/theme/SessionMenu.qml:32
+msgid "Sessão: %1"
+msgstr "Sesión: %1"
+
+#: scripts/matiz_install/installer.py:482
+#: scripts/matiz_install/system.py:483
+#: scripts/matiz_install/system.py:578
+msgid "Simulação: nada foi alterado."
+msgstr "Simulación: no se modificó nada."
+
+#: editor/matiz_editor/qml/Preview.qml:334
+#: editor/matiz_editor/qml/Preview.qml:96
+#: src/plasma/plasmoids/session/contents/ui/main.qml:50
+msgid "Sistema"
+msgstr "Sistema"
+
+#: editor/matiz_editor/qml/Main.qml:276
+msgid "Sobreposição: %1"
+msgstr "Superposición: %1"
+
+#: editor/matiz_editor/qml/Main.qml:266
+msgid "Solid: todas as superfícies opacas."
+msgstr "Solid: todas las superficies opacas."
+
+#: editor/matiz_editor/qml/Main.qml:107
+msgid "Somente leitura: %1"
+msgstr "Solo lectura: %1"
+
+#: vitral/qml/Main.qml:236
+msgid "Subir (Alt+↑)"
+msgstr "Subir (Alt+↑)"
+
+#: vitral/qml/BatchRenameDialog.qml:56
+msgid "Substituir"
+msgstr "Reemplazar"
+
+#: vitral/qml/BatchRenameDialog.qml:84
+msgid "Substituir por"
+msgstr "Reemplazar por"
+
+#: src/sddm/theme/Main.qml:306
+msgid "Suspender"
+msgstr "Suspender"
+
+#: vitral/src/placesmodel.cpp:222
+msgid "Só pastas podem entrar nos locais."
+msgstr "Solo se pueden añadir carpetas a los lugares."
+
+#: generator/matiz/cli.py:30
+msgid "TEMA"
+msgstr "TEMA"
+
+#: generator/matiz/tokens.py:705
+msgid "TOML inválido: {error}"
+msgstr "TOML no válido: {error}"
+
+#: vitral/qml/FileView.qml:580
+#: vitral/qml/Main.qml:654
+#: vitral/src/foldermodel.cpp:831
+msgid "Tamanho"
+msgstr "Tamaño"
+
+#: vitral/qml/Main.qml:562
+msgid "Tamanho dos ícones (Ctrl+roda)"
+msgstr "Tamaño de los iconos (Ctrl+rueda)"
+
+#: src/sddm/theme/Main.qml:259
+msgid "Teclado: %1"
+msgstr "Teclado: %1"
+
+#: editor/matiz_editor/actions.py:138
+#: scripts/matiz_install/installer.py:313
+msgid "Tela de abertura"
+msgstr "Pantalla de bienvenida"
+
+#: scripts/matiz_install/installer.py:317
+msgid "Tela de abertura: a do tema; `splash revert` volta à anterior."
+msgstr "Pantalla de bienvenida: la del tema; `splash revert` vuelve a la anterior."
+
+#: src/sddm/metadata.desktop.in:4
+msgid "Tela de login do %1: papel de parede Noite na serra, relógio e cartão de vidro"
+msgstr "Pantalla de inicio de sesión de %1: fondo de escritorio Noche en la sierra, reloj y tarjeta de vidrio"
+
+#: scripts/matiz_install/system.py:705
+msgid "Tela de login do SDDM no sistema (root)."
+msgstr "Pantalla de inicio de sesión de SDDM en el sistema (root)."
+
+#: editor/matiz_editor/bridge.py:523
+msgid "Tela de login: estado não lido ({error})"
+msgstr "Pantalla de inicio de sesión: estado no leído ({error})"
+
+#: editor/matiz_editor/actions.py:146
+msgid "Tela de login: tema"
+msgstr "Pantalla de inicio de sesión: tema"
+
+#: editor/matiz_editor/actions.py:155
+msgid "Tela de login: usar o SDDM"
+msgstr "Pantalla de inicio de sesión: usar SDDM"
+
+#: editor/matiz_editor/actions.py:60
+msgid "Tema"
+msgstr "Tema"
+
+#: scripts/matiz_install/artifacts.py:46
+msgid "Tema do Plasma"
+msgstr "Tema de Plasma"
+
+#: scripts/matiz_install/artifacts.py:55
+msgid "Tema do gerenciador de arquivos Vitral"
+msgstr "Tema del gestor de archivos Vitral"
+
+#: scripts/matiz_install/system.py:680
+msgid "Tema e cursores: não instalados"
+msgstr "Tema y cursores: no instalados"
+
+#: editor/matiz_editor/qml/Main.qml:147
+msgid "Tema em edição"
+msgstr "Tema en edición"
+
+#: editor/matiz_editor/qml/Main.qml:148
+msgid "Tema em edição (a sobreposição indicada vale só para ele)"
+msgstr "Tema en edición (la superposición indicada vale solo para él)"
+
+#: scripts/matiz_install/artifacts.py:58
+msgid "Tema global (layout, widgets e ícone do lançador)"
+msgstr "Tema global (disposición, widgets e icono del lanzador)"
+
+#: editor/matiz_editor/bridge.py:161
+msgid "Tema {name} aberto."
+msgstr "Tema {name} abierto."
+
+#: scripts/matiz_install/system.py:676
+msgid "Tema {path}: instalado"
+msgstr "Tema {path}: instalado"
+
+#: src/plasma/plasmoids/weather/metadata.json:7
+msgid "Temperatura, condição e previsão de três dias pelo motor de clima do Plasma"
+msgstr "Temperatura, condiciones y pronóstico de tres días mediante el motor del clima de Plasma"
+
+#: editor/matiz_editor/qml/Preview.qml:108
+msgid "Ter, 15 de Dez"
+msgstr "Mar, 15 de dic"
+
+#: editor/matiz_editor/bridge.py:31
+#: editor/matiz_editor/qml/Main.qml:382
+#: src/plasma/plasmoids/session/contents/ui/SessionView.qml:21
+msgid "Terminal"
+msgstr "Terminal"
+
+#: editor/matiz_editor/qml/Preview.qml:250
+msgid "Texto principal"
+msgstr "Texto principal"
+
+#: editor/matiz_editor/qml/Preview.qml:256
+msgid "Texto secundário"
+msgstr "Texto secundario"
+
+#: vitral/qml/FileView.qml:580
+#: vitral/qml/Main.qml:656
+#: vitral/src/foldermodel.cpp:828
+msgid "Tipo"
+msgstr "Tipo"
+
+#: editor/matiz_editor/bridge.py:26
+msgid "Tipografia"
+msgstr "Tipografía"
+
+#: editor/matiz_editor/qml/Main.qml:520
+msgid "Todos os tokens voltam aos valores do projeto. Dá para desfazer."
+msgstr "Todos los tokens vuelven a los valores del proyecto. Se puede deshacer."
+
+#: editor/matiz_editor/qml/Main.qml:470
+msgid "Tokens que mudam em relação ao arquivo gravado:"
+msgstr "Tokens que cambian respecto al archivo guardado:"
+
+#: editor/matiz_editor/qml/Main.qml:84
+msgid "Trabalhando…"
+msgstr "Trabajando…"
+
+#: generator/matiz/cli.py:182
+msgid "Traduções incompletas: {count} problema(s)."
+msgstr "Traducciones incompletas: {count} problema(s)."
+
+#: editor/matiz_editor/actions.py:156
+msgid "Troca o gerenciador de login pelo SDDM no próximo boot. Desfazer volta ao anterior e remove o tema do sistema."
+msgstr "Cambia el gestor de inicio de sesión por SDDM en el próximo arranque. Deshacer vuelve al anterior y elimina el tema del sistema."
+
+#: editor/matiz_editor/bridge.py:68
+msgid "Trocar"
+msgstr "Cambiar"
+
+#: scripts/matiz_install/system.py:561
+msgid "Trocar o gerenciador de login: {current} -> {new} (vale no próximo boot)."
+msgstr "Cambiar el gestor de inicio de sesión: {current} -> {new} (se aplica en el próximo arranque)."
+
+#: scripts/matiz_install/installer.py:877
+msgid "Trocar o tema {old} por {theme} {mode}: {components}"
+msgstr "Cambiar el tema {old} por {theme} {mode}: {components}"
+
+#: editor/matiz_editor/qml/Main.qml:335
+msgid "Um único controle regula a translucidez da barra, dos menus, das dicas, dos widgets e do terminal. O limite é o maior nível em que todas as regras de contraste continuam valendo."
+msgstr "Un único control regula la translucidez de la barra, los menús, los consejos emergentes, los widgets y el terminal. El límite es el nivel más alto en el que todas las reglas de contraste se siguen cumpliendo."
+
+#: vitral/src/operations.cpp:188
+msgid "Uma pasta não vai para dentro dela mesma: ficou de fora."
+msgstr "Una carpeta no puede ir dentro de sí misma: se omitió."
+
+#: src/plasma/plasmoids/network/contents/ui/NetworkView.qml:42
+msgid "Upload"
+msgstr "Subida"
+
+#: scripts/matiz_install/installer.py:252
+msgid "Usar a decoração Breeze do tema nas janelas:"
+msgstr "Usar la decoración Breeze del tema en las ventanas:"
+
+#: scripts/matiz_install/installer.py:314
+msgid "Usar a tela de abertura do tema (aparece no próximo login):"
+msgstr "Usar la pantalla de bienvenida del tema (aparece en el próximo inicio de sesión):"
+
+#: scripts/matiz_install/installer.py:1239
+msgid "Usar as fontes do tema em todos os aplicativos (kdeglobals):"
+msgstr "Usar los tipos de letra del tema en todas las aplicaciones (kdeglobals):"
+
+#: editor/matiz_editor/actions.py:162
+msgid "Usar o SDDM"
+msgstr "Usar SDDM"
+
+#: scripts/matiz_install/installer.py:294
+msgid "Usar o Vitral como gerenciador de arquivos padrão (pastas e \"mostrar na pasta\" dos aplicativos):"
+msgstr "Usar Vitral como gestor de archivos predeterminado (carpetas y \"mostrar en la carpeta\" de las aplicaciones):"
+
+#: scripts/matiz_install/installer.py:274
+msgid "Usar o estilo Kvantum e os ícones do tema (valem ao reabrir os aplicativos):"
+msgstr "Usar el estilo Kvantum y los iconos del tema (se aplican al volver a abrir las aplicaciones):"
+
+#: scripts/matiz_install/installer.py:1343
+msgid "Usar o papel de parede {package}:"
+msgstr "Usar el fondo de escritorio {package}:"
+
+#: scripts/matiz_install/installer.py:263
+msgid "Usar os ajustes do tema no Dolphin (valem ao reabrir as janelas do Dolphin):"
+msgstr "Usar los ajustes del tema en Dolphin (se aplican al volver a abrir las ventanas de Dolphin):"
+
+#: scripts/matiz_install/installer.py:1446
+msgid "Usar os cursores {theme} (atual: {current})."
+msgstr "Usar los cursores {theme} (actual: {current})."
+
+#: src/plasma/plasmoids/system/metadata.json:7
+msgid "Uso de CPU, memória e disco em anéis"
+msgstr "Uso de CPU, memoria y disco en anillos"
+
+#: src/sddm/theme/LoginCard.qml:206
+msgid "Usuário"
+msgstr "Usuario"
+
+#: src/sddm/theme/LoginCard.qml:95
+msgid "Usuário ou senha incorretos."
+msgstr "Usuario o contraseña incorrectos."
+
+#: vitral/src/operations.cpp:221
+msgid "Vincular aqui"
+msgstr "Enlazar aquí"
+
+#: editor/matiz_editor/actions.py:114
+msgid "Vitral"
+msgstr "Vitral"
+
+#: scripts/matiz_install/installer.py:1623
+msgid "Vitral aplicado, mas {problem}; {fix}"
+msgstr "Vitral aplicado, pero {problem}; {fix}"
+
+#: scripts/matiz_install/installer.py:1621
+msgid "Vitral aplicado: programa, .desktop e serviço D-Bus presentes"
+msgstr "Vitral aplicado: programa, .desktop y servicio D-Bus presentes"
+
+#: scripts/matiz_install/cli.py:112
+msgid "Vitral como gerenciador de arquivos padrão"
+msgstr "Vitral como gestor de archivos predeterminado"
+
+#: editor/matiz_editor/actions.py:115
+msgid "Vitral como gerenciador de arquivos padrão, com o Meta+E."
+msgstr "Vitral como gestor de archivos predeterminado, con Meta+E."
+
+#: vitral/src/gitstatus.cpp:213
+msgid "Vitral: %1 declara filtros ou fsmonitor na configuração local; estado do Git desligado nesta pasta"
+msgstr "Vitral: %1 declara filtros o fsmonitor en la configuración local; estado de Git desactivado en esta carpeta"
+
+#: vitral/src/main.cpp:235
+msgid "Vitral: argumentos de outra execução ignorados: %1"
+msgstr "Vitral: argumentos de otra ejecución ignorados: %1"
+
+#: vitral/src/gitstatus.cpp:232
+msgid "Vitral: git status falhou em %1: %2"
+msgstr "Vitral: git status falló en %1: %2"
+
+#: vitral/src/main.cpp:220
+msgid "Vitral: não deu para exportar /org/freedesktop/FileManager1: %1"
+msgstr "Vitral: no se pudo exportar /org/freedesktop/FileManager1: %1"
+
+#: vitral/src/foldermodel.cpp:589
+msgid "Vitral: ordenação desconhecida %1"
+msgstr "Vitral: ordenación desconocida %1"
+
+#: vitral/src/main.cpp:228
+msgid "Vitral: org.freedesktop.FileManager1 já tem dono (outro gerenciador de arquivos aberto); os pedidos seguem para ele."
+msgstr "Vitral: org.freedesktop.FileManager1 ya tiene propietario (otro gestor de archivos abierto); las solicitudes se envían a él."
+
+#: vitral/qml/Main.qml:234
+msgid "Voltar (Alt+←)"
+msgstr "Atrás (Alt+←)"
+
+#: editor/matiz_editor/actions.py:163
+msgid "Voltar ao anterior"
+msgstr "Volver al anterior"
+
+#: editor/matiz_editor/qml/FieldRow.qml:69
+msgid "Voltar ao padrão"
+msgstr "Volver al valor predeterminado"
+
+#: editor/matiz_editor/qml/FieldRow.qml:70
+msgid "Voltar ao padrão: %1"
+msgstr "Volver al valor predeterminado: %1"
+
+#: scripts/matiz_install/installer.py:1420
+msgid "Voltar ao papel de parede de antes do `wallpaper apply`:"
+msgstr "Volver al fondo de escritorio de antes de `wallpaper apply`:"
+
+#: scripts/matiz_install/installer.py:1840
+msgid "Voltar ao que havia antes do `{name} apply`:"
+msgstr "Volver a lo que había antes de `{name} apply`:"
+
+#: scripts/matiz_install/installer.py:1496
+msgid "Voltar aos cursores {theme}."
+msgstr "Volver a los cursores {theme}."
+
+#: scripts/matiz_install/system.py:628
+msgid "Voltar o gerenciador de login: {current} -> {previous} (vale no próximo boot)."
+msgstr "Restaurar el gestor de inicio de sesión: {current} -> {previous} (se aplica en el próximo arranque)."
+
+#: scripts/matiz_install/installer.py:1888
+msgid "Voltar os painéis e widgets ao backup {id} ({created}):"
+msgstr "Devolver los paneles y widgets a la copia de seguridad {id} ({created}):"
+
+#: src/sddm/theme/Main.qml:146
+msgid "Voltar à lista de usuários"
+msgstr "Volver a la lista de usuarios"
+
+#: scripts/matiz_install/installer.py:1284
+msgid "Voltar às fontes de antes do `fonts apply`:"
+msgstr "Volver a los tipos de letra de antes de `fonts apply`:"
+
+#: vitral/src/text.cpp:34
+msgid "Vídeo"
+msgstr "Vídeo"
+
+#: src/plasma/plasmoids/places/contents/ui/PlacesView.qml:22
+msgid "Vídeos"
+msgstr "Vídeos"
+
+#: generator/matiz/cursors.py:547
+msgid "XCursor ausente"
+msgstr "XCursor ausente"
+
+#: generator/matiz/cursors.py:549
+msgid "XCursor sem cursor correspondente"
+msgstr "XCursor sin cursor correspondiente"
+
+#: generator/matiz/build.py:437
+msgid "XML inválido: {error}"
+msgstr "XML no válido: {error}"
+
+#: generator/matiz/cursors.py:244
+msgid "[aliases] deve ser uma tabela nome = cursor"
+msgstr "[aliases] debe ser una tabla nombre = cursor"
+
+#: scripts/matiz_install/cli.py:184
+#: scripts/matiz_install/system.py:744
+msgid "[s/N]"
+msgstr "[s/N]"
+
+#: generator/matiz/kvantum.py:500
+msgid "[{section}] chaves que o Kvantum 1.1.9 não lê: {keys}"
+msgstr "[{section}] claves que Kvantum 1.1.9 no lee: {keys}"
+
+#: generator/matiz/kvantum.py:511
+msgid "[{section}] frame.element={element}: sem peças no SVG"
+msgstr "[{section}] frame.element={element}: sin piezas en el SVG"
+
+#: generator/matiz/kvantum.py:541
+msgid "[{section}] frame.expansion sem o marcador expand-{element}-normal"
+msgstr "[{section}] frame.expansion sin el marcador expand-{element}-normal"
+
+#: generator/matiz/kvantum.py:531
+msgid "[{section}] indicator.element={element}: nada no SVG"
+msgstr "[{section}] indicator.element={element}: nada en el SVG"
+
+#: generator/matiz/kvantum.py:521
+msgid "[{section}] interior.element={element}: sem {element}-normal no SVG"
+msgstr "[{section}] interior.element={element}: sin {element}-normal en el SVG"
+
+#: scripts/matiz_install/installer.py:1491
+msgid "`cursors apply` não foi usado; nada a desfazer"
+msgstr "`cursors apply` no se usó; nada que deshacer"
+
+#: scripts/matiz_install/installer.py:1876
+msgid "`layout apply` volta à posição definida nos tokens (layout.dock.position)."
+msgstr "`layout apply` vuelve a la posición definida en los tokens (layout.dock.position)."
+
+#: scripts/matiz_install/installer.py:1417
+msgid "`wallpaper apply` não foi usado; nada a desfazer"
+msgstr "`wallpaper apply` no se usó; nada que deshacer"
+
+#: scripts/matiz_install/installer.py:1570
+msgid "`{command}` precisa de {tools} ({source}), que não foi encontrado; {fix}. Nada foi alterado."
+msgstr "`{command}` necesita {tools} ({source}), que no se encontró; {fix}. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1302
+msgid "`{command}` precisa do componente {component}, que não está instalado; use `install --mode {mode} {options}`. Nada foi alterado."
+msgstr "`{command}` necesita el componente {component}, que no está instalado; use `install --mode {mode} {options}`. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1542
+msgid "`{command}` precisa dos componentes {components}, que não estão instalados; use `install --mode {mode} {options}`. Nada foi alterado."
+msgstr "`{command}` necesita los componentes {components}, que no están instalados; use `install --mode {mode} {options}`. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1581
+msgid "`{command}`: {file} não está em nenhuma pasta applications; {fix}. Nada foi alterado."
+msgstr "`{command}`: {file} no está en ninguna carpeta applications; {fix}. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1562
+msgid "`{command}`: {path} não está instalado ou foi editado; repita `install --mode {mode} {options}`. Nada foi alterado."
+msgstr "`{command}`: {path} no está instalado o fue editado; repita `install --mode {mode} {options}`. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1839
+msgid "`{name} apply` não foi usado; nada a desfazer"
+msgstr "`{name} apply` no se usó; nada que deshacer"
+
+#: generator/matiz/cursors.py:120
+msgid "a forma precisa de fill ou line"
+msgstr "la forma necesita fill o line"
+
+#: scripts/matiz_install/installer.py:1403
+msgid "a padrão do Plasma"
+msgstr "la predeterminada de Plasma"
+
+#: scripts/matiz_install/installer.py:1410
+msgid "a padrão do Plasma (remover a chave)"
+msgstr "la predeterminada de Plasma (eliminar la clave)"
+
+#: generator/matiz/cursors.py:526
+msgid "a raiz deve ser uma lista de quadros"
+msgstr "la raíz debe ser una lista de fotogramas"
+
+#: generator/matiz/build.py:446
+msgid "a raiz do JSON deve ser um objeto"
+msgstr "la raíz del JSON debe ser un objeto"
+
+#: scripts/matiz_install/installer.py:1061
+msgid "a última operação foi interrompida; repita `install` antes de mexer no layout"
+msgstr "la última operación se interrumpió; repita `install` antes de modificar la disposición"
+
+#: scripts/matiz_install/cli.py:115
+msgid "abre pastas e \"mostrar na pasta\" no Vitral (registra o gerenciador atual)"
+msgstr "abre carpetas y \"mostrar en la carpeta\" en Vitral (registra el gestor actual)"
+
+#: themes/obsidiana/tokens.toml: contrast[48].label
+msgid "acento (gráficos, progresso) em widgets"
+msgstr "acento (gráficos, progreso) en widgets"
+
+#: scripts/matiz_install/cli.py:98
+msgid "ajustes do tema no Dolphin"
+msgstr "ajustes del tema en Dolphin"
+
+#: generator/matiz/kvantum.py:97
+msgid "alpha deve ser um número de 0 a 1"
+msgstr "alpha debe ser un número de 0 a 1"
+
+#: generator/matiz/build.py:804
+#: generator/matiz/build.py:810
+msgid "alterado"
+msgstr "modificado"
+
+#: scripts/matiz_install/cli.py:74
+msgid "alterna entre Glass e Solid"
+msgstr "alterna entre Glass y Solid"
+
+#: editor/matiz_editor/bridge.py:492
+msgid "anterior registrado: {previous}"
+msgstr "anterior registrado: {previous}"
+
+#: generator/matiz/cursors.py:249
+msgid "apelido inválido ou igual a um cursor: {alias!r}"
+msgstr "alias no válido o igual a un cursor: {alias!r}"
+
+#: editor/matiz_editor/qml/ApplyPage.qml:39
+msgid "aplicado"
+msgstr "aplicado"
+
+#: scripts/matiz_install/installer.py:1929
+#: scripts/matiz_install/installer.py:2159
+msgid "aplicar esquema de cores {target}"
+msgstr "aplicar esquema de color {target}"
+
+#: scripts/matiz_install/installer.py:594
+msgid "aplicar esquema de cores {target} (atual: {active})"
+msgstr "aplicar esquema de color {target} (actual: {active})"
+
+#: scripts/matiz_install/installer.py:1931
+msgid "aplicar esquema de cores {target} ({gone} não existe mais nesta máquina)"
+msgstr "aplicar esquema de color {target} ({gone} ya no existe en esta máquina)"
+
+#: scripts/matiz_install/installer.py:703
+msgid "aplicar os cursores {target} (atual: {current})"
+msgstr "aplicar los cursores {target} (actual: {current})"
+
+#: scripts/matiz_install/installer.py:607
+msgid "aplicar tema do Plasma {target} (atual: {active})"
+msgstr "aplicar tema de Plasma {target} (actual: {active})"
+
+#: scripts/matiz_install/installer.py:1943
+#: scripts/matiz_install/installer.py:2172
+msgid "aplicar tema do Plasma {theme}"
+msgstr "aplicar tema de Plasma {theme}"
+
+#: scripts/matiz_install/installer.py:1945
+msgid "aplicar tema do Plasma {theme} ({gone} não existe mais nesta máquina)"
+msgstr "aplicar tema de Plasma {theme} ({gone} ya no existe en esta máquina)"
+
+#: generator/matiz/build.py:564
+msgid "apptheme deve ser uma lista de [[apptheme]]"
+msgstr "apptheme debe ser una lista de [[apptheme]]"
+
+#: vitral/src/main.cpp:71
+#: vitral/src/main.cpp:73
+msgid "arquivo"
+msgstr "archivo"
+
+#: generator/matiz/cli.py:74
+msgid "arquivo JSON"
+msgstr "archivo JSON"
+
+#: generator/matiz/cursors.py:546
+msgid "arquivo XCursor fora do tema"
+msgstr "archivo XCursor fuera del tema"
+
+#: generator/matiz/frames.py:95
+msgid "arquivo de moldura repetido"
+msgstr "archivo de marco repetido"
+
+#: editor/matiz_editor/app.py:60
+msgid "arquivo de sobreposição a editar, criado ao salvar, só deste tema (padrão: {path})"
+msgstr "archivo de superposición que editar, creado al guardar, solo de este tema (predeterminado: {path})"
+
+#: generator/matiz/frames.py:74
+msgid "arquivo inesperado {file!r}"
+msgstr "archivo inesperado {file!r}"
+
+#: generator/matiz/build.py:161
+msgid "arquivo inexistente vendor/{source}"
+msgstr "archivo inexistente vendor/{source}"
+
+#: generator/matiz/tokens.py:703
+msgid "arquivo não encontrado"
+msgstr "archivo no encontrado"
+
+#: generator/matiz/build.py:832
+msgid "arquivos gerados foram editados à mão: {files}. Use --force para sobrescrever."
+msgstr "se editaron a mano archivos generados: {files}. Use --force para sobrescribirlos."
+
+#: scripts/matiz_install/installer.py:997
+msgid "arquivos instalados, mas a aplicação na sessão falhou: {error}"
+msgstr "archivos instalados, pero la aplicación en la sesión falló: {error}"
+
+#: scripts/matiz_install/cli.py:42
+msgid "artefatos gerados (padrão: build/)"
+msgstr "artefactos generados (predeterminado: build/)"
+
+#: scripts/matiz_install/installer.py:1189
+msgid "as fontes Inter e JetBrains Mono fazem parte do componente fonts, que não está instalado; use `install --mode {mode} {options}`. Nada foi alterado."
+msgstr "los tipos de letra Inter y JetBrains Mono forman parte del componente fonts, que no está instalado; use `install --mode {mode} {options}`. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1283
+msgid "as fontes do tema não foram aplicadas por `fonts apply`; nada a desfazer"
+msgstr "los tipos de letra del tema no se aplicaron con `fonts apply`; nada que deshacer"
+
+#: generator/matiz/build.py:134
+msgid "asset deve ser uma lista de [[asset]]"
+msgstr "asset debe ser una lista de [[asset]]"
+
+#: scripts/matiz_install/installer.py:1730
+msgid "atalho global Meta+E: inicia {target} em vez de {source} (pelo kglobalaccel, como nas Configurações do Sistema)"
+msgstr "atajo global Meta+E: inicia {target} en lugar de {source} (mediante kglobalaccel, como en Preferencias del sistema)"
+
+#: generator/matiz/tokens.py:145
+msgid "atalho inválido {item!r}: use preferred://<tipo> ou applications:<app>.desktop"
+msgstr "acceso directo no válido {item!r}: use preferred://<tipo> o applications:<app>.desktop"
+
+#: scripts/matiz_install/kde.py:206
+msgid "atalhos de {app}: resposta inesperada do kglobalaccel: {output!r}"
+msgstr "atajos de {app}: respuesta inesperada de kglobalaccel: {output!r}"
+
+#: generator/matiz/tokens.py:147
+msgid "atalhos repetidos"
+msgstr "accesos directos repetidos"
+
+#: generator/matiz/build.py:369
+msgid "atributo de evento proibido {name!r}"
+msgstr "atributo de evento prohibido {name!r}"
+
+#: scripts/matiz_install/installer.py:183
+msgid "atualizar"
+msgstr "actualizar"
+
+#: scripts/matiz_install/installer.py:623
+msgid "atualizar o cache de fontes (fc-cache)"
+msgstr "actualizar la caché de tipos de letra (fc-cache)"
+
+#: generator/matiz/build.py:799
+#: generator/matiz/build.py:810
+#: scripts/matiz_install/installer.py:2334
+msgid "ausente"
+msgstr "ausente"
+
+#: generator/matiz/cli.py:61
+msgid "avalia o Glass em outro nível, sem alterar arquivos"
+msgstr "evalúa Glass en otro nivel, sin modificar archivos"
+
+#: scripts/matiz_install/installer.py:179
+msgid "aviso"
+msgstr "aviso"
+
+#: scripts/matiz_install/installer.py:1401
+#: scripts/matiz_install/installer.py:1498
+#: scripts/matiz_install/installer.py:1806
+msgid "aviso: {note}"
+msgstr "aviso: {note}"
+
+#: editor/matiz_editor/actions.py:190
+msgid "ação desconhecida: {key}"
+msgstr "acción desconocida: {key}"
+
+#: scripts/matiz_install/cli.py:49
+msgid "backup das configurações de aparência e layout"
+msgstr "copia de seguridad de la configuración de apariencia y disposición"
+
+#: scripts/matiz_install/backup.py:175
+msgid "backup {id}"
+msgstr "copia de seguridad {id}"
+
+#: scripts/matiz_install/installer.py:1041
+msgid "backup {id} não contém o original de {path}"
+msgstr "la copia de seguridad {id} no contiene el original de {path}"
+
+#: scripts/matiz_install/installer.py:1098
+msgid "backup {id} não contém {files}; nada foi alterado"
+msgstr "la copia de seguridad {id} no contiene {files}; no se modificó nada"
+
+#: scripts/matiz_install/backup.py:162
+msgid "backup {id} não encontrado em {folder}"
+msgstr "copia de seguridad {id} no encontrada en {folder}"
+
+#: scripts/matiz_install/backup.py:184
+msgid "backup {id}: cópia de {path} ausente ou corrompida"
+msgstr "copia de seguridad {id}: copia de {path} ausente o dañada"
+
+#: scripts/matiz_install/backup.py:168
+msgid "backup {id}: índice de versão desconhecida"
+msgstr "copia de seguridad {id}: índice de versión desconocida"
+
+#: scripts/matiz_install/backup.py:166
+msgid "backup {id}: índice ilegível ({error})"
+msgstr "copia de seguridad {id}: índice ilegible ({error})"
+
+#: scripts/matiz_install/backup.py:170
+msgid "backup {id}: índice sem entradas"
+msgstr "copia de seguridad {id}: índice sin entradas"
+
+#: scripts/matiz_install/installer.py:2363
+msgid "backups inválidos: {ids}"
+msgstr "copias de seguridad no válidas: {ids}"
+
+#: scripts/matiz_install/cli.py:101
+msgid "barra de ferramentas só com ícones e demais ajustes (registra os atuais)"
+msgstr "barra de herramientas solo con iconos y demás ajustes (registra los actuales)"
+
+#: scripts/matiz_install/cli.py:77
+msgid "barra superior, dock e widgets da área de trabalho"
+msgstr "barra superior, dock y widgets del escritorio"
+
+#: scripts/matiz_install/installer.py:2369
+msgid "blur do KWin ativo"
+msgstr "desenfoque de KWin activo"
+
+#: scripts/matiz_install/installer.py:2371
+msgid "blur do KWin desligado: no modo Glass o Plasma usa as variantes opacas"
+msgstr "desenfoque de KWin desactivado: en el modo Glass, Plasma usa las variantes opacas"
+
+#: scripts/matiz_install/installer.py:2373
+msgid "blur do KWin: não foi possível consultar"
+msgstr "desenfoque de KWin: no se pudo consultar"
+
+#: themes/obsidiana/tokens.toml: contrast[23].label
+msgid "botão fechar na barra de título"
+msgstr "botón cerrar en la barra de título"
+
+#: themes/obsidiana/tokens.toml: contrast[25].label
+msgid "botão maximizar na barra de título"
+msgstr "botón maximizar en la barra de título"
+
+#: themes/obsidiana/tokens.toml: contrast[24].label
+msgid "botão minimizar na barra de título"
+msgstr "botón minimizar en la barra de título"
+
+#: scripts/matiz_install/installer.py:1221
+msgid "build sem {file}; rode `make build`. Nada foi alterado."
+msgstr "build sin {file}; ejecute `make build`. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:2340
+msgid "build verificado: {theme} ({names})"
+msgstr "build verificado: {theme} ({names})"
+
+#: scripts/matiz_install/artifacts.py:90
+msgid "build: {path} não pertence a nenhum componente instalável; atualize o instalador"
+msgstr "build: {path} no pertenece a ningún componente instalable; actualice el instalador"
+
+#: generator/matiz/build.py:266
+msgid "bundle deve ser uma lista de [[bundle]]"
+msgstr "bundle debe ser una lista de [[bundle]]"
+
+#: generator/matiz/cursors.py:532
+msgid "cada quadro precisa de {keys} (e delay, se animado)"
+msgstr "cada fotograma necesita {keys} (y delay, si es animado)"
+
+#: scripts/matiz_install/installer.py:1640
+msgid "caminho de {tool} inaceitável num serviço D-Bus: {path!r}. Nada foi alterado."
+msgstr "ruta de {tool} inaceptable en un servicio D-Bus: {path!r}. No se modificó nada."
+
+#: generator/matiz/fsutil.py:87
+msgid "caminho não normalizado: {path!r} (esperado {expected!r})"
+msgstr "ruta no normalizada: {path!r} (se esperaba {expected!r})"
+
+#: generator/matiz/fsutil.py:84
+msgid "caminho relativo inválido: {path!r}"
+msgstr "ruta relativa no válida: {path!r}"
+
+#: generator/matiz/build.py:114
+msgid "campos desconhecidos em output: {fields}"
+msgstr "campos desconocidos en output: {fields}"
+
+#: scripts/matiz_install/state.py:102
+msgid "campos desconhecidos: {fields}; foi gravado por uma versão mais nova?"
+msgstr "campos desconocidos: {fields}; ¿lo escribió una versión más reciente?"
+
+#: scripts/matiz_install/state.py:142
+msgid "campos inválidos: {fields}"
+msgstr "campos no válidos: {fields}"
+
+#: generator/matiz/color.py:37
+msgid "canal {channel} fora de 0..255: {value!r}"
+msgstr "canal {channel} fuera de 0..255: {value!r}"
+
+#: generator/matiz/tokens.py:407
+#: generator/matiz/tokens.py:437
+#: generator/matiz/tokens.py:595
+msgid "chave desconhecida"
+msgstr "clave desconocida"
+
+#: generator/matiz/themes.py:78
+msgid "chave(s) desconhecida(s): {keys}"
+msgstr "clave(s) desconocida(s): {keys}"
+
+#: generator/matiz/cursors.py:206
+#: generator/matiz/icons.py:110
+msgid "chaves desconhecidas: {keys}"
+msgstr "claves desconocidas: {keys}"
+
+#: themes/obsidiana/tokens.toml: contrast[49].label
+msgid "ciano (pastas, rede) em widgets"
+msgstr "cian (carpetas, red) en widgets"
+
+#: generator/matiz/cursors.py:124
+msgid "color deve ser um de {options}"
+msgstr "color debe ser uno de {options}"
+
+#: generator/matiz/kvantum.py:159
+msgid "colors precisa exatamente de {roles}"
+msgstr "colors necesita exactamente {roles}"
+
+#: generator/matiz/build.py:412
+msgid "comentário /* não fechado"
+msgstr "comentario /* sin cerrar"
+
+#: scripts/matiz_install/installer.py:302
+msgid "compile e instale com `make vitral vitral-install` (~/.local/bin precisa estar no PATH)"
+msgstr "compile e instale con `make vitral vitral-install` (~/.local/bin debe estar en el PATH)"
+
+#: scripts/matiz_install/installer.py:1321
+msgid "componente {component}: esperado um só pacote, há {packages}. Nada foi alterado."
+msgstr "componente {component}: se esperaba un solo paquete, hay {packages}. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:507
+msgid "componentes desconhecidos: {unknown} (válidos: {valid})"
+msgstr "componentes desconocidos: {unknown} (válidos: {valid})"
+
+#: generator/matiz/cli.py:63
+msgid "confere e atualiza os catálogos de tradução (i18n/)"
+msgstr "comprueba y actualiza los catálogos de traducción (i18n/)"
+
+#: generator/matiz/cli.py:65
+msgid "confere se todo texto marcado tem tradução em todos os idiomas"
+msgstr "comprueba que todo texto marcado tenga traducción en todos los idiomas"
+
+#: generator/matiz/expr.py:98
+msgid "conteúdo extra após a expressão: {text!r}"
+msgstr "contenido adicional después de la expresión: {text!r}"
+
+#: generator/matiz/validators/contrast.py:71
+msgid "contraste[{mode}] {label}"
+msgstr "contraste[{mode}] {label}"
+
+#: generator/matiz/cursors.py:228
+msgid "cor inválida ou selo repetido"
+msgstr "color no válido o sello repetido"
+
+#: generator/matiz/color.py:43
+msgid "cor inválida {text!r}: use o formato #RRGGBB"
+msgstr "color no válido {text!r}: use el formato #RRGGBB"
+
+#: scripts/matiz_install/installer.py:182
+msgid "criar"
+msgstr "crear"
+
+#: scripts/matiz_install/installer.py:1722
+msgid "criar {path}: o D-Bus inicia o {program} para os pedidos de \"mostrar na pasta\" (org.freedesktop.FileManager1)"
+msgstr "crear {path}: D-Bus inicia {program} para las solicitudes de \"mostrar en la carpeta\" (org.freedesktop.FileManager1)"
+
+#: generator/matiz/cursors.py:138
+msgid "cursor precisa de name e hotspot e só aceita {keys}"
+msgstr "el cursor necesita name y hotspot y solo acepta {keys}"
+
+#: generator/matiz/cursors.py:236
+msgid "cursor repetido {cursor!r}"
+msgstr "cursor repetido {cursor!r}"
+
+#: generator/matiz/cursors.py:463
+#: generator/matiz/cursors.py:499
+#: generator/matiz/cursors.py:510
+msgid "cursores"
+msgstr "cursores"
+
+#: scripts/matiz_install/cli.py:130
+msgid "cursores do tema"
+msgstr "cursores del tema"
+
+#: generator/matiz/build.py:568
+msgid "cursortheme deve ser uma lista de [[cursortheme]]"
+msgstr "cursortheme debe ser una lista de [[cursortheme]]"
+
+#: src/plasma/plasmoids/topclock/contents/ui/TopClockView.qml:14
+msgid "ddd, d 'de' MMM"
+msgstr "ddd, d 'de' MMM"
+
+#: src/sddm/theme/Clock.qml:19
+msgid "dddd, d 'de' MMMM"
+msgstr "dddd, d 'de' MMMM"
+
+#: scripts/matiz_install/cli.py:89
+msgid "decoração Breeze do tema nas janelas"
+msgstr "decoración Breeze del tema en las ventanas"
+
+#: scripts/matiz_install/installer.py:629
+msgid "definir {profile} como perfil padrão do Konsole (vale para novas janelas)"
+msgstr "establecer {profile} como perfil predeterminado de Konsole (se aplica a las ventanas nuevas)"
+
+#: scripts/matiz_install/system.py:521
+msgid "depois de `systemctl enable --force {unit}`, o gerenciador ativo é {active}"
+msgstr "después de `systemctl enable --force {unit}`, el gestor activo es {active}"
+
+#: scripts/matiz_install/installer.py:2319
+msgid "desconhecida"
+msgstr "desconocida"
+
+#: scripts/matiz_install/installer.py:2317
+#: scripts/matiz_install/installer.py:2322
+msgid "desconhecido"
+msgstr "desconocido"
+
+#: scripts/matiz_install/installer.py:2317
+msgid "desktop: {desktop}"
+msgstr "escritorio: {desktop}"
+
+#: generator/matiz/cli.py:53
+msgid "destino (padrão: build/); fica só com os temas pedidos"
+msgstr "destino (predeterminado: build/); conserva solo los temas solicitados"
+
+#: generator/matiz/build.py:96
+msgid "deve conter ao menos um [[component]]"
+msgstr "debe contener al menos un [[component]]"
+
+#: generator/matiz/frames.py:65
+msgid "deve conter ao menos um [[frame]]"
+msgstr "debe contener al menos un [[frame]]"
+
+#: generator/matiz/tokens.py:490
+msgid "deve estar entre level_min ({low}) e level_max ({high})"
+msgstr "debe estar entre level_min ({low}) y level_max ({high})"
+
+#: generator/matiz/tokens.py:485
+msgid "deve ser menor que level_max"
+msgstr "debe ser menor que level_max"
+
+#: generator/matiz/tokens.py:443
+msgid "deve ser o caminho de um token de cor"
+msgstr "debe ser la ruta de un token de color"
+
+#: generator/matiz/themes.py:69
+msgid "deve ser o nome da pasta de outro tema"
+msgstr "debe ser el nombre de la carpeta de otro tema"
+
+#: generator/matiz/tokens.py:630
+msgid "deve ser pelo menos frame_padding ({frame})"
+msgstr "debe ser al menos frame_padding ({frame})"
+
+#: generator/matiz/tokens.py:93
+msgid "deve ser true ou false"
+msgstr "debe ser true o false"
+
+#: generator/matiz/tokens.py:118
+msgid "deve ser um de: {options}"
+msgstr "debe ser uno de: {options}"
+
+#: generator/matiz/tokens.py:87
+msgid "deve ser um identificador em CamelCase, sem espaços (ex.: Obsidiana)"
+msgstr "debe ser un identificador en CamelCase, sin espacios (p. ej.: Obsidiana)"
+
+#: generator/matiz/tokens.py:106
+msgid "deve ser um inteiro entre {low} e {high}"
+msgstr "debe ser un entero entre {low} y {high}"
+
+#: generator/matiz/tokens.py:57
+msgid "deve ser um inteiro maior ou igual a 0"
+msgstr "debe ser un entero mayor o igual que 0"
+
+#: generator/matiz/tokens.py:63
+msgid "deve ser um inteiro positivo"
+msgstr "debe ser un entero positivo"
+
+#: generator/matiz/tokens.py:51
+msgid "deve ser um número entre 0 e 1"
+msgstr "debe ser un número entre 0 y 1"
+
+#: generator/matiz/tokens.py:447
+msgid "deve ser um número entre 1 e 21"
+msgstr "debe ser un número entre 1 y 21"
+
+#: generator/matiz/tokens.py:132
+msgid "deve ser um texto curto (até 40 caracteres), sem quebras de linha"
+msgstr "debe ser un texto corto (hasta 40 caracteres), sin saltos de línea"
+
+#: generator/matiz/tokens.py:455
+#: generator/matiz/tokens.py:69
+msgid "deve ser um texto não vazio"
+msgstr "debe ser un texto no vacío"
+
+#: generator/matiz/tokens.py:603
+msgid "deve ser um valor, não uma tabela"
+msgstr "debe ser un valor, no una tabla"
+
+#: generator/matiz/kvantum.py:110
+#: generator/matiz/tokens.py:451
+msgid "deve ser uma de {options}"
+msgstr "debe ser una de {options}"
+
+#: generator/matiz/tokens.py:37
+msgid "deve ser uma expressão de cor em texto (#RRGGBB, {ref} ou mix(...))"
+msgstr "debe ser una expresión de color en texto (#RRGGBB, {ref} o mix(...))"
+
+#: generator/matiz/tokens.py:142
+msgid "deve ser uma lista com 1 a 24 atalhos"
+msgstr "debe ser una lista con 1 a 24 accesos directos"
+
+#: generator/matiz/tokens.py:428
+msgid "deve ser uma lista não vazia de [[contrast]]"
+msgstr "debe ser una lista no vacía de [[contrast]]"
+
+#: generator/matiz/tokens.py:396
+#: generator/matiz/tokens.py:434
+#: generator/matiz/tokens.py:599
+msgid "deve ser uma tabela"
+msgstr "debe ser una tabla"
+
+#: generator/matiz/tokens.py:81
+msgid "deve ter até 48 letras, algarismos, espaços e - . ' ( ) +, começando por letra ou algarismo"
+msgstr "debe tener hasta 48 letras, dígitos, espacios y - . ' ( ) +, empezando por una letra o un dígito"
+
+#: scripts/matiz_install/cli.py:45
+msgid "diagnóstico somente leitura"
+msgstr "diagnóstico de solo lectura"
+
+#: generator/matiz/cli.py:37
+msgid "diretório de templates (padrão: src/)"
+msgstr "directorio de plantillas (predeterminado: src/)"
+
+#: scripts/matiz_install/system.py:556
+msgid "display-manager.service não aponta para um gerenciador ({unit!r}); nada foi alterado"
+msgstr "display-manager.service no apunta a un gestor ({unit!r}); no se modificó nada"
+
+#: scripts/matiz_install/installer.py:1874
+msgid "dock não encontrado (nenhum painel com a lista de tarefas); nada foi alterado"
+msgstr "no se encontró el dock (ningún panel con la lista de tareas); no se modificó nada"
+
+#: scripts/matiz_install/installer.py:189
+msgid "editado e fora do tema: deixar como está, sem gerenciar"
+msgstr "editado y fuera del tema: dejar como está, sin gestionar"
+
+#: generator/matiz/build.py:804
+msgid "editado à mão"
+msgstr "editado a mano"
+
+#: generator/matiz/build.py:361
+msgid "elemento proibido <{tag}>"
+msgstr "elemento prohibido <{tag}>"
+
+#: generator/matiz/kvantum.py:141
+msgid "elemento sem estado só tem normal"
+msgstr "un elemento sin estado solo tiene normal"
+
+#: generator/matiz/build.py:457
+msgid "elementos ausentes: {elements}"
+msgstr "elementos ausentes: {elements}"
+
+#: scripts/matiz_install/system.py:719
+msgid "em JSON, para programas"
+msgstr "en JSON, para programas"
+
+#: scripts/matiz_install/cli.py:47
+msgid "em JSON, para programas (o editor)"
+msgstr "en JSON, para programas (el editor)"
+
+#: scripts/matiz_install/installer.py:2397
+msgid "em andamento"
+msgstr "en curso"
+
+#: scripts/matiz_install/installer.py:1344
+msgid "em todas as áreas de trabalho (plugin de imagem do Plasma)"
+msgstr "en todos los escritorios (complemento de imagen de Plasma)"
+
+#: scripts/matiz_install/installer.py:177
+msgid "embaixo"
+msgstr "abajo"
+
+#: scripts/matiz_install/installer.py:179
+msgid "erro"
+msgstr "error"
+
+#: generator/matiz/expr.py:93
+msgid "esperado {expected!r}, encontrado {found!r}"
+msgstr "se esperaba {expected!r}, se encontró {found!r}"
+
+#: generator/matiz/icons.py:104
+msgid "espessura de 0,5 a 4 obrigatória"
+msgstr "grosor de 0,5 a 4 obligatorio"
+
+#: scripts/matiz_install/artifacts.py:183
+msgid "esquema de cores"
+msgstr "esquema de color"
+
+#: generator/matiz/kvantum.py:104
+msgid "estado precisa de fill e/ou border (e opcionalmente alpha e surface)"
+msgstr "el estado necesita fill y/o border (y opcionalmente alpha y surface)"
+
+#: scripts/matiz_install/cli.py:105
+msgid "estilo Kvantum dos aplicativos Qt e ícones do tema"
+msgstr "estilo Kvantum de las aplicaciones Qt e iconos del tema"
+
+#: generator/matiz/tokens.py:41
+msgid "expressão de cor inválida: {error}"
+msgstr "expresión de color no válida: {error}"
+
+#: generator/matiz/expr.py:85
+msgid "expressão incompleta"
+msgstr "expresión incompleta"
+
+#: generator/matiz/expr.py:129
+msgid "expressão vazia"
+msgstr "expresión vacía"
+
+#: generator/matiz/build.py:655
+msgid "extensão sem validador; use .qml, .json, .xml, .svg ou .js"
+msgstr "extensión sin validador; use .qml, .json, .xml, .svg o .js"
+
+#: editor/matiz_editor/qml/Main.qml:451
+#: editor/matiz_editor/session.py:48
+msgid "falha"
+msgstr "fallo"
+
+#: generator/matiz/cursors.py:187
+#: generator/matiz/icons.py:91
+msgid "falta [style]"
+msgstr "falta [style]"
+
+#: generator/matiz/svgraster.py:119
+msgid "falta o PySide6 (pacote pyside6) para desenhar o SVG: {error}"
+msgstr "falta PySide6 (paquete pyside6) para dibujar el SVG: {error}"
+
+#: generator/matiz/cursors.py:261
+msgid "falta o cursor default"
+msgstr "falta el cursor default"
+
+#: generator/matiz/icons.py:145
+msgid "falta o símbolo `folder`, usado nas pastas grandes"
+msgstr "falta el símbolo `folder`, usado en las carpetas grandes"
+
+#: scripts/matiz_install/system.py:550
+msgid "falta {missing}; nada foi alterado"
+msgstr "falta {missing}; no se modificó nada"
+
+#: generator/matiz/build.py:714
+msgid "falta {path}, gerado por um [[component]]"
+msgstr "falta {path}, generado por un [[component]]"
+
+#: scripts/matiz_install/installer.py:472
+msgid "ferramentas do KDE ausentes: {tools}; nada foi alterado"
+msgstr "faltan herramientas de KDE: {tools}; no se modificó nada"
+
+#: generator/matiz/cursors.py:118
+msgid "fill, line e detail devem conter só comandos e números de caminho SVG"
+msgstr "fill, line y detail deben contener solo comandos y números de trazado SVG"
+
+#: generator/matiz/render.py:120
+msgid "filtro desconhecido {name!r}"
+msgstr "filtro desconocido {name!r}"
+
+#: scripts/matiz_install/installer.py:2081
+msgid "fontes"
+msgstr "tipos de letra"
+
+#: scripts/matiz_install/cli.py:84
+msgid "fontes do tema em todos os aplicativos"
+msgstr "tipos de letra del tema en todas las aplicaciones"
+
+#: generator/matiz/cursors.py:108
+msgid "forma precisa de id e só aceita {keys}"
+msgstr "la forma necesita id y solo acepta {keys}"
+
+#: generator/matiz/cursors.py:213
+msgid "forma repetida {shape!r}"
+msgstr "forma repetida {shape!r}"
+
+#: generator/matiz/cursors.py:155
+msgid "formas inexistentes em {shapes!r}"
+msgstr "formas inexistentes en {shapes!r}"
+
+#: generator/matiz/build.py:111
+msgid "formato desconhecido {format!r}"
+msgstr "formato desconocido {format!r}"
+
+#: generator/matiz/build.py:552
+msgid "frameset deve ser uma lista de [[frameset]]"
+msgstr "frameset debe ser una lista de [[frameset]]"
+
+#: generator/matiz/expr.py:109
+msgid "função desconhecida {name!r}; só existe mix()"
+msgstr "función desconocida {name!r}; solo existe mix()"
+
+#: generator/matiz/cli.py:47
+msgid "gera os artefatos Glass e Solid dos temas"
+msgstr "genera los artefactos Glass y Solid de los temas"
+
+#: generator/matiz/icons.py:59
+msgid "glyph deve ser uma lista de [[glyph]]"
+msgstr "glyph debe ser una lista de [[glyph]]"
+
+#: generator/matiz/cli.py:71
+msgid "grava as traduções de um arquivo JSON (objeto do texto em português para a tradução)"
+msgstr "graba las traducciones de un archivo JSON (objeto del texto en portugués a la traducción)"
+
+#: vitral/src/main.cpp:72
+msgid "grid, list ou columns."
+msgstr "grid, list o columns."
+
+#: generator/matiz/themes.py:72
+msgid "herança circular: {chain}"
+msgstr "herencia circular: {chain}"
+
+#: generator/matiz/cursors.py:153
+msgid "hotspot deve ser [x, y] dentro do quadro de {size}"
+msgstr "hotspot debe ser [x, y] dentro del fotograma de {size}"
+
+#: generator/matiz/build.py:560
+msgid "icontheme deve ser uma lista de [[icontheme]]"
+msgstr "icontheme debe ser una lista de [[icontheme]]"
+
+#: generator/matiz/build.py:108
+#: generator/matiz/build.py:148
+#: generator/matiz/build.py:208
+msgid "id duplicado {id!r}"
+msgstr "id duplicado {id!r}"
+
+#: generator/matiz/apptheme.py:56
+#: generator/matiz/build.py:277
+msgid "id e output devem ser texto"
+msgstr "id y output deben ser texto"
+
+#: generator/matiz/kvantum.py:183
+msgid "id inválido ou kind fora de {options}"
+msgstr "id no válido o kind fuera de {options}"
+
+#: generator/matiz/icons.py:68
+msgid "id inválido ou repetido {id!r}"
+msgstr "id no válido o repetido {id!r}"
+
+#: generator/matiz/cursors.py:116
+msgid "id inválido {id!r}"
+msgstr "id no válido {id!r}"
+
+#: generator/matiz/build.py:198
+msgid "id, template e output devem ser texto"
+msgstr "id, template y output deben ser texto"
+
+#: scripts/matiz_install/backup.py:158
+msgid "identificador de backup inválido: {id!r}"
+msgstr "identificador de copia de seguridad no válido: {id!r}"
+
+#: generator/matiz/cli.py:68
+#: generator/matiz/cli.py:73
+msgid "idioma"
+msgstr "idioma"
+
+#: generator/matiz/kvantum.py:217
+msgid "ids deve ser uma lista de ids"
+msgstr "ids debe ser una lista de ids"
+
+#: generator/matiz/kvantum.py:230
+msgid "ids repetidos: {ids}"
+msgstr "ids repetidos: {ids}"
+
+#: scripts/matiz_install/installer.py:184
+msgid "idêntico"
+msgstr "idéntico"
+
+#: themes/obsidiana/tokens.toml: contrast[22].label
+msgid "indicador de foco na janela"
+msgstr "indicador de foco en la ventana"
+
+#: themes/obsidiana/tokens.toml: contrast[21].label
+msgid "indicador de foco na área de conteúdo"
+msgstr "indicador de foco en el área de contenido"
+
+#: generator/matiz/kvantum.py:148
+msgid "indicador precisa exatamente de name, kind e colors"
+msgstr "el indicador necesita exactamente name, kind y colors"
+
+#: scripts/matiz_install/installer.py:179
+msgid "info"
+msgstr "info"
+
+#: scripts/matiz_install/system.py:711
+msgid "instala o tema do SDDM e os cursores (não troca o login)"
+msgstr "instala el tema de SDDM y los cursores (no cambia el inicio de sesión)"
+
+#: scripts/matiz_install/cli.py:66
+msgid "instala só este componente (repetível; padrão: todos)"
+msgstr "instala solo este componente (repetible; predeterminado: todos)"
+
+#: scripts/matiz_install/cli.py:52
+msgid "instala, atualiza ou troca o tema e o aplica na sessão"
+msgstr "instala, actualiza o cambia el tema y lo aplica en la sesión"
+
+#: scripts/matiz_install/installer.py:2397
+msgid "instalado"
+msgstr "instalado"
+
+#: scripts/matiz_install/installer.py:187
+msgid "instalado e editado: sobrescrever (editado no backup)"
+msgstr "instalado y editado: sobrescribir (lo editado va a la copia de seguridad)"
+
+#: scripts/matiz_install/installer.py:837
+msgid "instalação recusada; nada foi alterado:"
+msgstr "instalación rechazada; no se modificó nada:"
+
+#: scripts/matiz_install/installer.py:2351
+msgid "instalação: nenhuma registrada"
+msgstr "instalación: ninguna registrada"
+
+#: scripts/matiz_install/installer.py:2355
+msgid "instalação: {status}, modo {mode}"
+msgstr "instalación: {status}, modo {mode}"
+
+#: scripts/matiz_install/installer.py:322
+msgid "instale o plasma-workspace pelo gerenciador de pacotes e tente de novo"
+msgstr "instale plasma-workspace con el gestor de paquetes e inténtelo de nuevo"
+
+#: scripts/matiz_install/installer.py:286
+msgid "instale-o pelo gerenciador de pacotes e tente de novo"
+msgstr "instálelo con el gestor de paquetes e inténtelo de nuevo"
+
+#: generator/matiz/expr.py:123
+msgid "início de expressão inválido: {text!r}"
+msgstr "inicio de expresión no válido: {text!r}"
+
+#: generator/matiz/cursors.py:500
+msgid "kcursorgen falhou ({code}): {error}"
+msgstr "kcursorgen falló ({code}): {error}"
+
+#: generator/matiz/cursors.py:510
+msgid "kcursorgen não gerou: {cursors}"
+msgstr "kcursorgen no generó: {cursors}"
+
+#: generator/matiz/icons.py:133
+#: generator/matiz/kvantum.py:155
+msgid "kind deve ser um de {options}"
+msgstr "kind debe ser uno de {options}"
+
+#: generator/matiz/build.py:556
+msgid "kvantum deve ser uma lista de [[kvantum]]"
+msgstr "kvantum debe ser una lista de [[kvantum]]"
+
+#: themes/obsidiana/tokens.toml: contrast[51].label
+msgid "laranja (arquivos de texto, clima) em widgets"
+msgstr "naranja (archivos de texto, clima) en widgets"
+
+#: generator/matiz/cli.py:60
+msgid "limita a um modo"
+msgstr "limita a un modo"
+
+#: generator/matiz/cursors.py:226
+msgid "line deve conter só comandos e números de caminho SVG"
+msgstr "line debe contener solo comandos y números de trazado SVG"
+
+#: generator/matiz/build.py:338
+msgid "linha KConfig inválida: {line!r}"
+msgstr "línea KConfig no válida: {line!r}"
+
+#: generator/matiz/kvantum.py:180
+msgid "linha precisa de id, kind e color (alpha opcional)"
+msgstr "la línea necesita id, kind y color (alpha opcional)"
+
+#: themes/obsidiana/tokens.toml: contrast[16].label
+msgid "link"
+msgstr "enlace"
+
+#: generator/matiz/build.py:310
+msgid "link simbólico não é aceito: {path}"
+msgstr "no se aceptan enlaces simbólicos: {path}"
+
+#: themes/obsidiana/tokens.toml: contrast[17].label
+msgid "link visitado"
+msgstr "enlace visitado"
+
+#: generator/matiz/cli.py:67
+msgid "lista, em JSON, os textos sem tradução de um idioma"
+msgstr "lista, en JSON, los textos sin traducción de un idioma"
+
+#: scripts/matiz_install/installer.py:1130
+msgid "mantém o wallpaper e os demais widgets"
+msgstr "conserva el fondo de escritorio y los demás widgets"
+
+#: generator/matiz/render.py:132
+msgid "marcador malformado"
+msgstr "marcador mal formado"
+
+#: generator/matiz/render.py:117
+msgid "marcador {marker} sem filtro"
+msgstr "marcador {marker} sin filtro"
+
+#: generator/matiz/themes.py:112
+msgid "meta.id {id!r} repete o do tema {other!r}"
+msgstr "meta.id {id!r} repite el del tema {other!r}"
+
+#: vitral/qml/BatchRenameDialog.qml:110
+msgid "minúsculas"
+msgstr "minúsculas"
+
+#: generator/matiz/expr.py:117
+msgid "mix(): o terceiro argumento deve ser um número, não {value!r}"
+msgstr "mix(): el tercer argumento debe ser un número, no {value!r}"
+
+#: generator/matiz/expr.py:120
+msgid "mix(): proporção {amount} fora de 0..1"
+msgstr "mix(): proporción {amount} fuera de 0..1"
+
+#: vitral/src/main.cpp:72
+msgid "modo"
+msgstr "modo"
+
+#: scripts/matiz_install/cli.py:60
+msgid "modo aplicado (padrão: glass)"
+msgstr "modo aplicado (predeterminado: glass)"
+
+#: generator/matiz/tokens.py:357
+msgid "modo desconhecido {mode!r}"
+msgstr "modo desconocido {mode!r}"
+
+#: scripts/matiz_install/installer.py:793
+msgid "modo desconhecido: {mode!r}"
+msgstr "modo desconocido: {mode!r}"
+
+#: scripts/matiz_install/system.py:380
+msgid "modo desconhecido: {mode!r} (válidos: {modes})"
+msgstr "modo desconocido: {mode!r} (válidos: {modes})"
+
+#: editor/matiz_editor/actions.py:192
+msgid "modo desconhecido: {mode}"
+msgstr "modo desconocido: {mode}"
+
+#: generator/matiz/cli.py:58
+msgid "mostra a tabela de contraste por modo"
+msgstr "muestra la tabla de contraste por modo"
+
+#: scripts/matiz_install/cli.py:171
+#: scripts/matiz_install/system.py:721
+msgid "mostra o plano e não altera nada"
+msgstr "muestra el plan y no modifica nada"
+
+#: scripts/matiz_install/system.py:718
+msgid "mostra o que está instalado"
+msgstr "muestra lo que está instalado"
+
+#: scripts/matiz_install/cli.py:80
+msgid "muda o dock de borda"
+msgstr "cambia el dock de borde"
+
+#: scripts/matiz_install/installer.py:1345
+msgid "na tela de bloqueio ({file})"
+msgstr "en la pantalla de bloqueo ({file})"
+
+#: scripts/matiz_install/installer.py:2100
+msgid "nada"
+msgstr "nada"
+
+#: generator/matiz/icons.py:126
+msgid "names deve ser uma lista de nomes de ícone"
+msgstr "names debe ser una lista de nombres de icono"
+
+#: scripts/matiz_install/cli.py:124
+msgid "nas áreas de trabalho e na tela de bloqueio (registra o atual)"
+msgstr "en los escritorios y en la pantalla de bloqueo (registra el actual)"
+
+#: editor/matiz_editor/bridge.py:488
+#: generator/matiz/cli.py:111
+#: scripts/matiz_install/installer.py:573
+msgid "nenhum"
+msgstr "ninguno"
+
+#: scripts/matiz_install/installer.py:407
+msgid "nenhum atalho"
+msgstr "ningún atajo"
+
+#: scripts/matiz_install/installer.py:2183
+msgid "nenhum backup válido em {folder}"
+msgstr "ninguna copia de seguridad válida en {folder}"
+
+#: scripts/matiz_install/installer.py:1990
+msgid "nenhum tema do Matiz está instalado; nada a remover"
+msgstr "no hay ningún tema de Matiz instalado; nada que eliminar"
+
+#: scripts/matiz_install/installer.py:1048
+msgid "nenhum tema do Matiz está instalado; use `install --mode`"
+msgstr "no hay ningún tema de Matiz instalado; use `install --mode`"
+
+#: scripts/matiz_install/installer.py:1059
+msgid "nenhum tema do Matiz está instalado; use `install` primeiro"
+msgstr "no hay ningún tema de Matiz instalado; use `install` primero"
+
+#: generator/matiz/themes.py:98
+msgid "nenhum tema encontrado"
+msgstr "no se encontró ningún tema"
+
+#: generator/matiz/cli.py:69
+msgid "no máximo tantos textos (padrão: todos)"
+msgstr "como máximo esta cantidad de textos (predeterminado: todos)"
+
+#: generator/matiz/themes.py:38
+msgid "nome de tema inválido: use letras minúsculas, dígitos e hífen"
+msgstr "nombre de tema no válido: use letras minúsculas, dígitos y guion"
+
+#: scripts/matiz_install/cli.py:33
+#: scripts/matiz_install/kde.py:77
+msgid "nome de tema inválido: {name!r}"
+msgstr "nombre de tema no válido: {name!r}"
+
+#: generator/matiz/cursors.py:147
+#: generator/matiz/kvantum.py:125
+#: generator/matiz/kvantum.py:152
+msgid "nome inválido {name!r}"
+msgstr "nombre no válido {name!r}"
+
+#: generator/matiz/tokens.py:403
+msgid "nome inválido: use minúsculas, dígitos e _"
+msgstr "nombre no válido: use minúsculas, dígitos y _"
+
+#: generator/matiz/icons.py:130
+msgid "nome repetido: {names}"
+msgstr "nombre repetido: {names}"
+
+#: editor/matiz_editor/qml/ApplyPage.qml:39
+msgid "não aplicado"
+msgstr "no aplicado"
+
+#: vitral/src/theme.cpp:32
+msgid "não foi possível ler o tema %1: %2"
+msgstr "no se pudo leer el tema %1: %2"
+
+#: generator/matiz/cli.py:207
+msgid "não foi possível ler {file}: {error}"
+msgstr "no se pudo leer {file}: {error}"
+
+#: scripts/matiz_install/installer.py:1922
+msgid "não há esquema de cores anterior registrado. Escolha outro em Configurações do Sistema, use `restore`, ou repita com --force para remover sem trocar o esquema. Nada foi alterado."
+msgstr "no hay ningún esquema de color anterior registrado. Elija otro en Preferencias del sistema, use `restore` o repita con --force para eliminar sin cambiar el esquema. No se modificó nada."
+
+#: scripts/matiz_install/cli.py:172
+#: scripts/matiz_install/system.py:722
+msgid "não pede confirmação"
+msgstr "no pide confirmación"
+
+#: generator/matiz/tokens.py:588
+msgid "não pode ser alterado por sobreposição"
+msgstr "no se puede modificar mediante superposición"
+
+#: generator/matiz/tokens.py:501
+msgid "não pode ser mais opaco que opacity.{key} ({base})"
+msgstr "no puede ser más opaco que opacity.{key} ({base})"
+
+#: generator/matiz/tokens.py:400
+msgid "não pode ser vazia"
+msgstr "no puede estar vacía"
+
+#: generator/matiz/tokens.py:707
+msgid "não é UTF-8 válido: {error}"
+msgstr "no es UTF-8 válido: {error}"
+
+#: generator/matiz/cursors.py:559
+msgid "não é um arquivo XCursor"
+msgstr "no es un archivo XCursor"
+
+#: generator/matiz/tokens.py:313
+msgid "nível {level} fora da faixa {low}..{high}"
+msgstr "nivel {level} fuera del rango {low}..{high}"
+
+#: generator/matiz/cursors.py:199
+msgid "número de {low} a {high} obrigatório"
+msgstr "número de {low} a {high} obligatorio"
+
+#: scripts/matiz_install/installer.py:1591
+msgid "o Kvantum só procura temas em {folder}, e $XDG_DATA_HOME aponta para {data}; o tema instalado não seria encontrado. Nada foi alterado."
+msgstr "Kvantum solo busca temas en {folder}, y $XDG_DATA_HOME apunta a {data}; el tema instalado no se encontraría. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1173
+msgid "o Plasma não aplicou o layout: {reason}. Nada foi alterado."
+msgstr "Plasma no aplicó la disposición: {reason}. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1331
+msgid "o Plasma não confirmou a troca do papel de parede (saída: {output})"
+msgstr "Plasma no confirmó el cambio del fondo de escritorio (salida: {output})"
+
+#: generator/matiz/build.py:235
+msgid "o SVG desenhado em PNG precisa de viewBox"
+msgstr "el SVG que se convierte en PNG necesita viewBox"
+
+#: generator/matiz/cursors.py:163
+msgid "o cursor precisa de formas"
+msgstr "el cursor necesita formas"
+
+#: generator/matiz/build.py:704
+msgid "o desenho não gerou um PNG de {size}"
+msgstr "el dibujo no generó un PNG de {size}"
+
+#: generator/matiz/render.py:37
+msgid "o filtro bool exige true/false"
+msgstr "el filtro bool requiere true/false"
+
+#: generator/matiz/render.py:57
+msgid "o filtro byte exige um inteiro de 0 a 255"
+msgstr "el filtro byte requiere un entero de 0 a 255"
+
+#: generator/matiz/render.py:31
+msgid "o filtro hex exige uma cor"
+msgstr "el filtro hex requiere un color"
+
+#: generator/matiz/render.py:50
+msgid "o filtro int exige um inteiro"
+msgstr "el filtro int requiere un entero"
+
+#: generator/matiz/render.py:73
+msgid "o filtro json exige texto, número, booleano ou lista de textos"
+msgstr "el filtro json requiere texto, número, booleano o lista de textos"
+
+#: generator/matiz/render.py:43
+msgid "o filtro num exige um número"
+msgstr "el filtro num requiere un número"
+
+#: generator/matiz/render.py:25
+msgid "o filtro rgb exige uma cor"
+msgstr "el filtro rgb requiere un color"
+
+#: generator/matiz/render.py:63
+msgid "o filtro text exige um texto"
+msgstr "el filtro text requiere un texto"
+
+#: generator/matiz/render.py:81
+msgid "o filtro translations exige um texto"
+msgstr "el filtro translations requiere un texto"
+
+#: scripts/matiz_install/system.py:134
+msgid "o greeter não carregou {path}"
+msgstr "el greeter no cargó {path}"
+
+#: scripts/matiz_install/system.py:132
+msgid "o greeter saiu sozinho (código {code}) em vez de seguir aberto"
+msgstr "el greeter se cerró solo (código {code}) en lugar de seguir abierto"
+
+#: scripts/matiz_install/installer.py:1691
+msgid "o kglobalaccel não aceitou Meta+E para {desktop}: a tecla deve estar em uso por outro atalho. O atalho continua como estava; o resto do `{name} apply` foi feito. Libere a tecla em Configurações do Sistema > Atalhos e rode o apply de novo, ou desfaça com `{name} revert`."
+msgstr "kglobalaccel no aceptó Meta+E para {desktop}: probablemente otro atajo usa la tecla. El atajo sigue como estaba; el resto de `{name} apply` se completó. Libere la tecla en Preferencias del sistema > Atajos y vuelva a ejecutar apply, o deshaga con `{name} revert`."
+
+#: scripts/matiz_install/installer.py:1866
+msgid "o layout do Matiz não foi aplicado; use `layout apply` primeiro"
+msgstr "la disposición de Matiz no se aplicó; use `layout apply` primero"
+
+#: scripts/matiz_install/installer.py:1069
+msgid "o layout faz parte do componente global-theme, que não está instalado; use `install --mode {mode} {options}`. Nada foi alterado."
+msgstr "la disposición forma parte del componente global-theme, que no está instalado; use `install --mode {mode} {options}`. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1883
+msgid "o layout não foi aplicado por este instalador; nada a desfazer"
+msgstr "este instalador no aplicó la disposición; nada que deshacer"
+
+#: generator/matiz/tokens.py:480
+msgid "o modo Solid deve ser opaco (1.0)"
+msgstr "el modo Solid debe ser opaco (1.0)"
+
+#: generator/matiz/tokens.py:475
+msgid "o modo Solid não usa blur"
+msgstr "el modo Solid no usa desenfoque"
+
+#: generator/matiz/tokens.py:309
+msgid "o modo {mode} não tem nível ajustável"
+msgstr "el modo {mode} no tiene nivel ajustable"
+
+#: scripts/matiz_install/installer.py:1087
+msgid "o plasmashell não está rodando como serviço do systemd ({service}); sem isso os painéis não podem ser restaurados com segurança. Nada foi alterado."
+msgstr "plasmashell no se está ejecutando como servicio de systemd ({service}); sin eso los paneles no se pueden restaurar con seguridad. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1611
+msgid "o programa vitral não está no PATH"
+msgstr "el programa vitral no está en el PATH"
+
+#: scripts/matiz_install/installer.py:301
+msgid "o próprio Vitral"
+msgstr "el propio Vitral"
+
+#: scripts/matiz_install/cli.py:46
+msgid "o que está instalado e aplicado"
+msgstr "lo que está instalado y aplicado"
+
+#: generator/matiz/frames.py:91
+msgid "o raio não pode ser menor que a borda"
+msgstr "el radio no puede ser menor que el borde"
+
+#: scripts/matiz_install/installer.py:162
+msgid "o registro é de antes dos temas do Matiz, com o Graphite Blue; rode `install --mode <modo>` para trocá-lo pelo tema {theme} (o desfazer, `revert` e `uninstall`, funciona sem isso). Nada foi alterado."
+msgstr "el registro es de antes de los temas de Matiz, con Graphite Blue; ejecute `install --mode <modo>` para cambiarlo por el tema {theme} (deshacer, `revert` y `uninstall`, funciona sin eso). No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1176
+msgid "o script de layout não confirmou a conclusão (saída: {output}); `layout revert` volta ao backup {id}."
+msgstr "el script de disposición no confirmó que terminó (salida: {output}); `layout revert` vuelve a la copia de seguridad {id}."
+
+#: scripts/matiz_install/installer.py:1619
+msgid "o serviço D-Bus inicia {program}, que não existe"
+msgstr "el servicio D-Bus inicia {program}, que no existe"
+
+#: scripts/matiz_install/system.py:584
+msgid "o tema instalado não abriu sem erros no greeter; nada foi alterado:\n  {problems}"
+msgstr "el tema instalado no se abrió sin errores en el greeter; no se modificó nada:\n  {problems}"
+
+#: scripts/matiz_install/system.py:498
+msgid "o tema novo não abriu sem erros no greeter; o atual fica:\n  {problems}"
+msgstr "el tema nuevo no se abrió sin errores en el greeter; se conserva el actual:\n  {problems}"
+
+#: scripts/matiz_install/system.py:536
+msgid "o tema não está instalado; rode `install` antes. Nada foi alterado."
+msgstr "el tema no está instalado; ejecute `install` antes. No se modificó nada."
+
+#: scripts/matiz_install/system.py:179
+msgid "o teste no greeter não rodou: {error}"
+msgstr "la prueba en el greeter no se ejecutó: {error}"
+
+#: scripts/matiz_install/installer.py:1784
+msgid "o {tool} é preciso para devolver o atalho Meta+E; nada foi alterado"
+msgstr "se necesita {tool} para restaurar el atajo Meta+E; no se modificó nada"
+
+#: generator/matiz/tokens.py:411
+msgid "obrigatório e ausente"
+msgstr "obligatorio y ausente"
+
+#: generator/matiz/build.py:807
+msgid "obsoleto"
+msgstr "obsoleto"
+
+#: generator/matiz/cli.py:162
+#: scripts/matiz_install/installer.py:179
+msgid "ok"
+msgstr "ok"
+
+#: generator/matiz/color.py:74
+msgid "opacidade fora de 0..1: {opacity!r}"
+msgstr "opacidad fuera de 0..1: {opacity!r}"
+
+#: generator/matiz/build.py:212
+msgid "output precisa de {size}, terminar em .png e só usar {id} e {size}"
+msgstr "output necesita {size}, terminar en .png y usar solo {id} y {size}"
+
+#: scripts/matiz_install/state.py:196
+msgid "outra operação do instalador está em andamento; nada foi alterado"
+msgstr "hay otra operación del instalador en curso; no se modificó nada"
+
+#: scripts/matiz_install/installer.py:285
+msgid "pacote kvantum"
+msgstr "paquete kvantum"
+
+#: scripts/matiz_install/installer.py:321
+msgid "pacote plasma-workspace"
+msgstr "paquete plasma-workspace"
+
+#: scripts/matiz_install/installer.py:1286
+#: scripts/matiz_install/installer.py:1847
+msgid "padrão do sistema (remover a chave)"
+msgstr "predeterminado del sistema (eliminar la clave)"
+
+#: generator/matiz/kvantum.py:121
+msgid "painel precisa de name, radius e states (expand e stateless opcionais)"
+msgstr "el panel necesita name, radius y states (expand y stateless opcionales)"
+
+#: scripts/matiz_install/installer.py:2076
+msgid "painéis"
+msgstr "paneles"
+
+#: scripts/matiz_install/installer.py:2086
+msgid "papel de parede"
+msgstr "fondo de escritorio"
+
+#: scripts/matiz_install/cli.py:121
+msgid "papel de parede do tema"
+msgstr "fondo de escritorio del tema"
+
+#: scripts/matiz_install/installer.py:727
+msgid "papel de parede {name} nas áreas de trabalho e na tela de bloqueio que usam o do tema anterior"
+msgstr "fondo de escritorio {name} en los escritorios y en la pantalla de bloqueo que usan el del tema anterior"
+
+#: scripts/matiz_install/identity.py:99
+msgid "papel de parede: o Plasma não listou nenhuma área de trabalho (saída: {output}); nada foi alterado"
+msgstr "fondo de escritorio: Plasma no listó ningún escritorio (salida: {output}); no se modificó nada"
+
+#: scripts/matiz_install/identity.py:94
+msgid "papel de parede: resposta inesperada do Plasma: {line!r}; nada foi alterado"
+msgstr "fondo de escritorio: respuesta inesperada de Plasma: {line!r}; no se modificó nada"
+
+#: generator/matiz/cursors.py:463
+msgid "para gerar os XCursor falta: {tools}"
+msgstr "para generar los XCursor falta: {tools}"
+
+#: scripts/matiz_install/installer.py:515
+msgid "para retirar componentes, use `uninstall` e instale de novo; nada foi alterado"
+msgstr "para quitar componentes, use `uninstall` y vuelva a instalar; no se modificó nada"
+
+#: scripts/matiz_install/installer.py:1892
+msgid "parar o Plasma, restaurar a configuração dos painéis e iniciá-lo de novo"
+msgstr "detener Plasma, restaurar la configuración de los paneles e iniciarlo de nuevo"
+
+#: scripts/matiz_install/system.py:707
+msgid "pasta do build (padrão: build/ do repositório)"
+msgstr "carpeta del build (predeterminado: build/ del repositorio)"
+
+#: generator/matiz/cli.py:34
+msgid "pasta dos temas (padrão: themes/)"
+msgstr "carpeta de los temas (predeterminado: themes/)"
+
+#: generator/matiz/build.py:293
+msgid "pasta inexistente em src/: {folders}"
+msgstr "carpeta inexistente en src/: {folders}"
+
+#: generator/matiz/icons.py:70
+msgid "path deve conter só comandos e números de caminho SVG"
+msgstr "path debe contener solo comandos y números de trazado SVG"
+
+#: scripts/matiz_install/artifacts.py:185
+msgid "perfil do Konsole"
+msgstr "perfil de Konsole"
+
+#: scripts/matiz_install/installer.py:2379
+msgid "plasmashell como serviço ({service}): layout pode ser desfeito"
+msgstr "plasmashell como servicio ({service}): la disposición se puede deshacer"
+
+#: scripts/matiz_install/installer.py:2331
+msgid "plasmashell não encontrado"
+msgstr "plasmashell no encontrado"
+
+#: scripts/matiz_install/installer.py:371
+msgid "posição do dock desconhecida: {position!r}"
+msgstr "posición del dock desconocida: {position!r}"
+
+#: generator/matiz/frames.py:70
+msgid "precisa exatamente de file, surface, fill, border e radius"
+msgstr "necesita exactamente file, surface, fill, border y radius"
+
+#: generator/matiz/icons.py:64
+msgid "precisa exatamente de id e path"
+msgstr "necesita exactamente id y path"
+
+#: generator/matiz/apptheme.py:53
+msgid "precisa exatamente de id, glyphs (lista de arquivos) e output"
+msgstr "necesita exactamente id, glyphs (lista de archivos) y output"
+
+#: generator/matiz/build.py:142
+msgid "precisa exatamente de id, source, output e sha256"
+msgstr "necesita exactamente id, source, output y sha256"
+
+#: generator/matiz/build.py:273
+msgid "precisa exatamente de id, sources e output"
+msgstr "necesita exactamente id, sources y output"
+
+#: generator/matiz/cursors.py:176
+#: generator/matiz/frames.py:58
+#: generator/matiz/icons.py:83
+msgid "precisa exatamente de id, spec e output (texto)"
+msgstr "necesita exactamente id, spec y output (texto)"
+
+#: generator/matiz/build.py:102
+msgid "precisa exatamente de id, template, output e format"
+msgstr "necesita exactamente id, template, output y format"
+
+#: generator/matiz/build.py:195
+msgid "precisa exatamente de id, template, output e sizes"
+msgstr "necesita exactamente id, template, output y sizes"
+
+#: generator/matiz/icons.py:118
+msgid "precisa exatamente de names, kind, glyph e tint"
+msgstr "necesita exactamente names, kind, glyph y tint"
+
+#: scripts/matiz_install/installer.py:185
+msgid "preexistente idêntico: manter (com backup)"
+msgstr "preexistente idéntico: conservar (con copia de seguridad)"
+
+#: scripts/matiz_install/installer.py:186
+msgid "preexistente: substituir (original no backup)"
+msgstr "preexistente: reemplazar (original en la copia de seguridad)"
+
+#: scripts/matiz_install/system.py:685
+msgid "presente"
+msgstr "presente"
+
+#: scripts/matiz_install/system.py:683
+msgid "presente, tema {theme}"
+msgstr "presente, tema {theme}"
+
+#: generator/matiz/color.py:64
+msgid "proporção de mistura fora de 0..1: {amount!r}"
+msgstr "proporción de mezcla fuera de 0..1: {amount!r}"
+
+#: editor/matiz_editor/app.py:70
+msgid "página inicial (seção dos tokens, glass, contrast ou apply)"
+msgstr "página inicial (sección de los tokens, glass, contrast o apply)"
+
+#: generator/matiz/cursors.py:536
+msgid "quadro de cursor animado sem delay"
+msgstr "fotograma de cursor animado sin delay"
+
+#: generator/matiz/kvantum.py:131
+msgid "radius: token inteiro (não menor que a borda) inexistente {token!r}"
+msgstr "radius: token entero (no menor que el borde) inexistente {token!r}"
+
+#: generator/matiz/frames.py:89
+msgid "radius: token inteiro inexistente {token!r}"
+msgstr "radius: token entero inexistente {token!r}"
+
+#: scripts/matiz_install/paths.py:68
+msgid "raiz desconhecida: {root!r}"
+msgstr "raíz desconocida: {root!r}"
+
+#: generator/matiz/build.py:356
+msgid "raiz deve ser <svg>, não {tag}"
+msgstr "la raíz debe ser <svg>, no {tag}"
+
+#: generator/matiz/build.py:188
+msgid "raster deve ser uma lista de [[raster]]"
+msgstr "raster debe ser una lista de [[raster]]"
+
+#: scripts/matiz_install/installer.py:595
+msgid "reaplicar esquema de cores {target} (passando por {sibling} para recarregar)"
+msgstr "volver a aplicar el esquema de color {target} (pasando por {sibling} para recargar)"
+
+#: scripts/matiz_install/installer.py:608
+msgid "reaplicar tema do Plasma {target} (passando por {sibling} para recarregar)"
+msgstr "volver a aplicar el tema de Plasma {target} (pasando por {sibling} para recargar)"
+
+#: generator/matiz/tokens.py:556
+msgid "referência a token de cor inexistente {ref}"
+msgstr "referencia a un token de color inexistente {ref}"
+
+#: generator/matiz/tokens.py:550
+msgid "referência circular: {cycle}"
+msgstr "referencia circular: {cycle}"
+
+#: generator/matiz/build.py:371
+msgid "referência externa proibida {value!r}"
+msgstr "referencia externa prohibida {value!r}"
+
+#: generator/matiz/build.py:376
+msgid "referência interna inexistente {target!r}"
+msgstr "referencia interna inexistente {target!r}"
+
+#: scripts/matiz_install/installer.py:389
+msgid "registro: atalho inválido: {value!r}; nada foi alterado"
+msgstr "registro: atajo no válido: {value!r}; no se modificó nada"
+
+#: scripts/matiz_install/installer.py:398
+#: scripts/matiz_install/installer.py:400
+msgid "registro: atalhos ilegíveis: {value!r}; nada foi alterado"
+msgstr "registro: atajos ilegibles: {value!r}; no se modificó nada"
+
+#: scripts/matiz_install/installer.py:1269
+msgid "registro: chave de fonte inesperada {name!r}; nada foi alterado"
+msgstr "registro: clave de tipo de letra inesperada {name!r}; no se modificó nada"
+
+#: scripts/matiz_install/identity.py:131
+msgid "registro: chave inesperada em `wallpaper`: {key!r}; nada foi alterado"
+msgstr "registro: clave inesperada en `wallpaper`: {key!r}; no se modificó nada"
+
+#: scripts/matiz_install/installer.py:1777
+msgid "registro: chave inesperada em `{name}`: {key!r}; nada foi alterado"
+msgstr "registro: clave inesperada en `{name}`: {key!r}; no se modificó nada"
+
+#: scripts/matiz_install/installer.py:1469
+msgid "registro: chaves inesperadas em `cursors`: {keys}; nada foi alterado"
+msgstr "registro: claves inesperadas en `cursors`: {keys}; no se modificó nada"
+
+#: scripts/matiz_install/identity.py:136
+msgid "registro: plugin inválido em {key!r}; nada foi alterado"
+msgstr "registro: complemento no válido en {key!r}; no se modificó nada"
+
+#: scripts/matiz_install/identity.py:141
+msgid "registro: área de trabalho sem plugin ou sem imagem em `wallpaper`; nada foi alterado"
+msgstr "registro: escritorio sin complemento o sin imagen en `wallpaper`; no se modificó nada"
+
+#: generator/matiz/cli.py:66
+msgid "regrava os catálogos com os textos do código (novos entram vazios)"
+msgstr "reescribe los catálogos con los textos del código (los nuevos entran vacíos)"
+
+#: scripts/matiz_install/installer.py:1608
+msgid "reinstale com `make vitral-install` ou volte ao anterior com `vitral revert`"
+msgstr "reinstale con `make vitral-install` o vuelva al anterior con `vitral revert`"
+
+#: scripts/matiz_install/cli.py:144
+msgid "remove mesmo sem esquema de cores anterior"
+msgstr "elimina incluso sin esquema de color anterior"
+
+#: scripts/matiz_install/installer.py:188
+msgid "remover (não faz mais parte do tema)"
+msgstr "eliminar (ya no forma parte del tema)"
+
+#: scripts/matiz_install/installer.py:1818
+msgid "remover {path}"
+msgstr "eliminar {path}"
+
+#: scripts/matiz_install/cli.py:140
+msgid "restaura um backup (padrão: o mais recente)"
+msgstr "restaura una copia de seguridad (predeterminado: la más reciente)"
+
+#: scripts/matiz_install/artifacts.py:190
+msgid "rode `make build` (ou `python -m matiz build`) e tente de novo"
+msgstr "ejecute `make build` (o `python -m matiz build`) e inténtelo de nuevo"
+
+#: themes/obsidiana/tokens.toml: contrast[52].label
+msgid "rosa (favorito) em widgets"
+msgstr "rosa (favorito) en widgets"
+
+#: generator/matiz/cursors.py:157
+msgid "rotate deve ser número e mirror, verdadeiro ou falso"
+msgstr "rotate debe ser un número y mirror, verdadero o falso"
+
+#: themes/obsidiana/tokens.toml: contrast[39].label
+msgid "rótulos e contagens na janela"
+msgstr "etiquetas y recuentos en la ventana"
+
+#: themes/obsidiana/tokens.toml: contrast[40].label
+msgid "rótulos e contagens na área de conteúdo"
+msgstr "etiquetas y recuentos en el área de contenido"
+
+#: themes/obsidiana/tokens.toml: contrast[44].label
+msgid "rótulos em widgets"
+msgstr "etiquetas en widgets"
+
+#: editor/matiz_editor/app.py:72
+msgid "salva uma captura da janela e sai (verificação)"
+msgstr "guarda una captura de la ventana y sale (verificación)"
+
+#: generator/matiz/build.py:597
+#: generator/matiz/build.py:607
+#: generator/matiz/build.py:618
+msgid "saída duplicada"
+msgstr "salida duplicada"
+
+#: generator/matiz/build.py:639
+#: generator/matiz/build.py:675
+#: generator/matiz/build.py:707
+msgid "saída duplicada {path}"
+msgstr "salida duplicada {path}"
+
+#: generator/matiz/cursors.py:159
+msgid "selo inexistente {badge!r}"
+msgstr "sello inexistente {badge!r}"
+
+#: generator/matiz/cursors.py:224
+msgid "selo precisa de id e line (e aceita color)"
+msgstr "el sello necesita id y line (y acepta color)"
+
+#: scripts/matiz_install/kde.py:96
+msgid "sem mensagem"
+msgstr "sin mensaje"
+
+#: scripts/matiz_install/system.py:743
+msgid "sem terminal para confirmar; use --yes"
+msgstr "no hay terminal para confirmar; use --yes"
+
+#: scripts/matiz_install/installer.py:408
+msgid "sequência {keys}"
+msgstr "secuencia {keys}"
+
+#: scripts/matiz_install/installer.py:2207
+msgid "sessão: parar e iniciar o Plasma para recarregar os painéis"
+msgstr "sesión: detener e iniciar Plasma para recargar los paneles"
+
+#: scripts/matiz_install/installer.py:2319
+msgid "sessão: {session}"
+msgstr "sesión: {session}"
+
+#: scripts/matiz_install/installer.py:2205
+msgid "sessão: {step}"
+msgstr "sesión: {step}"
+
+#: generator/matiz/build.py:151
+msgid "sha256 deve ter 64 dígitos hexadecimais minúsculos"
+msgstr "sha256 debe tener 64 dígitos hexadecimales en minúsculas"
+
+#: generator/matiz/build.py:205
+msgid "sizes deve ser uma lista como [\"2560x1080\"]"
+msgstr "sizes debe ser una lista como [\"2560x1080\"]"
+
+#: generator/matiz/cli.py:36
+msgid "sobreposição do usuário; exige um único --theme"
+msgstr "superposición del usuario; requiere un único --theme"
+
+#: generator/matiz/cli.py:56
+msgid "sobrescreve arquivos gerados editados à mão"
+msgstr "sobrescribe archivos generados editados a mano"
+
+#: scripts/matiz_install/cli.py:71
+msgid "sobrescreve arquivos instalados que foram editados"
+msgstr "sobrescribe archivos instalados que se editaron"
+
+#: editor/matiz_editor/session.py:308
+msgid "somente leitura: {reason}"
+msgstr "solo lectura: {reason}"
+
+#: generator/matiz/build.py:280
+msgid "sources deve ser uma lista de pastas de src/"
+msgstr "sources debe ser una lista de carpetas de src/"
+
+#: generator/matiz/cursors.py:161
+msgid "spinner deve ser full ou badge, e badge não combina com outro selo"
+msgstr "spinner debe ser full o badge, y badge no se combina con otro sello"
+
+#: generator/matiz/kvantum.py:138
+msgid "states precisa de normal e só aceita {states}"
+msgstr "states necesita normal y solo acepta {states}"
+
+#: scripts/matiz_install/cli.py:69
+msgid "substitui arquivos preexistentes (com backup)"
+msgstr "reemplaza archivos preexistentes (con copia de seguridad)"
+
+#: generator/matiz/frames.py:77
+msgid "surface deve ser uma de {options}"
+msgstr "surface debe ser una de {options}"
+
+#: scripts/matiz_install/installer.py:2389
+msgid "systemctl ausente: `layout` fica indisponível"
+msgstr "falta systemctl: `layout` no está disponible"
+
+#: generator/matiz/icons.py:135
+msgid "símbolo inexistente {glyph!r}"
+msgstr "símbolo inexistente {glyph!r}"
+
+#: generator/matiz/apptheme.py:63
+msgid "símbolo {glyph!r} já definido em outro arquivo"
+msgstr "símbolo {glyph!r} ya definido en otro archivo"
+
+#: generator/matiz/cli.py:55
+msgid "só compara com o destino; não escreve"
+msgstr "solo compara con el destino; no escribe"
+
+#: scripts/matiz_install/cli.py:72
+msgid "só copia os arquivos"
+msgstr "solo copia los archivos"
+
+#: scripts/matiz_install/cli.py:50
+msgid "só lista os backups existentes"
+msgstr "solo lista las copias de seguridad existentes"
+
+#: generator/matiz/build.py:91
+#: generator/matiz/cursors.py:182
+#: generator/matiz/icons.py:141
+msgid "tabelas desconhecidas: {tables}"
+msgstr "tablas desconocidas: {tables}"
+
+#: scripts/matiz_install/cli.py:135
+msgid "tela de abertura do tema (no login)"
+msgstr "pantalla de bienvenida del tema (al iniciar sesión)"
+
+#: scripts/matiz_install/installer.py:1411
+msgid "tela de bloqueio: {image}"
+msgstr "pantalla de bloqueo: {image}"
+
+#: scripts/matiz_install/installer.py:1388
+msgid "tela de bloqueio: {image} não existe mais; volta à imagem padrão"
+msgstr "pantalla de bloqueo: {image} ya no existe; vuelve a la imagen predeterminada"
+
+#: vitral/src/theme.cpp:38
+msgid "tema %1 inválido: %2"
+msgstr "tema %1 no válido: %2"
+
+#: vitral/src/theme.cpp:51
+msgid "tema %1 sem a seção %2"
+msgstr "tema %1 sin la sección %2"
+
+#: vitral/src/theme.cpp:43
+msgid "tema %1 tem formato %2; esta versão do Vitral lê o formato %3. Gere de novo com `make build`."
+msgstr "el tema %1 tiene el formato %2; esta versión de Vitral lee el formato %3. Vuelva a generarlo con `make build`."
+
+#: editor/matiz_editor/app.py:55
+msgid "tema a editar, de themes/ (padrão: o instalado; sem ele, {theme})"
+msgstr "tema que editar, de themes/ (predeterminado: el instalado; sin él, {theme})"
+
+#: generator/matiz/cli.py:31
+msgid "tema de themes/ (repetível; padrão: todos)"
+msgstr "tema de themes/ (repetible; predeterminado: todos)"
+
+#: scripts/matiz_install/artifacts.py:184
+msgid "tema do Plasma"
+msgstr "tema de Plasma"
+
+#: scripts/matiz_install/installer.py:1954
+msgid "tema do Plasma: nenhum disponível para aplicar ({gone} não existe mais nesta máquina); o Plasma usa o embutido"
+msgstr "tema de Plasma: ninguno disponible para aplicar ({gone} ya no existe en esta máquina); Plasma usa el integrado"
+
+#: scripts/matiz_install/installer.py:1952
+msgid "tema do Plasma: nenhum disponível para aplicar; o Plasma usa o embutido"
+msgstr "tema de Plasma: ninguno disponible para aplicar; Plasma usa el integrado"
+
+#: scripts/matiz_install/cli.py:56
+msgid "tema do build (padrão: o instalado; na primeira vez, {theme}); outro troca de tema"
+msgstr "tema del build (predeterminado: el instalado; la primera vez, {theme}); otro cambia de tema"
+
+#: scripts/matiz_install/system.py:714
+msgid "tema do build (padrão: {theme})"
+msgstr "tema del build (predeterminado: {theme})"
+
+#: editor/matiz_editor/app.py:67
+msgid "tema gerado e aplicado (padrão: %(default)s)"
+msgstr "tema generado y aplicado (predeterminado: %(default)s)"
+
+#: scripts/matiz_install/artifacts.py:186
+msgid "tema global"
+msgstr "tema global"
+
+#: editor/matiz_editor/actions.py:194
+msgid "tema inválido: {theme!r}"
+msgstr "tema no válido: {theme!r}"
+
+#: generator/matiz/themes.py:61
+msgid "tema {slug!r} não encontrado"
+msgstr "tema {slug!r} no encontrado"
+
+#: generator/matiz/build.py:122
+#: generator/matiz/build.py:221
+msgid "template inexistente src/{template}"
+msgstr "plantilla inexistente src/{template}"
+
+#: themes/obsidiana/tokens.toml: contrast[30].label
+msgid "terminal: amarelo"
+msgstr "terminal: amarillo"
+
+#: themes/obsidiana/tokens.toml: contrast[31].label
+msgid "terminal: azul"
+msgstr "terminal: azul"
+
+#: themes/obsidiana/tokens.toml: contrast[34].label
+msgid "terminal: branco"
+msgstr "terminal: blanco"
+
+#: themes/obsidiana/tokens.toml: contrast[33].label
+msgid "terminal: ciano"
+msgstr "terminal: cian"
+
+#: themes/obsidiana/tokens.toml: contrast[32].label
+msgid "terminal: magenta"
+msgstr "terminal: magenta"
+
+#: themes/obsidiana/tokens.toml: contrast[27].label
+msgid "terminal: preto brilhante (comentários, sugestões)"
+msgstr "terminal: negro brillante (comentarios, sugerencias)"
+
+#: themes/obsidiana/tokens.toml: contrast[29].label
+msgid "terminal: verde"
+msgstr "terminal: verde"
+
+#: themes/obsidiana/tokens.toml: contrast[28].label
+msgid "terminal: vermelho"
+msgstr "terminal: rojo"
+
+#: vitral/qml/BatchRenameDialog.qml:81
+msgid "texto a trocar"
+msgstr "texto que reemplazar"
+
+#: generator/matiz/render.py:65
+msgid "texto com quebra de linha não pode ser inserido em uma linha de configuração"
+msgstr "un texto con salto de línea no se puede insertar en una línea de configuración"
+
+#: themes/obsidiana/tokens.toml: contrast[15].label
+msgid "texto de acento na barra lateral"
+msgstr "texto de acento en la barra lateral"
+
+#: themes/obsidiana/tokens.toml: contrast[14].label
+msgid "texto de acento na área de conteúdo"
+msgstr "texto de acento en el área de contenido"
+
+#: themes/obsidiana/tokens.toml: contrast[19].label
+msgid "texto de aviso"
+msgstr "texto de aviso"
+
+#: themes/obsidiana/tokens.toml: contrast[20].label
+msgid "texto de erro"
+msgstr "texto de error"
+
+#: themes/obsidiana/tokens.toml: contrast[10].label
+msgid "texto desabilitado na janela"
+msgstr "texto desactivado en la ventana"
+
+#: themes/obsidiana/tokens.toml: contrast[26].label
+msgid "texto do terminal"
+msgstr "texto del terminal"
+
+#: themes/obsidiana/tokens.toml: contrast[46].label
+msgid "texto em campos de busca"
+msgstr "texto en campos de búsqueda"
+
+#: editor/matiz_editor/session.py:47
+msgid "texto grande"
+msgstr "texto grande"
+
+#: themes/obsidiana/tokens.toml: contrast[47].label
+msgid "texto no item ativo"
+msgstr "texto en el elemento activo"
+
+#: vitral/qml/BatchRenameDialog.qml:92
+msgid "texto novo (vazio apaga)"
+msgstr "texto nuevo (vacío elimina)"
+
+#: generator/matiz/build.py:404
+msgid "texto não fechado"
+msgstr "texto sin cerrar"
+
+#: generator/matiz/build.py:426
+msgid "texto não fechado no fim do arquivo"
+msgstr "texto sin cerrar al final del archivo"
+
+#: themes/obsidiana/tokens.toml: contrast[18].label
+msgid "texto positivo"
+msgstr "texto positivo"
+
+#: themes/obsidiana/tokens.toml: contrast[5].label
+msgid "texto principal em botões"
+msgstr "texto principal en botones"
+
+#: themes/obsidiana/tokens.toml: contrast[45].label
+msgid "texto principal em cartões elevados"
+msgstr "texto principal en tarjetas elevadas"
+
+#: themes/obsidiana/tokens.toml: contrast[6].label
+msgid "texto principal em dicas"
+msgstr "texto principal en consejos emergentes"
+
+#: themes/obsidiana/tokens.toml: contrast[1].label
+msgid "texto principal em linhas alternadas"
+msgstr "texto principal en filas alternas"
+
+#: themes/obsidiana/tokens.toml: contrast[35].label
+msgid "texto principal em menus"
+msgstr "texto principal en menús"
+
+#: themes/obsidiana/tokens.toml: contrast[43].label
+msgid "texto principal em widgets"
+msgstr "texto principal en widgets"
+
+#: themes/obsidiana/tokens.toml: contrast[4].label
+msgid "texto principal na barra de título"
+msgstr "texto principal en la barra de título"
+
+#: themes/obsidiana/tokens.toml: contrast[3].label
+msgid "texto principal na barra lateral"
+msgstr "texto principal en la barra lateral"
+
+#: themes/obsidiana/tokens.toml: contrast[41].label
+msgid "texto principal na barra superior e no dock"
+msgstr "texto principal en la barra superior y en el dock"
+
+#: themes/obsidiana/tokens.toml: contrast[2].label
+msgid "texto principal na janela"
+msgstr "texto principal en la ventana"
+
+#: themes/obsidiana/tokens.toml: contrast[0].label
+msgid "texto principal na área de conteúdo"
+msgstr "texto principal en el área de contenido"
+
+#: themes/obsidiana/tokens.toml: contrast[37].label
+msgid "texto principal no painel"
+msgstr "texto principal en el panel"
+
+#: themes/obsidiana/tokens.toml: contrast[36].label
+msgid "texto secundário em menus"
+msgstr "texto secundario en menús"
+
+#: themes/obsidiana/tokens.toml: contrast[9].label
+msgid "texto secundário na barra de título inativa"
+msgstr "texto secundario en la barra de título inactiva"
+
+#: themes/obsidiana/tokens.toml: contrast[8].label
+msgid "texto secundário na barra lateral"
+msgstr "texto secundario en la barra lateral"
+
+#: themes/obsidiana/tokens.toml: contrast[42].label
+msgid "texto secundário na barra superior"
+msgstr "texto secundario en la barra superior"
+
+#: themes/obsidiana/tokens.toml: contrast[7].label
+msgid "texto secundário na área de conteúdo"
+msgstr "texto secundario en el área de contenido"
+
+#: themes/obsidiana/tokens.toml: contrast[38].label
+msgid "texto secundário no painel"
+msgstr "texto secundario en el panel"
+
+#: themes/obsidiana/tokens.toml: contrast[11].label
+msgid "texto selecionado"
+msgstr "texto seleccionado"
+
+#: themes/obsidiana/tokens.toml: contrast[12].label
+msgid "texto selecionado em janela inativa"
+msgstr "texto seleccionado en una ventana inactiva"
+
+#: themes/obsidiana/tokens.toml: contrast[13].label
+msgid "texto sobre o acento"
+msgstr "texto sobre el acento"
+
+#: generator/matiz/build.py:105
+#: generator/matiz/build.py:145
+msgid "todos os campos devem ser texto"
+msgstr "todos los campos deben ser texto"
+
+#: vitral/qml/Main.qml:48
+msgid "token de cor desconhecido: %1"
+msgstr "token de color desconocido: %1"
+
+#: generator/matiz/tokens.py:655
+msgid "token de cor inexistente {path!r}"
+msgstr "token de color inexistente {path!r}"
+
+#: generator/matiz/cursors.py:192
+#: generator/matiz/icons.py:137
+#: generator/matiz/icons.py:97
+msgid "token de cor inexistente {token!r}"
+msgstr "token de color inexistente {token!r}"
+
+#: editor/matiz_editor/session.py:226
+msgid "token desconhecido ou não editável: {path!r}"
+msgstr "token desconocido o no editable: {path!r}"
+
+#: generator/matiz/render.py:123
+msgid "token inexistente {path!r}"
+msgstr "token inexistente {path!r}"
+
+#: generator/matiz/expr.py:68
+msgid "trecho inesperado na posição {position}: {text!r}"
+msgstr "fragmento inesperado en la posición {position}: {text!r}"
+
+#: scripts/matiz_install/system.py:716
+msgid "troca o gerenciador de login pelo SDDM no próximo boot"
+msgstr "cambia el gestor de inicio de sesión por SDDM en el próximo arranque"
+
+#: scripts/matiz_install/cli.py:79
+msgid "troca os painéis pelo layout (com backup)"
+msgstr "reemplaza los paneles por la disposición (con copia de seguridad)"
+
+#: scripts/matiz_install/installer.py:1129
+msgid "troca os widgets de relógio, player, monitores e clima da área de trabalho"
+msgstr "reemplaza los widgets de reloj, reproductor, monitores y clima del escritorio"
+
+#: scripts/matiz_install/installer.py:1128
+msgid "troca todos os painéis pela barra superior e pelo dock"
+msgstr "reemplaza todos los paneles por la barra superior y el dock"
+
+#: scripts/matiz_install/installer.py:819
+msgid "trocar de tema exige aplicar na sessão: sem isso, o Plasma ficaria apontando para os arquivos do tema que sai. Repita sem --no-apply. Nada foi alterado."
+msgstr "cambiar de tema requiere aplicarlo en la sesión: sin eso, Plasma seguiría apuntando a los archivos del tema que se elimina. Repita sin --no-apply. No se modificó nada."
+
+#: scripts/matiz_install/cli.py:92
+msgid "título à esquerda, botões e contorno do tema (registra os atuais)"
+msgstr "título a la izquierda, botones y contorno del tema (registra los actuales)"
+
+#: editor/matiz_editor/qml/FieldRow.qml:177
+msgid "um item por linha"
+msgstr "un elemento por línea"
+
+#: scripts/matiz_install/installer.py:194
+msgid "um tema do Matiz já está aplicado, mas não foi instalado por este instalador; o estado anterior não pode ser registrado. Volte ao tema anterior (por exemplo, em Configurações do Sistema) e remova as cópias manuais antes de instalar. Nada foi alterado."
+msgstr "ya hay un tema de Matiz aplicado, pero no lo instaló este instalador; el estado anterior no se puede registrar. Vuelva al tema anterior (por ejemplo, en Preferencias del sistema) y elimine las copias manuales antes de instalar. No se modificó nada."
+
+#: scripts/matiz_install/cli.py:86
+msgid "usa Inter e JetBrains Mono no KDE (registra as atuais)"
+msgstr "usa Inter y JetBrains Mono en KDE (registra los actuales)"
+
+#: generator/matiz/build.py:506
+msgid "usa S.t(...) sem import \"{file}\" as S"
+msgstr "usa S.t(...) sin import \"{file}\" as S"
+
+#: scripts/matiz_install/cli.py:137
+msgid "usa a tela de abertura do tema (registra a atual)"
+msgstr "usa la pantalla de bienvenida del tema (registra la actual)"
+
+#: scripts/matiz_install/cli.py:108
+msgid "usa o Kvantum com o tema do modo e os ícones de pastas (registra os atuais)"
+msgstr "usa Kvantum con el tema del modo y los iconos de carpetas (registra los actuales)"
+
+#: scripts/matiz_install/cli.py:132
+msgid "usa os cursores do tema (registra os atuais)"
+msgstr "usa los cursores del tema (registra los actuales)"
+
+#: scripts/matiz_install/system.py:541
+msgid "usuário {user} (pacote sddm)"
+msgstr "usuario {user} (paquete sddm)"
+
+#: generator/matiz/cli.py:44
+msgid "valida tokens, contraste e templates sem escrever nada"
+msgstr "valida tokens, contraste y plantillas sin escribir nada"
+
+#: scripts/matiz_install/identity.py:101
+#: scripts/matiz_install/installer.py:1179
+#: scripts/matiz_install/installer.py:1332
+msgid "vazia"
+msgstr "vacía"
+
+#: generator/matiz/build.py:165
+msgid "vendor/{source} difere do sha256 registrado; o arquivo mudou ou está corrompido"
+msgstr "vendor/{source} difiere del sha256 registrado; el archivo cambió o está dañado"
+
+#: themes/obsidiana/tokens.toml: contrast[50].label
+msgid "verde (bateria, música) em widgets"
+msgstr "verde (batería, música) en widgets"
+
+#: generator/matiz/tokens.py:153
+msgid "versão de esquema não suportada {value!r}; esperado {expected}"
+msgstr "versión de esquema no admitida {value!r}; se esperaba {expected}"
+
+#: scripts/matiz_install/state.py:97
+msgid "versão desconhecida; foi gravado por uma versão mais nova do instalador?"
+msgstr "versión desconocida; ¿lo escribió una versión más reciente del instalador?"
+
+#: scripts/matiz_install/cli.py:110
+msgid "volta ao estilo e aos ícones de antes do `style apply`"
+msgstr "vuelve al estilo y a los iconos de antes de `style apply`"
+
+#: scripts/matiz_install/system.py:717
+msgid "volta ao gerenciador anterior e remove o tema"
+msgstr "vuelve al gestor anterior y elimina el tema"
+
+#: scripts/matiz_install/cli.py:118
+msgid "volta ao gerenciador de arquivos de antes do `vitral apply`"
+msgstr "vuelve al gestor de archivos de antes de `vitral apply`"
+
+#: scripts/matiz_install/cli.py:127
+msgid "volta ao papel de parede de antes do `wallpaper apply`"
+msgstr "vuelve al fondo de escritorio de antes de `wallpaper apply`"
+
+#: scripts/matiz_install/cli.py:143
+msgid "volta ao tema anterior e remove os arquivos instalados"
+msgstr "vuelve al tema anterior y elimina los archivos instalados"
+
+#: scripts/matiz_install/cli.py:103
+msgid "volta aos ajustes de antes do `dolphin apply`"
+msgstr "vuelve a los ajustes de antes de `dolphin apply`"
+
+#: scripts/matiz_install/cli.py:133
+msgid "volta aos cursores de antes do `cursors apply`"
+msgstr "vuelve a los cursores de antes de `cursors apply`"
+
+#: scripts/matiz_install/cli.py:82
+msgid "volta aos painéis de antes do layout"
+msgstr "vuelve a los paneles de antes de la disposición"
+
+#: scripts/matiz_install/cli.py:95
+msgid "volta à decoração de antes do `decoration apply`"
+msgstr "vuelve a la decoración de antes de `decoration apply`"
+
+#: scripts/matiz_install/cli.py:138
+msgid "volta à tela de abertura de antes do `splash apply`"
+msgstr "vuelve a la pantalla de bienvenida de antes de `splash apply`"
+
+#: scripts/matiz_install/cli.py:87
+msgid "volta às fontes de antes do `fonts apply`"
+msgstr "vuelve a los tipos de letra de antes de `fonts apply`"
+
+#: scripts/matiz_install/installer.py:1980
+msgid "voltar o Konsole ao perfil padrão de fábrica"
+msgstr "devolver Konsole al perfil predeterminado de fábrica"
+
+#: scripts/matiz_install/installer.py:1964
+msgid "voltar o Konsole ao perfil padrão de fábrica ({profile} não existe mais nesta máquina)"
+msgstr "devolver Konsole al perfil predeterminado de fábrica ({profile} ya no existe en esta máquina)"
+
+#: scripts/matiz_install/installer.py:1973
+msgid "voltar o perfil padrão do Konsole para {profile}"
+msgstr "devolver el perfil predeterminado de Konsole a {profile}"
+
+#: generator/matiz/cursors.py:122
+msgid "width de 0,5 a 6"
+msgstr "width de 0,5 a 6"
+
+#: editor/matiz_editor/actions.py:231
+msgid "{action}: concluído."
+msgstr "{action}: completado."
+
+#: editor/matiz_editor/bridge.py:582
+msgid "{action}: confira o plano."
+msgstr "{action}: revise el plan."
+
+#: editor/matiz_editor/actions.py:240
+msgid "{action}: falhou (código {code})."
+msgstr "{action}: falló (código {code})."
+
+#: editor/matiz_editor/actions.py:203
+msgid "{action}: {item}"
+msgstr "{action}: {item}"
+
+#: generator/matiz/cursors.py:255
+msgid "{alias} aponta para cursor inexistente {target!r}"
+msgstr "{alias} apunta a un cursor inexistente {target!r}"
+
+#: scripts/matiz_install/system.py:337
+msgid "{build}: o tema {theme!r} não está no build (temas: {themes}); rode `make build`"
+msgstr "{build}: el tema {theme!r} no está en el build (temas: {themes}); ejecute `make build`"
+
+#: generator/matiz/build.py:429
+msgid "{char!r} não fechado"
+msgstr "{char!r} sin cerrar"
+
+#: generator/matiz/build.py:422
+msgid "{char!r} sem abertura correspondente"
+msgstr "{char!r} sin apertura correspondiente"
+
+#: scripts/matiz_install/kde.py:98
+#: scripts/matiz_install/system.py:118
+msgid "{command} falhou (código {code}): {detail}"
+msgstr "{command} falló (código {code}): {detail}"
+
+#: editor/matiz_editor/bridge.py:516
+msgid "{command} falhou ({code}): {output}"
+msgstr "{command} falló ({code}): {output}"
+
+#: scripts/matiz_install/system.py:150
+msgid "{command} não encontrado (pacote sddm)"
+msgstr "{command} no encontrado (paquete sddm)"
+
+#: scripts/matiz_install/system.py:115
+msgid "{command} não terminou em 60 s"
+msgstr "{command} no terminó en 60 s"
+
+#: scripts/matiz_install/kde.py:54
+#: scripts/matiz_install/system.py:113
+msgid "{command}: comando não encontrado"
+msgstr "{command}: orden no encontrada"
+
+#: scripts/matiz_install/kde.py:57
+msgid "{command}: sem resposta em {seconds} s"
+msgstr "{command}: sin respuesta en {seconds} s"
+
+#: scripts/matiz_install/installer.py:769
+msgid "{count} a atualizar"
+msgstr "{count} por actualizar"
+
+#: scripts/matiz_install/installer.py:768
+msgid "{count} a criar"
+msgstr "{count} por crear"
+
+#: generator/matiz/cli.py:136
+msgid "{count} alteração(ões) em {target}."
+msgstr "{count} cambio(s) en {target}."
+
+#: editor/matiz_editor/bridge.py:417
+msgid "{count} arquivo(s) atualizado(s) em {folder}. Para usar no desktop: página Aplicar."
+msgstr "{count} archivo(s) actualizado(s) en {folder}. Para usarlo en el escritorio: página Aplicar."
+
+#: scripts/matiz_install/installer.py:770
+msgid "{count} idêntico(s)"
+msgstr "{count} idéntico(s)"
+
+#: generator/matiz/cursors.py:566
+msgid "{count} imagens; esperado {expected} ({sizes} tamanhos x {frames} quadros)"
+msgstr "{count} imágenes; se esperaban {expected} ({sizes} tamaños x {frames} fotogramas)"
+
+#: generator/matiz/errors.py:39
+msgid "{count} problema(s):"
+msgstr "{count} problema(s):"
+
+#: generator/matiz/cli.py:211
+msgid "{count} tradução(ões) gravada(s) em i18n/{lang}.po"
+msgstr "{count} traducción(es) escrita(s) en i18n/{lang}.po"
+
+#: scripts/matiz_install/installer.py:2347
+msgid "{error} (o backup não pode copiá-lo)"
+msgstr "{error} (la copia de seguridad no puede copiarlo)"
+
+#: scripts/matiz_install/artifacts.py:217
+msgid "{error}; {hint}"
+msgstr "{error}; {hint}"
+
+#: generator/matiz/tokens.py:465
+msgid "{fg} sobre {bg}"
+msgstr "{fg} sobre {bg}"
+
+#: scripts/matiz_install/installer.py:715
+msgid "{file} [{group}] {key} = {value} (atual: {current})"
+msgstr "{file} [{group}] {key} = {value} (actual: {current})"
+
+#: scripts/matiz_install/installer.py:655
+msgid "{file} [{group}] {key} = {value} (modo {mode})"
+msgstr "{file} [{group}] {key} = {value} (modo {mode})"
+
+#: generator/matiz/cli.py:209
+msgid "{file} deve ser um objeto JSON de textos"
+msgstr "{file} debe ser un objeto JSON de textos"
+
+#: editor/matiz_editor/bridge.py:494
+msgid "{file} escolhe outro tema e vence"
+msgstr "{file} elige otro tema y prevalece"
+
+#: scripts/matiz_install/installer.py:1613
+msgid "{file} não está em nenhuma pasta applications"
+msgstr "{file} no está en ninguna carpeta applications"
+
+#: generator/matiz/build.py:494
+msgid "{file} é gerado dos catálogos; não o escreva em src/"
+msgstr "{file} se genera a partir de los catálogos; no lo escriba en src/"
+
+#: scripts/matiz_install/installer.py:1210
+#: scripts/matiz_install/installer.py:688
+msgid "{file}: falta [{group}] {key}; rode `make build`. Nada foi alterado."
+msgstr "{file}: falta [{group}] {key}; ejecute `make build`. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:1519
+msgid "{file}: falta [{section}] {key}; rode `make build`. Nada foi alterado."
+msgstr "{file}: falta [{section}] {key}; ejecute `make build`. No se modificó nada."
+
+#: scripts/matiz_install/installer.py:776
+msgid "{first} e {second}"
+msgstr "{first} y {second}"
+
+#: scripts/matiz_install/artifacts.py:173
+msgid "{folder}: esperado exatamente um {what}, encontrado(s) {found}"
+msgstr "{folder}: se esperaba exactamente un {what}, encontrado(s) {found}"
+
+#: scripts/matiz_install/installer.py:2146
+msgid "{id}  INVÁLIDO: {error}"
+msgstr "{id}  NO VÁLIDO: {error}"
+
+#: scripts/matiz_install/installer.py:2141
+msgid "{id}  {created}  {reason}  ({count} arquivo(s))"
+msgstr "{id}  {created}  {reason}  ({count} archivo(s))"
+
+#: editor/matiz_editor/actions.py:200
+msgid "{item}: a ação `{action}` não existe"
+msgstr "{item}: la acción `{action}` no existe"
+
+#: generator/matiz/frames.py:84
+msgid "{key}: token de cor inexistente {token!r}"
+msgstr "{key}: token de color inexistente {token!r}"
+
+#: generator/matiz/build.py:789
+msgid "{kind}: {path}"
+msgstr "{kind}: {path}"
+
+#: scripts/matiz_install/installer.py:2045
+msgid "{label}: voltar ao que havia antes do `{name} apply`"
+msgstr "{label}: volver a lo que había antes de `{name} apply`"
+
+#: generator/matiz/cli.py:194
+msgid "{lang}: {count} texto(s) sem tradução"
+msgstr "{lang}: {count} texto(s) sin traducción"
+
+#: generator/matiz/build.py:825
+msgid "{out}: diretório não vazio que não foi criado pelo gerador; escolha outro destino"
+msgstr "{out}: directorio no vacío que no creó el generador; elija otro destino"
+
+#: generator/matiz/build.py:822
+msgid "{out}: existe e não é um diretório"
+msgstr "{out}: existe y no es un directorio"
+
+#: scripts/matiz_install/system.py:543
+msgid "{path} (o SDDM do CachyOS roda no KWin)"
+msgstr "{path} (el SDDM de CachyOS se ejecuta en KWin)"
+
+#: generator/matiz/build.py:319
+msgid "{path} aparece em mais de uma pasta"
+msgstr "{path} aparece en más de una carpeta"
+
+#: scripts/matiz_install/system.py:444
+msgid "{path} já existe e não foi criado por este script; nada foi alterado"
+msgstr "{path} ya existe y no lo creó este script; no se modificó nada"
+
+#: scripts/matiz_install/system.py:437
+msgid "{path} já existe e não foi instalado por este script; nada foi alterado"
+msgstr "{path} ya existe y no lo instaló este script; no se modificó nada"
+
+#: scripts/matiz_install/system.py:237
+msgid "{path}: arquivo de outro dono ou com link físico; nada foi alterado"
+msgstr "{path}: archivo de otro propietario o con enlace físico; no se modificó nada"
+
+#: scripts/matiz_install/installer.py:1079
+#: scripts/matiz_install/installer.py:1202
+#: scripts/matiz_install/installer.py:1315
+msgid "{path}: ausente ou editado; repita `install`. Nada foi alterado."
+msgstr "{path}: ausente o editado; repita `install`. No se modificó nada."
+
+#: scripts/matiz_install/artifacts.py:236
+msgid "{path}: ausente; {hint}"
+msgstr "{path}: ausente; {hint}"
+
+#: scripts/matiz_install/artifacts.py:228
+msgid "{path}: build de antes dos temas (sem build/<tema>/); {hint}"
+msgstr "{path}: build de antes de los temas (sin build/<tema>/); {hint}"
+
+#: scripts/matiz_install/system.py:392
+msgid "{path}: build incompleto; rode `make build`. Nada foi alterado."
+msgstr "{path}: build incompleto; ejecute `make build`. No se modificó nada."
+
+#: scripts/matiz_install/system.py:191
+msgid "{path}: caminho do build precisa ser absoluto"
+msgstr "{path}: la ruta del build debe ser absoluta"
+
+#: scripts/matiz_install/artifacts.py:239
+msgid "{path}: difere do manifesto (editado à mão?); {hint}"
+msgstr "{path}: difiere del manifiesto (¿editado a mano?); {hint}"
+
+#: scripts/matiz_install/installer.py:2062
+msgid "{path}: editado depois da instalação; será mantido"
+msgstr "{path}: editado después de la instalación; se conservará"
+
+#: scripts/matiz_install/artifacts.py:291
+msgid "{path}: entrada inesperada no manifesto: {entry}"
+msgstr "{path}: entrada inesperada en el manifiesto: {entry}"
+
+#: editor/matiz_editor/session.py:256
+msgid "{path}: esperado {expected}, recebido {received}"
+msgstr "{path}: se esperaba {expected}, se recibió {received}"
+
+#: scripts/matiz_install/installer.py:1600
+msgid "{path}: existe e não foi criado por este instalador. Nada foi alterado."
+msgstr "{path}: existe y no lo creó este instalador. No se modificó nada."
+
+#: scripts/matiz_install/paths.py:84
+msgid "{path}: existe e não é um arquivo comum"
+msgstr "{path}: existe y no es un archivo normal"
+
+#: scripts/matiz_install/system.py:396
+msgid "{path}: falta {file}; nada foi alterado"
+msgstr "{path}: falta {file}; no se modificó nada"
+
+#: scripts/matiz_install/installer.py:540
+msgid "{path}: foi editado depois da instalação; use --force para sobrescrever"
+msgstr "{path}: se editó después de la instalación; use --force para sobrescribirlo"
+
+#: scripts/matiz_install/installer.py:1812
+msgid "{path}: foi trocado por outro arquivo depois do apply; fica como está (remova-o à mão se não for seu)"
+msgstr "{path}: se reemplazó por otro archivo después de apply; queda como está (elimínelo a mano si no es suyo)"
+
+#: scripts/matiz_install/installer.py:1663
+msgid "{path}: foi trocado por outro arquivo; remova-o à mão se quiser"
+msgstr "{path}: se reemplazó por otro archivo; elimínelo a mano si lo desea"
+
+#: scripts/matiz_install/artifacts.py:248
+msgid "{path}: ilegível ({error}); {hint}"
+msgstr "{path}: ilegible ({error}); {hint}"
+
+#: scripts/matiz_install/artifacts.py:258
+msgid "{path}: inválido; {hint}"
+msgstr "{path}: no válido; {hint}"
+
+#: scripts/matiz_install/installer.py:548
+msgid "{path}: já existe e não foi instalado pelo Matiz; use --replace-existing (o original vai para o backup e volta no uninstall)"
+msgstr "{path}: ya existe y no lo instaló Matiz; use --replace-existing (el original va a la copia de seguridad y vuelve con uninstall)"
+
+#: scripts/matiz_install/artifacts.py:203
+msgid "{path}: link simbólico no build; {hint}"
+msgstr "{path}: enlace simbólico en el build; {hint}"
+
+#: scripts/matiz_install/system.py:242
+msgid "{path}: mais de {size} MiB; nada foi alterado"
+msgstr "{path}: más de {size} MiB; no se modificó nada"
+
+#: generator/matiz/build.py:768
+msgid "{path}: manifesto ilegível ({error}); recuse-se a usar este diretório"
+msgstr "{path}: manifiesto ilegible ({error}); no se usará este directorio"
+
+#: generator/matiz/build.py:777
+msgid "{path}: manifesto não pertence ao gerador do Matiz"
+msgstr "{path}: el manifiesto no pertenece al generador de Matiz"
+
+#: scripts/matiz_install/artifacts.py:299
+msgid "{path}: modo {mode} do tema {theme} ausente; {hint}"
+msgstr "{path}: falta el modo {mode} del tema {theme}; {hint}"
+
+#: scripts/matiz_install/system.py:249
+msgid "{path}: mudou durante a leitura; nada foi alterado"
+msgstr "{path}: cambió durante la lectura; no se modificó nada"
+
+#: scripts/matiz_install/artifacts.py:220
+msgid "{path}: não foi possível ler ({error}); {hint}"
+msgstr "{path}: no se pudo leer ({error}); {hint}"
+
+#: scripts/matiz_install/system.py:230
+msgid "{path}: não é arquivo comum (link simbólico, FIFO...); nada foi alterado"
+msgstr "{path}: no es un archivo normal (enlace simbólico, FIFO...); no se modificó nada"
+
+#: scripts/matiz_install/artifacts.py:210
+msgid "{path}: não é um arquivo; {hint}"
+msgstr "{path}: no es un archivo; {hint}"
+
+#: scripts/matiz_install/system.py:201
+msgid "{path}: não é uma pasta comum (há link simbólico no caminho?): {error}; nada foi alterado"
+msgstr "{path}: no es una carpeta normal (¿hay un enlace simbólico en la ruta?): {error}; no se modificó nada"
+
+#: scripts/matiz_install/artifacts.py:281
+msgid "{path}: o tema {theme!r} não está no build (temas: {themes}); {hint}"
+msgstr "{path}: el tema {theme!r} no está en el build (temas: {themes}); {hint}"
+
+#: scripts/matiz_install/state.py:78
+msgid "{path}: registro inválido ({detail}); nada foi alterado"
+msgstr "{path}: registro no válido ({detail}); no se modificó nada"
+
+#: scripts/matiz_install/system.py:350
+msgid "{path}: registro inválido ({unit!r}); confira, apague o arquivo e tente de novo"
+msgstr "{path}: registro no válido ({unit!r}); revíselo, elimine el archivo e inténtelo de nuevo"
+
+#: scripts/matiz_install/installer.py:2202
+msgid "{path}: remover (não existia no backup)"
+msgstr "{path}: eliminar (no existía en la copia de seguridad)"
+
+#: scripts/matiz_install/installer.py:2202
+msgid "{path}: restaurar"
+msgstr "{path}: restaurar"
+
+#: scripts/matiz_install/artifacts.py:225
+msgid "{path}: sem manifest.json; {hint}"
+msgstr "{path}: sin manifest.json; {hint}"
+
+#: scripts/matiz_install/paths.py:78
+msgid "{path}: é um link simbólico; o instalador não altera nem segue links"
+msgstr "{path}: es un enlace simbólico; el instalador no modifica ni sigue enlaces"
+
+#: editor/matiz_editor/actions.py:316
+msgid "{program} não encontrado"
+msgstr "{program} no encontrado"
+
+#: editor/matiz_editor/actions.py:313
+msgid "{program} não terminou em {seconds:.0f} s e foi encerrado"
+msgstr "{program} no terminó en {seconds:.0f} s y se cerró"
+
+#: generator/matiz/validators/contrast.py:70
+msgid "{ratio}:1, mínimo {minimum}:1 (fundo efetivo {background})"
+msgstr "{ratio}:1, mínimo {minimum}:1 (fondo efectivo {background})"
+
+#: generator/matiz/validators/contrast.py:66
+msgid "{ratio}:1, mínimo {minimum}:1 (fundo efetivo {background}, superfície {surface} a {opacity})"
+msgstr "{ratio}:1, mínimo {minimum}:1 (fondo efectivo {background}, superficie {surface} a {opacity})"
+
+#: generator/matiz/build.py:380
+msgid "{reference} inexistente"
+msgstr "{reference} inexistente"
+
+#: generator/matiz/fsutil.py:96
+msgid "{relative}: escaparia de {base}"
+msgstr "{relative}: saldría de {base}"
+
+#: scripts/matiz_install/installer.py:2386
+msgid "{service} inativo: `layout` fica indisponível"
+msgstr "{service} inactivo: `layout` no está disponible"
+
+#: generator/matiz/build.py:242
+msgid "{size} não tem a proporção do desenho ({box})"
+msgstr "{size} no tiene la proporción del dibujo ({box})"
+
+#: generator/matiz/svgraster.py:85
+msgid "{size}: falhou ({code}): {messages}"
+msgstr "{size}: falló ({code}): {messages}"
+
+#: generator/matiz/svgraster.py:94
+msgid "{size}: o QtSvg avisou: {messages}"
+msgstr "{size}: QtSvg advirtió: {messages}"
+
+#: generator/matiz/svgraster.py:74
+msgid "{size}: o desenho passou de {seconds} s"
+msgstr "{size}: el dibujo superó los {seconds} s"
+
+#: generator/matiz/svgraster.py:124
+msgid "{source}: SVG inválido para o QtSvg"
+msgstr "{source}: SVG no válido para QtSvg"
+
+#: editor/matiz_editor/actions.py:243
+msgid "{source}: resposta inesperada: {text}"
+msgstr "{source}: respuesta inesperada: {text}"
+
+#: editor/matiz_editor/actions.py:274
+msgid "{source}: resposta que não é JSON ({error}): {text}"
+msgstr "{source}: respuesta que no es JSON ({error}): {text}"
+
+#: generator/matiz/cli.py:165
+msgid "{status} {ratio}:1 (mín {minimum})  {label}"
+msgstr "{status} {ratio}:1 (mín {minimum})  {label}"
+
+#: generator/matiz/fsutil.py:68
+msgid "{target}: dentro de {protected}; o gerador não instala nada"
+msgstr "{target}: dentro de {protected}; el generador no instala nada"
+
+#: generator/matiz/fsutil.py:75
+msgid "{target}: dentro de {system}; pasta do sistema"
+msgstr "{target}: dentro de {system}; carpeta del sistema"
+
+#: generator/matiz/build.py:842
+msgid "{target}: listado no manifesto, mas não é um arquivo comum"
+msgstr "{target}: listado en el manifiesto, pero no es un archivo normal"
+
+#: generator/matiz/fsutil.py:64
+msgid "{target}: não pode ser a pasta pessoal nem um ancestral dela"
+msgstr "{target}: no puede ser la carpeta personal ni una carpeta superior a ella"
+
+#: generator/matiz/fsutil.py:57
+msgid "{target}: não pode ser o repositório nem um ancestral dele"
+msgstr "{target}: no puede ser el repositorio ni una carpeta superior a él"
+
+#: generator/matiz/fsutil.py:61
+msgid "{target}: {folder}/ contém fontes; use build/ ou outro diretório"
+msgstr "{target}: {folder}/ contiene código fuente; use build/ u otro directorio"
+
+#: editor/matiz_editor/bridge.py:58
+msgid "{theme} (inválido)"
+msgstr "{theme} (no válido)"
+
+#: scripts/matiz_install/installer.py:1495
+msgid "{theme} (padrão, remover a chave)"
+msgstr "{theme} (predeterminado, eliminar la clave)"
+
+#: scripts/matiz_install/installer.py:1477
+msgid "{theme} não existe mais nesta máquina; volta ao padrão do Plasma"
+msgstr "{theme} ya no existe en esta máquina; vuelve al predeterminado de Plasma"
+
+#: scripts/matiz_install/installer.py:1445
+msgid "{theme}, o padrão"
+msgstr "{theme}, el predeterminado"
+
+#: scripts/matiz_install/installer.py:2263
+msgid "{theme}: {status}, modo {mode}, {count} arquivo(s); componentes: {components}"
+msgstr "{theme}: {status}, modo {mode}, {count} archivo(s); componentes: {components}"
+
+#: generator/matiz/cursors.py:457
+msgid "{tool} (pacote {package})"
+msgstr "{tool} (paquete {package})"
+
+#: scripts/matiz_install/system.py:540
+msgid "{unit} (pacote sddm)"
+msgstr "{unit} (paquete sddm)"
+
+#: scripts/matiz_install/system.py:616
+msgid "{unit} não está mais instalado: voltar a ele deixaria o computador sem login gráfico. Instale-o de novo (ou escolha outro com `systemctl enable --force`); nada foi alterado"
+msgstr "{unit} ya no está instalado: volver a él dejaría el equipo sin inicio de sesión gráfico. Vuelva a instalarlo (o elija otro con `systemctl enable --force`); no se modificó nada"
+
+#: scripts/matiz_install/installer.py:1798
+msgid "{value} não existe mais nesta máquina; {key} volta ao padrão do Plasma"
+msgstr "{value} ya no existe en esta máquina; {key} vuelve al predeterminado de Plasma"
+
+#: scripts/matiz_install/backup.py:142
+msgid "{where}: caminho inválido"
+msgstr "{where}: ruta no válida"
+
+#: scripts/matiz_install/backup.py:139
+msgid "{where}: entrada inválida"
+msgstr "{where}: entrada no válida"
+
+#: scripts/matiz_install/backup.py:151
+msgid "{where}: sha256 ou permissões inválidos para {path}"
+msgstr "{where}: sha256 o permisos no válidos para {path}"
+
+#: src/plasma/plasmoids/places/contents/ui/PlacesView.qml:17
+msgid "Área de trabalho"
+msgstr "Escritorio"
+
+#: vitral/src/text.cpp:33
+msgid "Áudio"
+msgstr "Audio"
+
+#: scripts/matiz_install/artifacts.py:49
+msgid "Ícones de pastas e lixeira"
+msgstr "Iconos de carpetas y papelera"
+
+#: scripts/matiz_install/installer.py:177
+msgid "à direita"
+msgstr "a la derecha"
+
+#: scripts/matiz_install/installer.py:177
+msgid "à esquerda"
+msgstr "a la izquierda"
+
+#: scripts/matiz_install/installer.py:1373
+msgid "área de trabalho {desktop}: o plugin {plugin} não existe mais; volta à imagem padrão"
+msgstr "escritorio {desktop}: el complemento {plugin} ya no existe; vuelve a la imagen predeterminada"
+
+#: scripts/matiz_install/installer.py:1406
+msgid "área de trabalho {desktop}: plugin {plugin}, imagem {image}"
+msgstr "escritorio {desktop}: complemento {plugin}, imagen {image}"
+
+#: scripts/matiz_install/installer.py:1380
+msgid "área de trabalho {desktop}: {image} não existe mais; volta à imagem padrão"
+msgstr "escritorio {desktop}: {image} ya no existe; vuelve a la imagen predeterminada"
+
+#: scripts/matiz_install/cli.py:182
+msgid "é preciso confirmar, mas a entrada não é um terminal: revise com --dry-run e use --yes"
+msgstr "hay que confirmar, pero la entrada no es un terminal: revise con --dry-run y use --yes"
+
+#: vitral/src/placesmodel.cpp:230
+msgid "“%1” adicionado aos locais"
+msgstr "“%1” añadido a los lugares"
+
+#: vitral/src/placesmodel.cpp:226
+msgid "“%1” já está nos locais"
+msgstr "“%1” ya está en los lugares"
+
+#: vitral/src/operations.cpp:385
+msgid "“%1” é o nome atual de outro item da seleção. Renomeie em duas etapas, passando por outro nome."
+msgstr "“%1” es el nombre actual de otro elemento de la selección. Renombre en dos pasos, pasando por otro nombre."
+
+#: vitral/qml/QuickPreview.qml:205
+msgid "← → outro item · Enter abre · Espaço fecha"
+msgstr "← → otro elemento · Intro abre · Espacio cierra"

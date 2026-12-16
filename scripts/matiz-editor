@@ -5,7 +5,18 @@ set -Eeuo pipefail
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 python="${PYTHON:-python3}"
 if ! command -v -- "$python" >/dev/null; then
-	echo "Erro: $python não encontrado." >&2
+	# Sem Python não há catálogo de tradução: esta mensagem vem aqui nos idiomas do Matiz (ADR 0019),
+	# pelo primeiro idioma de LANGUAGE ou pela localidade; outro idioma, inglês.
+	language="${LANGUAGE:-}"
+	language="${language%%:*}"
+	language="${language:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}"
+	case "${language%%[_.@-]*}" in
+	pt) echo "Erro: $python não encontrado." >&2 ;;
+	es) echo "Error: no se encontró $python." >&2 ;;
+	it) echo "Errore: $python non trovato." >&2 ;;
+	de) echo "Fehler: $python nicht gefunden." >&2 ;;
+	*) echo "Error: $python not found." >&2 ;;
+	esac
 	exit 1
 fi
 export PYTHONPATH="$repo/generator:$repo/scripts:$repo/editor"

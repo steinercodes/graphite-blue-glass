@@ -3,6 +3,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "Strings.js" as S
 
 FocusScope {
     id: root
@@ -28,7 +29,7 @@ FocusScope {
     // Perder o foco (Tab, clique fora) fecha a lista.
     onActiveFocusChanged: if (!activeFocus) open = false
     Accessible.role: Accessible.ComboBox
-    Accessible.name: "Sessão: " + currentName
+    Accessible.name: S.t("Sessão: %1").arg(currentName)
 
     Keys.onPressed: event => {
         if (!root.open && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)) {

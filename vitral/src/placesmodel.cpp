@@ -3,6 +3,7 @@
 #include <QFileInfo>
 
 #include "dircounter.h"
+#include "i18n.h"
 
 #include <KCoreDirLister>
 #include <KFilePlacesModel>
@@ -143,7 +144,7 @@ QVariant PlacesModel::data(const QModelIndex &index, int role) const
     case LabelRole: {
         // "Pessoal" no KDE; a referência usa "Pasta Pessoal".
         if (url.isLocalFile() && QDir(url.toLocalFile()) == QDir::home()) {
-            return QStringLiteral("Pasta Pessoal");
+            return T("Pasta Pessoal");
         }
         return m_places->text(source);
     }
@@ -163,12 +164,12 @@ QVariant PlacesModel::data(const QModelIndex &index, int role) const
     case SectionRole:
         switch (m_places->groupType(source)) {
         case KFilePlacesModel::RemoteType:
-            return QStringLiteral("Rede");
+            return T("Rede");
         case KFilePlacesModel::DevicesType:
         case KFilePlacesModel::RemovableDevicesType:
-            return QStringLiteral("Dispositivos");
+            return T("Dispositivos");
         default:
-            return QStringLiteral("Locais");
+            return T("Locais");
         }
     case SetupNeededRole:
         return m_places->setupNeeded(source);
@@ -218,15 +219,15 @@ void PlacesModel::eject(int row)
 void PlacesModel::addPlace(const QUrl &url)
 {
     if (url.isLocalFile() && !QFileInfo(url.toLocalFile()).isDir()) {
-        Q_EMIT message(QStringLiteral("Só pastas podem entrar nos locais."), true);
+        Q_EMIT message(T("Só pastas podem entrar nos locais."), true);
         return;
     }
     if (!labelFor(url).isEmpty()) {
-        Q_EMIT message(QStringLiteral("“%1” já está nos locais").arg(labelFor(url)), false);
+        Q_EMIT message(T("“%1” já está nos locais").arg(labelFor(url)), false);
         return;
     }
     m_places->addPlace(url.fileName().isEmpty() ? url.toDisplayString() : url.fileName(), url);
-    Q_EMIT message(QStringLiteral("“%1” adicionado aos locais").arg(url.fileName()), false);
+    Q_EMIT message(T("“%1” adicionado aos locais").arg(url.fileName()), false);
 }
 
 void PlacesModel::removePlace(int row)

@@ -1,8 +1,9 @@
 // Hora grande e data por extenso, no alto da tela. O formato segue o idioma do sistema;
-// em português, "terça-feira, 16 de dezembro".
+// em português, "terça-feira, 16 de dezembro" (cada idioma traduz o padrão).
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "Strings.js" as S
 
 Column {
     id: root
@@ -14,8 +15,8 @@ Column {
 
     function dateText(when: date): string {
         const locale = Qt.locale()
-        const format = locale.name.startsWith("pt") ? "dddd, d 'de' MMMM" : "dddd, d MMMM"
-        return locale.toString(when, format)
+        // Padrão de data do Qt (QLocale::toString): cada idioma traduz o seu.
+        return locale.toString(when, S.t("dddd, d 'de' MMMM"))
     }
 
     spacing: Math.round(4 * unit)

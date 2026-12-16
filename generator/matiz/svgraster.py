@@ -22,6 +22,7 @@ import time
 from pathlib import Path
 
 from matiz.errors import Issue, ValidationError
+from matiz.i18n import _
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 GENERATOR_DIR = Path(__file__).resolve().parents[1]
@@ -67,13 +68,34 @@ def render_pngs(svg: str, sizes: list[tuple[int, int]], where: str) -> dict[tupl
                 try:
                     out, err = process.communicate(timeout=max(0.0, deadline - time.monotonic()))
                 except subprocess.TimeoutExpired:
-                    issues.append(Issue(where, f"{size[0]}x{size[1]}: o desenho passou de {TIMEOUT} s"))
+                    issues.append(
+                        Issue(
+                            where,
+                            _("{size}: o desenho passou de {seconds} s").format(
+                                size=f"{size[0]}x{size[1]}", seconds=TIMEOUT
+                            ),
+                        )
+                    )
                     continue
                 messages = (out + err).strip()
                 if process.returncode != 0:
-                    issues.append(Issue(where, f"{size[0]}x{size[1]}: falhou ({process.returncode}): {messages}"))
+                    issues.append(
+                        Issue(
+                            where,
+                            _("{size}: falhou ({code}): {messages}").format(
+                                size=f"{size[0]}x{size[1]}", code=process.returncode, messages=messages
+                            ),
+                        )
+                    )
                 elif "qt.svg" in messages or "imageio" in messages:
-                    issues.append(Issue(where, f"{size[0]}x{size[1]}: o QtSvg avisou: {messages}"))
+                    issues.append(
+                        Issue(
+                            where,
+                            _("{size}: o QtSvg avisou: {messages}").format(
+                                size=f"{size[0]}x{size[1]}", messages=messages
+                            ),
+                        )
+                    )
                 else:
                     result[size] = target.read_bytes()
         finally:
@@ -94,12 +116,12 @@ def _main(argv: list[str]) -> int:
         from PySide6.QtGui import QGuiApplication, QImage, QImageWriter, QPainter
         from PySide6.QtSvg import QSvgRenderer
     except ImportError as exc:
-        print(f"falta o PySide6 (pacote pyside6) para desenhar o SVG: {exc}", file=sys.stderr)
+        print(_("falta o PySide6 (pacote pyside6) para desenhar o SVG: {error}").format(error=exc), file=sys.stderr)
         return 2
     app = QGuiApplication([sys.argv[0]])
     renderer = QSvgRenderer(source)
     if not renderer.isValid():
-        print(f"{source}: SVG inválido para o QtSvg", file=sys.stderr)
+        print(_("{source}: SVG inválido para o QtSvg").format(source=source), file=sys.stderr)
         return 1
     image = QImage(width, height, QImage.Format.Format_RGB32)
     image.fill(Qt.GlobalColor.black)

@@ -72,7 +72,7 @@ def test_unknown_actions_and_modes_are_refused() -> None:
         actions.command_for("nada", actions.APPLY, "glass", "obsidiana")
     with pytest.raises(actions.ActionError, match="modo desconhecido"):
         actions.command_for("theme", actions.APPLY, "translucido", "obsidiana")
-    with pytest.raises(actions.ActionError, match="não há como"):
+    with pytest.raises(actions.ActionError, match="não existe"):
         actions.command_for("login-theme", actions.REVERT, "glass", "obsidiana")
 
 

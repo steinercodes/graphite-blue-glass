@@ -27,6 +27,7 @@ add_library(vitralcore STATIC
     src/filemanagerservice.cpp
     src/foldermodel.cpp
     src/gitstatus.cpp
+    src/i18n.cpp
     src/operations.cpp
     src/placesmodel.cpp
     src/tabmodel.cpp
@@ -40,7 +41,7 @@ target_link_libraries(vitralcore PUBLIC
     KF6::CoreAddons KF6::KIOCore KF6::KIOGui KF6::KIOWidgets KF6::KIOFileWidgets KF6::ItemViews KF6::JobWidgets
 )
 
-add_executable(vitral src/main.cpp qml.qrc)
+add_executable(vitral src/main.cpp qml.qrc i18n.qrc)
 target_link_libraries(vitral PRIVATE vitralcore Qt6::QuickControls2 KF6::DBusAddons KF6::Service KF6::WindowSystem)
 install(TARGETS vitral ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 install(FILES org.graphiteblue.vitral.desktop DESTINATION ${KDE_INSTALL_APPDIR})
@@ -53,7 +54,7 @@ if(BUILD_TESTING)
     # o KDE Connect e as Atividades com o perfil real.
     find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
     find_program(SETSID setsid REQUIRED)
-    add_executable(test_vitral tests/test_vitral.cpp)
+    add_executable(test_vitral tests/test_vitral.cpp i18n.qrc)
     target_link_libraries(test_vitral PRIVATE vitralcore Qt6::Test)
     add_test(NAME test_vitral COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/isolated.sh $<TARGET_FILE:test_vitral>)
     set_tests_properties(test_vitral PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

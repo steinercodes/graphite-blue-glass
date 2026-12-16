@@ -4,9 +4,9 @@ export PYTHONPATH := generator:scripts:editor
 # Evita __pycache__ nos fontes durante o desenvolvimento.
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: check test lint format-check typecheck validate build build-check contrast doctor editor vitral vitral-test vitral-run vitral-install vitral-uninstall clean
+.PHONY: check test lint format-check typecheck validate build build-check contrast i18n-check i18n-update doctor editor vitral vitral-test vitral-run vitral-install vitral-uninstall clean
 
-check: lint format-check typecheck test validate
+check: lint format-check typecheck test validate i18n-check
 
 test:
 	$(PYTHON) -m pytest
@@ -33,6 +33,13 @@ build-check:
 
 contrast:
 	$(PYTHON) -m matiz contrast
+
+# Traduções (ADR 0019): i18n-check confere os catálogos; i18n-update os regrava com os textos do código.
+i18n-check:
+	$(PYTHON) -m matiz i18n check
+
+i18n-update:
+	$(PYTHON) -m matiz i18n update
 
 # Abre o editor (exige PySide6). Sem OVERRIDES, edita ~/.config/matiz/overrides.toml
 # e aplica pelo build em ~/.cache/matiz/build (docs/editor.md).

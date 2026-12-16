@@ -577,7 +577,7 @@ FocusScope {
                 spacing: 12
                 Item { Layout.preferredWidth: root.listIcon + 2 }
                 Repeater {
-                    model: [["Nome", 0, "name"], ["Tamanho", 90, "size"], ["Tipo", 140, "kind"], ["Modificado", 130, "modified"]]
+                    model: [[i18n.t("Nome"), 0, "name"], [i18n.t("Tamanho"), 90, "size"], [i18n.t("Tipo"), 140, "kind"], [i18n.t("Modificado"), 130, "modified"]]
                     delegate: Text {
                         required property var modelData
                         required property int index

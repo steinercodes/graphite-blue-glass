@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import "Strings.js" as S
 
 // Popup "Sistema": aplicativos do sistema e ações da sessão.
 ColumnLayout {
@@ -15,9 +16,9 @@ ColumnLayout {
 
     Repeater {
         model: [
-            { glyph: "gear", color: view.style.textSecondary, label: "Configurações do Sistema", action: "settings" },
-            { glyph: "pulse", color: view.style.violet, label: "Monitor do Sistema", action: "monitor" },
-            { glyph: "term", color: view.style.green, label: "Terminal", action: "terminal" }
+            { glyph: "gear", color: view.style.textSecondary, label: S.t("Configurações do Sistema"), action: "settings" },
+            { glyph: "pulse", color: view.style.violet, label: S.t("Monitor do Sistema"), action: "monitor" },
+            { glyph: "term", color: view.style.green, label: S.t("Terminal"), action: "terminal" }
         ]
         delegate: MenuRow {
             required property var modelData
@@ -37,10 +38,10 @@ ColumnLayout {
     }
     Repeater {
         model: [
-            { glyph: "lock", color: view.style.textSecondary, label: "Bloquear a tela", action: "lock" },
-            { glyph: "logout", color: view.style.textSecondary, label: "Sair…", action: "logout" },
-            { glyph: "restart", color: view.style.textSecondary, label: "Reiniciar…", action: "reboot" },
-            { glyph: "power", color: view.style.red, label: "Desligar…", action: "shutdown" }
+            { glyph: "lock", color: view.style.textSecondary, label: S.t("Bloquear a tela"), action: "lock" },
+            { glyph: "logout", color: view.style.textSecondary, label: S.t("Sair…"), action: "logout" },
+            { glyph: "restart", color: view.style.textSecondary, label: S.t("Reiniciar…"), action: "reboot" },
+            { glyph: "power", color: view.style.red, label: S.t("Desligar…"), action: "shutdown" }
         ]
         delegate: MenuRow {
             required property var modelData

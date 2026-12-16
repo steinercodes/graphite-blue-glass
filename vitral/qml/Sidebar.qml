@@ -103,7 +103,7 @@ Rectangle {
             implicitHeight: 24
             ui: root.ui
             glyph: "up"
-            tip: "Ejetar / desmontar"
+            tip: i18n.t("Ejetar / desmontar")
             onClicked: row.ejectClicked()
         }
     }
@@ -135,7 +135,7 @@ Rectangle {
                 required property string section
                 width: list.width
                 leftPadding: 10
-                topPadding: section === "Locais" ? 6 : 14
+                topPadding: section === i18n.t("Locais") ? 6 : 14
                 bottomPadding: 6
                 text: section
                 color: root.ui.color("color.text.muted")
@@ -171,7 +171,7 @@ Rectangle {
 
         PlaceRow {
             Layout.fillWidth: true
-            label: "Lixeira"
+            label: i18n.t("Lixeira")
             glyph: root.places.trashCount > 0 ? "trash-full" : "trash"
             tint: "color.text.secondary"
             count: root.places.trashCount > 0 ? String(root.places.trashCount) : ""
@@ -202,7 +202,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Text {
                         Layout.fillWidth: true
-                        text: "Armazenamento"
+                        text: i18n.t("Armazenamento")
                         color: root.ui.color("color.text.secondary")
                         font.family: root.ui.typography.ui_family
                         font.pointSize: root.ui.typography.small_size_pt
@@ -237,17 +237,17 @@ Rectangle {
         property url url
         property bool removable: true
         ui: root.ui
-        Action { text: "Abrir"; onTriggered: root.places.activate(placeMenu.row) }
-        Action { text: "Abrir em nova aba"; onTriggered: root.folder.openInNewTab(placeMenu.url) }
-        Action { text: "Abrir terminal aqui"; onTriggered: root.operations.openTerminal(placeMenu.url) }
-        Action { text: "Propriedades"; onTriggered: root.operations.properties([placeMenu.url]) }
-        Action { text: "Remover dos locais"; enabled: placeMenu.removable; onTriggered: root.places.removePlace(placeMenu.row) }
+        Action { text: i18n.t("Abrir"); onTriggered: root.places.activate(placeMenu.row) }
+        Action { text: i18n.t("Abrir em nova aba"); onTriggered: root.folder.openInNewTab(placeMenu.url) }
+        Action { text: i18n.t("Abrir terminal aqui"); onTriggered: root.operations.openTerminal(placeMenu.url) }
+        Action { text: i18n.t("Propriedades"); onTriggered: root.operations.properties([placeMenu.url]) }
+        Action { text: i18n.t("Remover dos locais"); enabled: placeMenu.removable; onTriggered: root.places.removePlace(placeMenu.row) }
     }
 
     ThemedMenu {
         id: trashMenu
         ui: root.ui
-        Action { text: "Abrir"; onTriggered: root.folder.url = "trash:/" }
-        Action { text: "Esvaziar a lixeira"; enabled: root.places.trashCount > 0; onTriggered: root.operations.emptyTrashRequested() }
+        Action { text: i18n.t("Abrir"); onTriggered: root.folder.url = "trash:/" }
+        Action { text: i18n.t("Esvaziar a lixeira"); enabled: root.places.trashCount > 0; onTriggered: root.operations.emptyTrashRequested() }
     }
 }

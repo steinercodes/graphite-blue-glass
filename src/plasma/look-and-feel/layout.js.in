@@ -6,7 +6,7 @@
 
 var gbg = {
     topbarHeight: {{ layout.topbar.height | int }},
-    launcherLabel: {{ layout.topbar.launcher_label | json }},
+    launcherLabels: {{ layout.topbar.launcher_label | translations }},
     dockPosition: {{ layout.dock.position | json }},
     iconSize: {{ layout.dock.icon_size | int }},
     padding: {{ geometry.frame_padding | int }},
@@ -51,6 +51,13 @@ var FAILED = "graphite-blue: erro: ";
 // antes uma passada só de limpeza, com `var gbgClearOnly = true;` na frente do script.
 var CLEAR_ONLY = typeof gbgClearOnly !== "undefined" && gbgClearOnly === true;
 
+// Rótulo do lançador no idioma do Plasma (`locale` da API de scripts: pt_BR, de_DE...); idioma sem
+// tradução, inglês (ADR 0019). Vale a partir do layout aplicado: trocar o idioma pede `layout apply`.
+function launcherLabel() {
+    var code = String(typeof locale === "string" ? locale : "").split(/[-_.@]/)[0].toLowerCase();
+    return gbg.launcherLabels[code] || gbg.launcherLabels.en;
+}
+
 function configure(widget, group, values) {
     widget.currentConfigGroup = group;
     Object.keys(values).forEach(function (key) {
@@ -83,7 +90,7 @@ function addTopbar() {
 
     // O lançador com atalho global é o que a tecla Meta abre.
     var launcher = topbar.addWidget("org.kde.plasma.kickoff");
-    configure(launcher, ["General"], { icon: "graphite-blue", menuLabel: gbg.launcherLabel });
+    configure(launcher, ["General"], { icon: "graphite-blue", menuLabel: launcherLabel() });
     launcher.globalShortcut = "Alt+F1";
 
     topbar.addWidget(OWN.places);

@@ -14,6 +14,7 @@ Os temas são o **Obsidiana**, grafite com destaque lilás, e o **Brasa**, deriv
 - Glass usa translucidez/blur de forma contida; Solid mantém superfícies opacas.
 - Instalação, alternância de modo, atualização e restauração devem ser reversíveis.
 - Editor gráfico para ajustar cores, transparência, blur, geometria e tipografia sem gerar um tema ilegível ou corrompido.
+- Textos no idioma do sistema: português, inglês, espanhol, italiano e alemão; inglês nos demais (ADR 0019).
 
 ## Princípios
 1. Legibilidade antes de transparência.
@@ -32,10 +33,11 @@ Definida no ADR 0003 (`docs/decisions/0003-repository-layout.md`):
 - `scripts/`: diagnóstico, backup, instalação, modo e restauração.
 - `editor/`: aplicativo editor dos temas.
 - `vitral/`: Vitral, o gerenciador de arquivos do Matiz, em C++ com KDE Frameworks (ADR 0014).
+- `i18n/`: traduções dos textos (`en.po`, `es.po`, `it.po`, `de.po`; ADR 0019).
 - `tests/`: testes automatizados.
 - `docs/`: arquitetura, design, componentes, editor, instalação, desenvolvimento e suporte.
 
-Existem hoje `themes/`, `src/`, `vendor/`, `generator/`, `scripts/`, `editor/`, `vitral/`, `tests/` e `docs/`; `build/` é criado por `make build`.
+Existem hoje `themes/`, `src/`, `vendor/`, `generator/`, `scripts/`, `editor/`, `vitral/`, `i18n/`, `tests/` e `docs/`; `build/` é criado por `make build`.
 
 ## Estado de implementação
 Consulte `CHANGELOG.md` e `docs/implementation-status.md`. O esquema de cores e o tema do Plasma foram testados no Plasma real (`docs/compatibility.md`). Não presuma que recursos descritos nas especificações já estejam implementados.
@@ -44,7 +46,7 @@ Consulte `CHANGELOG.md` e `docs/implementation-status.md`. O esquema de cores e 
 Leia `AGENTS.md`, `DEFINITION_OF_DONE.md` e `docs/development.md` antes de contribuir.
 
 ```sh
-make check      # lint, formatação, tipos, testes e validação dos tokens
+make check      # lint, formatação, tipos, testes, validação dos tokens e das traduções
 make build      # gera build/<tema>/glass/ e build/<tema>/solid/ (não instala nada)
 make contrast   # tabela de contraste por modo
 make doctor     # diagnóstico do ambiente para o instalador (só leitura)

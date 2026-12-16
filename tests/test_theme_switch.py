@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from matiz.themes import DEFAULT_THEME
 from matiz_install import identity
 from matiz_install import installer as installer_module
 from matiz_install.errors import InstallError
@@ -210,7 +211,7 @@ class TestLegacyRecord:
         ):
             with pytest.raises(InstallError) as caught:
                 call(installer(legacy))
-            assert str(caught.value) == LEGACY_THEME
+            assert str(caught.value) == LEGACY_THEME.format(theme=DEFAULT_THEME)
 
     def test_status_and_uninstall_still_work(self, legacy: Harness) -> None:
         assert installer(legacy).status() == 0

@@ -1,5 +1,7 @@
 #include "text.h"
 
+#include "i18n.h"
+
 #include <QFileInfo>
 #include <QLocale>
 #include <QSet>
@@ -18,24 +20,26 @@ const QSet<QString> codeSuffixes{QStringLiteral("py"),   QStringLiteral("js"),  
 
 Kind make(const QString &id)
 {
-    // Símbolo, cor e rótulo de cada tipo. Os símbolos existem em src/icons/places.toml.
+    // Símbolo, cor e rótulo de cada tipo. Os símbolos existem em src/icons/places.toml. O rótulo
+    // é traduzido na hora (no idioma carregado), por isso é uma função.
     struct Row {
-        const char *id, *glyph, *tint, *label;
+        const char *id, *glyph, *tint;
+        QString (*label)();
     };
     static const Row rows[] = {
-        {"folder", "folder", "color.tint.cyan", "Pasta"},
-        {"text", "documents", "color.tint.orange", "Documento"},
-        {"image", "pictures", "color.tint.pink", "Imagem"},
-        {"audio", "music", "color.tint.green", "Áudio"},
-        {"video", "videos", "color.tint.red", "Vídeo"},
-        {"archive", "archive", "color.tint.yellow", "Arquivo compactado"},
-        {"code", "code", "color.tint.green", "Código-fonte"},
-        {"script", "terminal", "color.tint.violet", "Script"},
-        {"file", "file", "color.text.secondary", "Arquivo"},
+        {"folder", "folder", "color.tint.cyan", [] { return T("Pasta"); }},
+        {"text", "documents", "color.tint.orange", [] { return T("Documento"); }},
+        {"image", "pictures", "color.tint.pink", [] { return T("Imagem"); }},
+        {"audio", "music", "color.tint.green", [] { return T("Áudio"); }},
+        {"video", "videos", "color.tint.red", [] { return T("Vídeo"); }},
+        {"archive", "archive", "color.tint.yellow", [] { return T("Arquivo compactado"); }},
+        {"code", "code", "color.tint.green", [] { return T("Código-fonte"); }},
+        {"script", "terminal", "color.tint.violet", [] { return T("Script"); }},
+        {"file", "file", "color.text.secondary", [] { return T("Arquivo"); }},
     };
     for (const Row &row : rows) {
         if (id == QLatin1String(row.id)) {
-            return {QString::fromLatin1(row.id), QString::fromLatin1(row.glyph), QString::fromLatin1(row.tint), QString::fromUtf8(row.label)};
+            return {QString::fromLatin1(row.id), QString::fromLatin1(row.glyph), QString::fromLatin1(row.tint), row.label()};
         }
     }
     Q_UNREACHABLE();
@@ -112,9 +116,13 @@ QString formatSize(qint64 bytes)
     for (int i = 0; i < 4; ++i) {
         value /= 1024.0;
         if (value < 1024.0 || i == 3) {
-            QString number = QString::number(value, 'f', 1).replace(QLatin1Char('.'), QLatin1Char(','));
-            if (number.endsWith(QLatin1String(",0"))) {
-                number.chop(2);
+            // Separador decimal do idioma (QLocale padrão): "1,4 KB" em português, "1.4 KB" em inglês.
+            QLocale locale;
+            locale.setNumberOptions(QLocale::OmitGroupSeparator);
+            QString number = locale.toString(value, 'f', 1);
+            const QString zero = locale.decimalPoint() + locale.zeroDigit();
+            if (number.endsWith(zero)) {
+                number.chop(zero.size());
             }
             return number + QLatin1Char(' ') + QLatin1String(units[i]);
         }
@@ -124,22 +132,23 @@ QString formatSize(qint64 bytes)
 
 QString countLabel(qint64 count, const QString &one, const QString &many)
 {
-    // Separador de milhar do português, como a vírgula decimal de formatSize: "20.200 itens".
-    static const QLocale brazil(QLocale::Portuguese, QLocale::Brazil);
-    return QStringLiteral("%1 %2").arg(brazil.toString(count), count == 1 ? one : many);
+    // Separador de milhar do idioma (QLocale padrão), como em formatSize: "20.200 itens".
+    return (count == 1 ? one : many).arg(QLocale().toString(count));
 }
 
 QString formatDate(const QDateTime &moment, const QDateTime &now)
 {
     const qint64 days = moment.date().daysTo(now.date());
-    const QString time = moment.toString(QStringLiteral("HH:mm"));
+    // Formato curto do idioma (QLocale padrão): "09:05" e "02/03/2026 09:05" em português.
+    const QLocale locale;
+    const QString time = locale.toString(moment.time(), QLocale::ShortFormat);
     if (days == 0) {
-        return QStringLiteral("Hoje, ") + time;
+        return T("Hoje, %1").arg(time);
     }
     if (days == 1) {
-        return QStringLiteral("Ontem, ") + time;
+        return T("Ontem, %1").arg(time);
     }
-    return moment.toString(QStringLiteral("dd/MM/yyyy HH:mm"));
+    return locale.toString(moment, QLocale::ShortFormat);
 }
 
 QString uniqueName(const QString &base, bool isFile, const std::function<bool(const QString &)> &exists)
@@ -159,16 +168,16 @@ QString uniqueName(const QString &base, bool isFile, const std::function<bool(co
 QString nameProblem(const QString &name)
 {
     if (name.isEmpty() || name != name.trimmed()) {
-        return QStringLiteral("O nome não pode ser vazio nem começar ou terminar com espaço.");
+        return T("O nome não pode ser vazio nem começar ou terminar com espaço.");
     }
     if (name.contains(QLatin1Char('/')) || name.contains(QChar(0))) {
-        return QStringLiteral("O nome não pode conter barra (/).");
+        return T("O nome não pode conter barra (/).");
     }
     if (name == QLatin1String(".") || name == QLatin1String("..")) {
-        return QStringLiteral("Nome reservado: %1").arg(name);
+        return T("Nome reservado: %1").arg(name);
     }
     if (name.toUtf8().size() > 255) {
-        return QStringLiteral("O nome passa de 255 bytes.");
+        return T("O nome passa de 255 bytes.");
     }
     return {};
 }

@@ -106,7 +106,7 @@ Popup {
                 }
                 ActionButton {
                     ui: root.ui
-                    text: "Abrir"
+                    text: i18n.t("Abrir")
                     visible: root.single
                     onClicked: {
                         root.close();
@@ -116,7 +116,7 @@ Popup {
                 IconButton {
                     ui: root.ui
                     glyph: "close"
-                    tip: "Fechar (Espaço)"
+                    tip: i18n.t("Fechar (Espaço)")
                     onClicked: root.close()
                 }
             }
@@ -173,7 +173,7 @@ Popup {
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         visible: picture.status === Image.Loading
-                        text: "Gerando prévia..."
+                        text: i18n.t("Gerando prévia...")
                         color: root.ui.color("color.text.muted")
                         font.family: root.ui.typography.ui_family
                         font.pointSize: root.ui.typography.small_size_pt + 1
@@ -202,7 +202,7 @@ Popup {
             Text {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: "← → outro item · Enter abre · Espaço fecha"
+                text: i18n.t("← → outro item · Enter abre · Espaço fecha")
                 color: root.ui.color("color.text.muted")
                 font.family: root.ui.typography.ui_family
                 font.pointSize: root.ui.typography.small_size_pt

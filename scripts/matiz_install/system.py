@@ -41,7 +41,9 @@ from pathlib import Path, PurePosixPath
 from typing import TextIO
 
 from matiz.fsutil import atomic_write
+from matiz.i18n import _
 from matiz.themes import DEFAULT_THEME, SLUG
+from matiz_install import YES_ANSWERS
 from matiz_install.artifacts import ThemeInfo, build_themes
 from matiz_install.errors import InstallError
 
@@ -108,11 +110,15 @@ def run_command(args: Sequence[str]) -> None:
     try:
         done = subprocess.run(list(args), capture_output=True, text=True, timeout=60, check=False)
     except FileNotFoundError:
-        raise InstallError(f"{args[0]}: comando não encontrado") from None
+        raise InstallError(_("{command}: comando não encontrado").format(command=args[0])) from None
     except subprocess.TimeoutExpired:
-        raise InstallError(f"{' '.join(args)} não terminou em 60 s") from None
+        raise InstallError(_("{command} não terminou em 60 s").format(command=" ".join(args))) from None
     if done.returncode != 0:
-        raise InstallError(f"{' '.join(args)} falhou (código {done.returncode}): {done.stderr.strip()}")
+        raise InstallError(
+            _("{command} falhou (código {code}): {detail}").format(
+                command=" ".join(args), code=done.returncode, detail=done.stderr.strip()
+            )
+        )
 
 
 def greeter_problems(theme: Path, returncode: int, output: str) -> list[str]:
@@ -123,9 +129,9 @@ def greeter_problems(theme: Path, returncode: int, output: str) -> list[str]:
     """
     problems = []
     if returncode != 124:
-        problems.append(f"o greeter saiu sozinho (código {returncode}) em vez de seguir aberto")
+        problems.append(_("o greeter saiu sozinho (código {code}) em vez de seguir aberto").format(code=returncode))
     if f"Loading {theme.as_uri()}/Main.qml" not in output:
-        problems.append(f"o greeter não carregou {theme}/Main.qml")
+        problems.append(_("o greeter não carregou {path}").format(path=f"{theme}/Main.qml"))
     problems += [
         line.strip()
         for line in output.splitlines()
@@ -141,7 +147,7 @@ def check_theme(theme: Path, user: str | None = SDDM_USER) -> list[str]:
     Não prova o compositor da tela de verdade (KWin na placa de vídeo), só o tema.
     """
     if shutil.which(GREETER) is None:
-        return [f"{GREETER} não encontrado (pacote sddm)"]
+        return [_("{command} não encontrado (pacote sddm)").format(command=GREETER)]
     command = ["timeout", "-k", "2", str(GREETER_SECONDS)]
     if user is not None:
         command = ["runuser", "-u", user, "--", *command]
@@ -170,7 +176,7 @@ def check_theme(theme: Path, user: str | None = SDDM_USER) -> list[str]:
             check=False,
         )
     except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
-        return [f"o teste no greeter não rodou: {exc}"]
+        return [_("o teste no greeter não rodou: {error}").format(error=exc)]
     return greeter_problems(theme, done.returncode, done.stdout + done.stderr)
 
 
@@ -182,7 +188,7 @@ _DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 def _open_dir(path: Path) -> int:
     """Abre `path` (absoluto) componente a componente, sem seguir link simbólico em nenhum nível."""
     if not path.is_absolute():
-        raise InstallError(f"{path}: caminho do build precisa ser absoluto")
+        raise InstallError(_("{path}: caminho do build precisa ser absoluto").format(path=path))
     fd = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
     try:
         for part in path.parts[1:]:
@@ -192,7 +198,9 @@ def _open_dir(path: Path) -> int:
     except OSError as exc:
         os.close(fd)
         raise InstallError(
-            f"{path}: não é uma pasta comum (há link simbólico no caminho?): {exc.strerror}; nada foi alterado"
+            _("{path}: não é uma pasta comum (há link simbólico no caminho?): {error}; nada foi alterado").format(
+                path=path, error=exc.strerror
+            )
         ) from None
     return fd
 
@@ -218,19 +226,27 @@ def read_tree(source: Path) -> Tree:
                         os.close(child)
                     continue
                 if not stat.S_ISREG(info.st_mode):
-                    raise InstallError(f"{where}: não é arquivo comum (link simbólico, FIFO...); nada foi alterado")
+                    raise InstallError(
+                        _("{path}: não é arquivo comum (link simbólico, FIFO...); nada foi alterado").format(path=where)
+                    )
                 handle = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=fd)
                 try:
                     opened = os.fstat(handle)
                     if not stat.S_ISREG(opened.st_mode) or opened.st_uid != owner or opened.st_nlink != 1:
-                        raise InstallError(f"{where}: arquivo de outro dono ou com link físico; nada foi alterado")
+                        raise InstallError(
+                            _("{path}: arquivo de outro dono ou com link físico; nada foi alterado").format(path=where)
+                        )
                     total += opened.st_size
                     if total > MAX_TREE_BYTES:
-                        raise InstallError(f"{source}: mais de {MAX_TREE_BYTES // 2**20} MiB; nada foi alterado")
+                        raise InstallError(
+                            _("{path}: mais de {size} MiB; nada foi alterado").format(
+                                path=source, size=MAX_TREE_BYTES // 2**20
+                            )
+                        )
                     with os.fdopen(os.dup(handle), "rb") as stream:
                         files[relative / name] = stream.read(opened.st_size + 1)
                     if len(files[relative / name]) != opened.st_size:
-                        raise InstallError(f"{where}: mudou durante a leitura; nada foi alterado")
+                        raise InstallError(_("{path}: mudou durante a leitura; nada foi alterado").format(path=where))
                 finally:
                     os.close(handle)
 
@@ -316,9 +332,11 @@ class System:
     def _info(self) -> ThemeInfo:
         themes = {info.slug: info for info in build_themes(self.build)}
         if self.theme not in themes:
-            listed = ", ".join(sorted(themes)) or "nenhum"
+            listed = ", ".join(sorted(themes)) or _("nenhum")
             raise InstallError(
-                f"{self.build}: o tema {self.theme!r} não está no build (temas: {listed}); rode `make build`"
+                _("{build}: o tema {theme!r} não está no build (temas: {themes}); rode `make build`").format(
+                    build=self.build, theme=self.theme, themes=listed
+                )
             )
         return themes[self.theme]
 
@@ -328,7 +346,11 @@ class System:
             return None
         unit = state.read_text(encoding="utf-8").strip()
         if UNIT_NAME.fullmatch(unit) is None or unit == SDDM_UNIT:
-            raise InstallError(f"{state}: registro inválido ({unit!r}); confira, apague o arquivo e tente de novo")
+            raise InstallError(
+                _("{path}: registro inválido ({unit!r}); confira, apague o arquivo e tente de novo").format(
+                    path=state, unit=unit
+                )
+            )
         return unit
 
     def _chosen_by_main_config(self) -> set[str]:
@@ -354,7 +376,9 @@ class System:
 
     def _read_sources(self, info: ThemeInfo, mode: str) -> dict[Path, Tree]:
         if mode not in MODES:
-            raise InstallError(f"modo desconhecido: {mode!r} (válidos: {', '.join(MODES)})")
+            raise InstallError(
+                _("modo desconhecido: {mode!r} (válidos: {modes})").format(mode=mode, modes=", ".join(MODES))
+            )
         theme_dir, cursor_dir = theme_dirs(info.id)
         built = self.build / info.slug / mode
         sources = {
@@ -364,10 +388,12 @@ class System:
         trees = {}
         for target, (source, required) in sources.items():
             if not (source / required).is_file():
-                raise InstallError(f"{source}: build incompleto; rode `make build`. Nada foi alterado.")
+                raise InstallError(
+                    _("{path}: build incompleto; rode `make build`. Nada foi alterado.").format(path=source)
+                )
             trees[target] = read_tree(source)
             if required not in trees[target]:
-                raise InstallError(f"{source}: falta {required}; nada foi alterado")
+                raise InstallError(_("{path}: falta {file}; nada foi alterado").format(path=source, file=required))
         return trees
 
     def _stage(self, files: Tree, target: Path) -> Path:
@@ -407,35 +433,57 @@ class System:
         theme_dir, cursor_dir = theme_dirs(info.id)
         for target in (theme_dir, cursor_dir):
             if self.path(target).exists() and not self.ours(target):
-                raise InstallError(f"/{target} já existe e não foi instalado por este script; nada foi alterado")
+                raise InstallError(
+                    _("{path} já existe e não foi instalado por este script; nada foi alterado").format(
+                        path=f"/{target}"
+                    )
+                )
         # Um arquivo de versão anterior deste script (mesmo cabeçalho) é substituído; outro, não.
         if self.path(CONFIG).exists() and not self.our_config():
-            raise InstallError(f"/{CONFIG} já existe e não foi criado por este script; nada foi alterado")
+            raise InstallError(
+                _("{path} já existe e não foi criado por este script; nada foi alterado").format(path=f"/{CONFIG}")
+            )
         trees = self._read_sources(info, mode)
         # As pastas de outro tema deste script saem depois que a configuração aponta para o novo.
         chosen = self._chosen_by_main_config()
         leaving = [folder for folder in self.installed() if folder not in trees and folder.name not in chosen]
         kept = [folder for folder in self.installed() if folder not in trees and folder.name in chosen]
-        self._say(f"Instalar a tela de login {info.name} (modo {mode}):")
+        self._say(_("Instalar a tela de login {theme} (modo {mode}):").format(theme=info.name, mode=mode))
         for target, files in trees.items():
-            self._say(f"  - /{target} ({len(files)} arquivos de {self.build / info.slug / mode})")
-        self._say(f"  - /{CONFIG}: tema {theme_dir.name} e cursores {cursor_dir.name}")
+            self._say(
+                _("  - {path} ({count} arquivos de {source})").format(
+                    path=f"/{target}", count=len(files), source=self.build / info.slug / mode
+                )
+            )
+        self._say(
+            _("  - {path}: tema {theme} e cursores {cursors}").format(
+                path=f"/{CONFIG}", theme=theme_dir.name, cursors=cursor_dir.name
+            )
+        )
         for folder in leaving:
-            self._say(f"  - remover /{folder} (de outro tema), depois da troca")
+            self._say(_("  - remover {path} (de outro tema), depois da troca").format(path=f"/{folder}"))
         for folder in kept:
-            self._say(f"  - manter /{folder} (de outro tema): /{MAIN_CONFIG} a escolhe; `revert` a remove")
+            self._say(
+                _("  - manter {path} (de outro tema): {config} a escolhe; `revert` a remove").format(
+                    path=f"/{folder}", config=f"/{MAIN_CONFIG}"
+                )
+            )
         if self._overridden():
-            self._say(f"Aviso: /{MAIN_CONFIG} escolhe outro tema (Current=) e vence este arquivo.")
+            self._say(
+                _("Aviso: {config} escolhe outro tema (Current=) e vence este arquivo.").format(
+                    config=f"/{MAIN_CONFIG}"
+                )
+            )
         live = self.display_manager() == SDDM_UNIT
         if live:
-            self._say("O SDDM já é o gerenciador: o tema novo é aberto no greeter de teste antes de substituir.")
+            self._say(_("O SDDM já é o gerenciador: o tema novo é aberto no greeter de teste antes de substituir."))
         else:
-            self._say("O gerenciador de login não muda; use `enable` para trocar.")
+            self._say(_("O gerenciador de login não muda; use `enable` para trocar."))
         if dry_run:
-            self._say("Simulação: nada foi alterado.")
+            self._say(_("Simulação: nada foi alterado."))
             return 0
-        if not self.confirm("Continuar?"):
-            self._say("Cancelado: nada foi alterado.")
+        if not self.confirm(_("Continuar?")):
+            self._say(_("Cancelado: nada foi alterado."))
             return 1
         staged = {}
         try:
@@ -446,7 +494,11 @@ class System:
                 problems = self.check(staged[theme_dir])
                 if problems:
                     listed = "\n  ".join(problems)
-                    raise InstallError(f"o tema novo não abriu sem erros no greeter; o atual fica:\n  {listed}")
+                    raise InstallError(
+                        _("o tema novo não abriu sem erros no greeter; o atual fica:\n  {problems}").format(
+                            problems=listed
+                        )
+                    )
         except BaseException:
             for staging in staged.values():
                 shutil.rmtree(staging, ignore_errors=False)
@@ -457,7 +509,7 @@ class System:
         atomic_write(self.path(CONFIG), config_text(info.id).encode("utf-8"), 0o644)
         for folder in leaving:
             shutil.rmtree(self.path(folder))
-        self._say("Concluído: tema instalado.")
+        self._say(_("Concluído: tema instalado."))
         return 0
 
     def _switch(self, to: str, away: str | None) -> None:
@@ -466,53 +518,80 @@ class System:
             self.run(["systemctl", "enable", "--force", to])
         if self.display_manager() != to:
             raise InstallError(
-                f"depois de `systemctl enable --force {to}`, o gerenciador ativo é {self.display_manager()}"
+                _("depois de `systemctl enable --force {unit}`, o gerenciador ativo é {active}").format(
+                    unit=to, active=self.display_manager()
+                )
             )
         if away is not None:
             try:
                 self.run(["systemctl", "disable", away])
             except InstallError as exc:
                 # O atalho já aponta para `to`; o outro só fica com o próprio arquivo ligado.
-                self._say(f"Aviso: {exc}. O gerenciador ativo já é {to}.")
+                self._say(_("Aviso: {error}. O gerenciador ativo já é {unit}.").format(error=exc, unit=to))
 
     def enable(self, *, dry_run: bool = False) -> int:
         current = self.display_manager()
         theme = self.configured()
         if theme is None:
-            raise InstallError("o tema não está instalado; rode `install` antes. Nada foi alterado.")
+            raise InstallError(_("o tema não está instalado; rode `install` antes. Nada foi alterado."))
         missing = [
             what
             for what, ok in (
-                ("sddm.service (pacote sddm)", self.has_unit(SDDM_UNIT)),
-                (f"usuário {SDDM_USER} (pacote sddm)", self.has_user(SDDM_USER)),
-                (f"/{COMPOSITOR} (o SDDM do CachyOS roda no KWin)", self.path(COMPOSITOR).is_file()),
+                (_("{unit} (pacote sddm)").format(unit=SDDM_UNIT), self.has_unit(SDDM_UNIT)),
+                (_("usuário {user} (pacote sddm)").format(user=SDDM_USER), self.has_user(SDDM_USER)),
+                (
+                    _("{path} (o SDDM do CachyOS roda no KWin)").format(path=f"/{COMPOSITOR}"),
+                    self.path(COMPOSITOR).is_file(),
+                ),
             )
             if not ok
         ]
         if missing:
-            raise InstallError(f"falta {', '.join(missing)}; nada foi alterado")
+            raise InstallError(_("falta {missing}; nada foi alterado").format(missing=", ".join(missing)))
         if current == SDDM_UNIT:
-            self._say("O SDDM já é o gerenciador de login.")
+            self._say(_("O SDDM já é o gerenciador de login."))
             return 0
         if current is None or UNIT_NAME.fullmatch(current) is None:
             raise InstallError(
-                f"display-manager.service não aponta para um gerenciador ({current!r}); nada foi alterado"
+                _("display-manager.service não aponta para um gerenciador ({unit!r}); nada foi alterado").format(
+                    unit=current
+                )
             )
-        self._say(f"Trocar o gerenciador de login: {current} -> {SDDM_UNIT} (vale no próximo boot).")
-        self._say(f"O atual fica registrado em /{STATE}; `revert` volta a ele.")
-        self._say(f"Se o login gráfico falhar: Ctrl+Alt+F3, entre e rode `sudo systemctl enable --force {current}`")
-        self._say("e reinicie.")
-        self._say(f"Antes, o tema instalado é aberto no greeter de teste ({GREETER}, como usuário {SDDM_USER}).")
+        self._say(
+            _("Trocar o gerenciador de login: {current} -> {new} (vale no próximo boot).").format(
+                current=current, new=SDDM_UNIT
+            )
+        )
+        self._say(_("O atual fica registrado em {path}; `revert` volta a ele.").format(path=f"/{STATE}"))
+        self._say(
+            _(
+                "Se o login gráfico falhar: Ctrl+Alt+F3, entre e rode `sudo systemctl enable --force {unit}`\n"
+                "e reinicie."
+            ).format(unit=current)
+        )
+        self._say(
+            _("Antes, o tema instalado é aberto no greeter de teste ({greeter}, como usuário {user}).").format(
+                greeter=GREETER, user=SDDM_USER
+            )
+        )
         if dry_run:
-            self._say("Simulação: nada foi alterado.")
+            self._say(_("Simulação: nada foi alterado."))
             return 0
         problems = self.check(self.path(theme))
         if problems:
             listed = "\n  ".join(problems)
-            raise InstallError(f"o tema instalado não abriu sem erros no greeter; nada foi alterado:\n  {listed}")
-        self._say(f"O tema abriu sem erros no greeter de teste ({GREETER}, como usuário {SDDM_USER}).")
-        if not self.confirm("Continuar?"):
-            self._say("Cancelado: nada foi alterado.")
+            raise InstallError(
+                _("o tema instalado não abriu sem erros no greeter; nada foi alterado:\n  {problems}").format(
+                    problems=listed
+                )
+            )
+        self._say(
+            _("O tema abriu sem erros no greeter de teste ({greeter}, como usuário {user}).").format(
+                greeter=GREETER, user=SDDM_USER
+            )
+        )
+        if not self.confirm(_("Continuar?")):
+            self._say(_("Cancelado: nada foi alterado."))
             return 1
         state = self.path(STATE)
         state.parent.mkdir(parents=True, exist_ok=True)
@@ -523,7 +602,7 @@ class System:
             if self.display_manager() == current:
                 state.unlink()
             raise
-        self._say("Concluído: o SDDM entra no próximo boot. Para voltar: `matiz-system revert`.")
+        self._say(_("Concluído: o SDDM entra no próximo boot. Para voltar: `matiz-system revert`."))
         return 0
 
     def revert(self, *, dry_run: bool = False) -> int:
@@ -534,25 +613,31 @@ class System:
         switch = previous is not None and current in (SDDM_UNIT, None)
         if switch and previous is not None and not self.has_unit(previous):
             raise InstallError(
-                f"{previous} não está mais instalado: voltar a ele deixaria o computador sem login gráfico. "
-                f"Instale-o de novo (ou escolha outro com `systemctl enable --force`); nada foi alterado"
+                _(
+                    "{unit} não está mais instalado: voltar a ele deixaria o computador sem login gráfico. "
+                    "Instale-o de novo (ou escolha outro com `systemctl enable --force`); nada foi alterado"
+                ).format(unit=previous)
             )
         removals = self.installed()
         config = self.our_config()
         if not (switch or removals or config or previous):
-            self._say("Nada a desfazer.")
+            self._say(_("Nada a desfazer."))
             return 0
         if switch:
-            self._say(f"Voltar o gerenciador de login: {current or 'nenhum'} -> {previous} (vale no próximo boot).")
+            self._say(
+                _("Voltar o gerenciador de login: {current} -> {previous} (vale no próximo boot).").format(
+                    current=current or _("nenhum"), previous=previous
+                )
+            )
         for folder in removals:
-            self._say(f"Remover /{folder}")
+            self._say(_("Remover {path}").format(path=f"/{folder}"))
         if config:
-            self._say(f"Remover /{CONFIG}")
+            self._say(_("Remover {path}").format(path=f"/{CONFIG}"))
         if dry_run:
-            self._say("Simulação: nada foi alterado.")
+            self._say(_("Simulação: nada foi alterado."))
             return 0
-        if not self.confirm("Continuar?"):
-            self._say("Cancelado: nada foi alterado.")
+        if not self.confirm(_("Continuar?")):
+            self._say(_("Cancelado: nada foi alterado."))
             return 1
         if switch:
             assert previous is not None
@@ -563,7 +648,7 @@ class System:
             shutil.rmtree(self.path(folder))
         if config:
             self.path(CONFIG).unlink()
-        self._say("Concluído: tela de login anterior restaurada.")
+        self._say(_("Concluído: tela de login anterior restaurada."))
         return 0
 
     def status_data(self) -> dict[str, object]:
@@ -584,46 +669,57 @@ class System:
         }
 
     def status(self) -> int:
-        self._say(f"Gerenciador de login: {self.display_manager() or 'nenhum'}")
+        self._say(_("Gerenciador de login: {unit}").format(unit=self.display_manager() or _("nenhum")))
         installed = self.installed()
         for folder in installed:
-            theme = folder.parent == THEMES_ROOT
-            self._say(f"Tema /{folder}: instalado" if theme else f"Cursores /{folder}: instalados")
+            if folder.parent == THEMES_ROOT:
+                self._say(_("Tema {path}: instalado").format(path=f"/{folder}"))
+            else:
+                self._say(_("Cursores {path}: instalados").format(path=f"/{folder}"))
         if not installed:
-            self._say("Tema e cursores: não instalados")
+            self._say(_("Tema e cursores: não instalados"))
         configured = self.configured()
-        state = f"presente, tema {configured.name}" if configured else ("presente" if self.our_config() else "ausente")
-        self._say(f"Configuração /{CONFIG}: {state}")
+        if configured:
+            state = _("presente, tema {theme}").format(theme=configured.name)
+        else:
+            state = _("presente") if self.our_config() else _("ausente")
+        self._say(_("Configuração {path}: {state}").format(path=f"/{CONFIG}", state=state))
         if self._overridden():
-            self._say(f"Aviso: /{MAIN_CONFIG} escolhe outro tema (Current=) e vence o deste script.")
+            self._say(
+                _("Aviso: {config} escolhe outro tema (Current=) e vence o deste script.").format(
+                    config=f"/{MAIN_CONFIG}"
+                )
+            )
         try:
             recorded = self.recorded()
         except InstallError as exc:
-            self._say(f"Aviso: {exc}")
+            self._say(_("Aviso: {error}").format(error=exc))
             return 1
         if recorded:
-            self._say(f"Gerenciador anterior registrado: {recorded}")
+            self._say(_("Gerenciador anterior registrado: {unit}").format(unit=recorded))
         return 0
 
 
 def parser() -> argparse.ArgumentParser:
     repo = Path(__file__).resolve().parents[2]
-    main = argparse.ArgumentParser(prog="matiz-system", description="Tela de login do SDDM no sistema (root).")
+    main = argparse.ArgumentParser(prog="matiz-system", description=_("Tela de login do SDDM no sistema (root)."))
     main.add_argument(
-        "--build", type=Path, default=repo / "build", help="pasta do build (padrão: build/ do repositório)"
+        "--build", type=Path, default=repo / "build", help=_("pasta do build (padrão: build/ do repositório)")
     )
     main.add_argument("--root", type=Path, default=Path("/"), help=argparse.SUPPRESS)
     commands = main.add_subparsers(dest="command", required=True)
-    install = commands.add_parser("install", help="instala o tema do SDDM e os cursores (não troca o login)")
+    install = commands.add_parser("install", help=_("instala o tema do SDDM e os cursores (não troca o login)"))
     install.add_argument("--mode", choices=MODES, required=True)
-    install.add_argument("--theme", default=DEFAULT_THEME, help=f"tema do build (padrão: {DEFAULT_THEME})")
-    enable = commands.add_parser("enable", help="troca o gerenciador de login pelo SDDM no próximo boot")
-    revert = commands.add_parser("revert", help="volta ao gerenciador anterior e remove o tema")
-    status = commands.add_parser("status", help="mostra o que está instalado")
-    status.add_argument("--json", action="store_true", help="em JSON, para programas")
+    install.add_argument(
+        "--theme", default=DEFAULT_THEME, help=_("tema do build (padrão: {theme})").format(theme=DEFAULT_THEME)
+    )
+    enable = commands.add_parser("enable", help=_("troca o gerenciador de login pelo SDDM no próximo boot"))
+    revert = commands.add_parser("revert", help=_("volta ao gerenciador anterior e remove o tema"))
+    status = commands.add_parser("status", help=_("mostra o que está instalado"))
+    status.add_argument("--json", action="store_true", help=_("em JSON, para programas"))
     for sub in (install, enable, revert):
-        sub.add_argument("--dry-run", action="store_true", help="mostra o plano e não altera nada")
-        sub.add_argument("--yes", "-y", action="store_true", help="não pede confirmação")
+        sub.add_argument("--dry-run", action="store_true", help=_("mostra o plano e não altera nada"))
+        sub.add_argument("--yes", "-y", action="store_true", help=_("não pede confirmação"))
     return main
 
 
@@ -636,7 +732,7 @@ def main(
 ) -> int:
     args = parser().parse_args(argv)
     if args.root == Path("/") and os.geteuid() != 0 and not getattr(args, "dry_run", True):
-        message = "Erro: rode como root (pkexec scripts/matiz-system ...); para ver o plano, use --dry-run."
+        message = _("Erro: rode como root (pkexec scripts/matiz-system ...); para ver o plano, use --dry-run.")
         print(message, file=sys.stderr)
         return 1
 
@@ -644,12 +740,12 @@ def main(
         if getattr(args, "yes", False):
             return True
         if not sys.stdin.isatty():
-            raise InstallError("sem terminal para confirmar; use --yes")
-        return input(f"{question} [s/N] ").strip().lower() in {"s", "sim"}
+            raise InstallError(_("sem terminal para confirmar; use --yes"))
+        return input(f"{question} {_('[s/N]')} ").strip().lower() in YES_ANSWERS
 
     theme = getattr(args, "theme", DEFAULT_THEME)
     if SLUG.fullmatch(theme) is None:
-        print(f"Erro: nome de tema inválido: {theme!r}", file=sys.stderr)
+        print(_("Erro: nome de tema inválido: {name!r}").format(name=theme), file=sys.stderr)
         return 2
     system = System(args.root, args.build.resolve(), out, run, ask, check, theme)
     # O que vai para /usr/share precisa ser legível pelo usuário sddm, qualquer que seja o umask de quem chamou.
@@ -667,7 +763,7 @@ def main(
             return 1 if data["problem"] else 0
         return system.status()
     except InstallError as exc:
-        print(f"Erro: {exc}", file=sys.stderr)
+        print(_("Erro: {error}").format(error=exc), file=sys.stderr)
         return 1
     finally:
         os.umask(previous_umask)

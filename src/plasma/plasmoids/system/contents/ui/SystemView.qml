@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import "Strings.js" as S
 
 // Cartão "Sistema": CPU, memória e disco em anéis, com o valor no centro e o nome embaixo.
 Card {
@@ -20,8 +21,8 @@ Card {
     CardHeader {
         glyph: "pulse"
         glyphColor: view.style.violet
-        title: "Sistema"
-        detail: "Monitor"
+        title: S.t("Sistema")
+        detail: S.t("Monitor")
         detailClickable: true
         onDetailClicked: view.openMonitor()
         Layout.fillWidth: true
@@ -33,9 +34,9 @@ Card {
 
         Repeater {
             model: [
-                { label: "CPU", value: view.cpu },
-                { label: "Memória", value: view.memory },
-                { label: "Disco", value: view.disk }
+                { label: S.t("CPU"), value: view.cpu },
+                { label: S.t("Memória"), value: view.memory },
+                { label: S.t("Disco"), value: view.disk }
             ]
             delegate: ColumnLayout {
                 id: gauge

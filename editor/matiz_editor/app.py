@@ -10,6 +10,7 @@ from functools import partial
 from pathlib import Path
 
 from matiz.errors import MatizError
+from matiz.i18n import _
 from matiz.themes import DEFAULT_THEME, available
 from matiz_editor.session import Session
 from matiz_install.errors import InstallError
@@ -48,24 +49,27 @@ def default_build(env: dict[str, str]) -> Path:
 
 
 def _parser(env: dict[str, str]) -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="matiz-editor", description="Editor de temas do Matiz.")
+    parser = argparse.ArgumentParser(prog="matiz-editor", description=_("Editor de temas do Matiz."))
     parser.add_argument(
         "--theme",
-        help=f"tema a editar, de themes/ (padrão: o instalado; sem ele, {DEFAULT_THEME})",
+        help=_("tema a editar, de themes/ (padrão: o instalado; sem ele, {theme})").format(theme=DEFAULT_THEME),
     )
     parser.add_argument(
         "--overrides",
         type=Path,
-        help="arquivo de sobreposição a editar, criado ao salvar, só deste tema "
-        "(padrão: ~/.config/matiz/themes/<tema>/overrides.toml)",
+        help=_("arquivo de sobreposição a editar, criado ao salvar, só deste tema (padrão: {path})").format(
+            path="~/.config/matiz/themes/<tema>/overrides.toml"
+        ),
     )
     parser.add_argument("--themes-dir", type=Path, default=REPO_ROOT / "themes")
     parser.add_argument("--src", type=Path, default=REPO_ROOT / "src")
     parser.add_argument(
-        "--build", type=Path, default=default_build(env), help="tema gerado e aplicado (padrão: %(default)s)"
+        "--build", type=Path, default=default_build(env), help=_("tema gerado e aplicado (padrão: %(default)s)")
     )
-    parser.add_argument("--page", default="palette", help="página inicial (seção dos tokens, glass, contrast ou apply)")
-    parser.add_argument("--screenshot", type=Path, help="salva uma captura da janela e sai (verificação)")
+    parser.add_argument(
+        "--page", default="palette", help=_("página inicial (seção dos tokens, glass, contrast ou apply)")
+    )
+    parser.add_argument("--screenshot", type=Path, help=_("salva uma captura da janela e sai (verificação)"))
     return parser
 
 
@@ -80,7 +84,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         session = Session(args.themes_dir, theme, args.overrides or default_overrides(env, theme))
     except MatizError as exc:
-        print(f"Erro: {exc}", file=sys.stderr)
+        print(_("Erro: {error}").format(error=exc), file=sys.stderr)
         return 1
 
     # Importados aqui: o resto do pacote (e a CLI) funciona sem PySide6.
@@ -89,7 +93,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     from PySide6.QtQuickControls2 import QQuickStyle
     from PySide6.QtWidgets import QApplication
 
-    from matiz_editor.bridge import EditorBridge
+    from matiz_editor.bridge import EditorBridge, Translator
 
     app = QApplication([sys.argv[0]])
     app.setApplicationName("matiz-editor")
@@ -98,10 +102,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         QQuickStyle.setStyle("org.kde.desktop")
     bridge = EditorBridge(session, args.src, args.build, REPO_ROOT, overrides_for=overrides_for)
     engine = QQmlApplicationEngine()
+    # Filho do motor: vive até a QML ser destruída (uma variável local sai antes, ao fechar, e as
+    # ligações que ainda chamam i18n.t acusariam "null").
+    engine.rootContext().setContextProperty("i18n", Translator(engine))
     engine.setInitialProperties({"editor": bridge, "initialPage": args.page})
     engine.load(QUrl.fromLocalFile(str(QML_DIR / "Main.qml")))
     if not engine.rootObjects():
-        print("Erro: a interface QML não carregou (veja as mensagens acima).", file=sys.stderr)
+        print(_("Erro: a interface QML não carregou (veja as mensagens acima)."), file=sys.stderr)
         return 1
     if args.screenshot is not None:
         window = engine.rootObjects()[0]
@@ -109,7 +116,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         def capture() -> None:
             image = window.grabWindow()  # type: ignore[attr-defined]
             if not image.save(str(args.screenshot)):
-                print(f"Erro: não foi possível salvar {args.screenshot}", file=sys.stderr)
+                print(_("Erro: não foi possível salvar {path}").format(path=args.screenshot), file=sys.stderr)
                 app.exit(1)
                 return
             app.quit()

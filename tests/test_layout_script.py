@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from matiz import build
+from matiz import build, i18n
 from matiz.tokens import parse_tokens
 from matiz_install.installer import dock_script
 from tests.conftest import SRC_DIR
@@ -79,6 +79,7 @@ QtObject {
             applicationExists: function (name) { return setup.installed.indexOf(name) !== -1; },
             knownWidgetTypes: setup.widgetTypes,
             print: function (text) { prints.push(String(text)); },
+            locale: setup.locale,
             locked: setup.locked
         };
         var names = Object.keys(api);
@@ -139,6 +140,8 @@ DEFAULT_SETUP: dict[str, Any] = {
         ),
     ],
     "locked": False,
+    # A API de scripts do Plasma 6.8.4 dá o idioma em `locale` (QLocale::system().name()).
+    "locale": "pt_BR",
 }
 
 
@@ -395,3 +398,17 @@ def test_panels_on_other_screens_stay(token_data: dict[str, Any], tmp_path: Path
     result = run(layout_script(token_data), tmp_path, {**DEFAULT_SETUP, "panels": [*DEFAULT_SETUP["panels"], other]})
     assert [(panel["screen"], panel["removed"]) for panel in result["panels"][:2]] == [(0, True), (1, False)]
     assert [panel["screen"] for panel in live_panels(result)] == [1, 0, 0]
+
+
+@pytest.mark.parametrize(
+    ("locale", "language"), [("pt_BR", "pt"), ("de_DE", "de"), ("es_MX", "es"), ("fr_FR", "en"), ("C", "en")]
+)
+def test_launcher_label_follows_the_plasma_language(
+    token_data: dict[str, Any], tmp_path: Path, locale: str, language: str
+) -> None:
+    """O rótulo do lançador sai no idioma do Plasma; idioma sem tradução, inglês (ADR 0019)."""
+    result = run(layout_script(token_data), tmp_path, {**DEFAULT_SETUP, "locale": locale})
+    launcher = next(w for w in live_panels(result)[0]["widgets"] if w["type"] == "org.kde.plasma.kickoff")
+    expected = i18n.translate("Aplicativos", language)
+    assert launcher["config"]["General/menuLabel"] == expected
+    assert language == "pt" or expected != "Aplicativos"

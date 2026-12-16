@@ -32,7 +32,7 @@ Window {
     minimumWidth: 760
     minimumHeight: 440
     visible: !startHidden
-    title: (folder ? folder.title : "") + " — Vitral"
+    title: i18n.t("%1 — Vitral").arg(folder ? folder.title : "")
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
 
@@ -45,7 +45,7 @@ Window {
         function color(name) {
             const value = data.colors[name];
             if (value === undefined)
-                console.warn("token de cor desconhecido:", name);
+                console.warn(i18n.t("token de cor desconhecido: %1").arg(name));
             return value;
         }
         function alpha(name, amount) {
@@ -171,19 +171,19 @@ Window {
                     IconButton {
                         ui: ui
                         glyph: "minimize"
-                        tip: "Minimizar"
+                        tip: i18n.t("Minimizar")
                         onClicked: window.showMinimized()
                     }
                     IconButton {
                         ui: ui
                         glyph: window.maximized ? "restore" : "maximize"
-                        tip: window.maximized ? "Restaurar" : "Maximizar"
+                        tip: window.maximized ? i18n.t("Restaurar") : i18n.t("Maximizar")
                         onClicked: window.toggleMaximized()
                     }
                     IconButton {
                         ui: ui
                         glyph: "close"
-                        tip: "Fechar"
+                        tip: i18n.t("Fechar")
                         glyphColor: hovered ? ui.color("color.window_button.close") : ui.color("color.text.secondary")
                         onClicked: window.close()
                     }
@@ -231,9 +231,9 @@ Window {
                         Layout.rightMargin: 12
                         spacing: 4
 
-                        IconButton { ui: ui; glyph: "back"; tip: "Voltar (Alt+←)"; enabled: folder.canBack; onClicked: folder.back() }
-                        IconButton { ui: ui; glyph: "forward"; tip: "Avançar (Alt+→)"; enabled: folder.canForward; onClicked: folder.forward() }
-                        IconButton { ui: ui; glyph: "up"; tip: "Subir (Alt+↑)"; enabled: folder.canUp; onClicked: folder.up() }
+                        IconButton { ui: ui; glyph: "back"; tip: i18n.t("Voltar (Alt+←)"); enabled: folder.canBack; onClicked: folder.back() }
+                        IconButton { ui: ui; glyph: "forward"; tip: i18n.t("Avançar (Alt+→)"); enabled: folder.canForward; onClicked: folder.forward() }
+                        IconButton { ui: ui; glyph: "up"; tip: i18n.t("Subir (Alt+↑)"); enabled: folder.canUp; onClicked: folder.up() }
 
                         AddressBar {
                             id: address
@@ -254,7 +254,7 @@ Window {
                             border.width: ui.geometry.border_width
                             border.color: search.activeFocus ? ui.color("color.state.focus") : ui.color("color.border.strong")
                             ToolTip.visible: search.activeFocus && search.text !== "" && !folder.isSearch
-                            ToolTip.text: "Enter: buscar também nas subpastas"
+                            ToolTip.text: i18n.t("Enter: buscar também nas subpastas")
                             Glyph {
                                 id: searchGlyph
                                 anchors.left: parent.left
@@ -292,21 +292,21 @@ Window {
                                 Keys.onDownPressed: window.focusView()
                                 Text {
                                     visible: !search.text && !search.activeFocus
-                                    text: "Buscar..."
+                                    text: i18n.t("Buscar...")
                                     color: ui.color("color.text.muted")
                                     font: search.font
                                 }
                             }
                         }
                         Item { Layout.preferredWidth: 8 }
-                        IconButton { ui: ui; glyph: "folder-new"; tip: "Nova pasta (Ctrl+Shift+N)"; enabled: !folder.isTrash && !folder.isSearch; onClicked: operations.newFolder(folder.url) }
-                        IconButton { ui: ui; glyph: "file-new"; tip: "Novo arquivo"; enabled: !folder.isTrash && !folder.isSearch; onClicked: operations.newFile(folder.url) }
-                        IconButton { ui: ui; glyph: "import"; tip: "Copiar arquivos para cá"; enabled: !folder.isTrash && !folder.isSearch; onClicked: importDialog.open() }
+                        IconButton { ui: ui; glyph: "folder-new"; tip: i18n.t("Nova pasta (Ctrl+Shift+N)"); enabled: !folder.isTrash && !folder.isSearch; onClicked: operations.newFolder(folder.url) }
+                        IconButton { ui: ui; glyph: "file-new"; tip: i18n.t("Novo arquivo"); enabled: !folder.isTrash && !folder.isSearch; onClicked: operations.newFile(folder.url) }
+                        IconButton { ui: ui; glyph: "import"; tip: i18n.t("Copiar arquivos para cá"); enabled: !folder.isTrash && !folder.isSearch; onClicked: importDialog.open() }
                         IconButton {
                             id: sortButton
                             ui: ui
                             glyph: "sort"
-                            tip: "Ordenar"
+                            tip: i18n.t("Ordenar")
                             onClicked: sortMenu.popup(sortButton, 0, sortButton.height + 4)
                         }
                         // Grade, lista e colunas, num grupo como na referência.
@@ -320,7 +320,7 @@ Window {
                                 IconButton {
                                     ui: ui
                                     glyph: "grid"
-                                    tip: "Grade (Ctrl+1)"
+                                    tip: i18n.t("Grade (Ctrl+1)")
                                     active: window.viewMode === "grid"
                                     implicitWidth: ui.geometry.control_height
                                     implicitHeight: ui.geometry.control_height - 4
@@ -329,7 +329,7 @@ Window {
                                 IconButton {
                                     ui: ui
                                     glyph: "list"
-                                    tip: "Lista (Ctrl+2)"
+                                    tip: i18n.t("Lista (Ctrl+2)")
                                     active: window.viewMode === "list"
                                     implicitWidth: ui.geometry.control_height
                                     implicitHeight: ui.geometry.control_height - 4
@@ -338,7 +338,7 @@ Window {
                                 IconButton {
                                     ui: ui
                                     glyph: "columns"
-                                    tip: "Colunas (Ctrl+3)"
+                                    tip: i18n.t("Colunas (Ctrl+3)")
                                     active: window.viewMode === "columns"
                                     implicitWidth: ui.geometry.control_height
                                     implicitHeight: ui.geometry.control_height - 4
@@ -349,14 +349,14 @@ Window {
                         IconButton {
                             ui: ui
                             glyph: "split"
-                            tip: tabs.split ? "Fechar este painel (F3)" : "Dividir (F3)"
+                            tip: tabs.split ? i18n.t("Fechar este painel (F3)") : i18n.t("Dividir (F3)")
                             active: tabs.split
                             onClicked: tabs.toggleSplit()
                         }
                         IconButton {
                             ui: ui
                             glyph: "panel"
-                            tip: "Painel de detalhes (F11)"
+                            tip: i18n.t("Painel de detalhes (F11)")
                             active: window.detailsVisible
                             onClicked: window.detailsVisible = !window.detailsVisible
                         }
@@ -393,7 +393,7 @@ Window {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: "Resultados em " + folder.shortLocation + (folder.loading ? " — buscando..." : "")
+                                text: (folder.loading ? i18n.t("Resultados em %1 — buscando...") : i18n.t("Resultados em %1")).arg(folder.shortLocation)
                                 elide: Text.ElideMiddle
                                 color: ui.color("color.text.secondary")
                                 font.family: ui.typography.ui_family
@@ -401,14 +401,14 @@ Window {
                             }
                             ActionButton {
                                 ui: ui
-                                text: "Nomes"
+                                text: i18n.t("Nomes")
                                 role: folder.searchContent ? "neutral" : "accent"
                                 implicitHeight: ui.geometry.control_height - 4
                                 onClicked: folder.search(folder.searchText, false)
                             }
                             ActionButton {
                                 ui: ui
-                                text: "Conteúdo"
+                                text: i18n.t("Conteúdo")
                                 role: folder.searchContent ? "accent" : "neutral"
                                 implicitHeight: ui.geometry.control_height - 4
                                 onClicked: folder.search(folder.searchText, true)
@@ -416,7 +416,7 @@ Window {
                             IconButton {
                                 ui: ui
                                 glyph: "close"
-                                tip: "Sair da busca"
+                                tip: i18n.t("Sair da busca")
                                 onClicked: folder.up()
                             }
                         }
@@ -517,7 +517,7 @@ Window {
                         Layout.rightMargin: 12
                         spacing: 10
                         Text {
-                            text: folder.loading && !folder.isSearch ? "Carregando..." : folder.statusText
+                            text: folder.loading && !folder.isSearch ? i18n.t("Carregando...") : folder.statusText
                             color: ui.color("color.text.secondary")
                             font.family: ui.typography.ui_family
                             font.pointSize: ui.typography.small_size_pt + 1
@@ -559,7 +559,7 @@ Window {
                             spacing: 3
                             ToolTip.visible: zoomHover.hovered
                             ToolTip.delay: 600
-                            ToolTip.text: "Tamanho dos ícones (Ctrl+roda)"
+                            ToolTip.text: i18n.t("Tamanho dos ícones (Ctrl+roda)")
                             HoverHandler { id: zoomHover }
                             Repeater {
                                 model: 5
@@ -650,16 +650,16 @@ Window {
         function label(key, text) {
             return text + (folder.sortKey === key ? (folder.sortDescending ? "  ↓" : "  ↑") : "");
         }
-        Action { text: sortMenu.label("name", "Nome"); onTriggered: folder.setSort("name") }
-        Action { text: sortMenu.label("size", "Tamanho"); onTriggered: folder.setSort("size") }
-        Action { text: sortMenu.label("modified", "Modificado"); onTriggered: folder.setSort("modified") }
-        Action { text: sortMenu.label("kind", "Tipo"); onTriggered: folder.setSort("kind") }
-        Action { text: (folder.showHidden ? "Esconder" : "Mostrar") + " ocultos (Ctrl+H)"; onTriggered: folder.toggleHidden() }
+        Action { text: sortMenu.label("name", i18n.t("Nome")); onTriggered: folder.setSort("name") }
+        Action { text: sortMenu.label("size", i18n.t("Tamanho")); onTriggered: folder.setSort("size") }
+        Action { text: sortMenu.label("modified", i18n.t("Modificado")); onTriggered: folder.setSort("modified") }
+        Action { text: sortMenu.label("kind", i18n.t("Tipo")); onTriggered: folder.setSort("kind") }
+        Action { text: folder.showHidden ? i18n.t("Esconder ocultos (Ctrl+H)") : i18n.t("Mostrar ocultos (Ctrl+H)"); onTriggered: folder.toggleHidden() }
     }
 
     FileDialog {
         id: importDialog
-        title: "Copiar arquivos para " + folder.title
+        title: i18n.t("Copiar arquivos para %1").arg(folder.title)
         fileMode: FileDialog.OpenFiles
         onAccepted: operations.copyTo(selectedFiles, folder.url)
     }
@@ -689,8 +689,8 @@ Window {
         property url url
         property string original: ""
         ui: ui
-        title: "Renomear"
-        acceptText: "Renomear"
+        title: i18n.t("Renomear")
+        acceptText: i18n.t("Renomear")
         anchors.centerIn: parent
         onOpened: {
             nameField.text = original;
@@ -722,8 +722,8 @@ Window {
         id: deleteDialog
         property var urls: []
         ui: ui
-        title: "Excluir permanentemente?"
-        acceptText: "Excluir"
+        title: i18n.t("Excluir permanentemente?")
+        acceptText: i18n.t("Excluir")
         destructive: true
         anchors.centerIn: parent
         onClosed: window.focusView()
@@ -731,8 +731,8 @@ Window {
         Text {
             width: 340
             wrapMode: Text.WordWrap
-            text: (deleteDialog.urls.length === 1 ? "O item será apagado" : "Os " + deleteDialog.urls.length + " itens serão apagados")
-                + " sem passar pela lixeira. Não dá para desfazer."
+            text: deleteDialog.urls.length === 1 ? i18n.t("O item será apagado sem passar pela lixeira. Não dá para desfazer.")
+                : i18n.t("Os %1 itens serão apagados sem passar pela lixeira. Não dá para desfazer.").arg(deleteDialog.urls.length)
             color: ui.color("color.text.secondary")
             font.family: ui.typography.ui_family
             font.pointSize: ui.typography.ui_size_pt
@@ -742,8 +742,8 @@ Window {
     ThemedDialog {
         id: emptyDialog
         ui: ui
-        title: "Esvaziar a lixeira?"
-        acceptText: "Esvaziar"
+        title: i18n.t("Esvaziar a lixeira?")
+        acceptText: i18n.t("Esvaziar")
         destructive: true
         anchors.centerIn: parent
         onClosed: window.focusView()
@@ -751,8 +751,8 @@ Window {
         Text {
             width: 340
             wrapMode: Text.WordWrap
-            text: (places.trashCount === 1 ? "O item da lixeira será apagado" : "Os " + places.trashCount + " itens da lixeira serão apagados")
-                + " de vez. Não dá para desfazer."
+            text: places.trashCount === 1 ? i18n.t("O item da lixeira será apagado de vez. Não dá para desfazer.")
+                : i18n.t("Os %1 itens da lixeira serão apagados de vez. Não dá para desfazer.").arg(places.trashCount)
             color: ui.color("color.text.secondary")
             font.family: ui.typography.ui_family
             font.pointSize: ui.typography.ui_size_pt

@@ -1,0 +1,59 @@
+# ADR 0019 — Textos no idioma do sistema
+
+- Status: Aceito (2026-12-16), a pedido do usuário.
+- Contexto:
+  - Até aqui, os textos do Matiz eram em português, fixos (ADR 0018). Datas, horas, números e unidades dos widgets já seguiam `Qt.locale()`.
+  - O usuário pediu que todos os textos sigam o idioma do sistema, em português, inglês, espanhol, italiano e alemão. Num idioma que não seja nenhum desses, o inglês. "Tudo, menos códigos": widgets, tela de login, Vitral, editor e as mensagens do instalador, do script de sistema e do gerador.
+  - Os textos estão em quatro lugares, com técnicas diferentes:
+    - Python: instalador, script de sistema, gerador e editor;
+    - QML gerado pelo gerador: widgets, tela de login e tela de abertura;
+    - C++ e QML embutidos no programa: o Vitral;
+    - metadados: `metadata.json` dos widgets, do tema global e do papel de parede, e `metadata.desktop` da tela de login.
+- Decisão:
+  - **O texto em português fica no código e é a chave.** As traduções ficam em `i18n/<idioma>.po`, no formato do gettext, só com `msgid` e `msgstr`, sem contexto nem plural. Os plurais continuam no estilo "arquivo(s)". `i18n/matiz.pot` é o modelo. São texto: revisáveis e editáveis por qualquer ferramenta de tradução.
+  - **Um catálogo para todos os componentes.** O mesmo texto tem a mesma tradução no instalador, no editor e no Vitral.
+  - **Escolha do idioma igual em todos, como o Qt.** Os idiomas vêm de `LANGUAGE`, que é uma lista e vale também com a localidade C, e depois de `LC_ALL`, `LC_MESSAGES` e `LANG`. O primeiro idioma suportado vence; sem nenhum, inglês.
+    - O Plasma exporta `LANGUAGE` e `LANG` pela escolha em Configurações > Região e idioma.
+    - O `pkexec` preserva essas variáveis, então o `matiz-system` fala o idioma de quem o chamou.
+    - Verificado com o `qml` do Qt 6.12.1: `Qt.locale().uiLanguages` segue `LANGUAGE`, inclusive com `LANG=C`.
+  - **Python** (`generator/matiz/i18n.py`):
+    - `_("texto {nome}").format(nome=...)` traduz na hora de mostrar.
+    - Textos guardados em constantes do módulo são marcados com `N_()` e traduzidos onde são exibidos, para que a tradução não fique presa ao idioma da importação.
+    - Um catálogo ilegível não impede o instalador de funcionar, nem o desfazer. Ele dá um aviso na saída de erros e os textos ficam em português.
+  - **QML do desktop:** `S.t("texto %1").arg(valor)`, com `import "Strings.js" as S`.
+    - O gerador cria um `Strings.js` em cada pasta de saída com QML que o importa. Ele traz só as traduções dos textos daquela pasta e escolhe o idioma por `Qt.locale().uiLanguages`. Não depende do KI18n nem de arquivos `.mo` compilados.
+    - Uma QML que usa `S.t` sem o import, ou um `Strings.js` escrito à mão em `src/`, é erro do gerador.
+    - A tela de login roda no greeter do SDDM com o idioma do sistema (`/etc/locale.conf`).
+  - **Metadados:** o gerador grava `Name`, `Description`, `Comment` e `GenericName` em inglês, o que o KDE mostra sem tradução, mais `Campo[pt]`, `[es]`, `[it]` e `[de]`.
+    - Num template, cada marcador `{{ ... }}` vira `%1`, `%2`... na chave: "Barra superior, dock e widgets do %1, modo %2".
+    - Valores sem palavras próprias ficam como estão, por exemplo o nome do tema. Os nomes dos autores também.
+  - **Textos dos temas:**
+    - O rótulo do lançador (`layout.topbar.launcher_label`) é traduzido quando é o valor de um tema do repositório. O layout recebe o rótulo nos cinco idiomas e escolhe pelo `locale` da API de scripts do Plasma.
+    - Um rótulo trocado no editor fica como o usuário escreveu.
+    - O rótulo é gravado ao aplicar o layout: trocar de idioma depois pede `layout apply`.
+    - Os rótulos das regras de contraste também são traduzidos.
+  - **Vitral:**
+    - O C++ usa `T("texto %1").arg(valor)` e a QML usa `i18n.t(...)`.
+    - Os catálogos vão embutidos no programa (`vitral/i18n.qrc`) e são lidos ao iniciar, antes do `--help`. Um catálogo inválido dá um aviso, e os textos ficam em português.
+    - O `.desktop` do Vitral é estático e traz as traduções escritas nele.
+  - **Editor:** `_()` no Python e `i18n.t(...)` na QML.
+  - **Lançadores em shell:** a única mensagem própria de cada um ("Python não encontrado", e o aviso dos atalhos `gbg-*`) tem os cinco idiomas no próprio script, porque sem Python não há catálogo.
+  - **Confirmações:** a pergunta `[s/N]` é traduzida (`[y/N]`, `[j/N]`). Por isso os dois scripts aceitam como "sim" qualquer resposta dos cinco idiomas: s, sim, si, sí, sì, y, yes, j, ja.
+  - **Nomes criados pelo Vitral** ("Nova pasta", "Novo arquivo") seguem o idioma, como no Dolphin; o programa nunca os compara depois.
+  - **O valor gravado no registro** ("instalado", "em-andamento") é código. `status` e `doctor` mostram a tradução dele.
+  - **Não se traduz** o que é código ou é gravado e lido de volta:
+    - identificadores, chaves e valores de configuração, caminhos e opções;
+    - chaves e valores de código do `status --json`;
+    - cabeçalhos e marcas gravados em arquivos (o serviço D-Bus do Vitral, a configuração do SDDM);
+    - o registro de estado e os comentários.
+  - **Conferência:** `make i18n-check` (também em `make check` e nos testes) exige, para cada texto marcado e cada idioma:
+    - tradução não vazia;
+    - os mesmos marcadores (`{nome}`, `%1`) e nenhuma chave solta, que quebraria o `format()`;
+    - nenhum texto que já saiu do código.
+
+    O extrator recusa f-string e concatenação dentro de um marcador. `make i18n-update` regrava os catálogos com os textos do código, e os novos entram vazios. `matiz i18n todo` e `matiz i18n fill` listam e gravam traduções em lote.
+- Consequências:
+  - Todo texto novo precisa de tradução nos quatro idiomas antes de `make check` passar.
+  - A conferência garante que nenhum texto marcado fica sem tradução. Um texto que alguém esqueceu de marcar continua em português, e só a revisão o pega.
+  - O `Strings.js` escolhe o idioma uma vez por processo. O plasmashell e o greeter só mudam de idioma ao reiniciar, como os próprios textos do KDE.
+  - Os tamanhos e datas do Vitral seguem o idioma pelo `QLocale`.

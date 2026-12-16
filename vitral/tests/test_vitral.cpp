@@ -5,6 +5,7 @@
 #include "filemanagerservice.h"
 #include "foldermodel.h"
 #include "gitstatus.h"
+#include "i18n.h"
 #include "operations.h"
 #include "placesmodel.h"
 #include "tabmodel.h"
@@ -19,6 +20,7 @@
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
 #include <QMimeData>
 #include <QProcess>
 #include <QSignalSpy>
@@ -107,6 +109,8 @@ private Q_SLOTS:
     void initTestCase()
     {
         QVERIFY(m_root.isValid());
+        // Números e datas seguem o idioma (QLocale padrão); as asserções usam o português do Brasil.
+        QLocale::setDefault(QLocale(QLocale::Portuguese, QLocale::Brazil));
         m_home = m_root.filePath(QStringLiteral("home"));
         QVERIFY(QDir().mkpath(m_home + QStringLiteral("/.config")));
         QVERIFY(QDir().mkpath(m_home + QStringLiteral("/.local/share")));
@@ -125,6 +129,62 @@ private Q_SLOTS:
     }
 
     // --- Funções puras -------------------------------------------------------------
+
+    // Tradução (ADR 0019): o primeiro idioma suportado da lista; nenhum, inglês.
+    void chooseLanguage_data()
+    {
+        QTest::addColumn<QStringList>("languages");
+        QTest::addColumn<QString>("chosen");
+        QTest::newRow("português do Brasil") << QStringList{QStringLiteral("pt-BR"), QStringLiteral("pt")} << "pt";
+        QTest::newRow("alemão antes") << QStringList{QStringLiteral("de-Latn-DE"), QStringLiteral("en")} << "de";
+        QTest::newRow("francês, depois italiano") << QStringList{QStringLiteral("fr-FR"), QStringLiteral("it_IT.UTF-8")} << "it";
+        QTest::newRow("só francês") << QStringList{QStringLiteral("fr-FR"), QStringLiteral("fr")} << "en";
+        QTest::newRow("localidade C") << QStringList{QStringLiteral("C")} << "en";
+        QTest::newRow("vazia") << QStringList{} << "en";
+        QTest::newRow("espanhol maiúsculo") << QStringList{QStringLiteral("ES-mx")} << "es";
+    }
+
+    void chooseLanguage()
+    {
+        QFETCH(QStringList, languages);
+        QFETCH(QString, chosen);
+        QCOMPARE(Vitral::chooseLanguage(languages), chosen);
+    }
+
+    void parsePo()
+    {
+        QString error;
+        const QByteArray po = "# comentário\nmsgid \"\"\nmsgstr \"\"\n\"Language: de\\n\"\n\n"
+                              "#: vitral/src/x.cpp:1\nmsgid \"Abrir %1\"\nmsgstr \"%1 öffnen\"\n\n"
+                              "msgid \"Duas \"\n\"linhas\"\nmsgstr \"Zwei \"\n\"Zeilen \\\"x\\\"\"\n\n"
+                              "msgid \"Sem tradução\"\nmsgstr \"\"\n";
+        const QHash<QString, QString> entries = Vitral::parsePo(po, &error);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(entries.size(), 2);
+        QCOMPARE(entries.value(QStringLiteral("Abrir %1")), QStringLiteral("%1 öffnen"));
+        QCOMPARE(entries.value(QStringLiteral("Duas linhas")), QStringLiteral("Zwei Zeilen \"x\""));
+        QVERIFY(!entries.contains(QStringLiteral("Sem tradução")));
+
+        QVERIFY(Vitral::parsePo("msgid \"a\"\nmsgstr sem aspas\n", &error).isEmpty());
+        QVERIFY(error.contains(QStringLiteral("linha 2")));
+        QVERIFY(Vitral::parsePo("msgstr \"b\"\n", &error).isEmpty());
+        QVERIFY(!error.isEmpty());
+    }
+
+    // Os catálogos embutidos (i18n.qrc) são lidos sem erro e traduzem; o português não tem catálogo.
+    void loadLanguage()
+    {
+        QString error;
+        for (const QString &language : {QStringLiteral("en"), QStringLiteral("es"), QStringLiteral("it"), QStringLiteral("de")}) {
+            QVERIFY2(Vitral::loadLanguage(language, &error), qPrintable(error));
+            QVERIFY(T("Rede") != QStringLiteral("Rede"));
+        }
+        QVERIFY(Vitral::loadLanguage(QStringLiteral("pt"), &error));
+        QCOMPARE(T("Rede"), QStringLiteral("Rede"));
+        QVERIFY(!Vitral::loadLanguage(QStringLiteral("fr"), &error));
+        QVERIFY(error.contains(QStringLiteral("fr.po")));
+        QCOMPARE(T("Rede"), QStringLiteral("Rede"));
+    }
 
     void kindOf_data()
     {

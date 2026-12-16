@@ -2,6 +2,7 @@
 
 #include "dircounter.h"
 #include "gitstatus.h"
+#include "i18n.h"
 #include "text.h"
 
 #include <KDirLister>
@@ -12,6 +13,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QLocale>
 #include <QMimeDatabase>
 #include <QUrlQuery>
 
@@ -53,10 +55,10 @@ bool isRoot(const QUrl &url)
 QString rootLabel(const QUrl &url)
 {
     if (url.scheme() == QLatin1String("trash")) {
-        return QStringLiteral("Lixeira");
+        return T("Lixeira");
     }
     if (url.isLocalFile()) {
-        return QStringLiteral("Raiz");
+        return T("Raiz");
     }
     return url.host().isEmpty() ? url.scheme() : url.host();
 }
@@ -198,14 +200,14 @@ QString FolderModel::subtitle(const KFileItem &item) const
             const QString folder = QFileInfo(original).path();
             const QString home = QDir::homePath();
             if (folder == home) {
-                return QStringLiteral("De: ~");
+                return T("De: %1").arg(QStringLiteral("~"));
             }
-            return QStringLiteral("De: ") + (folder.startsWith(home + QLatin1Char('/')) ? QLatin1Char('~') + folder.mid(home.size()) : folder);
+            return T("De: %1").arg(folder.startsWith(home + QLatin1Char('/')) ? QLatin1Char('~') + folder.mid(home.size()) : folder);
         }
     }
     if (isSearch()) {
         const QUrl parent = item.url().adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash);
-        return QStringLiteral("Em: ") + (parent.isLocalFile() ? shortPath(parent.toLocalFile()) : parent.toDisplayString());
+        return T("Em: %1").arg(parent.isLocalFile() ? shortPath(parent.toLocalFile()) : parent.toDisplayString());
     }
     return item.isDir() ? countText(item) : formatSize(qint64(item.size()));
 }
@@ -438,10 +440,10 @@ QString FolderModel::title() const
         }
     }
     if (isTrash() && m_url.path().length() <= 1) {
-        return QStringLiteral("Lixeira");
+        return T("Lixeira");
     }
     if (isSearch()) {
-        return QStringLiteral("Busca: “%1”").arg(searchText());
+        return T("Busca: “%1”").arg(searchText());
     }
     const QString name = m_url.fileName();
     return name.isEmpty() ? m_url.toDisplayString(QUrl::PreferLocalFile) : name;
@@ -584,7 +586,7 @@ void FolderModel::setSort(const QString &key)
     };
     const auto column = columns.constFind(key);
     if (column == columns.constEnd()) {
-        qWarning("Vitral: ordenação desconhecida %s", qPrintable(key));
+        qWarning("%s", qPrintable(T("Vitral: ordenação desconhecida %1").arg(key)));
         return;
     }
     // Mesma chave inverte a ordem; outra chave volta à ordem crescente.
@@ -805,7 +807,7 @@ QString FolderModel::statusText() const
             size += qint64(item.size());
         }
     }
-    QString text = total + QStringLiteral(" · ") + countLabel(chosen.size(), QStringLiteral("selecionado"), QStringLiteral("selecionados"));
+    QString text = total + QStringLiteral(" · ") + countLabel(chosen.size(), T("%1 selecionado"), T("%1 selecionados"));
     if (size > 0) {
         text += QStringLiteral(", ") + formatSize(size);
     }
@@ -823,33 +825,33 @@ QVariantMap FolderModel::details() const
     if (chosen.size() == 1) {
         const KFileItem &item = chosen.first();
         const Kind kind = kindOf(item.text(), item.currentMimeType().name(), item.isDir());
-        QVariantList rows{row(QStringLiteral("Tipo"), item.isDir() ? kind.label : item.mimeComment())};
+        QVariantList rows{row(T("Tipo"), item.isDir() ? kind.label : item.mimeComment())};
         const QString size = item.isDir() ? countText(item) : formatSize(qint64(item.size()));
         if (!size.isEmpty() && !isTrash()) {
-            rows.append(row(item.isDir() ? QStringLiteral("Conteúdo") : QStringLiteral("Tamanho"), size));
+            rows.append(row(item.isDir() ? T("Conteúdo") : T("Tamanho"), size));
         }
         if (isTrash()) {
             const QString original = item.entry().stringValue(KIO::UDSEntry::UDS_EXTRA);
             if (!original.isEmpty()) {
-                rows.append(row(QStringLiteral("Local original"), original));
+                rows.append(row(T("Local original"), original));
             }
             const QString deleted = item.entry().stringValue(KIO::UDSEntry::UDS_EXTRA + 1);
             const QDateTime when = QDateTime::fromString(deleted, Qt::ISODate);
             if (when.isValid()) {
-                rows.append(row(QStringLiteral("Apagado"), formatDate(when)));
+                rows.append(row(T("Apagado"), formatDate(when)));
             }
         }
         const QDateTime modified = item.time(KFileItem::ModificationTime);
         if (modified.isValid()) {
-            rows.append(row(QStringLiteral("Modificado"), formatDate(modified)));
+            rows.append(row(T("Modificado"), formatDate(modified)));
         }
         if (item.isLink()) {
-            rows.append(row(QStringLiteral("Aponta para"), item.linkDest()));
+            rows.append(row(T("Aponta para"), item.linkDest()));
         }
         if (!isTrash()) {
-            rows.append(row(QStringLiteral("Local"), shortPath(item.url().adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash).toDisplayString(QUrl::PreferLocalFile))));
+            rows.append(row(T("Local"), shortPath(item.url().adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash).toDisplayString(QUrl::PreferLocalFile))));
         }
-        rows.append(row(QStringLiteral("Permissões"), item.permissionsString()));
+        rows.append(row(T("Permissões"), item.permissionsString()));
         return {
             {QStringLiteral("title"), item.text()},
             {QStringLiteral("subtitle"), QString()},
@@ -872,13 +874,13 @@ QVariantMap FolderModel::details() const
         }
         QVariantList rows;
         if (folders > 0) {
-            rows.append(row(QStringLiteral("Pastas"), QString::number(folders)));
+            rows.append(row(T("Pastas"), QLocale().toString(folders)));
         }
         if (chosen.size() - folders > 0) {
-            rows.append(row(QStringLiteral("Arquivos"), QStringLiteral("%1 (%2)").arg(chosen.size() - folders).arg(formatSize(size))));
+            rows.append(row(T("Arquivos"), QStringLiteral("%1 (%2)").arg(QLocale().toString(chosen.size() - folders), formatSize(size))));
         }
         return {
-            {QStringLiteral("title"), countLabel(chosen.size(), QStringLiteral("item selecionado"), QStringLiteral("itens selecionados"))},
+            {QStringLiteral("title"), countLabel(chosen.size(), T("%1 item selecionado"), T("%1 itens selecionados"))},
             {QStringLiteral("subtitle"), QString()},
             {QStringLiteral("glyph"), QStringLiteral("file")},
             {QStringLiteral("tint"), QStringLiteral("color.text.secondary")},
@@ -889,7 +891,7 @@ QVariantMap FolderModel::details() const
     const bool trashRoot = isTrash();
     return {
         {QStringLiteral("title"), title()},
-        {QStringLiteral("subtitle"), countLabel(rowCount(), QStringLiteral("item visível"), QStringLiteral("itens visíveis"))},
+        {QStringLiteral("subtitle"), countLabel(rowCount(), T("%1 item visível"), T("%1 itens visíveis"))},
         {QStringLiteral("glyph"), trashRoot ? QStringLiteral("trash") : QStringLiteral("folder")},
         {QStringLiteral("tint"), trashRoot ? QStringLiteral("color.text.secondary") : QStringLiteral("color.tint.cyan")},
         {QStringLiteral("rows"), QVariantList{}},

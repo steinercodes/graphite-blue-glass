@@ -19,6 +19,7 @@ from pathlib import Path, PurePosixPath
 from typing import TextIO
 
 from matiz.fsutil import atomic_write
+from matiz.i18n import N_, _
 from matiz.themes import DEFAULT_THEME
 from matiz_install import identity
 from matiz_install.artifacts import (
@@ -157,9 +158,10 @@ VITRAL_DESKTOP = "org.graphiteblue.vitral.desktop"
 VITRAL_SERVICE = "dbus-1/services/org.graphiteblue.vitral.FileManager1.service"
 # Marca do serviço D-Bus criado por `vitral apply`: só um arquivo com ela é trocado ou removido.
 # Registro de antes dos temas (ADR 0018): o Graphite Blue de antes, que o build não tem mais.
-LEGACY_THEME = (
+# Texto com `{theme}`: exibido com `_(LEGACY_THEME).format(theme=DEFAULT_THEME)`.
+LEGACY_THEME = N_(
     "o registro é de antes dos temas do Matiz, com o Graphite Blue; rode `install --mode <modo>` para trocá-lo "
-    f"pelo tema {DEFAULT_THEME} (o desfazer, `revert` e `uninstall`, funciona sem isso). Nada foi alterado."
+    "pelo tema {theme} (o desfazer, `revert` e `uninstall`, funciona sem isso). Nada foi alterado."
 )
 LEGACY_THEME_NAME = "Graphite Blue"
 SERVICE_HEADER = "# Criado por matiz-install (`vitral apply`); `vitral revert` e `uninstall` o removem.\n"
@@ -171,21 +173,25 @@ SAFE_EXEC = re.compile(r"/[A-Za-z0-9._/+-]+")
 # (`X-KDE-Shortcuts=Meta+E`). `vitral apply` o passa ao Vitral pelo kglobalaccel.
 META_E: KeySequence = (0x10000000 | 0x45, 0, 0, 0)  # Qt::META | Qt::Key_E
 SHORTCUT_TOOL = "busctl"
-DOCK_POSITIONS = {"bottom": "embaixo", "left": "à esquerda", "right": "à direita"}
+# As chaves são as opções de `layout dock`; os valores, texto (traduzido onde é exibido).
+DOCK_POSITIONS = {"bottom": N_("embaixo"), "left": N_("à esquerda"), "right": N_("à direita")}
+# Níveis do `doctor`: o valor (comparado) e o rótulo exibido.
+DOCTOR_LEVELS = {"ok": N_("ok"), "info": N_("info"), "aviso": N_("aviso"), "erro": N_("erro")}
 
-CREATE = "criar"
-UPDATE = "atualizar"
-UNCHANGED = "idêntico"
-ADOPT = "preexistente idêntico: manter (com backup)"
-REPLACE = "preexistente: substituir (original no backup)"
-OVERWRITE = "instalado e editado: sobrescrever (editado no backup)"
-REMOVE = "remover (não faz mais parte do tema)"
-ABANDON = "editado e fora do tema: deixar como está, sem gerenciar"
+# Ações do plano de arquivos: o valor de `FileChange.action` é o texto original, traduzido só ao exibir.
+CREATE = N_("criar")
+UPDATE = N_("atualizar")
+UNCHANGED = N_("idêntico")
+ADOPT = N_("preexistente idêntico: manter (com backup)")
+REPLACE = N_("preexistente: substituir (original no backup)")
+OVERWRITE = N_("instalado e editado: sobrescrever (editado no backup)")
+REMOVE = N_("remover (não faz mais parte do tema)")
+ABANDON = N_("editado e fora do tema: deixar como está, sem gerenciar")
 _WRITES = {CREATE, UPDATE, REPLACE, OVERWRITE}
 _BACKUP = {ADOPT, REPLACE, OVERWRITE}
 _PREEXISTING = {ADOPT, REPLACE}
 
-ALREADY_ACTIVE = (
+ALREADY_ACTIVE = N_(
     "um tema do Matiz já está aplicado, mas não foi instalado por este instalador; "
     "o estado anterior não pode ser registrado. Volte ao tema anterior (por exemplo, em Configurações "
     "do Sistema) e remova as cópias manuais antes de instalar. Nada foi alterado."
@@ -198,6 +204,8 @@ class SettingsSet:
 
     Os valores vêm de um arquivo gerado (installer/*.kconfig, seções "arquivo:grupo").
     Os anteriores ficam no registro, no campo de mesmo nome (`State.decoration`, `State.dolphin`).
+    Os textos (label, applying, applied, reverted, status, tools_source, tools_fix) são marcados com
+    `N_` e traduzidos onde são exibidos.
     """
 
     name: str
@@ -240,33 +248,33 @@ DECORATION = SettingsSet(
     name="decoration",
     build_file=DECORATION_SETTINGS,
     keys=DECORATION_KEYS,
-    label="Decoração",
-    applying="Usar a decoração Breeze do tema nas janelas:",
-    applied="Concluído: decoração aplicada.",
-    reverted="Concluído: decoração anterior restaurada.",
-    status="Decoração: Breeze do tema; `decoration revert` volta à anterior.",
+    label=N_("Decoração"),
+    applying=N_("Usar a decoração Breeze do tema nas janelas:"),
+    applied=N_("Concluído: decoração aplicada."),
+    reverted=N_("Concluído: decoração anterior restaurada."),
+    status=N_("Decoração: Breeze do tema; `decoration revert` volta à anterior."),
     reconfigure_kwin=True,
 )
 DOLPHIN = SettingsSet(
     name="dolphin",
     build_file=DOLPHIN_SETTINGS,
     keys=DOLPHIN_KEYS,
-    label="Dolphin",
-    applying="Usar os ajustes do tema no Dolphin (valem ao reabrir as janelas do Dolphin):",
-    applied="Concluído: ajustes do Dolphin aplicados.",
-    reverted="Concluído: ajustes anteriores do Dolphin restaurados.",
-    status="Dolphin: ajustes do tema; `dolphin revert` volta aos anteriores.",
+    label=N_("Dolphin"),
+    applying=N_("Usar os ajustes do tema no Dolphin (valem ao reabrir as janelas do Dolphin):"),
+    applied=N_("Concluído: ajustes do Dolphin aplicados."),
+    reverted=N_("Concluído: ajustes anteriores do Dolphin restaurados."),
+    status=N_("Dolphin: ajustes do tema; `dolphin revert` volta aos anteriores."),
     reconfigure_kwin=False,
 )
 STYLE = SettingsSet(
     name="style",
     build_file=STYLE_SETTINGS,
     keys=STYLE_KEYS,
-    label="Estilo",
-    applying="Usar o estilo Kvantum e os ícones do tema (valem ao reabrir os aplicativos):",
-    applied="Concluído: estilo e ícones aplicados. Reabra os aplicativos (o Dolphin, por exemplo) para ver.",
-    reverted="Concluído: estilo e ícones anteriores restaurados; valem ao reabrir os aplicativos.",
-    status="Estilo: Kvantum com o tema do modo e ícones do tema; `style revert` volta aos anteriores.",
+    label=N_("Estilo"),
+    applying=N_("Usar o estilo Kvantum e os ícones do tema (valem ao reabrir os aplicativos):"),
+    applied=N_("Concluído: estilo e ícones aplicados. Reabra os aplicativos (o Dolphin, por exemplo) para ver."),
+    reverted=N_("Concluído: estilo e ícones anteriores restaurados; valem ao reabrir os aplicativos."),
+    status=N_("Estilo: Kvantum com o tema do modo e ícones do tema; `style revert` volta aos anteriores."),
     reconfigure_kwin=False,
     components=("icons", "kvantum"),
     tools=(KVANTUM_TOOL,),
@@ -274,24 +282,24 @@ STYLE = SettingsSet(
         (("kdeglobals", "Icons", "Theme"), "icon-theme"),
         (("Kvantum/kvantum.kvconfig", "General", "theme"), "kvantum-theme"),
     ),
-    tools_source="pacote kvantum",
-    tools_fix="instale-o pelo gerenciador de pacotes e tente de novo",
+    tools_source=N_("pacote kvantum"),
+    tools_fix=N_("instale-o pelo gerenciador de pacotes e tente de novo"),
     mode_keys=STYLE_MODE_KEYS,
 )
 VITRAL = SettingsSet(
     name="vitral",
     build_file=VITRAL_SETTINGS,
     keys=VITRAL_KEYS,
-    label="Gerenciador de arquivos",
-    applying='Usar o Vitral como gerenciador de arquivos padrão (pastas e "mostrar na pasta" dos aplicativos):',
-    applied="Concluído: o Vitral é o gerenciador de arquivos padrão.",
-    reverted="Concluído: o gerenciador de arquivos anterior voltou a ser o padrão.",
-    status="Gerenciador de arquivos: Vitral; `vitral revert` volta ao anterior.",
+    label=N_("Gerenciador de arquivos"),
+    applying=N_('Usar o Vitral como gerenciador de arquivos padrão (pastas e "mostrar na pasta" dos aplicativos):'),
+    applied=N_("Concluído: o Vitral é o gerenciador de arquivos padrão."),
+    reverted=N_("Concluído: o gerenciador de arquivos anterior voltou a ser o padrão."),
+    status=N_("Gerenciador de arquivos: Vitral; `vitral revert` volta ao anterior."),
     reconfigure_kwin=False,
     components=("vitral",),
     tools=("vitral",),
-    tools_source="o próprio Vitral",
-    tools_fix="compile e instale com `make vitral vitral-install` (~/.local/bin precisa estar no PATH)",
+    tools_source=N_("o próprio Vitral"),
+    tools_fix=N_("compile e instale com `make vitral vitral-install` (~/.local/bin precisa estar no PATH)"),
     desktop_file=VITRAL_DESKTOP,
     dbus_service=VITRAL_SERVICE,
     shortcut_from="org.kde.dolphin.desktop",
@@ -302,16 +310,16 @@ SPLASH = SettingsSet(
     name="splash",
     build_file=SPLASH_SETTINGS,
     keys=SPLASH_KEYS,
-    label="Tela de abertura",
-    applying="Usar a tela de abertura do tema (aparece no próximo login):",
-    applied="Concluído: tela de abertura aplicada; aparece no próximo login.",
-    reverted="Concluído: tela de abertura anterior restaurada.",
-    status="Tela de abertura: a do tema; `splash revert` volta à anterior.",
+    label=N_("Tela de abertura"),
+    applying=N_("Usar a tela de abertura do tema (aparece no próximo login):"),
+    applied=N_("Concluído: tela de abertura aplicada; aparece no próximo login."),
+    reverted=N_("Concluído: tela de abertura anterior restaurada."),
+    status=N_("Tela de abertura: a do tema; `splash revert` volta à anterior."),
     reconfigure_kwin=False,
     components=("global-theme",),
     tools=(SPLASH_TOOL,),
-    tools_source="pacote plasma-workspace",
-    tools_fix="instale o plasma-workspace pelo gerenciador de pacotes e tente de novo",
+    tools_source=N_("pacote plasma-workspace"),
+    tools_fix=N_("instale o plasma-workspace pelo gerenciador de pacotes e tente de novo"),
     mode_keys=SPLASH_MODE_KEYS,
     required_file="plasma/look-and-feel/{value}/contents/splash/Splash.qml",
     required_key=("ksplashrc", "KSplash", "Theme"),
@@ -360,7 +368,7 @@ class Step:
 def dock_script(position: str) -> str:
     """Move o dock (o painel com o dock próprio ou, em layouts antigos, a lista de tarefas) para outra borda."""
     if position not in DOCK_POSITIONS:
-        raise InstallError(f"posição do dock desconhecida: {position!r}")
+        raise InstallError(_("posição do dock desconhecida: {position!r}").format(position=position))
     return (
         "var moved = 0;\n"
         "panels().forEach(function (panel) {\n"
@@ -378,7 +386,7 @@ def dock_script(position: str) -> str:
 def _key_sequence(value: object) -> KeySequence:
     """Uma sequência guardada no registro (lista de quatro inteiros)."""
     if not (isinstance(value, list) and len(value) == 4 and all(type(k) is int for k in value)):
-        raise InstallError(f"registro: atalho inválido: {value!r}; nada foi alterado")
+        raise InstallError(_("registro: atalho inválido: {value!r}; nada foi alterado").format(value=value))
     return (value[0], value[1], value[2], value[3])
 
 
@@ -387,17 +395,17 @@ def _stored_keys(value: str | None) -> list[KeySequence]:
     try:
         stored = json.loads(value or "[]")
     except ValueError:
-        raise InstallError(f"registro: atalhos ilegíveis: {value!r}; nada foi alterado") from None
+        raise InstallError(_("registro: atalhos ilegíveis: {value!r}; nada foi alterado").format(value=value)) from None
     if not isinstance(stored, list):
-        raise InstallError(f"registro: atalhos ilegíveis: {value!r}; nada foi alterado")
+        raise InstallError(_("registro: atalhos ilegíveis: {value!r}; nada foi alterado").format(value=value))
     return [_key_sequence(seq) for seq in stored]
 
 
 def _describe_keys(value: str | None) -> str:
     keys = _stored_keys(value)
     if not keys:
-        return "nenhum atalho"
-    names = ["Meta+E" if seq == META_E else f"sequência {list(seq)}" for seq in keys]
+        return _("nenhum atalho")
+    names = ["Meta+E" if seq == META_E else _("sequência {keys}").format(keys=list(seq)) for seq in keys]
     return ", ".join(names)
 
 
@@ -437,7 +445,7 @@ class Installer:
         if self._installing is not None:
             return self._installing
         if state.theme is None:
-            raise InstallError(LEGACY_THEME)
+            raise InstallError(_(LEGACY_THEME).format(theme=DEFAULT_THEME))
         return load_artifacts(self.build_dir, state.theme)
 
     # --- utilitários -------------------------------------------------------
@@ -460,7 +468,9 @@ class Installer:
     def _require_tools(self, names: Sequence[str] = REQUIRED_TOOLS) -> None:
         missing = self.kde.missing_tools(names)
         if missing:
-            raise InstallError(f"ferramentas do KDE ausentes: {', '.join(missing)}; nada foi alterado")
+            raise InstallError(
+                _("ferramentas do KDE ausentes: {tools}; nada foi alterado").format(tools=", ".join(missing))
+            )
 
     def _lock(self, dry_run: bool) -> AbstractContextManager[None]:
         """Simulações só leem: não criam nem a pasta de estado."""
@@ -469,10 +479,10 @@ class Installer:
     def _gate(self, dry_run: bool) -> int | None:
         """`None` para seguir; senão, o código de saída."""
         if dry_run:
-            self._say("Simulação: nada foi alterado.")
+            self._say(_("Simulação: nada foi alterado."))
             return 0
-        if not self.confirm("Continuar?"):
-            self._say("Cancelado: nada foi alterado.")
+        if not self.confirm(_("Continuar?")):
+            self._say(_("Cancelado: nada foi alterado."))
             return 1
         return None
 
@@ -494,13 +504,15 @@ class Installer:
             unknown = sorted(set(components) - set(COMPONENT_IDS))
             if unknown:
                 raise InstallError(
-                    f"componentes desconhecidos: {', '.join(unknown)} (válidos: {', '.join(COMPONENT_IDS)})"
+                    _("componentes desconhecidos: {unknown} (válidos: {valid})").format(
+                        unknown=", ".join(unknown), valid=", ".join(COMPONENT_IDS)
+                    )
                 )
             selected = [c for c in COMPONENT_IDS if c in components]
         else:
             selected = list(state.components) if state else list(COMPONENT_IDS)
         if state and not set(state.components) <= set(selected):
-            raise InstallError("para retirar componentes, use `uninstall` e instale de novo; nada foi alterado")
+            raise InstallError(_("para retirar componentes, use `uninstall` e instale de novo; nada foi alterado"))
         return selected
 
     def _file_changes(
@@ -525,14 +537,18 @@ class Installer:
                     changes.append(FileChange(path, OVERWRITE, data))
                 else:
                     blocked.append(
-                        f"{self._show(path)}: foi editado depois da instalação; use --force para sobrescrever"
+                        _("{path}: foi editado depois da instalação; use --force para sobrescrever").format(
+                            path=self._show(path)
+                        )
                     )
             elif replace_existing:
                 changes.append(FileChange(path, REPLACE, data))
             else:
                 blocked.append(
-                    f"{self._show(path)}: já existe e não foi instalado pelo Matiz; "
-                    "use --replace-existing (o original vai para o backup e volta no uninstall)"
+                    _(
+                        "{path}: já existe e não foi instalado pelo Matiz; "
+                        "use --replace-existing (o original vai para o backup e volta no uninstall)"
+                    ).format(path=self._show(path))
                 )
         for path in sorted(set(owned) - set(desired)):
             target = self._data(path)
@@ -542,10 +558,20 @@ class Installer:
         return changes, blocked
 
     def _apply_steps(
-        self, what: str, target: str, sibling: str, active: str | None, changed: bool, apply: Callable[[str], None]
+        self,
+        texts: tuple[str, str],
+        target: str,
+        sibling: str,
+        active: str | None,
+        changed: bool,
+        apply: Callable[[str], None],
     ) -> list[Step]:
+        """`texts`: as descrições (já traduzidas) de aplicar, com {target} e {active}, e de reaplicar,
+        com {target} e {sibling}."""
+        applying, reapplying = texts
         if active != target:
-            return [Step(f"aplicar {what} {target} (atual: {active or 'nenhum'})", partial(apply, target))]
+            description = applying.format(target=target, active=active or _("nenhum"))
+            return [Step(description, partial(apply, target))]
         if not changed:
             return []
 
@@ -554,7 +580,7 @@ class Installer:
             apply(sibling)
             apply(target)
 
-        return [Step(f"reaplicar {what} {target} (passando por {sibling} para recarregar)", reapply)]
+        return [Step(reapplying.format(target=target, sibling=sibling), reapply)]
 
     def _activation(
         self, mode: str, selected: Sequence[str], artifacts: Artifacts, active: ActiveNames, written: set[str]
@@ -564,7 +590,10 @@ class Installer:
         if "color-scheme" in selected:
             changed = f"color-schemes/{names.color_scheme}.colors" in written
             steps += self._apply_steps(
-                "esquema de cores",
+                (
+                    _("aplicar esquema de cores {target} (atual: {active})"),
+                    _("reaplicar esquema de cores {target} (passando por {sibling} para recarregar)"),
+                ),
                 names.color_scheme,
                 other.color_scheme,
                 active.color_scheme,
@@ -574,7 +603,10 @@ class Installer:
         if "plasma-theme" in selected:
             prefix = f"plasma/desktoptheme/{names.desktop_theme}/"
             steps += self._apply_steps(
-                "tema do Plasma",
+                (
+                    _("aplicar tema do Plasma {target} (atual: {active})"),
+                    _("reaplicar tema do Plasma {target} (passando por {sibling} para recarregar)"),
+                ),
                 names.desktop_theme,
                 other.desktop_theme,
                 active.desktop_theme,
@@ -587,12 +619,16 @@ class Installer:
             and self.kde.runner.which("fc-cache")
         ):
             folder = self.roots.data / FONTS_DIR
-            steps.append(Step("atualizar o cache de fontes (fc-cache)", partial(self.kde.refresh_fonts, str(folder))))
+            steps.append(
+                Step(_("atualizar o cache de fontes (fc-cache)"), partial(self.kde.refresh_fonts, str(folder)))
+            )
         if "konsole" in selected and active.konsole_profile != names.konsole_profile:
             profile = names.konsole_profile
             steps.append(
                 Step(
-                    f"definir {profile} como perfil padrão do Konsole (vale para novas janelas)",
+                    _("definir {profile} como perfil padrão do Konsole (vale para novas janelas)").format(
+                        profile=profile
+                    ),
                     partial(self.kde.write, "konsolerc", "Desktop Entry", "DefaultProfile", profile),
                 )
             )
@@ -616,7 +652,9 @@ class Installer:
                     continue
                 steps.append(
                     Step(
-                        f"{file} [{group}] {key} = {value} (modo {mode})",
+                        _("{file} [{group}] {key} = {value} (modo {mode})").format(
+                            file=file, group=group, key=key, value=value, mode=mode
+                        ),
                         partial(self.kde.write, file, group, key, value),
                     )
                 )
@@ -646,7 +684,11 @@ class Installer:
             for group, key in FONT_KEYS:
                 value = parser.get(group, key, fallback="")
                 if not value or "\n" in value:
-                    raise InstallError(f"{FONT_SETTINGS}: falta [{group}] {key}; rode `make build`. Nada foi alterado.")
+                    raise InstallError(
+                        _("{file}: falta [{group}] {key}; rode `make build`. Nada foi alterado.").format(
+                            file=FONT_SETTINGS, group=group, key=key
+                        )
+                    )
                 if self.kde.read("kdeglobals", group, key) != value:
                     write = partial(self.kde.write, "kdeglobals", group, key, value)
                     steps.append(Step(f"kdeglobals [{group}] {key} = {value}", write))
@@ -658,7 +700,8 @@ class Installer:
         if len(new) == 1 and current in old - new:
             target = next(iter(new))
             self._require_tools((identity.CURSOR_TOOL,))
-            steps.append(Step(f"aplicar os cursores {target} (atual: {current})", partial(self._switch_cursor, target)))
+            description = _("aplicar os cursores {target} (atual: {current})").format(target=target, current=current)
+            steps.append(Step(description, partial(self._switch_cursor, target)))
         for component_id, entry, applied_by in LOOSE_THEME_KEYS:
             if applied_by is not None and getattr(state, applied_by) is not None:
                 continue  # o conjunto aplicado já regrava a chave (`_mode_settings_steps`)
@@ -669,7 +712,10 @@ class Installer:
             if value in old - new and replacement is not None:
                 file, group, key = entry
                 write = partial(self.kde.write, *entry, replacement)
-                steps.append(Step(f"{file} [{group}] {key} = {replacement} (atual: {value})", write))
+                description = _("{file} [{group}] {key} = {value} (atual: {current})").format(
+                    file=file, group=group, key=key, value=replacement, current=value
+                )
+                steps.append(Step(description, write))
         wallpaper = _component("wallpaper")
         old, new = _packages(state.files, wallpaper), _packages(desired, wallpaper)
         if len(new) == 1 and old - new:
@@ -678,7 +724,9 @@ class Installer:
             stale = frozenset(self._package_uri(package) for package in old - new)
             steps.append(
                 Step(
-                    f"papel de parede {name} nas áreas de trabalho e na tela de bloqueio que usam o do tema anterior",
+                    _(
+                        "papel de parede {name} nas áreas de trabalho e na tela de bloqueio que usam o do tema anterior"
+                    ).format(name=name),
                     partial(self._repoint_wallpaper, stale, self._package_uri(name)),
                 )
             )
@@ -716,14 +764,20 @@ class Installer:
     def _say_changes(self, changes: Sequence[FileChange]) -> None:
         counts = {action: sum(c.action == action for c in changes) for action in (CREATE, UPDATE, UNCHANGED)}
         summary = ", ".join(
-            f"{n} a {action}" if action != UNCHANGED else f"{n} idêntico(s)" for action, n in counts.items()
+            [
+                _("{count} a criar").format(count=counts[CREATE]),
+                _("{count} a atualizar").format(count=counts[UPDATE]),
+                _("{count} idêntico(s)").format(count=counts[UNCHANGED]),
+            ]
         )
         roots = sorted({location_of(c.path).root for c in changes}, key=("data", "home").index)
-        where = " e ".join(self.roots.display(Location(root, ".")) for root in roots) or "~/.local/share"
-        self._say(f"Arquivos em {where}: {summary}")
+        shown = [self.roots.display(Location(root, ".")) for root in roots] or ["~/.local/share"]
+        # Só há duas raízes: os dados ($XDG_DATA_HOME) e a pasta pessoal.
+        where = shown[0] if len(shown) == 1 else _("{first} e {second}").format(first=shown[0], second=shown[1])
+        self._say(_("Arquivos em {where}: {summary}").format(where=where, summary=summary))
         for change in changes:
             if change.action not in counts:
-                self._say(f"  - {self._show(change.path)}: {change.action}")
+                self._say(f"  - {self._show(change.path)}: {_(change.action)}")
 
     def install(
         self,
@@ -736,7 +790,7 @@ class Installer:
         dry_run: bool = False,
     ) -> int:
         if mode not in MODES:
-            raise InstallError(f"modo desconhecido: {mode!r}")
+            raise InstallError(_("modo desconhecido: {mode!r}").format(mode=mode))
         with self._lock(dry_run):
             state = load_state(self.roots)
             theme = self.theme or (state.theme if state else None) or DEFAULT_THEME
@@ -762,8 +816,10 @@ class Installer:
         switching = state is not None and state.theme != theme.slug
         if switching and not apply:
             raise InstallError(
-                "trocar de tema exige aplicar na sessão: sem isso, o Plasma ficaria apontando para os arquivos "
-                "do tema que sai. Repita sem --no-apply. Nada foi alterado."
+                _(
+                    "trocar de tema exige aplicar na sessão: sem isso, o Plasma ficaria apontando para os arquivos "
+                    "do tema que sai. Repita sem --no-apply. Nada foi alterado."
+                )
             )
         selected = self._select(components, state)
         desired = artifacts.desired(mode, selected)
@@ -771,13 +827,15 @@ class Installer:
         active = self.kde.active()
         if state is None:
             if _uses(active, names_in(p for files in artifacts.files.values() for p in files)):
-                raise InstallError(ALREADY_ACTIVE)
+                raise InstallError(_(ALREADY_ACTIVE))
             previous = Previous(active.color_scheme, active.desktop_theme, active.konsole_profile)
         else:
             previous = state.previous
         changes, blocked = self._file_changes(desired, state, replace_existing=replace_existing, force=force)
         if blocked:
-            raise InstallError("instalação recusada; nada foi alterado:\n" + "\n".join(f"  - {b}" for b in blocked))
+            raise InstallError(
+                _("instalação recusada; nada foi alterado:") + "\n" + "\n".join(f"  - {b}" for b in blocked)
+            )
         replaced_paths = state.replaced if state else {}
         backups_needed = {bid for c in changes if c.action == REMOVE and (bid := replaced_paths.get(c.path))}
         originals = {bid: load_backup(self.roots, bid) for bid in backups_needed}
@@ -808,24 +866,36 @@ class Installer:
         pending = [c for c in changes if c.action != UNCHANGED]
         settled = state is not None and state.status == INSTALLED and state.mode == mode and not switching
         if settled and state is not None and state.components == selected and not pending and not steps:
-            self._say(f"Nada a fazer: {theme.name} {mode.title()} já está instalado e atualizado.")
+            self._say(
+                _("Nada a fazer: {theme} {mode} já está instalado e atualizado.").format(
+                    theme=theme.name, mode=mode.title()
+                )
+            )
             return 0
 
         if switching and state is not None:
-            verb = f"Trocar o tema {self._theme_name(state)} por {theme.name} {mode.title()}"
+            heading = _("Trocar o tema {old} por {theme} {mode}: {components}")
+        elif state:
+            heading = _("Atualizar {theme} {mode}: {components}")
         else:
-            verb = f"{'Atualizar' if state else 'Instalar'} {theme.name} {mode.title()}"
-        self._say(f"{verb}: {', '.join(selected)}")
+            heading = _("Instalar {theme} {mode}: {components}")
+        old = self._theme_name(state) if switching and state is not None else ""
+        self._say(heading.format(old=old, theme=theme.name, mode=mode.title(), components=", ".join(selected)))
         self._say_changes(changes)
         if to_backup:
-            first = " (inclui as configurações de aparência e layout)" if state is None else ""
-            self._say(f"Backup de {len(to_backup)} arquivo(s){first} em {backups_dir(self.roots)}")
+            if state is None:
+                backup_text = _(
+                    "Backup de {count} arquivo(s) (inclui as configurações de aparência e layout) em {folder}"
+                )
+            else:
+                backup_text = _("Backup de {count} arquivo(s) em {folder}")
+            self._say(backup_text.format(count=len(to_backup), folder=backups_dir(self.roots)))
         if steps:
-            self._say("Na sessão do Plasma:")
+            self._say(_("Na sessão do Plasma:"))
             for step in steps:
                 self._say(f"  - {step.description}")
         elif not apply:
-            self._say("Na sessão do Plasma: nada (--no-apply).")
+            self._say(_("Na sessão do Plasma: nada (--no-apply)."))
         if (
             state is not None
             and state.wallpaper is not None
@@ -833,21 +903,29 @@ class Installer:
             and any(c.action != UNCHANGED and c.path.startswith("wallpapers/") for c in changes)
         ):
             # O Plasma guarda a imagem escolhida na pasta do pacote; o endereço não muda.
-            self._say("O papel de parede atualizado aparece no próximo login.")
+            self._say(_("O papel de parede atualizado aparece no próximo login."))
         if switching and state is not None and state.layout:
             self._say(
-                "Layout: os painéis ficam como estão, e os widgets passam a usar as cores do tema novo "
-                "(`layout apply` aplica o arranjo do tema novo)."
+                _(
+                    "Layout: os painéis ficam como estão, e os widgets passam a usar as cores do tema novo "
+                    "(`layout apply` aplica o arranjo do tema novo)."
+                )
             )
         if switching:
-            self._say("Os pontos de volta continuam os de antes do primeiro `install` e de cada `apply`.")
+            self._say(_("Os pontos de volta continuam os de antes do primeiro `install` e de cada `apply`."))
         grown = [name for name, record in completed.items() if state is not None and record != getattr(state, name)]
         if grown:
-            self._say(f"Chaves novas desde o `apply` ficam registradas antes de gravadas: {', '.join(grown)}.")
+            self._say(
+                _("Chaves novas desde o `apply` ficam registradas antes de gravadas: {names}.").format(
+                    names=", ".join(grown)
+                )
+            )
         if stale:
             self._say(
-                f"Atenção: estas chaves continuam no modo anterior e apontam para arquivos que saem; "
-                f"repita `install --mode {mode}` sem --no-apply para acertá-las:"
+                _(
+                    "Atenção: estas chaves continuam no modo anterior e apontam para arquivos que saem; "
+                    "repita `install --mode {mode}` sem --no-apply para acertá-las:"
+                ).format(mode=mode)
             )
             for step in stale:
                 self._say(f"  - {step.description}")
@@ -860,7 +938,7 @@ class Installer:
             reason = "antes da instalação" if state is None else "antes de atualizar a instalação"
             made = create_backup(self.roots, to_backup, reason)
             backups.append(made.id)
-            self._say(f"Backup criado: {made.id}")
+            self._say(_("Backup criado: {id}").format(id=made.id))
             for change in changes:
                 if change.preexisting:
                     replaced.setdefault(change.path, made.id)
@@ -913,24 +991,23 @@ class Installer:
 
         try:
             for step in steps:
-                self._say(f"Aplicando: {step.description}")
+                self._say(_("Aplicando: {step}").format(step=step.description))
                 step.run()
         except InstallError as exc:
+            failed = _("arquivos instalados, mas a aplicação na sessão falhou: {error}").format(error=exc)
             if switching:
                 # A troca ficou pela metade: o registro continua "em andamento", e a próxima execução,
                 # para o tema novo ou de volta ao anterior, reaplica tudo (`reapply`).
                 save_state(self.roots, journal)
-                raise InstallError(
-                    f"arquivos instalados, mas a aplicação na sessão falhou: {exc}\n"
-                    f"Repita `install --theme {theme.slug} --mode {mode}` para concluir a troca, "
-                    f"`install --mode {mode}` para voltar ao tema anterior ou `uninstall` para desfazer."
-                ) from None
+                advice = _(
+                    "Repita `install --theme {theme} --mode {mode}` para concluir a troca, "
+                    "`install --mode {mode}` para voltar ao tema anterior ou `uninstall` para desfazer."
+                ).format(theme=theme.slug, mode=mode)
+                raise InstallError(f"{failed}\n{advice}") from None
             journal.status = INSTALLED
             save_state(self.roots, journal)
-            raise InstallError(
-                f"arquivos instalados, mas a aplicação na sessão falhou: {exc}\n"
-                "Repita `install` para tentar de novo ou use `uninstall` para desfazer."
-            ) from None
+            advice = _("Repita `install` para tentar de novo ou use `uninstall` para desfazer.")
+            raise InstallError(f"{failed}\n{advice}") from None
         if reapply and steps and state is not None:
             # As chaves regravadas valem já: o KWin relê a decoração, o D-Bus os serviços, os apps as fontes.
             for settings in SETTINGS_SETS.values():
@@ -946,9 +1023,9 @@ class Installer:
         journal.status = INSTALLED
         journal.theme = theme.slug
         save_state(self.roots, journal)
-        self._say(f"Concluído: {theme.name} {mode.title()} instalado.")
+        self._say(_("Concluído: {theme} {mode} instalado.").format(theme=theme.name, mode=mode.title()))
         if "konsole" in selected:
-            self._say("Konsole: o perfil vale para janelas novas.")
+            self._say(_("Konsole: o perfil vale para janelas novas."))
         return 0
 
     def _remove_owned(self, path: str, replaced: Mapping[str, str], originals: Mapping[str, Backup]) -> None:
@@ -960,16 +1037,18 @@ class Installer:
         backup = originals[backup_id]
         entry = backup.entry(location_of(path))
         if entry is None or not entry.present:
-            raise InstallError(f"backup {backup_id} não contém o original de {self._show(path)}")
+            raise InstallError(
+                _("backup {id} não contém o original de {path}").format(id=backup_id, path=self._show(path))
+            )
         restore_entry(self.roots, backup, entry)
 
     def set_mode(self, mode: str, *, dry_run: bool = False) -> int:
         state = load_state(self.roots)
         if state is None:
-            raise InstallError("nenhum tema do Matiz está instalado; use `install --mode`")
+            raise InstallError(_("nenhum tema do Matiz está instalado; use `install --mode`"))
         if state.theme is None and self.theme is None:
             # Trocar só o modo não pode trocar de tema sem aviso: a troca é com `install`.
-            raise InstallError(LEGACY_THEME)
+            raise InstallError(_(LEGACY_THEME).format(theme=DEFAULT_THEME))
         return self.install(mode, state.components, dry_run=dry_run)
 
     # --- layout ------------------------------------------------------------
@@ -977,9 +1056,9 @@ class Installer:
     def _require_state(self) -> State:
         state = load_state(self.roots)
         if state is None:
-            raise InstallError("nenhum tema do Matiz está instalado; use `install` primeiro")
+            raise InstallError(_("nenhum tema do Matiz está instalado; use `install` primeiro"))
         if state.status != INSTALLED:
-            raise InstallError("a última operação foi interrompida; repita `install` antes de mexer no layout")
+            raise InstallError(_("a última operação foi interrompida; repita `install` antes de mexer no layout"))
         return state
 
     def _installed_layout(self, state: State) -> str:
@@ -987,47 +1066,57 @@ class Installer:
         if "global-theme" not in state.components:
             listed = " ".join(f"--component {c}" for c in [*state.components, "global-theme"])
             raise InstallError(
-                "o layout faz parte do componente global-theme, que não está instalado; "
-                f"use `install --mode {state.mode} {listed}`. Nada foi alterado."
+                _(
+                    "o layout faz parte do componente global-theme, que não está instalado; "
+                    "use `install --mode {mode} {options}`. Nada foi alterado."
+                ).format(mode=state.mode, options=listed)
             )
         path = self._theme_artifacts(state).names[state.mode].layout_script
         target = self._data(path)
         digest = state.files.get(path)
         if digest is None or not target.is_file() or sha256(target.read_bytes()) != digest:
-            raise InstallError(f"{self._show(path)}: ausente ou editado; repita `install`. Nada foi alterado.")
+            raise InstallError(
+                _("{path}: ausente ou editado; repita `install`. Nada foi alterado.").format(path=self._show(path))
+            )
         return target.read_text(encoding="utf-8")
 
     def _check_shell(self) -> None:
         self._require_tools(LAYOUT_TOOLS)
         if not self.kde.shell_running():
             raise InstallError(
-                f"o plasmashell não está rodando como serviço do systemd ({SHELL_SERVICE}); sem isso os painéis "
-                "não podem ser restaurados com segurança. Nada foi alterado."
+                _(
+                    "o plasmashell não está rodando como serviço do systemd ({service}); sem isso os painéis "
+                    "não podem ser restaurados com segurança. Nada foi alterado."
+                ).format(service=SHELL_SERVICE)
             )
 
     def _layout_entries(self, backup: Backup) -> list[Entry]:
         entries = [backup.entry(location) for location in LAYOUT_FILES]
         missing = [str(loc.path) for loc, entry in zip(LAYOUT_FILES, entries, strict=True) if entry is None]
         if missing:
-            raise InstallError(f"backup {backup.id} não contém {', '.join(missing)}; nada foi alterado")
+            raise InstallError(
+                _("backup {id} não contém {files}; nada foi alterado").format(id=backup.id, files=", ".join(missing))
+            )
         return [entry for entry in entries if entry is not None]
 
     def _restore_shell_files(self, backup: Backup, entries: Sequence[Entry]) -> None:
         """Restaura arquivos que o plasmashell mantém em memória: com ele parado, senão ele os sobrescreve."""
         running = self.kde.runner.which("systemctl") is not None and self.kde.shell_running()
         if running:
-            self._say("Parando o Plasma (os painéis somem por alguns segundos)...")
+            self._say(_("Parando o Plasma (os painéis somem por alguns segundos)..."))
             self.kde.stop_shell()
         try:
             for entry in entries:
                 restore_entry(self.roots, backup, entry)
         finally:
             if running:
-                self._say("Iniciando o Plasma...")
+                self._say(_("Iniciando o Plasma..."))
                 try:
                     self.kde.start_shell()
                 except InstallError as exc:
-                    raise InstallError(f"{exc}\nInicie o Plasma com: systemctl --user start {SHELL_SERVICE}") from None
+                    command = f"systemctl --user start {SHELL_SERVICE}"
+                    advice = _("Inicie o Plasma com: {command}").format(command=command)
+                    raise InstallError(f"{exc}\n{advice}") from None
 
     def layout_apply(self, *, dry_run: bool = False) -> int:
         with self._lock(dry_run):
@@ -1035,14 +1124,18 @@ class Installer:
             script = self._installed_layout(state)
             self._check_shell()
             first = state.layout is None
-            self._say(f"Aplicar o layout {self._theme_name(state)} ({state.mode}):")
-            self._say("  - troca todos os painéis pela barra superior e pelo dock")
-            self._say("  - troca os widgets de relógio, player, monitores e clima da área de trabalho")
-            self._say("  - mantém o wallpaper e os demais widgets")
+            self._say(_("Aplicar o layout {theme} ({mode}):").format(theme=self._theme_name(state), mode=state.mode))
+            self._say("  - " + _("troca todos os painéis pela barra superior e pelo dock"))
+            self._say("  - " + _("troca os widgets de relógio, player, monitores e clima da área de trabalho"))
+            self._say("  - " + _("mantém o wallpaper e os demais widgets"))
             if first:
-                self._say(f"Backup dos painéis em {backups_dir(self.roots)}; `layout revert` volta a eles.")
+                self._say(
+                    _("Backup dos painéis em {folder}; `layout revert` volta a eles.").format(
+                        folder=backups_dir(self.roots)
+                    )
+                )
             else:
-                self._say(f"Ponto de retorno: backup {state.layout} (`layout revert`).")
+                self._say(_("Ponto de retorno: backup {id} (`layout revert`).").format(id=state.layout))
             if (code := self._gate(dry_run)) is not None:
                 return code
 
@@ -1051,8 +1144,8 @@ class Installer:
                 state.layout = made.id
                 state.backups.append(made.id)
                 save_state(self.roots, state)
-                self._say(f"Backup criado: {made.id}")
-            self._say("Aplicando o layout no Plasma...")
+                self._say(_("Backup criado: {id}").format(id=made.id))
+            self._say(_("Aplicando o layout no Plasma..."))
             # Duas chamadas: os widgets removidos só somem depois que o script termina, e os
             # novos desviariam deles (verificado no Plasma 6.8.4).
             cleared = False
@@ -1062,12 +1155,13 @@ class Installer:
                     cleared = True
                     output = self.kde.evaluate_script(script)
             except InstallError as exc:
-                raise InstallError(
-                    f"{exc}\nO layout pode ter sido aplicado em parte; `layout revert` volta ao backup {state.layout}."
-                ) from None
+                advice = _("O layout pode ter sido aplicado em parte; `layout revert` volta ao backup {id}.").format(
+                    id=state.layout
+                )
+                raise InstallError(f"{exc}\n{advice}") from None
             if LAYOUT_DONE in output:
-                self._say("Concluído: layout aplicado. A tecla Meta abre o lançador da barra superior.")
-                self._say("O Clima pede a cidade na primeira vez (botão Configurar no cartão).")
+                self._say(_("Concluído: layout aplicado. A tecla Meta abre o lançador da barra superior."))
+                self._say(_("O Clima pede a cidade na primeira vez (botão Configurar no cartão)."))
                 return 0
             lines = output.splitlines()
             refused = [line.removeprefix(LAYOUT_FAILED) for line in lines if line.startswith(LAYOUT_FAILED)]
@@ -1075,10 +1169,14 @@ class Installer:
                 if first:
                     state.layout = None
                     save_state(self.roots, state)
-                raise InstallError(f"o Plasma não aplicou o layout: {refused[0]}. Nada foi alterado.")
+                raise InstallError(
+                    _("o Plasma não aplicou o layout: {reason}. Nada foi alterado.").format(reason=refused[0])
+                )
             raise InstallError(
-                f"o script de layout não confirmou a conclusão (saída: {output.strip() or 'vazia'}); "
-                f"`layout revert` volta ao backup {state.layout}."
+                _(
+                    "o script de layout não confirmou a conclusão (saída: {output}); "
+                    "`layout revert` volta ao backup {id}."
+                ).format(output=output.strip() or _("vazia"), id=state.layout)
             )
 
     # --- Fontes globais -----------------------------------------------------------
@@ -1088,8 +1186,10 @@ class Installer:
         if "fonts" not in state.components:
             listed = " ".join(f"--component {c}" for c in [*state.components, "fonts"])
             raise InstallError(
-                "as fontes Inter e JetBrains Mono fazem parte do componente fonts, que não está instalado; "
-                f"use `install --mode {state.mode} {listed}`. Nada foi alterado."
+                _(
+                    "as fontes Inter e JetBrains Mono fazem parte do componente fonts, que não está instalado; "
+                    "use `install --mode {mode} {options}`. Nada foi alterado."
+                ).format(mode=state.mode, options=listed)
             )
         broken = [
             path
@@ -1098,13 +1198,19 @@ class Installer:
             and (not self._data(path).is_file() or sha256(self._data(path).read_bytes()) != digest)
         ]
         if broken:
-            raise InstallError(f"{self._show(broken[0])}: ausente ou editado; repita `install`. Nada foi alterado.")
+            raise InstallError(
+                _("{path}: ausente ou editado; repita `install`. Nada foi alterado.").format(path=self._show(broken[0]))
+            )
         parser = self._build_settings(state, state.mode, FONT_SETTINGS)
         values: dict[tuple[str, str], str] = {}
         for group, key in FONT_KEYS:
             value = parser.get(group, key, fallback="")
             if not value or "\n" in value:
-                raise InstallError(f"{FONT_SETTINGS}: falta [{group}] {key}; rode `make build`. Nada foi alterado.")
+                raise InstallError(
+                    _("{file}: falta [{group}] {key}; rode `make build`. Nada foi alterado.").format(
+                        file=FONT_SETTINGS, group=group, key=key
+                    )
+                )
             values[(group, key)] = value
         return values
 
@@ -1112,7 +1218,7 @@ class Installer:
         """Lê um arquivo de configurações gerado (installer/*.kconfig) do build do tema, num modo."""
         data = self._theme_artifacts(state).files[mode].get(name)
         if data is None:
-            raise InstallError(f"build sem {name}; rode `make build`. Nada foi alterado.")
+            raise InstallError(_("build sem {file}; rode `make build`. Nada foi alterado.").format(file=name))
         parser = configparser.ConfigParser(interpolation=None, delimiters=("=",))
         parser.optionxform = str  # type: ignore[assignment,method-assign]
         parser.read_string(data.decode("utf-8"))
@@ -1130,11 +1236,11 @@ class Installer:
             state = self._require_state()
             values = self._font_settings(state)
             first = state.fonts is None
-            self._say("Usar as fontes do tema em todos os aplicativos (kdeglobals):")
+            self._say(_("Usar as fontes do tema em todos os aplicativos (kdeglobals):"))
             for (group, key), value in values.items():
                 self._say(f"  - [{group}] {key} = {value.split(',', 2)[0]} {value.split(',', 2)[1]} pt")
             if first:
-                self._say("Os valores atuais ficam registrados; `fonts revert` e `uninstall` voltam a eles.")
+                self._say(_("Os valores atuais ficam registrados; `fonts revert` e `uninstall` voltam a eles."))
             if (code := self._gate(dry_run)) is not None:
                 return code
 
@@ -1146,20 +1252,24 @@ class Installer:
             for (group, key), value in values.items():
                 self.kde.write("kdeglobals", group, key, value)
             self._notify_fonts()
-            self._say("Concluído: fontes aplicadas.")
+            self._say(_("Concluído: fontes aplicadas."))
             self._say(
-                "Aplicativos abertos antes de as fontes serem instaladas só as enxergam ao reabrir; "
-                "os painéis e as barras de título, ao sair e entrar na sessão."
+                _(
+                    "Aplicativos abertos antes de as fontes serem instaladas só as enxergam ao reabrir; "
+                    "os painéis e as barras de título, ao sair e entrar na sessão."
+                )
             )
             return 0
 
     def _revert_fonts(self, previous: dict[str, str | None]) -> None:
         for name in previous:
-            group, _, key = name.partition("/")
+            group, _sep, key = name.partition("/")
             if (group, key) not in FONT_KEYS:
-                raise InstallError(f"registro: chave de fonte inesperada {name!r}; nada foi alterado")
+                raise InstallError(
+                    _("registro: chave de fonte inesperada {name!r}; nada foi alterado").format(name=name)
+                )
         for name, value in previous.items():
-            group, _, key = name.partition("/")
+            group, _sep, key = name.partition("/")
             if value is None:
                 self.kde.delete("kdeglobals", group, key)
             else:
@@ -1170,16 +1280,16 @@ class Installer:
         with self._lock(dry_run):
             state = self._require_state()
             if state.fonts is None:
-                raise InstallError("as fontes do tema não foram aplicadas por `fonts apply`; nada a desfazer")
-            self._say("Voltar às fontes de antes do `fonts apply`:")
+                raise InstallError(_("as fontes do tema não foram aplicadas por `fonts apply`; nada a desfazer"))
+            self._say(_("Voltar às fontes de antes do `fonts apply`:"))
             for name, value in state.fonts.items():
-                self._say(f"  - {name}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
+                self._say(f"  - {name}: {value if value is not None else _('padrão do sistema (remover a chave)')}")
             if (code := self._gate(dry_run)) is not None:
                 return code
             self._revert_fonts(state.fonts)
             state.fonts = None
             save_state(self.roots, state)
-            self._say("Concluído: fontes anteriores restauradas.")
+            self._say(_("Concluído: fontes anteriores restauradas."))
             return 0
 
     # --- Papel de parede e cursores (etapa 7) ------------------------------------
@@ -1189,8 +1299,10 @@ class Installer:
         if component not in state.components:
             listed = " ".join(f"--component {c}" for c in [*state.components, component])
             raise InstallError(
-                f"`{command}` precisa do componente {component}, que não está instalado; "
-                f"use `install --mode {state.mode} {listed}`. Nada foi alterado."
+                _(
+                    "`{command}` precisa do componente {component}, que não está instalado; "
+                    "use `install --mode {mode} {options}`. Nada foi alterado."
+                ).format(command=command, component=component, mode=state.mode, options=listed)
             )
         paths = [path for path in state.files if (owner := component_of(path)) and owner.id == component]
         broken = [
@@ -1199,18 +1311,26 @@ class Installer:
             if not self._data(path).is_file() or sha256(self._data(path).read_bytes()) != state.files[path]
         ]
         if broken:
-            raise InstallError(f"{self._show(broken[0])}: ausente ou editado; repita `install`. Nada foi alterado.")
+            raise InstallError(
+                _("{path}: ausente ou editado; repita `install`. Nada foi alterado.").format(path=self._show(broken[0]))
+            )
         owner = next(c for c in COMPONENTS if c.id == component)
         names = {package_of(path, owner) for path in paths}
         if len(names) != 1:
-            raise InstallError(f"componente {component}: esperado um só pacote, há {sorted(names)}. Nada foi alterado.")
+            raise InstallError(
+                _("componente {component}: esperado um só pacote, há {packages}. Nada foi alterado.").format(
+                    component=component, packages=sorted(names)
+                )
+            )
         return names.pop()
 
     def _set_wallpapers(self, wallpapers: list[identity.Wallpaper]) -> None:
         output = self.kde.evaluate_script(identity.set_script(wallpapers))
         if identity.WALLPAPER_DONE not in output:
             raise InstallError(
-                f"o Plasma não confirmou a troca do papel de parede (saída: {output.strip() or 'vazia'})"
+                _("o Plasma não confirmou a troca do papel de parede (saída: {output})").format(
+                    output=output.strip() or _("vazia")
+                )
             )
 
     def wallpaper_apply(self, *, dry_run: bool = False) -> int:
@@ -1220,11 +1340,11 @@ class Installer:
             self._require_tools(("qdbus6", "kreadconfig6", "kwriteconfig6"))
             image = self._package_uri(package)
             first = state.wallpaper is None
-            self._say(f"Usar o papel de parede {package}:")
-            self._say("  - em todas as áreas de trabalho (plugin de imagem do Plasma)")
-            self._say(f"  - na tela de bloqueio ({identity.LOCKSCREEN_KEY[0]})")
+            self._say(_("Usar o papel de parede {package}:").format(package=package))
+            self._say("  - " + _("em todas as áreas de trabalho (plugin de imagem do Plasma)"))
+            self._say("  - " + _("na tela de bloqueio ({file})").format(file=identity.LOCKSCREEN_KEY[0]))
             if first:
-                self._say("O papel de parede atual fica registrado; `wallpaper revert` e `uninstall` voltam a ele.")
+                self._say(_("O papel de parede atual fica registrado; `wallpaper revert` e `uninstall` voltam a ele."))
             if (code := self._gate(dry_run)) is not None:
                 return code
 
@@ -1240,7 +1360,7 @@ class Installer:
             ours = [identity.Wallpaper(w.desktop, identity.WALLPAPER_PLUGIN, image) for w in current]
             self._set_wallpapers(ours)
             self.kde.write(*identity.LOCKSCREEN_KEY, image)
-            self._say("Concluído: papel de parede aplicado.")
+            self._say(_("Concluído: papel de parede aplicado."))
             return 0
 
     def _reachable_wallpaper(self, saved: identity.WallpaperRecord) -> tuple[identity.WallpaperRecord, list[str]]:
@@ -1250,16 +1370,22 @@ class Installer:
         for w in saved.desktops:
             if not self.available.wallpaper_plugin(w.plugin):
                 notes.append(
-                    f"área de trabalho {w.desktop}: o plugin {w.plugin} não existe mais; volta à imagem padrão"
+                    _("área de trabalho {desktop}: o plugin {plugin} não existe mais; volta à imagem padrão").format(
+                        desktop=w.desktop, plugin=w.plugin
+                    )
                 )
                 w = identity.Wallpaper(w.desktop, identity.WALLPAPER_PLUGIN, "")
             elif w.plugin == identity.WALLPAPER_PLUGIN and w.image and not self.available.image(w.image):
-                notes.append(f"área de trabalho {w.desktop}: {w.image} não existe mais; volta à imagem padrão")
+                notes.append(
+                    _("área de trabalho {desktop}: {image} não existe mais; volta à imagem padrão").format(
+                        desktop=w.desktop, image=w.image
+                    )
+                )
                 w = identity.Wallpaper(w.desktop, w.plugin, "")
             desktops.append(w)
         lockscreen = saved.lockscreen
         if lockscreen is not None and not self.available.image(lockscreen):
-            notes.append(f"tela de bloqueio: {lockscreen} não existe mais; volta à imagem padrão")
+            notes.append(_("tela de bloqueio: {image} não existe mais; volta à imagem padrão").format(image=lockscreen))
             lockscreen = None
         return identity.WallpaperRecord(desktops, lockscreen), notes
 
@@ -1272,27 +1398,33 @@ class Installer:
 
     def _say_wallpaper_record(self, saved: identity.WallpaperRecord, notes: Sequence[str] = ()) -> None:
         for note in notes:
-            self._say(f"  - aviso: {note}")
+            self._say("  - " + _("aviso: {note}").format(note=note))
         for w in saved.desktops:
-            image = w.image or "a padrão do Plasma"
-            self._say(f"  - área de trabalho {w.desktop}: plugin {w.plugin}, imagem {image}")
-        self._say(f"  - tela de bloqueio: {saved.lockscreen or 'a padrão do Plasma (remover a chave)'}")
+            image = w.image or _("a padrão do Plasma")
+            self._say(
+                "  - "
+                + _("área de trabalho {desktop}: plugin {plugin}, imagem {image}").format(
+                    desktop=w.desktop, plugin=w.plugin, image=image
+                )
+            )
+        lockscreen = saved.lockscreen or _("a padrão do Plasma (remover a chave)")
+        self._say("  - " + _("tela de bloqueio: {image}").format(image=lockscreen))
 
     def wallpaper_revert(self, *, dry_run: bool = False) -> int:
         with self._lock(dry_run):
             state = self._require_state()
             if state.wallpaper is None:
-                raise InstallError("`wallpaper apply` não foi usado; nada a desfazer")
+                raise InstallError(_("`wallpaper apply` não foi usado; nada a desfazer"))
             saved, notes = self._reachable_wallpaper(identity.parse_record(state.wallpaper))
             self._require_tools(("qdbus6", "kwriteconfig6"))
-            self._say("Voltar ao papel de parede de antes do `wallpaper apply`:")
+            self._say(_("Voltar ao papel de parede de antes do `wallpaper apply`:"))
             self._say_wallpaper_record(saved, notes)
             if (code := self._gate(dry_run)) is not None:
                 return code
             self._revert_wallpaper(saved)
             state.wallpaper = None
             save_state(self.roots, state)
-            self._say("Concluído: papel de parede anterior restaurado.")
+            self._say(_("Concluído: papel de parede anterior restaurado."))
             return 0
 
     def _cursor_theme(self) -> str | None:
@@ -1310,9 +1442,10 @@ class Installer:
             self._require_tools((identity.CURSOR_TOOL, "kreadconfig6"))
             current = self._cursor_theme()
             first = state.cursors is None
-            self._say(f"Usar os cursores {theme} (atual: {current or f'{identity.CURSOR_DEFAULT}, o padrão'}).")
+            shown = current or _("{theme}, o padrão").format(theme=identity.CURSOR_DEFAULT)
+            self._say(_("Usar os cursores {theme} (atual: {current}).").format(theme=theme, current=shown))
             if first:
-                self._say("O tema atual fica registrado; `cursors revert` e `uninstall` voltam a ele.")
+                self._say(_("O tema atual fica registrado; `cursors revert` e `uninstall` voltam a ele."))
             if (code := self._gate(dry_run)) is not None:
                 return code
             if first:
@@ -1326,23 +1459,25 @@ class Installer:
                     state.cursors = None
                     save_state(self.roots, state)
                 raise
-            self._say("Concluído: cursores aplicados.")
-            self._say("Aplicativos X11 e GTK 3 abertos antes trocam o cursor ao reabrir.")
+            self._say(_("Concluído: cursores aplicados."))
+            self._say(_("Aplicativos X11 e GTK 3 abertos antes trocam o cursor ao reabrir."))
             return 0
 
     def _cursor_record(self, record: Mapping[str, str | None]) -> str | None:
         if set(record) != {identity.CURSOR_ENTRY}:
-            raise InstallError(f"registro: chaves inesperadas em `cursors`: {sorted(record)}; nada foi alterado")
+            raise InstallError(
+                _("registro: chaves inesperadas em `cursors`: {keys}; nada foi alterado").format(keys=sorted(record))
+            )
         return record[identity.CURSOR_ENTRY]
 
     def _cursor_target(self, previous: str | None) -> tuple[str | None, str]:
         """O tema a que o revert volta e um aviso; um tema que sumiu da máquina vira o padrão."""
         if previous is None or self.available.cursor_theme(previous):
             return previous, ""
-        return None, f"{previous} não existe mais nesta máquina; volta ao padrão do Plasma"
+        return None, _("{theme} não existe mais nesta máquina; volta ao padrão do Plasma").format(theme=previous)
 
     def _revert_cursors(self, previous: str | None) -> None:
-        target, _ = self._cursor_target(previous)
+        target, _warning = self._cursor_target(previous)
         if target is not None or self.available.cursor_theme(identity.CURSOR_DEFAULT):
             self._switch_cursor(target or identity.CURSOR_DEFAULT)
         if target is None:
@@ -1353,19 +1488,21 @@ class Installer:
         with self._lock(dry_run):
             state = self._require_state()
             if state.cursors is None:
-                raise InstallError("`cursors apply` não foi usado; nada a desfazer")
+                raise InstallError(_("`cursors apply` não foi usado; nada a desfazer"))
             previous = self._cursor_record(state.cursors)
             self._require_tools((identity.CURSOR_TOOL, "kreadconfig6", "kwriteconfig6"))
             target, gone = self._cursor_target(previous)
-            self._say(f"Voltar aos cursores {target or f'{identity.CURSOR_DEFAULT} (padrão, remover a chave)'}.")
+            shown = target or _("{theme} (padrão, remover a chave)").format(theme=identity.CURSOR_DEFAULT)
+            self._say(_("Voltar aos cursores {theme}.").format(theme=shown))
             if gone:
-                self._say(f"  - aviso: {gone}")
+                self._say("  - " + _("aviso: {note}").format(note=gone))
             if (code := self._gate(dry_run)) is not None:
                 return code
             self._revert_cursors(previous)
             state.cursors = None
             save_state(self.roots, state)
-            self._say("Concluído: cursores anteriores restaurados.")
+            self._say(_("Concluído: cursores anteriores restaurados."))
+
             return 0
 
     # --- Conjuntos de configurações: decoração das janelas e Dolphin ----------------
@@ -1379,7 +1516,9 @@ class Installer:
             value = parser.get(f"{file}:{group}", key, fallback="")
             if not value or "\n" in value:
                 raise InstallError(
-                    f"{settings.build_file}: falta [{file}:{group}] {key}; rode `make build`. Nada foi alterado."
+                    _("{file}: falta [{section}] {key}; rode `make build`. Nada foi alterado.").format(
+                        file=settings.build_file, section=f"{file}:{group}", key=key
+                    )
                 )
             values[(file, group, key)] = value
         return values
@@ -1393,15 +1532,19 @@ class Installer:
             if self.kde.runner.which("dbus-send"):
                 self.kde.reload_dbus()
             else:
-                self._say("Sem o dbus-send, a troca do serviço D-Bus vale a partir da próxima sessão.")
+                self._say(_("Sem o dbus-send, a troca do serviço D-Bus vale a partir da próxima sessão."))
 
     def _check_settings(self, state: State, settings: SettingsSet) -> None:
         missing = [c for c in settings.components if c not in state.components]
         if missing:
             listed = " ".join(f"--component {c}" for c in [*state.components, *missing])
             raise InstallError(
-                f"`{settings.name} apply` precisa dos componentes {', '.join(missing)}, que não estão instalados; "
-                f"use `install --mode {state.mode} {listed}`. Nada foi alterado."
+                _(
+                    "`{command}` precisa dos componentes {components}, que não estão instalados; "
+                    "use `install --mode {mode} {options}`. Nada foi alterado."
+                ).format(
+                    command=f"{settings.name} apply", components=", ".join(missing), mode=state.mode, options=listed
+                )
             )
         if settings.required_file:
             # Um registro de antes do arquivo existir (atualizou o repositório sem repetir `install`)
@@ -1416,19 +1559,28 @@ class Installer:
             if digest is None or not self._data(path).is_file() or sha256(self._data(path).read_bytes()) != digest:
                 listed = " ".join(f"--component {c}" for c in state.components)
                 raise InstallError(
-                    f"`{settings.name} apply`: {self._show(path)} não está instalado ou foi editado; "
-                    f"repita `install --mode {state.mode} {listed}`. Nada foi alterado."
+                    _(
+                        "`{command}`: {path} não está instalado ou foi editado; "
+                        "repita `install --mode {mode} {options}`. Nada foi alterado."
+                    ).format(command=f"{settings.name} apply", path=self._show(path), mode=state.mode, options=listed)
                 )
         absent = self.kde.missing_tools(settings.tools)
         if absent:
             raise InstallError(
-                f"`{settings.name} apply` precisa de {', '.join(absent)} ({settings.tools_source}), "
-                f"que não foi encontrado; {settings.tools_fix}. Nada foi alterado."
+                _(
+                    "`{command}` precisa de {tools} ({source}), que não foi encontrado; {fix}. Nada foi alterado."
+                ).format(
+                    command=f"{settings.name} apply",
+                    tools=", ".join(absent),
+                    source=_(settings.tools_source),
+                    fix=_(settings.tools_fix),
+                )
             )
         if settings.desktop_file and self._desktop_file(settings.desktop_file) is None:
             raise InstallError(
-                f"`{settings.name} apply`: {settings.desktop_file} não está em nenhuma pasta applications; "
-                f"{settings.tools_fix}. Nada foi alterado."
+                _("`{command}`: {file} não está em nenhuma pasta applications; {fix}. Nada foi alterado.").format(
+                    command=f"{settings.name} apply", file=settings.desktop_file, fix=_(settings.tools_fix)
+                )
             )
         if (
             "kvantum" in settings.components
@@ -1436,34 +1588,41 @@ class Installer:
         ):
             # O Kvantum 1.1.9 procura temas em ~/.local/share/themes fixo, sem ler $XDG_DATA_HOME.
             raise InstallError(
-                f"o Kvantum só procura temas em {self.roots.home / '.local/share/themes'}, e $XDG_DATA_HOME aponta "
-                f"para {self.roots.data}; o tema instalado não seria encontrado. Nada foi alterado."
+                _(
+                    "o Kvantum só procura temas em {folder}, e $XDG_DATA_HOME aponta "
+                    "para {data}; o tema instalado não seria encontrado. Nada foi alterado."
+                ).format(folder=self.roots.home / ".local/share/themes", data=self.roots.data)
             )
         if settings.dbus_service:
             target = self._data(settings.dbus_service)
             if target.exists() and not _our_service(target):
-                raise InstallError(f"{target}: existe e não foi criado por este instalador. Nada foi alterado.")
+                raise InstallError(
+                    _("{path}: existe e não foi criado por este instalador. Nada foi alterado.").format(path=target)
+                )
 
     def _vitral_health(self) -> list[tuple[str, str]]:
         """Com o Vitral aplicado, o programa, o .desktop e o serviço D-Bus ainda existem?
 
         Sem eles, as pastas, o "mostrar na pasta" e o Meta+E apontam para nada.
         """
-        fix = "reinstale com `make vitral-install` ou volte ao anterior com `vitral revert`"
+        fix = _("reinstale com `make vitral-install` ou volte ao anterior com `vitral revert`")
         problems: list[str] = []
         if self.kde.runner.which(VITRAL.tools[0]) is None:
-            problems.append("o programa vitral não está no PATH")
+            problems.append(_("o programa vitral não está no PATH"))
         if self._desktop_file(VITRAL.desktop_file) is None:
-            problems.append(f"{VITRAL.desktop_file} não está em nenhuma pasta applications")
+            problems.append(_("{file} não está em nenhuma pasta applications").format(file=VITRAL.desktop_file))
         service = self._data(VITRAL.dbus_service)
         if service.is_file() and _our_service(service):
             for line in service.read_text(encoding="utf-8").splitlines():
                 program = line.removeprefix("Exec=").split(" ")[0] if line.startswith("Exec=") else ""
                 if program and not Path(program).is_file():
-                    problems.append(f"o serviço D-Bus inicia {program}, que não existe")
+                    problems.append(_("o serviço D-Bus inicia {program}, que não existe").format(program=program))
         if not problems:
-            return [("ok", "Vitral aplicado: programa, .desktop e serviço D-Bus presentes")]
-        return [("aviso", f"Vitral aplicado, mas {problem}; {fix}") for problem in problems]
+            return [("ok", _("Vitral aplicado: programa, .desktop e serviço D-Bus presentes"))]
+        return [
+            ("aviso", _("Vitral aplicado, mas {problem}; {fix}").format(problem=problem, fix=fix))
+            for problem in problems
+        ]
 
     def _desktop_file(self, name: str) -> Path | None:
         """O .desktop nas pastas applications do XDG, na ordem de precedência; None se não houver."""
@@ -1478,7 +1637,9 @@ class Installer:
         program = self.kde.runner.which(settings.tools[0])
         if program is None or not SAFE_EXEC.fullmatch(program):
             raise InstallError(
-                f"caminho de {settings.tools[0]} inaceitável num serviço D-Bus: {program!r}. Nada foi alterado."
+                _("caminho de {tool} inaceitável num serviço D-Bus: {path!r}. Nada foi alterado.").format(
+                    tool=settings.tools[0], path=program
+                )
             )
         return f"{SERVICE_HEADER}[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec={program} --daemon\n"
 
@@ -1498,7 +1659,9 @@ class Installer:
         target = self._data(settings.dbus_service)
         if target.exists():
             if not _our_service(target):
-                raise InstallError(f"{target}: foi trocado por outro arquivo; remova-o à mão se quiser")
+                raise InstallError(
+                    _("{path}: foi trocado por outro arquivo; remova-o à mão se quiser").format(path=target)
+                )
             target.unlink()
 
     def _move_shortcut(self, state: State, settings: SettingsSet) -> None:
@@ -1506,7 +1669,7 @@ class Installer:
         if not settings.shortcut_to:
             return
         if self.kde.runner.which(SHORTCUT_TOOL) is None:
-            self._say(f"Sem o {SHORTCUT_TOOL}, o atalho Meta+E ficou como estava.")
+            self._say(_("Sem o {tool}, o atalho Meta+E ficou como estava.").format(tool=SHORTCUT_TOOL))
             return
         record: dict[str, str | None] = getattr(state, settings.name)
         desktops = (settings.shortcut_to, settings.shortcut_from)
@@ -1525,10 +1688,12 @@ class Installer:
                 # Ninguém fica sem a tecla: ela volta para onde estava.
                 self.kde.set_launch_shortcut(settings.shortcut_from, "", current)
             raise InstallError(
-                f"o kglobalaccel não aceitou Meta+E para {settings.shortcut_to}: a tecla deve estar em uso por outro "
-                f"atalho. O atalho continua como estava; o resto do `{settings.name} apply` foi feito. Libere a "
-                "tecla em Configurações do Sistema > Atalhos e rode o apply de novo, ou desfaça com "
-                f"`{settings.name} revert`."
+                _(
+                    "o kglobalaccel não aceitou Meta+E para {desktop}: a tecla deve estar em uso por outro "
+                    "atalho. O atalho continua como estava; o resto do `{name} apply` foi feito. Libere a "
+                    "tecla em Configurações do Sistema > Atalhos e rode o apply de novo, ou desfaça com "
+                    "`{name} revert`."
+                ).format(desktop=settings.shortcut_to, name=settings.name)
             )
 
     def _restore_shortcuts(self, settings: SettingsSet, stored: Mapping[str, list[KeySequence]]) -> None:
@@ -1548,23 +1713,35 @@ class Installer:
             values = self._settings_values(state, state.mode, settings)
             first = getattr(state, name) is None
             record = self._completed_record(state, settings)
-            self._say(settings.applying)
+            self._say(_(settings.applying))
             for (file, group, key), value in values.items():
                 self._say(f"  - {file} [{group}] {key} = {value}")
             if settings.dbus_service:
                 self._say(
-                    f"  - criar {self._show(settings.dbus_service)}: o D-Bus inicia o {settings.tools[0]} "
-                    'para os pedidos de "mostrar na pasta" (org.freedesktop.FileManager1)'
+                    "  - "
+                    + _(
+                        "criar {path}: o D-Bus inicia o {program} "
+                        'para os pedidos de "mostrar na pasta" (org.freedesktop.FileManager1)'
+                    ).format(path=self._show(settings.dbus_service), program=settings.tools[0])
                 )
             if settings.shortcut_to:
                 self._say(
-                    f"  - atalho global Meta+E: inicia {settings.shortcut_to} em vez de {settings.shortcut_from} "
-                    "(pelo kglobalaccel, como nas Configurações do Sistema)"
+                    "  - "
+                    + _(
+                        "atalho global Meta+E: inicia {target} em vez de {source} "
+                        "(pelo kglobalaccel, como nas Configurações do Sistema)"
+                    ).format(target=settings.shortcut_to, source=settings.shortcut_from)
                 )
             if first:
-                self._say(f"Os valores atuais ficam registrados; `{name} revert` e `uninstall` voltam a eles.")
+                self._say(
+                    _("Os valores atuais ficam registrados; `{name} revert` e `uninstall` voltam a eles.").format(
+                        name=name
+                    )
+                )
             elif record != getattr(state, name):
-                self._say(f"As chaves novas desde o primeiro `{name} apply` também ficam registradas.")
+                self._say(
+                    _("As chaves novas desde o primeiro `{name} apply` também ficam registradas.").format(name=name)
+                )
             if (code := self._gate(dry_run)) is not None:
                 return code
 
@@ -1577,7 +1754,7 @@ class Installer:
                 self._write_service(state, settings)
             self._after_settings(settings)
             self._move_shortcut(state, settings)
-            self._say(settings.applied)
+            self._say(_(settings.applied))
             return 0
 
     def _completed_record(self, state: State, settings: SettingsSet) -> dict[str, str | None]:
@@ -1596,10 +1773,16 @@ class Installer:
         known = {"/".join(entry) for entry in settings.keys}
         unknown = [name for name in previous if name not in known and name not in settings.shortcut_entries]
         if unknown:
-            raise InstallError(f"registro: chave inesperada em `{settings.name}`: {unknown[0]!r}; nada foi alterado")
+            raise InstallError(
+                _("registro: chave inesperada em `{name}`: {key!r}; nada foi alterado").format(
+                    name=settings.name, key=unknown[0]
+                )
+            )
         shortcuts = {name: _stored_keys(previous[name]) for name in previous if name in settings.shortcut_entries}
         if shortcuts and self.kde.runner.which(SHORTCUT_TOOL) is None:
-            raise InstallError(f"o {SHORTCUT_TOOL} é preciso para devolver o atalho Meta+E; nada foi alterado")
+            raise InstallError(
+                _("o {tool} é preciso para devolver o atalho Meta+E; nada foi alterado").format(tool=SHORTCUT_TOOL)
+            )
         foreign = False
         if settings.dbus_service:
             target = self._data(settings.dbus_service)
@@ -1611,21 +1794,28 @@ class Installer:
             value = values.get(name)
             if value is not None and not self.available.check(kind, value):
                 values[name] = None
-                missing.append(f"{value} não existe mais nesta máquina; {name} volta ao padrão do Plasma")
+                missing.append(
+                    _("{value} não existe mais nesta máquina; {key} volta ao padrão do Plasma").format(
+                        value=value, key=name
+                    )
+                )
         return RevertPlan(shortcuts, foreign, values, missing)
 
     def _say_revert_plan(self, settings: SettingsSet, plan: RevertPlan) -> None:
         for note in plan.missing:
-            self._say(f"  - aviso: {note}")
+            self._say("  - " + _("aviso: {note}").format(note=note))
         if not settings.dbus_service:
             return
         if plan.foreign_service:
             self._say(
-                f"  - {self._show(settings.dbus_service)}: foi trocado por outro arquivo depois do apply; "
-                "fica como está (remova-o à mão se não for seu)"
+                "  - "
+                + _(
+                    "{path}: foi trocado por outro arquivo depois do apply; "
+                    "fica como está (remova-o à mão se não for seu)"
+                ).format(path=self._show(settings.dbus_service))
             )
         else:
-            self._say(f"  - remover {self._show(settings.dbus_service)}")
+            self._say("  - " + _("remover {path}").format(path=self._show(settings.dbus_service)))
 
     def _revert_settings(self, settings: SettingsSet, previous: dict[str, str | None], plan: RevertPlan) -> None:
         known = {"/".join(entry): entry for entry in settings.keys}
@@ -1646,15 +1836,15 @@ class Installer:
             state = self._require_state()
             previous: dict[str, str | None] | None = getattr(state, name)
             if previous is None:
-                raise InstallError(f"`{name} apply` não foi usado; nada a desfazer")
-            self._say(f"Voltar ao que havia antes do `{name} apply`:")
+                raise InstallError(_("`{name} apply` não foi usado; nada a desfazer").format(name=name))
+            self._say(_("Voltar ao que havia antes do `{name} apply`:").format(name=name))
             plan = self._revert_plan(settings, previous)
             for key, value in previous.items():
                 if key in settings.shortcut_entries:
                     self._say(f"  - {key}: {_describe_keys(value)}")
                 else:
                     value = plan.values[key]
-                    self._say(f"  - {key}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
+                    self._say(f"  - {key}: {value if value is not None else _('padrão do sistema (remover a chave)')}")
             self._say_revert_plan(settings, plan)
             if (code := self._gate(dry_run)) is not None:
                 return code
@@ -1665,7 +1855,7 @@ class Installer:
                 ours = [d for d in state.created_dirs if settings.dbus_service.startswith(d + "/")]
                 state.created_dirs = sorted({*(d for d in state.created_dirs if d not in ours), *self._prune(ours)})
             save_state(self.roots, state)
-            self._say(settings.reverted)
+            self._say(_(settings.reverted))
             return 0
 
     def layout_dock(self, position: str, *, dry_run: bool = False) -> int:
@@ -1673,39 +1863,46 @@ class Installer:
         with self._lock(dry_run):
             state = self._require_state()
             if state.layout is None:
-                raise InstallError("o layout do Matiz não foi aplicado; use `layout apply` primeiro")
+                raise InstallError(_("o layout do Matiz não foi aplicado; use `layout apply` primeiro"))
             self._require_tools(("qdbus6",))
-            self._say(f"Mover o dock para {DOCK_POSITIONS[position]}.")
+            self._say(_("Mover o dock para {position}.").format(position=_(DOCK_POSITIONS[position])))
             if (code := self._gate(dry_run)) is not None:
                 return code
             output = self.kde.evaluate_script(script)
             moved = output.strip().removeprefix("graphite-blue: dock ")
             if not moved.isdigit() or moved == "0":
-                raise InstallError("dock não encontrado (nenhum painel com a lista de tarefas); nada foi alterado")
-            self._say(f"Concluído: dock {DOCK_POSITIONS[position]}.")
-            self._say("`layout apply` volta à posição definida nos tokens (layout.dock.position).")
+                raise InstallError(_("dock não encontrado (nenhum painel com a lista de tarefas); nada foi alterado"))
+            self._say(_("Concluído: dock {position}.").format(position=_(DOCK_POSITIONS[position])))
+            self._say(_("`layout apply` volta à posição definida nos tokens (layout.dock.position)."))
             return 0
 
     def layout_revert(self, *, dry_run: bool = False) -> int:
         with self._lock(dry_run):
             state = self._require_state()
             if state.layout is None:
-                raise InstallError("o layout não foi aplicado por este instalador; nada a desfazer")
+                raise InstallError(_("o layout não foi aplicado por este instalador; nada a desfazer"))
             backup = load_backup(self.roots, state.layout)
             entries = self._layout_entries(backup)
             self._require_tools(("systemctl",))
-            self._say(f"Voltar os painéis e widgets ao backup {backup.id} ({backup.created}):")
-            self._say("  - parar o Plasma, restaurar a configuração dos painéis e iniciá-lo de novo")
-            self._say("O layout atual vai antes para um novo backup.")
+            self._say(
+                _("Voltar os painéis e widgets ao backup {id} ({created}):").format(
+                    id=backup.id, created=backup.created
+                )
+            )
+            self._say("  - " + _("parar o Plasma, restaurar a configuração dos painéis e iniciá-lo de novo"))
+            self._say(_("O layout atual vai antes para um novo backup."))
             if (code := self._gate(dry_run)) is not None:
                 return code
             before = create_backup(self.roots, list(LAYOUT_FILES), f"antes de desfazer o layout ({backup.id})")
-            self._say(f"Backup do layout atual: {before.id}")
+            self._say(_("Backup do layout atual: {id}").format(id=before.id))
             self._restore_shell_files(backup, entries)
             state.layout = None
             state.backups.append(before.id)
             save_state(self.roots, state)
-            self._say(f"Concluído: painéis restaurados. Para voltar ao layout desfeito: restore {before.id}")
+            self._say(
+                _("Concluído: painéis restaurados. Para voltar ao layout desfeito: restore {id}").format(id=before.id)
+            )
+
             return 0
 
     # --- uninstall ---------------------------------------------------------
@@ -1714,56 +1911,73 @@ class Installer:
         steps: list[Step] = []
         if active.color_scheme in ours.color_schemes:
             target = previous.color_scheme
-            gone = ""
+            gone: str | None = None  # o anterior, que sumiu da máquina
             if target is not None and target not in ours.color_schemes and not self.available.color_scheme(target):
                 # Sumiu da máquina: o de fábrica do Plasma, se existir; senão, como sem anterior.
-                gone = f" ({target} não existe mais nesta máquina)"
+                gone = target
                 target = DEFAULT_COLOR_SCHEME if self.available.color_scheme(DEFAULT_COLOR_SCHEME) else None
             if target is None or target in ours.color_schemes:
                 if not force:
                     raise InstallError(
-                        "não há esquema de cores anterior registrado. Escolha outro em Configurações do Sistema, "
-                        "use `restore`, ou repita com --force para remover sem trocar o esquema. Nada foi alterado."
+                        _(
+                            "não há esquema de cores anterior registrado. Escolha outro em Configurações do Sistema, "
+                            "use `restore`, ou repita com --force para remover sem trocar o esquema. Nada foi alterado."
+                        )
                     )
             else:
-                steps.append(
-                    Step(f"aplicar esquema de cores {target}{gone}", partial(self.kde.apply_color_scheme, target))
-                )
+                if gone is None:
+                    description = _("aplicar esquema de cores {target}").format(target=target)
+                else:
+                    description = _("aplicar esquema de cores {target} ({gone} não existe mais nesta máquina)").format(
+                        target=target, gone=gone
+                    )
+                steps.append(Step(description, partial(self.kde.apply_color_scheme, target)))
         if active.desktop_theme in ours.desktop_themes:
             theme = previous.desktop_theme
-            gone = ""
+            vanished: str | None = None  # o anterior, que sumiu da máquina
             if theme not in ours.desktop_themes and not self.available.desktop_theme(theme):
-                gone = f" ({theme} não existe mais nesta máquina)"
-            theme = DEFAULT_DESKTOP_THEME if theme in ours.desktop_themes or gone else theme
+                vanished = theme
+            theme = DEFAULT_DESKTOP_THEME if theme in ours.desktop_themes or vanished is not None else theme
             if self.available.desktop_theme(theme):
-                steps.append(
-                    Step(f"aplicar tema do Plasma {theme}{gone}", partial(self.kde.apply_desktop_theme, theme))
-                )
+                if vanished is None:
+                    description = _("aplicar tema do Plasma {theme}").format(theme=theme)
+                else:
+                    description = _("aplicar tema do Plasma {theme} ({gone} não existe mais nesta máquina)").format(
+                        theme=theme, gone=vanished
+                    )
+                steps.append(Step(description, partial(self.kde.apply_desktop_theme, theme)))
             else:
                 # Nem o padrão existe: o Plasma usa o próprio, embutido, quando o tema some.
-                steps.append(
-                    Step(f"tema do Plasma: nenhum disponível para aplicar{gone}; o Plasma usa o embutido", _nothing)
-                )
+                if vanished is None:
+                    description = _("tema do Plasma: nenhum disponível para aplicar; o Plasma usa o embutido")
+                else:
+                    description = _(
+                        "tema do Plasma: nenhum disponível para aplicar ({gone} não existe mais nesta máquina); "
+                        "o Plasma usa o embutido"
+                    ).format(gone=vanished)
+                steps.append(Step(description, _nothing))
         if active.konsole_profile in ours.konsole_profiles:
             profile = previous.konsole_profile
             if profile and not self.available.konsole_profile(profile):
                 steps.append(
                     Step(
-                        f"voltar o Konsole ao perfil padrão de fábrica ({profile} não existe mais nesta máquina)",
+                        _(
+                            "voltar o Konsole ao perfil padrão de fábrica ({profile} não existe mais nesta máquina)"
+                        ).format(profile=profile),
                         partial(self.kde.delete, "konsolerc", "Desktop Entry", "DefaultProfile"),
                     )
                 )
             elif profile:
                 steps.append(
                     Step(
-                        f"voltar o perfil padrão do Konsole para {profile}",
+                        _("voltar o perfil padrão do Konsole para {profile}").format(profile=profile),
                         partial(self.kde.write, "konsolerc", "Desktop Entry", "DefaultProfile", profile),
                     )
                 )
             else:
                 steps.append(
                     Step(
-                        "voltar o Konsole ao perfil padrão de fábrica",
+                        _("voltar o Konsole ao perfil padrão de fábrica"),
                         partial(self.kde.delete, "konsolerc", "Desktop Entry", "DefaultProfile"),
                     )
                 )
@@ -1773,7 +1987,7 @@ class Installer:
         with self._lock(dry_run):
             state = load_state(self.roots)
             if state is None:
-                raise InstallError("nenhum tema do Matiz está instalado; nada a remover")
+                raise InstallError(_("nenhum tema do Matiz está instalado; nada a remover"))
             self._require_tools()
             layout_backup = load_backup(self.roots, state.layout) if state.layout else None
             layout_entries = self._layout_entries(layout_backup) if layout_backup else []
@@ -1808,32 +2022,46 @@ class Installer:
                 else:
                     keep.append(path)
 
-            self._say(f"Remover {self._theme_name(state)} ({state.mode}): {', '.join(state.components)}")
+            self._say(
+                _("Remover {theme} ({mode}): {components}").format(
+                    theme=self._theme_name(state), mode=state.mode, components=", ".join(state.components)
+                )
+            )
             if layout_backup:
-                self._say(f"Painéis: voltar ao backup {layout_backup.id} (o Plasma é reiniciado)")
+                self._say(_("Painéis: voltar ao backup {id} (o Plasma é reiniciado)").format(id=layout_backup.id))
             if state.fonts is not None:
-                self._say("Fontes: voltar às de antes do `fonts apply`")
+                self._say(_("Fontes: voltar às de antes do `fonts apply`"))
             if wallpaper is not None:
-                self._say("Papel de parede: voltar ao de antes do `wallpaper apply`")
+                self._say(_("Papel de parede: voltar ao de antes do `wallpaper apply`"))
                 self._say_wallpaper_record(wallpaper, wallpaper_notes)
             if state.cursors is not None:
                 cursor_to, gone = self._cursor_target(cursor)
-                self._say(f"Cursores: voltar a {cursor_to or identity.CURSOR_DEFAULT}")
+                self._say(_("Cursores: voltar a {theme}").format(theme=cursor_to or identity.CURSOR_DEFAULT))
                 if gone:
-                    self._say(f"  - aviso: {gone}")
+                    self._say("  - " + _("aviso: {note}").format(note=gone))
             for settings in SETTINGS_SETS.values():
                 if settings.name in plans:
-                    self._say(f"{settings.label}: voltar ao que havia antes do `{settings.name} apply`")
+                    self._say(
+                        _("{label}: voltar ao que havia antes do `{name} apply`").format(
+                            label=_(settings.label), name=settings.name
+                        )
+                    )
                     self._say_revert_plan(settings, plans[settings.name])
             if steps:
-                self._say("Na sessão do Plasma:")
+                self._say(_("Na sessão do Plasma:"))
                 for step in steps:
                     self._say(f"  - {step.description}")
             restored = sum(path in state.replaced for path in remove)
-            self._say(f"Arquivos: {len(remove) - restored} a remover, {restored} original(is) a devolver")
+            self._say(
+                _("Arquivos: {removed} a remover, {restored} original(is) a devolver").format(
+                    removed=len(remove) - restored, restored=restored
+                )
+            )
             for path in keep:
-                self._say(f"  - {self._show(path)}: editado depois da instalação; será mantido")
-            self._say("Os backups são mantidos.")
+                self._say(
+                    "  - " + _("{path}: editado depois da instalação; será mantido").format(path=self._show(path))
+                )
+            self._say(_("Os backups são mantidos."))
             if (code := self._gate(dry_run)) is not None:
                 return code
 
@@ -1841,50 +2069,51 @@ class Installer:
             try:
                 if layout_backup:
                     before = create_backup(self.roots, list(LAYOUT_FILES), "antes de remover o layout")
-                    self._say(f"Backup do layout atual: {before.id}")
+                    self._say(_("Backup do layout atual: {id}").format(id=before.id))
                     self._restore_shell_files(layout_backup, layout_entries)
                     state.layout = None
                     save_state(self.roots, state)
-                    done.append("painéis")
+                    done.append(_("painéis"))
                 if state.fonts is not None:
                     self._revert_fonts(state.fonts)
                     state.fonts = None
                     save_state(self.roots, state)
-                    done.append("fontes")
+                    done.append(_("fontes"))
                 if wallpaper is not None:
                     self._revert_wallpaper(wallpaper)
                     state.wallpaper = None
                     save_state(self.roots, state)
-                    done.append("papel de parede")
+                    done.append(_("papel de parede"))
                 if state.cursors is not None:
                     self._revert_cursors(cursor)
                     state.cursors = None
                     save_state(self.roots, state)
-                    done.append("cursores")
+                    done.append(_("cursores"))
                 for settings in SETTINGS_SETS.values():
                     previous = getattr(state, settings.name)
                     if previous is not None:
                         self._revert_settings(settings, previous, plans[settings.name])
                         setattr(state, settings.name, None)
                         save_state(self.roots, state)
-                        done.append(settings.label.lower())
+                        done.append(_(settings.label))  # sem lower(): substantivos do alemão
             except InstallError as exc:
-                undone = ", ".join(done) or "nada"
-                raise InstallError(
-                    f"{exc}\nJá desfeito e registrado: {undone}. Nenhum arquivo do tema foi removido; "
+                undone = ", ".join(done) or _("nada")
+                advice = _(
+                    "Já desfeito e registrado: {undone}. Nenhum arquivo do tema foi removido; "
                     "resolva o problema e rode `uninstall` de novo para concluir."
-                ) from None
+                ).format(undone=undone)
+                raise InstallError(f"{exc}\n{advice}") from None
             for step in steps:
-                self._say(f"Aplicando: {step.description}")
+                self._say(_("Aplicando: {step}").format(step=step.description))
                 try:
                     step.run()
                 except InstallError as exc:
-                    raise InstallError(f"{exc}\nNenhum arquivo foi removido.") from None
+                    raise InstallError(f"{exc}\n" + _("Nenhum arquivo foi removido.")) from None
             for path in remove:
                 self._remove_owned(path, state.replaced, originals)
             self._prune(state.created_dirs)
             remove_state(self.roots)
-            self._say(f"Concluído: tema removido. Backups em {backups_dir(self.roots)}.")
+            self._say(_("Concluído: tema removido. Backups em {folder}.").format(folder=backups_dir(self.roots)))
             return 0
 
     # --- backup / restore --------------------------------------------------
@@ -1893,19 +2122,28 @@ class Installer:
         with locked(self.roots):
             made = create_backup(self.roots, config_locations(), "backup manual")
         present = sum(entry.present for entry in made.entries)
-        self._say(f"Backup criado: {made.id} ({present} de {len(CONFIG_FILES)} arquivos existem) em {made.directory}")
+        self._say(
+            _("Backup criado: {id} ({present} de {total} arquivos existem) em {folder}").format(
+                id=made.id, present=present, total=len(CONFIG_FILES), folder=made.directory
+            )
+        )
         return 0
 
     def show_backups(self) -> int:
         items = list_backups(self.roots)
         if not items:
-            self._say(f"Nenhum backup em {backups_dir(self.roots)}.")
+            self._say(_("Nenhum backup em {folder}.").format(folder=backups_dir(self.roots)))
         for backup_id, item in items:
             if isinstance(item, Backup):
                 present = sum(entry.present for entry in item.entries)
-                self._say(f"{backup_id}  {item.created}  {item.reason}  ({present} arquivo(s))")
+                # O motivo (`item.reason`) é o texto gravado no backup: fica como está.
+                self._say(
+                    _("{id}  {created}  {reason}  ({count} arquivo(s))").format(
+                        id=backup_id, created=item.created, reason=item.reason, count=present
+                    )
+                )
             else:
-                self._say(f"{backup_id}  INVÁLIDO: {item}")
+                self._say(_("{id}  INVÁLIDO: {error}").format(id=backup_id, error=item))
         return 0
 
     def _restore_steps(self, backup: Backup, pending: Sequence[Entry]) -> list[Step]:
@@ -1917,7 +2155,10 @@ class Installer:
                 scheme = self.kde.read(copy, "General", "ColorScheme")
                 if scheme and scheme != active.color_scheme:
                     steps.append(
-                        Step(f"aplicar esquema de cores {scheme}", partial(self.kde.apply_color_scheme, scheme))
+                        Step(
+                            _("aplicar esquema de cores {target}").format(target=scheme),
+                            partial(self.kde.apply_color_scheme, scheme),
+                        )
                     )
             if entry.location == Location("config", "plasmarc"):
                 theme = (
@@ -1926,7 +2167,12 @@ class Installer:
                     else DEFAULT_DESKTOP_THEME
                 )
                 if theme != active.desktop_theme:
-                    steps.append(Step(f"aplicar tema do Plasma {theme}", partial(self.kde.apply_desktop_theme, theme)))
+                    steps.append(
+                        Step(
+                            _("aplicar tema do Plasma {theme}").format(theme=theme),
+                            partial(self.kde.apply_desktop_theme, theme),
+                        )
+                    )
         return steps
 
     def restore(self, backup_id: str | None = None, *, dry_run: bool = False) -> int:
@@ -1934,35 +2180,40 @@ class Installer:
             if backup_id is None:
                 valid = [item for _, item in list_backups(self.roots) if isinstance(item, Backup)]
                 if not valid:
-                    raise InstallError(f"nenhum backup válido em {backups_dir(self.roots)}")
+                    raise InstallError(_("nenhum backup válido em {folder}").format(folder=backups_dir(self.roots)))
                 backup = valid[-1]
             else:
                 backup = load_backup(self.roots, backup_id)
             pending = [entry for entry in backup.entries if not current_matches(self.roots, entry)]
             if not pending:
-                self._say(f"Nada a restaurar: os arquivos já estão como no backup {backup.id}.")
+                self._say(_("Nada a restaurar: os arquivos já estão como no backup {id}.").format(id=backup.id))
                 return 0
             self._require_tools()
             steps = self._restore_steps(backup, pending)
             shell_files = [entry for entry in pending if entry.location in LAYOUT_FILES]
 
-            self._say(f"Restaurar o backup {backup.id} ({backup.created}, {backup.reason}):")
+            self._say(
+                _("Restaurar o backup {id} ({created}, {reason}):").format(
+                    id=backup.id, created=backup.created, reason=backup.reason
+                )
+            )
             for entry in pending:
                 where = self.roots.display(entry.location)
-                self._say(f"  - {where}: " + ("restaurar" if entry.present else "remover (não existia no backup)"))
+                action = _("{path}: restaurar") if entry.present else _("{path}: remover (não existia no backup)")
+                self._say("  - " + action.format(path=where))
             for step in steps:
-                self._say(f"  - sessão: {step.description}")
+                self._say("  - " + _("sessão: {step}").format(step=step.description))
             if shell_files:
-                self._say("  - sessão: parar e iniciar o Plasma para recarregar os painéis")
-            self._say("O estado atual desses arquivos vai antes para um novo backup.")
+                self._say("  - " + _("sessão: parar e iniciar o Plasma para recarregar os painéis"))
+            self._say(_("O estado atual desses arquivos vai antes para um novo backup."))
             if (code := self._gate(dry_run)) is not None:
                 return code
 
             before = create_backup(self.roots, [entry.location for entry in pending], f"antes de restaurar {backup.id}")
-            self._say(f"Backup do estado atual: {before.id}")
+            self._say(_("Backup do estado atual: {id}").format(id=before.id))
             warnings: list[str] = []
             for step in steps:
-                self._say(f"Aplicando: {step.description}")
+                self._say(_("Aplicando: {step}").format(step=step.description))
                 try:
                     step.run()
                 except InstallError as exc:
@@ -1973,9 +2224,9 @@ class Installer:
             if shell_files:
                 self._restore_shell_files(backup, shell_files)
             for warning in warnings:
-                self._say(f"Aviso: {warning}")
-            self._say(f"Concluído. Para desfazer: restore {before.id}")
-            self._say("Atalhos e efeitos do KWin podem exigir sair e entrar na sessão.")
+                self._say(_("Aviso: {warning}").format(warning=warning))
+            self._say(_("Concluído. Para desfazer: restore {id}").format(id=before.id))
+            self._say(_("Atalhos e efeitos do KWin podem exigir sair e entrar na sessão."))
             return 0
 
     # --- leitura -----------------------------------------------------------
@@ -2005,105 +2256,154 @@ class Installer:
     def status(self) -> int:
         state = load_state(self.roots)
         if state is None:
-            self._say("Nenhum tema do Matiz instalado.")
+            self._say(_("Nenhum tema do Matiz instalado."))
         else:
+            # `state.status` é o valor do registro (um código); só a exibição é traduzida.
             self._say(
-                f"{self._theme_name(state)}: {state.status}, modo {state.mode}, "
-                f"{len(state.files)} arquivo(s); componentes: {', '.join(state.components)}"
+                _("{theme}: {status}, modo {mode}, {count} arquivo(s); componentes: {components}").format(
+                    theme=self._theme_name(state),
+                    status=_status_label(state.status),
+                    mode=state.mode,
+                    count=len(state.files),
+                    components=", ".join(state.components),
+                )
             )
             if state.status == IN_PROGRESS:
-                self._say("A última operação foi interrompida: repita `install` para concluir ou use `uninstall`.")
+                self._say(_("A última operação foi interrompida: repita `install` para concluir ou use `uninstall`."))
             if state.theme is None:
                 self._say(
-                    f"Registro de antes dos temas: `install --mode {state.mode}` troca o tema pelo {DEFAULT_THEME}."
+                    _("Registro de antes dos temas: `install --mode {mode}` troca o tema pelo {theme}.").format(
+                        mode=state.mode, theme=DEFAULT_THEME
+                    )
                 )
             if state.layout:
-                self._say(f"Layout: aplicado; `layout revert` volta ao backup {state.layout}.")
+                self._say(_("Layout: aplicado; `layout revert` volta ao backup {id}.").format(id=state.layout))
             else:
-                self._say("Layout: não aplicado por este instalador.")
+                self._say(_("Layout: não aplicado por este instalador."))
             if state.fonts is not None:
-                self._say("Fontes: Inter e JetBrains Mono em todos os aplicativos; `fonts revert` volta às anteriores.")
+                self._say(
+                    _("Fontes: Inter e JetBrains Mono em todos os aplicativos; `fonts revert` volta às anteriores.")
+                )
             if state.wallpaper is not None:
-                self._say("Papel de parede: o do tema; `wallpaper revert` volta ao anterior.")
+                self._say(_("Papel de parede: o do tema; `wallpaper revert` volta ao anterior."))
             if state.cursors is not None:
-                self._say("Cursores: os do tema; `cursors revert` volta aos anteriores.")
+                self._say(_("Cursores: os do tema; `cursors revert` volta aos anteriores."))
             for settings in SETTINGS_SETS.values():
                 if getattr(state, settings.name) is not None:
-                    self._say(settings.status)
+                    self._say(_(settings.status))
         if not self.kde.missing_tools(("kreadconfig6",)):
             active = self.kde.active()
+            default = _("(padrão)")
             self._say(
-                f"Aplicado agora: esquema {active.color_scheme or '(padrão)'}, tema do Plasma {active.desktop_theme}, "
-                f"perfil do Konsole {active.konsole_profile or '(padrão)'}"
+                _("Aplicado agora: esquema {scheme}, tema do Plasma {theme}, perfil do Konsole {profile}").format(
+                    scheme=active.color_scheme or default,
+                    theme=active.desktop_theme,
+                    profile=active.konsole_profile or default,
+                )
             )
         valid = [item for _, item in list_backups(self.roots) if isinstance(item, Backup)]
-        self._say(f"Backups: {len(valid)}" + (f" (mais recente: {valid[-1].id})" if valid else ""))
+        if valid:
+            self._say(_("Backups: {count} (mais recente: {id})").format(count=len(valid), id=valid[-1].id))
+        else:
+            self._say(_("Backups: {count}").format(count=len(valid)))
         return 0
 
     def doctor(self) -> int:
         """Diagnóstico somente leitura. Sai com 1 se algo impede a instalação."""
         results: list[tuple[str, str]] = []
         desktop = self.env.get("XDG_CURRENT_DESKTOP", "")
-        session = self.env.get("XDG_SESSION_TYPE", "") or "desconhecida"
-        results.append(("ok" if "KDE" in desktop.split(":") else "aviso", f"desktop: {desktop or 'desconhecido'}"))
-        results.append(("ok" if session in {"wayland", "x11"} else "aviso", f"sessão: {session}"))
+        session = self.env.get("XDG_SESSION_TYPE", "")
+        desktop_level = "ok" if "KDE" in desktop.split(":") else "aviso"
+        results.append((desktop_level, _("desktop: {desktop}").format(desktop=desktop or _("desconhecido"))))
+        session_level = "ok" if session in {"wayland", "x11"} else "aviso"
+        results.append((session_level, _("sessão: {session}").format(session=session or _("desconhecida"))))
         if self.kde.runner.which("plasmashell"):
             version = self.kde.runner.run(["plasmashell", "--version"]).stdout.strip().rpartition(" ")[2]
-            verified = version == VERIFIED_PLASMA
-            note = "" if verified else f" (verificado só no {VERIFIED_PLASMA})"
-            results.append(("ok" if verified else "aviso", f"Plasma {version or 'desconhecido'}{note}"))
+            shown = version or _("desconhecido")
+            if version == VERIFIED_PLASMA:
+                results.append(("ok", _("Plasma {version}").format(version=shown)))
+            else:
+                text = _("Plasma {version} (verificado só no {verified})").format(
+                    version=shown, verified=VERIFIED_PLASMA
+                )
+                results.append(("aviso", text))
         else:
-            results.append(("erro", "plasmashell não encontrado"))
+            results.append(("erro", _("plasmashell não encontrado")))
         for tool in REQUIRED_TOOLS:
             found = self.kde.runner.which(tool)
-            results.append(("ok" if found else "erro", f"{tool}: {found or 'ausente'}"))
+            results.append(("ok" if found else "erro", f"{tool}: {found or _('ausente')}"))
         try:
             themes = build_themes(self.build_dir)
             for info in themes:
                 artifacts = load_artifacts(self.build_dir, info.slug)
                 names = ", ".join(f"{mode}: {artifacts.names[mode].color_scheme}" for mode in MODES)
-                results.append(("ok", f"build verificado: {info.name} ({names})"))
+                results.append(("ok", _("build verificado: {theme} ({names})").format(theme=info.name, names=names)))
         except InstallError as exc:
             results.append(("erro", str(exc)))
         for location in config_locations():
             try:
                 self.roots.locate(location)
             except InstallError as exc:
-                results.append(("erro", f"{exc} (o backup não pode copiá-lo)"))
+                results.append(("erro", _("{error} (o backup não pode copiá-lo)").format(error=exc)))
         try:
             state = load_state(self.roots)
             if state is None:
-                results.append(("ok", "instalação: nenhuma registrada"))
+                results.append(("ok", _("instalação: nenhuma registrada")))
             else:
                 level = "aviso" if state.status == IN_PROGRESS else "ok"
-                results.append((level, f"instalação: {state.status}, modo {state.mode}"))
+                results.append(
+                    (
+                        level,
+                        _("instalação: {status}, modo {mode}").format(
+                            status=_status_label(state.status), mode=state.mode
+                        ),
+                    )
+                )
                 if state.vitral is not None:
                     results += self._vitral_health()
         except InstallError as exc:
             results.append(("erro", str(exc)))
         invalid = [backup_id for backup_id, item in list_backups(self.roots) if not isinstance(item, Backup)]
         if invalid:
-            results.append(("aviso", f"backups inválidos: {', '.join(invalid)}"))
+            results.append(("aviso", _("backups inválidos: {ids}").format(ids=", ".join(invalid))))
         if self.kde.runner.which("qdbus6"):
             blur = self.kde.runner.run(
                 ["qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects.isEffectLoaded", "blur"]
             )
             if blur.returncode == 0 and blur.stdout.strip() == "true":
-                results.append(("ok", "blur do KWin ativo"))
+                results.append(("ok", _("blur do KWin ativo")))
             elif blur.returncode == 0:
-                results.append(("aviso", "blur do KWin desligado: no modo Glass o Plasma usa as variantes opacas"))
+                results.append(("aviso", _("blur do KWin desligado: no modo Glass o Plasma usa as variantes opacas")))
             else:
-                results.append(("info", "blur do KWin: não foi possível consultar"))
+                results.append(("info", _("blur do KWin: não foi possível consultar")))
         if self.kde.runner.which("systemctl"):
             if self.kde.shell_running():
-                results.append(("ok", f"plasmashell como serviço ({SHELL_SERVICE}): layout pode ser desfeito"))
+                results.append(
+                    (
+                        "ok",
+                        _("plasmashell como serviço ({service}): layout pode ser desfeito").format(
+                            service=SHELL_SERVICE
+                        ),
+                    )
+                )
             else:
-                results.append(("aviso", f"{SHELL_SERVICE} inativo: `layout` fica indisponível"))
+                results.append(
+                    ("aviso", _("{service} inativo: `layout` fica indisponível").format(service=SHELL_SERVICE))
+                )
         else:
-            results.append(("aviso", "systemctl ausente: `layout` fica indisponível"))
+            results.append(("aviso", _("systemctl ausente: `layout` fica indisponível")))
         for level, text in results:
-            self._say(f"[{level}] {text}")
+            self._say(f"[{_(DOCTOR_LEVELS[level])}] {text}")
+
         return 1 if any(level == "erro" for level, _ in results) else 0
+
+
+# O que `status` e `doctor` mostram para cada valor de `State.status` (o valor gravado não muda).
+STATUS_LABELS = {INSTALLED: N_("instalado"), IN_PROGRESS: N_("em andamento")}
+
+
+def _status_label(status: str) -> str:
+    return _(STATUS_LABELS[status]) if status in STATUS_LABELS else status
 
 
 def _our_service(path: Path) -> bool:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import os
 import shutil
 import tomllib
 import zlib
@@ -18,6 +19,13 @@ THEMES_DIR = REPO_ROOT / "themes"
 # O primeiro tema, completo; os testes de tokens partem dele.
 TOKENS_FILE = THEMES_DIR / "obsidiana" / "tokens.toml"
 SRC_DIR = REPO_ROOT / "src"
+
+# Os textos do Matiz seguem o idioma do sistema (ADR 0019), lido a cada mensagem: os testes fixam o
+# português, o idioma do código (também nos subprocessos); os de tradução escolhem o idioma.
+os.environ["LANGUAGE"] = "pt_BR"
+os.environ["LANG"] = "pt_BR.UTF-8"
+for _variable in ("LC_ALL", "LC_MESSAGES"):
+    os.environ.pop(_variable, None)
 
 
 @pytest.fixture(scope="session")

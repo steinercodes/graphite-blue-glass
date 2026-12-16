@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from matiz.color import BLACK, WHITE, Color, contrast_ratio
 from matiz.errors import Issue
+from matiz.i18n import _
 from matiz.tokens import ContrastRule, Tokens
 
 
@@ -54,14 +55,21 @@ def check(tokens: Tokens) -> list[Issue]:
     for mode in sorted(tokens.modes):
         for result in evaluate(tokens, mode):
             if not result.passed:
-                surface = f", superfície {result.rule.surface} a {result.opacity:.2f}" if result.opacity < 1 else ""
-                issues.append(
-                    Issue(
-                        f"contraste[{mode}] {result.rule.label}",
-                        f"{result.ratio:.2f}:1, mínimo {result.rule.minimum:g}:1 "
-                        f"(fundo efetivo {result.worst_background.hex}{surface})",
-                    )
-                )
+                values = {
+                    "ratio": f"{result.ratio:.2f}",
+                    "minimum": f"{result.rule.minimum:g}",
+                    "background": result.worst_background.hex,
+                    "surface": result.rule.surface,
+                    "opacity": f"{result.opacity:.2f}",
+                }
+                if result.opacity < 1:
+                    message = _(
+                        "{ratio}:1, mínimo {minimum}:1 (fundo efetivo {background}, superfície {surface} a {opacity})"
+                    ).format(**values)
+                else:
+                    message = _("{ratio}:1, mínimo {minimum}:1 (fundo efetivo {background})").format(**values)
+                where = _("contraste[{mode}] {label}").format(mode=mode, label=_(result.rule.label))
+                issues.append(Issue(where, message))
     return issues
 
 

@@ -13,11 +13,11 @@ ThemedDialog {
     readonly property var preview: opened ? operations.batchPreview(urls, mode === "case" ? caseMode : mode, first.text, second.text, startBox.value) : ({ names: [], error: "" })
     property string caseMode: "title"
 
-    title: "Renomear " + urls.length + " itens"
-    acceptText: "Renomear"
+    title: i18n.t("Renomear %1 itens").arg(urls.length)
+    acceptText: i18n.t("Renomear")
     acceptEnabled: preview.error === "" && urls.length > 0
     onOpened: {
-        first.text = mode === "number" ? "Arquivo ###" : "";
+        first.text = mode === "number" ? i18n.t("Arquivo ###") : "";
         second.text = "";
         first.forceActiveFocus();
         first.selectAll();
@@ -53,7 +53,7 @@ ThemedDialog {
         Row {
             spacing: 6
             Repeater {
-                model: [["number", "Numerar"], ["replace", "Substituir"], ["case", "Maiúsculas"]]
+                model: [["number", i18n.t("Numerar")], ["replace", i18n.t("Substituir")], ["case", i18n.t("Maiúsculas")]]
                 delegate: ActionButton {
                     required property var modelData
                     ui: dialog.ui
@@ -61,7 +61,7 @@ ThemedDialog {
                     role: dialog.mode === modelData[0] ? "accent" : "neutral"
                     onClicked: {
                         dialog.mode = modelData[0];
-                        first.text = dialog.mode === "number" ? "Arquivo ###" : "";
+                        first.text = dialog.mode === "number" ? i18n.t("Arquivo ###") : "";
                         second.text = "";
                     }
                 }
@@ -74,14 +74,14 @@ ThemedDialog {
             columnSpacing: 10
             rowSpacing: 8
             visible: dialog.mode !== "case"
-            Label { text: dialog.mode === "number" ? "Modelo" : "Localizar" }
+            Label { text: dialog.mode === "number" ? i18n.t("Modelo") : i18n.t("Localizar") }
             Field {
                 id: first
                 Layout.fillWidth: true
-                placeholderText: dialog.mode === "number" ? "Foto ### (# vira o número)" : "texto a trocar"
+                placeholderText: dialog.mode === "number" ? i18n.t("Foto ### (# vira o número)") : i18n.t("texto a trocar")
             }
             Label {
-                text: dialog.mode === "number" ? "Começar em" : "Substituir por"
+                text: dialog.mode === "number" ? i18n.t("Começar em") : i18n.t("Substituir por")
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -89,7 +89,7 @@ ThemedDialog {
                     id: second
                     Layout.fillWidth: true
                     visible: dialog.mode === "replace"
-                    placeholderText: "texto novo (vazio apaga)"
+                    placeholderText: i18n.t("texto novo (vazio apaga)")
                 }
                 SpinBox {
                     id: startBox
@@ -107,7 +107,7 @@ ThemedDialog {
             visible: dialog.mode === "case"
             spacing: 6
             Repeater {
-                model: [["title", "Cada Palavra"], ["lower", "minúsculas"], ["upper", "MAIÚSCULAS"]]
+                model: [["title", i18n.t("Cada Palavra")], ["lower", i18n.t("minúsculas")], ["upper", i18n.t("MAIÚSCULAS")]]
                 delegate: ActionButton {
                     required property var modelData
                     ui: dialog.ui

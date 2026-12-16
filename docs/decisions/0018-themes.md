@@ -33,7 +33,7 @@
     - os nomes do protocolo do script de layout e a marca do papel de parede.
 - Consequências:
   - Revisão de 2026-12-16 (dois revisores independentes, antes de aplicar): os pontos acima sobre interrupção, chaves fora dos conjuntos, links simbólicos, nome do tema e `/etc/sddm.conf` vieram dela. O build leva o tempo de cada tema (cerca de 6 s por tema, quase tudo no desenho do papel de parede).
-  - Os textos dos temas (widgets, tela de login, tela de abertura, Vitral, editor) são em português, fixos; datas, horas, números e unidades seguem o idioma do sistema (`Qt.locale()`). Traduzir os textos é um passo próprio.
+  - Os textos dos temas (widgets, tela de login, tela de abertura, Vitral, editor) são em português, fixos; datas, horas, números e unidades seguem o idioma do sistema (`Qt.locale()`). Traduzir os textos é um passo próprio. Feito no ADR 0019: os textos seguem o idioma do sistema.
   - Uma pasta nova em `themes/` com um `tokens.toml` válido é um tema novo, sem código. O build leva o tempo de cada tema (cursores e papel de parede).
   - Na máquina de referência, a troca do Graphite Blue para o Obsidiana é um `install --mode glass` (pasta pessoal) e um `matiz-system install --theme obsidiana --mode glass` (sistema), cada um com o plano conferido antes (`--dry-run`).
   - O ADR 0017 dizia que o tema continuava Graphite Blue e que os ids do tema ficavam: esta decisão os troca, de forma reversível, pela troca de tema.

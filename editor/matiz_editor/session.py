@@ -16,6 +16,7 @@ from typing import Any
 from matiz import build, cursors, svgraster
 from matiz.errors import Issue, MatizError, ValidationError
 from matiz.fsutil import atomic_write
+from matiz.i18n import N_, _
 from matiz.themes import theme_data
 from matiz.tokens import (
     OVERRIDE_FORBIDDEN,
@@ -39,9 +40,12 @@ HEADER = (
 )
 # Limite do controle de inteiros sem faixa no esquema (a validação continua valendo).
 INT_UI_MAX = 4096
-# Graus mostrados ao lado de cada par texto/fundo (WCAG 2.x).
+# Graus mostrados ao lado de cada par texto/fundo (WCAG 2.x). O grau é comparado (e "AA" é um código
+# da WCAG); a ponte o traduz só para mostrar.
 GRADE_AA = 4.5
 GRADE_LARGE = 3.0
+GRADE_LARGE_TEXT = N_("texto grande")
+GRADE_FAIL = N_("falha")
 
 
 class EditorError(MatizError):
@@ -111,8 +115,8 @@ class ContrastCheck:
         if self.ratio + 1e-9 >= GRADE_AA:
             return "AA"
         if self.ratio + 1e-9 >= GRADE_LARGE:
-            return "texto grande"
-        return "falha"
+            return GRADE_LARGE_TEXT
+        return GRADE_FAIL
 
 
 @dataclass(frozen=True)
@@ -219,7 +223,7 @@ class Session:
 
     def default(self, path: str) -> Any:
         if path not in self._default_values:
-            raise EditorError(f"token desconhecido ou não editável: {path!r}")
+            raise EditorError(_("token desconhecido ou não editável: {path!r}").format(path=path))
         return self._default_values[path]
 
     def value(self, path: str) -> Any:
@@ -249,7 +253,8 @@ class Session:
         self._check_writable()
         default = self.default(path)
         if not _same_type(default, value):
-            raise EditorError(f"{path}: esperado {type(default).__name__}, recebido {type(value).__name__}")
+            message = _("{path}: esperado {expected}, recebido {received}")
+            raise EditorError(message.format(path=path, expected=type(default).__name__, received=type(value).__name__))
         before = self._overrides.get(path)
         after = None if value == default else value
         if before == after:
@@ -300,7 +305,7 @@ class Session:
 
     def _check_writable(self) -> None:
         if self.read_only_reason is not None:
-            raise EditorError(f"somente leitura: {self.read_only_reason}")
+            raise EditorError(_("somente leitura: {reason}").format(reason=self.read_only_reason))
 
     # --- Validação ----------------------------------------------------------------
 
