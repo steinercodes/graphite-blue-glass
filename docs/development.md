@@ -13,7 +13,7 @@ O `Makefile` define `PYTHONPATH=generator:scripts:editor`, então nada precisa s
 |---|---|
 | `make check` | `lint`, `format-check`, `typecheck`, `test` e `validate` |
 | `make validate` | Valida tokens, contraste e templates; não escreve nada |
-| `make build` | Gera `build/glass/` e `build/solid/` com `manifest.json` |
+| `make build` | Gera `build/glass/` e `build/solid/` com `manifest.json`. Os cursores XCursor saem do `kcursorgen` (pacote `breeze`) e do `xcursorgen` (pacote `xorg-xcursorgen`); sem eles, o build falha e diz o que falta (ADR 0015). `make validate` e `make check` não precisam deles |
 | `make build-check` | Compara `build/` com o que seria gerado; não escreve nada |
 | `make contrast` | Tabela de contraste por modo |
 | `make doctor` | Diagnóstico do instalador; só leitura |

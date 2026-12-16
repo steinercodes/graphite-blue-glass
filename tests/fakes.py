@@ -24,6 +24,7 @@ TOOLS = {
     "kwriteconfig6",
     "plasma-apply-colorscheme",
     "plasma-apply-desktoptheme",
+    "plasma-apply-cursortheme",
     "plasmashell",
     "qdbus6",
     "systemctl",
@@ -38,6 +39,9 @@ LAYOUT_CLEARED = "graphite-blue: área de trabalho limpa"
 LAYOUT_CLEAR_ONLY = "var gbgClearOnly = true;\n"
 SYSTEM_SCHEMES = {"BreezeDark", "BreezeLight"}
 SYSTEM_THEMES = {"default", "breeze-dark"}
+SYSTEM_CURSORS = {"breeze_cursors", "Breeze_Light"}
+WALLPAPER_MARK = "graphite-blue: papel de parede "
+WALLPAPER_SET = "var gbgWallpapers = "
 
 
 def read_ini(path: Path) -> dict[str, dict[str, str]]:
@@ -81,6 +85,11 @@ class FakeRunner:
         self.shortcuts: dict[str, list[list[int]]] = {"org.kde.dolphin.desktop": [list(META_E)]}
         self.registered: set[str] = {"org.kde.dolphin.desktop"}
         self.ignored_shortcuts: set[str] = set()  # ações cuja troca o kglobalaccel ignora
+        # Áreas de trabalho do plasmashell: id -> plugin e imagem do plugin de imagem.
+        self.desktops: dict[int, dict[str, str]] = {
+            1: {"plugin": "org.kde.image", "image": "file:///usr/share/wallpapers/Next/"},
+            7: {"plugin": "org.kde.color", "image": ""},
+        }
 
     def which(self, name: str) -> str | None:
         return f"/usr/bin/{name}" if name in self.tools else None
@@ -139,6 +148,12 @@ class FakeRunner:
                 name in SYSTEM_THEMES or (self.roots.data / "plasma/desktoptheme" / name / "metadata.json").is_file()
             )
             return self._apply(name, available, "plasmarc", "Theme", "name")
+        if command == "plasma-apply-cursortheme":
+            # O real (6.8.4) só lista temas com cursors/left_ptr (XCursor), e do usuário só em ~/.icons:
+            # um tema em $XDG_DATA_HOME/icons não aparece (verificado num HOME temporário, ADR 0015).
+            name = call[1]
+            available = name in SYSTEM_CURSORS or (self.roots.home / ".icons" / name / "cursors/left_ptr").is_file()
+            return self._apply(name, available, "kcminputrc", "Mouse", "cursorTheme")
         if command == "plasmashell":
             return CommandResult(0, "plasmashell 6.8.4\n", "")
         if command == "qdbus6" and call[-2:] == ["org.kde.kwin.Effects.isEffectLoaded", "blur"]:
@@ -224,6 +239,20 @@ class FakeRunner:
         self.scripts.append(script)
         if self.script_output is not None:
             return CommandResult(0, self.script_output, "")
+        if script.startswith(WALLPAPER_SET):
+            changes = json.loads(script.splitlines()[0].removeprefix(WALLPAPER_SET).removesuffix(";"))
+            done = 0
+            for change in changes:
+                if change["id"] in self.desktops:
+                    self.desktops[change["id"]] = {"plugin": change["plugin"], "image": change["image"]}
+                    done += 1
+            return CommandResult(0, f"{WALLPAPER_MARK}trocado {done}\n", "")
+        if WALLPAPER_MARK in script:
+            lines = [
+                WALLPAPER_MARK + json.dumps({"id": desktop, **values}) + "\n"
+                for desktop, values in sorted(self.desktops.items())
+            ]
+            return CommandResult(0, "".join(lines), "")
         if LAYOUT_MARKER in script:
             if self.locked:
                 return CommandResult(0, "graphite-blue: erro: os widgets do Plasma estão bloqueados\n", "")
@@ -258,7 +287,7 @@ class FakeRunner:
     def _apply(self, name: str, available: bool, file: str, group: str, key: str) -> CommandResult:
         if not available:
             return CommandResult(1, "", f"{name} não encontrado")
-        default = "default" if file == "plasmarc" else None
+        default = {"plasmarc": "default", "kcminputrc": "breeze_cursors"}.get(file)
         if (self.value(file, group, key) or default) == name:
             return CommandResult(0, f"{name} já está definido\n", "")
         self._set(file, group, key, name)

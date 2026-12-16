@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from gbg import cursors
 from gbg.tokens import Tokens, parse_tokens
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +54,29 @@ def fake_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return home
 
 
+def fake_xcursors(theme: cursors.CursorTheme, tokens: Tokens, scalable: dict[str, str]) -> dict[str, bytes]:
+    """Conversor XCursor de mentira: só o cabeçalho (com a contagem certa de imagens) e o nome.
+
+    O conversor real chama o kcursorgen e o xcursorgen, que demoram e nem sempre estão instalados;
+    tests/test_cursors.py o exercita à parte.
+    """
+    base = theme.output.format(id=tokens.id)
+    by_name = {cursor.name: cursor for cursor in theme.cursors}
+    files = {}
+    for name in [*by_name, *theme.aliases]:
+        cursor = by_name[theme.aliases.get(name, name)]
+        images = len(cursors.XCURSOR_SIZES) * (int(theme.numbers["frames"]) if cursor.spinner else 1)
+        header = b"Xcur" + b"".join(n.to_bytes(4, "little") for n in (16, 0x10000, images))
+        files[f"{base}/cursors/{name}"] = header + cursor.name.encode()
+    return files
+
+
+@pytest.fixture(autouse=True)
+def _no_real_xcursor(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`gbg build` e o editor convertem cursores com ferramentas externas; nos testes, o conversor falso."""
+    monkeypatch.setattr(cursors, "render_xcursors", fake_xcursors)
+
+
 def write_toml_text(path: Path, text: str) -> Path:
     path.write_text(text, encoding="utf-8")
     return path
@@ -71,7 +95,7 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
     from gbg.tokens import load_tokens
 
     out = tmp_path_factory.mktemp("repo") / "build"
-    build.write(build.plan(load_tokens(TOKENS_FILE), SRC_DIR), out, REPO_ROOT)
+    build.write(build.plan(load_tokens(TOKENS_FILE), SRC_DIR, xcursor=fake_xcursors), out, REPO_ROOT)
     return out
 
 

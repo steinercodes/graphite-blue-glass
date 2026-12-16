@@ -26,6 +26,9 @@ pythonpath = ["generator", "scripts", "editor"]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
 markers = ["environment: exige sessão KDE real; não é teste unitário"]
+# Uma execução completa ocupa ~1 GB no /tmp (instalações de teste com as fontes); guardar
+# as três últimas, como é o padrão, estoura a cota do tmpfs. Só as pastas de testes que falharam ficam.
+tmp_path_retention_policy = "failed"
 
 [tool.ruff]
 line-length = 120

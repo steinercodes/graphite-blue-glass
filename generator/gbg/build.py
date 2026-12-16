@@ -16,11 +16,12 @@ import hashlib
 import json
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from gbg import __version__, apptheme, frames, icons, kvantum
+from gbg import __version__, apptheme, cursors, frames, icons, kvantum
 from gbg.errors import GbgError, Issue, UnsafePathError, ValidationError
 from gbg.fsutil import atomic_write, check_output_dir, join_inside, safe_relative
 from gbg.render import render
@@ -33,6 +34,8 @@ FORMATS = ("kconfig", "svg", "json", "js")
 _SVG_NS = "{http://www.w3.org/2000/svg}"
 _XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
 _OUTPUT_FIELDS = re.compile(r"\{(\w+)\}")
+# Converte os SVGs de um tema de cursores nos arquivos XCursor (cursors.render_xcursors).
+XcursorRenderer = Callable[[cursors.CursorTheme, Tokens, dict[str, str]], dict[str, bytes]]
 
 
 @dataclass(frozen=True)
@@ -74,7 +77,7 @@ def _sha256(data: bytes) -> str:
 
 def load_components(src_dir: Path) -> list[Component]:
     data = read_toml(src_dir / "components.toml")
-    known = {"component", "frameset", "asset", "bundle", "kvantum", "icontheme", "apptheme"}
+    known = {"component", "frameset", "asset", "bundle", "kvantum", "icontheme", "apptheme", "cursortheme"}
     unknown_tables = sorted(set(data) - known)
     if unknown_tables:
         raise ValidationError([Issue("components.toml", f"tabelas desconhecidas: {unknown_tables}")])
@@ -362,8 +365,15 @@ def validate_frame(text: str, where: str, variant: str) -> list[Issue]:
     return issues
 
 
-def plan(tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None) -> Plan:
-    """Renderiza e valida todos os artefatos em memória. `vendor_dir` padrão: `vendor/` ao lado de `src/`."""
+def plan(
+    tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None, *, xcursor: XcursorRenderer | None = None
+) -> Plan:
+    """Renderiza e valida todos os artefatos em memória. `vendor_dir` padrão: `vendor/` ao lado de `src/`.
+
+    Os temas de cursores saem sempre em SVG (o que o KWin usa no Wayland). Os arquivos XCursor,
+    para aplicativos X11 e GTK3, só saem com `xcursor`: a conversão chama ferramentas externas
+    (`cursors.render_xcursors`), então `gbg build` e o editor a pedem e `gbg validate`, não.
+    """
     issues = contrast.check(tokens)
     components = load_components(src_dir)
     assets, asset_data, asset_issues = load_assets(src_dir, vendor_dir or src_dir.parent / "vendor")
@@ -391,6 +401,27 @@ def plan(tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None) -> Plan:
     if not isinstance(raw_apps, list):
         raise ValidationError([Issue("components.toml", "apptheme deve ser uma lista de [[apptheme]]")])
     app_themes = apptheme.load_app_themes(src_dir, raw_apps)
+    raw_cursors = read_toml(src_dir / "components.toml").get("cursortheme", [])
+    if not isinstance(raw_cursors, list):
+        raise ValidationError([Issue("components.toml", "cursortheme deve ser uma lista de [[cursortheme]]")])
+    cursor_themes = cursors.load_cursor_themes(src_dir, raw_cursors, tokens)
+    # Os cursores são iguais nos dois modos: renderizados (e convertidos) uma vez só.
+    cursor_files: dict[str, bytes] = {}
+    for cursor_theme in cursor_themes:
+        scalable = cursors.render_scalable(cursor_theme, tokens)
+        for relative_output, text in scalable.items():
+            if relative_output.endswith(".svg"):
+                issues.extend(validate_svg(text, relative_output))
+            elif relative_output.endswith(".json"):
+                issues.extend(cursors.validate_metadata(text, relative_output))
+            else:
+                issues.extend(validate_kconfig(text, relative_output))
+            cursor_files[safe_relative(relative_output).as_posix()] = text.encode("utf-8")
+        if xcursor is not None and not issues:
+            converted = xcursor(cursor_theme, tokens, scalable)
+            issues.extend(cursors.validate_xcursors(cursor_theme, tokens, converted))
+            for relative_output, data in converted.items():
+                cursor_files[safe_relative(relative_output).as_posix()] = data
     result = Plan()
     for mode in sorted(tokens.modes):
         for frameset in framesets:
@@ -486,6 +517,11 @@ def plan(tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None) -> Plan:
                 issues.append(Issue(relative, f"falta {config_path}, gerado por um [[component]]"))
             else:
                 issues.extend(kvantum.validate_theme(config.decode("utf-8"), svg_text, config_path))
+        for relative_output, data in cursor_files.items():
+            relative = f"{mode}/{relative_output}"
+            if relative in result.files:
+                issues.append(Issue(relative, "saída duplicada"))
+            result.files[relative] = data
         for asset in assets:
             relative = f"{mode}/{asset.output}"
             if relative in result.files:

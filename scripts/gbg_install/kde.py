@@ -116,6 +116,11 @@ class Kde:
     def apply_desktop_theme(self, name: str) -> None:
         self._run(["plasma-apply-desktoptheme", check_name(name)])
 
+    def apply_cursor_theme(self, name: str) -> None:
+        """Grava o tema de cursores e avisa a sessão: o KWin troca o cursor e os aplicativos
+        iniciados depois recebem o tema no ambiente (XCURSOR_THEME)."""
+        self._run(["plasma-apply-cursortheme", check_name(name)])
+
     def evaluate_script(self, script: str) -> str:
         """Roda um script da API de scripts do Plasma no plasmashell e devolve o que ele imprimiu."""
         return self._run(

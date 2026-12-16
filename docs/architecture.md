@@ -35,6 +35,7 @@ palette/tokens.toml      src/ (templates e assets escritos à mão)    vendor/ (
 ## Princípios de dependência
 - O gerador pode ler tokens e templates, mas não deve depender de configurações do desktop ativo.
 - Validadores devem funcionar sem aplicar o tema.
+- A conversão dos cursores para XCursor é a única etapa do `gbg build` que chama programas externos (`kcursorgen` e `xcursorgen`, ADR 0015), por injeção: `gbg validate` e os testes não dependem deles.
 - Scripts de instalação consomem artefatos validados; não geram estilos ad hoc.
 - O editor depende da biblioteca do gerador, nunca o contrário. O núcleo (tokens, validação, geração) usa só a biblioteca padrão do Python.
 - Nenhum componente deve escrever em diretórios pessoais durante testes unitários.

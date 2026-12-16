@@ -1,0 +1,518 @@
+# Tema de cursores GraphiteBlue (gbg/cursors.py, etapa 7).
+#
+# Quadro de 32 x 32 com tamanho nominal 24, como o Breeze: o KWin (Wayland) desenha os SVGs
+# de cursors_scalable/; os arquivos XCursor de cursors/ (aplicativos X11 e GTK3) são gerados a
+# partir deles pelo kcursorgen. Cores só por referência a tokens.
+#
+# Estilo simples e minimalista: corpo quase preto com contorno branco e sombra suave, sem
+# efeitos. As mãos e a lente da lupa são claras com contorno escuro, mais amigáveis.
+#
+# Cada cursor é desenhado em camadas: sombra, contorno (todas as formas com traço largo na cor
+# do contorno), preenchimento (a mesma forma, por cima, na cor do corpo) e detalhes. Como o
+# contorno de todas as partes vem antes do preenchimento, partes que se tocam formam uma
+# silhueta só, sem linhas internas.
+
+[style]
+body = "palette.ink"                # corpo quase preto
+outline = "palette.white"           # contorno branco: visível em fundo claro e escuro
+accent = "color.accent.base"        # giro de espera e selos (copiar, vincular, ajuda)
+danger = "color.state.negative"     # selo de "não pode soltar aqui"
+shadow = "color.shadow.base"
+outline_width = 2.2                 # traço do contorno; metade fica por fora do corpo
+shadow_blur = 1.1
+shadow_opacity = 0.35
+frames = 18                         # quadros dos cursores animados
+frame_delay = 40                    # ms por quadro (uma volta em 0,72 s)
+
+# --- Formas -------------------------------------------------------------------------
+# fill: regiões preenchidas; line: traços (com `width`); detail: traços finos na cor do
+# contorno. `color` troca a cor do corpo: light (claro com contorno escuro), accent ou danger.
+
+[[shape]]
+id = "arrow"
+fill = ["M4.5,4.5 L4.5,22 L8.7,18.2 L11.6,24.6 L14.6,23.3 L11.8,17 L17.6,17 Z"]
+
+[[shape]]
+id = "hand"
+color = "light"
+# Brincadeira pedida pelo usuário (2026-12-16): o dedo do meio erguido, no lugar do indicador.
+fill = [
+    "M14.6,5 a2.1,2.1 0 0 1 4.2,0 V14 H14.6 Z",
+    "M8.5,15 a2,2 0 0 1 2,-2 H22 a2.5,2.5 0 0 1 2.5,2.5 V21 a6,6 0 0 1 -6,6 H14 a5.5,5.5 0 0 1 -5.5,-5.5 Z",
+    "M10.8,14 a1.9,1.9 0 0 1 3.8,0 V15.5 H10.8 Z",
+    "M18.8,13.8 a1.9,1.9 0 0 1 3.8,0 V15.5 H18.8 Z",
+    "M8.5,19.5 L6.2,17 a1.8,1.8 0 0 1 2.6,-2.5 L11,17 Z",
+]
+detail = "M14.6,16 V18.5 M18.8,16 V18.5 M22.6,17 V19.5"
+
+[[shape]]
+id = "openhand"
+color = "light"
+fill = [
+    "M9.5,10 a1.6,1.6 0 0 1 3.2,0 V17 H9.5 Z",
+    "M13,7.5 a1.6,1.6 0 0 1 3.2,0 V16 H13 Z",
+    "M16.5,8 a1.6,1.6 0 0 1 3.2,0 V16 H16.5 Z",
+    "M20,10.5 a1.6,1.6 0 0 1 3.2,0 V17 H20 Z",
+    "M8.5,15 H23.5 V20 a6.5,6.5 0 0 1 -6.5,6.5 H15 a6.5,6.5 0 0 1 -6.5,-6.5 Z",
+    "M8.5,20.5 L5.4,17.3 a1.8,1.8 0 0 1 2.6,-2.5 L10.5,17 Z",
+]
+detail = "M12.85,14 V17 M16.35,13.5 V16.5 M19.85,14 V17"
+
+[[shape]]
+id = "closedhand"
+color = "light"
+fill = [
+    "M9.5,13 a1.6,1.6 0 0 1 3.2,0 V15 H9.5 Z",
+    "M13,12.5 a1.6,1.6 0 0 1 3.2,0 V15 H13 Z",
+    "M16.5,12.5 a1.6,1.6 0 0 1 3.2,0 V15 H16.5 Z",
+    "M20,13 a1.6,1.6 0 0 1 3.2,0 V15 H20 Z",
+    "M8.5,14 H23.5 V20 a6.5,6.5 0 0 1 -6.5,6.5 H15 a6.5,6.5 0 0 1 -6.5,-6.5 Z",
+    "M8.5,19.5 L6.6,17.6 a1.6,1.6 0 0 1 2.3,-2.2 L10.5,17 Z",
+]
+detail = "M12.85,14.5 V16.5 M16.35,14.5 V16.5 M19.85,14.5 V16.5"
+
+[[shape]]
+id = "ibeam"
+line = ["M12.5,6.5 H14.5 Q16,6.5 16,8 Q16,6.5 17.5,6.5 H19.5 M16,8 V24 M12.5,25.5 H14.5 Q16,25.5 16,24 Q16,25.5 17.5,25.5 H19.5"]
+width = 1.8
+
+[[shape]]
+id = "cross"
+line = ["M16,4.5 V12.5 M16,19.5 V27.5 M4.5,16 H12.5 M19.5,16 H27.5"]
+width = 1.8
+fill = ["M16,14.8 a1.2,1.2 0 1 1 0,2.4 a1.2,1.2 0 1 1 0,-2.4 Z"]
+
+[[shape]]
+id = "plus"
+fill = ["M13.5,6 H18.5 V13.5 H26 V18.5 H18.5 V26 H13.5 V18.5 H6 V13.5 H13.5 Z"]
+
+[[shape]]
+id = "double-arrow"
+fill = ["M16,3.5 L22,10 H18.2 V22 H22 L16,28.5 L10,22 H13.8 V10 H10 Z"]
+
+[[shape]]
+id = "four-way"
+fill = [
+    "M16,3.5 L21,9 H18 V14 H23 V11 L28.5,16 L23,21 V18 H18 V23 H21 L16,28.5 L11,23 H14 V18 H9 V21 L3.5,16 L9,11 V14 H14 V9 H11 Z",
+]
+
+[[shape]]
+id = "four-way-dot"
+fill = [
+    "M16,3.5 L21,9 H18 V14 H23 V11 L28.5,16 L23,21 V18 H18 V23 H21 L16,28.5 L11,23 H14 V18 H9 V21 L3.5,16 L9,11 V14 H14 V9 H11 Z",
+]
+detail = "M16,14.4 a1.6,1.6 0 1 1 0,3.2 a1.6,1.6 0 1 1 0,-3.2 Z"
+
+[[shape]]
+id = "arrow-up"
+fill = ["M16,4 L22.5,11 H18.2 V27 H13.8 V11 H9.5 Z"]
+
+[[shape]]
+id = "side"
+line = ["M7,5.5 H25"]
+width = 2.2
+fill = ["M16,9 L22,15.5 H18.2 V27 H13.8 V15.5 H10 Z"]
+
+[[shape]]
+id = "corner"
+line = ["M5.5,15 V5.5 H15"]
+width = 2.2
+fill = ["M9,9 L18,9.6 L15.2,12.4 L24.8,22 L22,24.8 L12.4,15.2 L9.6,18 Z"]
+
+[[shape]]
+id = "split"
+line = ["M14,7 V25 M18,7 V25"]
+width = 2
+fill = [
+    "M3.5,16 L9.5,10 V14 H12 V18 H9.5 V22 Z",
+    "M28.5,16 L22.5,10 V14 H20 V18 H22.5 V22 Z",
+]
+
+[[shape]]
+id = "forbidden"
+line = ["M8,16 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M10.4,21.6 L21.6,10.4"]
+width = 2.8
+
+[[shape]]
+id = "lens"
+color = "light"
+fill = ["M6.5,13.5 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 Z"]
+
+[[shape]]
+id = "magnifier"
+line = ["M6.5,13.5 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 M18.6,18.6 L26,26"]
+width = 2.4
+
+[[shape]]
+id = "zoom-plus"
+line = ["M10.5,13.5 H16.5 M13.5,10.5 V16.5"]
+width = 1.8
+
+[[shape]]
+id = "zoom-minus"
+line = ["M10.5,13.5 H16.5"]
+width = 1.8
+
+[[shape]]
+id = "pencil"
+fill = ["M6.5,25.5 L8,19.5 L20.5,7 a2.1,2.1 0 0 1 3,0 L25,8.5 a2.1,2.1 0 0 1 0,3 L12.5,24 Z"]
+detail = "M8,19.5 L12.5,24 M18.5,9 L23,13.5"
+
+[[shape]]
+id = "dropper"
+fill = [
+    "M6,26 L7,22 L17,12 L20,15 L10,25 Z",
+    "M16,11 L21,6 a2.4,2.4 0 0 1 3.4,0 L26,7.6 a2.4,2.4 0 0 1 0,3.4 L21,16 Z",
+]
+detail = "M7,22 L10,25"
+
+[[shape]]
+id = "x"
+line = ["M9,9 L23,23 M23,9 L9,23"]
+width = 3.2
+
+# Selos no canto inferior direito (círculo de raio 6 em 22.5,23), sobre a seta.
+[[badge]]
+id = "copy"
+line = "M22.5,20 V26 M19.5,23 H25.5"
+
+[[badge]]
+id = "link"
+line = "M20,25.5 V23.5 a2.5,2.5 0 0 1 2.5,-2.5 H25.5 M23.8,19.3 L25.5,21 L23.8,22.7"
+
+[[badge]]
+id = "help"
+line = "M20.4,21.4 a2.1,2.1 0 1 1 2.9,2 c-0.55,0.25 -0.8,0.6 -0.8,1.1 M22.5,26.4 V26.5"
+
+[[badge]]
+id = "menu"
+line = "M19.8,21 H25.2 M19.8,23 H25.2 M19.8,25 H25.2"
+
+[[badge]]
+id = "forbidden"
+line = "M18.9,23 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 M20,25.5 L25,20.5"
+color = "danger"
+
+# --- Cursores -------------------------------------------------------------------------
+# Os nomes são os de cursors_scalable do Breeze 6.8.4. `rotate` gira as formas em volta do
+# centro (16,16); `mirror` espelha na horizontal. `hotspot` em unidades do quadro.
+# `spinner`: "full" (o próprio cursor gira) ou "badge" (seta com o giro no canto).
+
+[[cursor]]
+name = "default"
+shapes = ["arrow"]
+hotspot = [4.5, 4.5]
+
+[[cursor]]
+name = "right_ptr"
+shapes = ["arrow"]
+mirror = true
+hotspot = [27.5, 4.5]
+
+[[cursor]]
+name = "pointer"
+shapes = ["hand"]
+hotspot = [16.7, 3.4]
+
+[[cursor]]
+name = "openhand"
+shapes = ["openhand"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "dnd-move"
+shapes = ["closedhand"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "text"
+shapes = ["ibeam"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "vertical-text"
+shapes = ["ibeam"]
+rotate = 90
+hotspot = [16, 16]
+
+[[cursor]]
+name = "crosshair"
+shapes = ["cross"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "cell"
+shapes = ["plus"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "size_ver"
+shapes = ["double-arrow"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "size_hor"
+shapes = ["double-arrow"]
+rotate = 90
+hotspot = [16, 16]
+
+[[cursor]]
+name = "size_fdiag"
+shapes = ["double-arrow"]
+rotate = -45
+hotspot = [16, 16]
+
+[[cursor]]
+name = "size_bdiag"
+shapes = ["double-arrow"]
+rotate = 45
+hotspot = [16, 16]
+
+[[cursor]]
+name = "fleur"
+shapes = ["four-way"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "all-scroll"
+shapes = ["four-way-dot"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "up-arrow"
+shapes = ["arrow-up"]
+hotspot = [16, 4]
+
+[[cursor]]
+name = "center_ptr"
+shapes = ["arrow-up"]
+hotspot = [16, 4]
+
+[[cursor]]
+name = "right-arrow"
+shapes = ["arrow-up"]
+rotate = 90
+hotspot = [28, 16]
+
+[[cursor]]
+name = "down-arrow"
+shapes = ["arrow-up"]
+rotate = 180
+hotspot = [16, 28]
+
+[[cursor]]
+name = "left-arrow"
+shapes = ["arrow-up"]
+rotate = -90
+hotspot = [4, 16]
+
+[[cursor]]
+name = "top_side"
+shapes = ["side"]
+hotspot = [16, 5.5]
+
+[[cursor]]
+name = "right_side"
+shapes = ["side"]
+rotate = 90
+hotspot = [26.5, 16]
+
+[[cursor]]
+name = "bottom_side"
+shapes = ["side"]
+rotate = 180
+hotspot = [16, 26.5]
+
+[[cursor]]
+name = "left_side"
+shapes = ["side"]
+rotate = -90
+hotspot = [5.5, 16]
+
+[[cursor]]
+name = "top_left_corner"
+shapes = ["corner"]
+hotspot = [5.5, 5.5]
+
+[[cursor]]
+name = "top_right_corner"
+shapes = ["corner"]
+rotate = 90
+hotspot = [26.5, 5.5]
+
+[[cursor]]
+name = "bottom_right_corner"
+shapes = ["corner"]
+rotate = 180
+hotspot = [26.5, 26.5]
+
+[[cursor]]
+name = "bottom_left_corner"
+shapes = ["corner"]
+rotate = -90
+hotspot = [5.5, 26.5]
+
+[[cursor]]
+name = "col-resize"
+shapes = ["split"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "row-resize"
+shapes = ["split"]
+rotate = 90
+hotspot = [16, 16]
+
+[[cursor]]
+name = "not-allowed"
+shapes = ["forbidden"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "no-drop"
+shapes = ["arrow"]
+badge = "forbidden"
+hotspot = [4.5, 4.5]
+
+[[cursor]]
+name = "dnd-no-drop"
+shapes = ["closedhand"]
+badge = "forbidden"
+hotspot = [16, 16]
+
+[[cursor]]
+name = "copy"
+shapes = ["arrow"]
+badge = "copy"
+hotspot = [4.5, 4.5]
+
+[[cursor]]
+name = "alias"
+shapes = ["arrow"]
+badge = "link"
+hotspot = [4.5, 4.5]
+
+[[cursor]]
+name = "help"
+shapes = ["arrow"]
+badge = "help"
+hotspot = [4.5, 4.5]
+
+[[cursor]]
+name = "context-menu"
+shapes = ["arrow"]
+badge = "menu"
+hotspot = [4.5, 4.5]
+
+[[cursor]]
+name = "zoom-in"
+shapes = ["lens", "magnifier", "zoom-plus"]
+hotspot = [13.5, 13.5]
+
+[[cursor]]
+name = "zoom-out"
+shapes = ["lens", "magnifier", "zoom-minus"]
+hotspot = [13.5, 13.5]
+
+[[cursor]]
+name = "pencil"
+shapes = ["pencil"]
+hotspot = [6.5, 25.5]
+
+[[cursor]]
+name = "draft"
+shapes = ["pencil"]
+hotspot = [6.5, 25.5]
+
+[[cursor]]
+name = "color-picker"
+shapes = ["dropper"]
+hotspot = [6, 26]
+
+[[cursor]]
+name = "x-cursor"
+shapes = ["x"]
+hotspot = [16, 16]
+
+[[cursor]]
+name = "wait"
+spinner = "full"
+hotspot = [16, 16]
+
+[[cursor]]
+name = "progress"
+shapes = ["arrow"]
+spinner = "badge"
+hotspot = [4.5, 4.5]
+
+# Apelidos: os nomes do X11, do CSS e os hashes que os aplicativos pedem, iguais aos do
+# Breeze 6.8.4. O instalador não instala links simbólicos: cada apelido vira uma cópia.
+[aliases]
+"00000000000000020006000e7e9ffc3f" = "progress"
+"00008160000006810000408080010102" = "size_ver"
+"03b6e0fcb3499374a867c041f52298f0" = "not-allowed"
+"08e8e1c95fe2fc01f976f1e063a24ccd" = "progress"
+"1081e37283d90000800003c07f3ef6bf" = "copy"
+"3085a0e285430894940527032f8b26df" = "alias"
+"3ecb610c1bf2410f44200f48c40d3599" = "progress"
+"4498f0e0c1937ffe01fd06f973665830" = "dnd-move"
+"5c6cd98b3f3ebcb1f9c7f1c204630408" = "help"
+"6407b0e94181790501fd1e167b474872" = "copy"
+"640fb0e74195791501fd1ed57b41487f" = "alias"
+"9081237383d90e509aa00f00170e968f" = "dnd-move"
+"9d800788f1b08800ae810202380a0822" = "pointer"
+"a2a266d0498c3104214a47bd64ab0fc8" = "alias"
+"arrow" = "default"
+"b66166c04f8c3109214a4fbd64a50fc8" = "copy"
+"circle" = "not-allowed"
+"closedhand" = "dnd-move"
+"cross" = "crosshair"
+"crossed_circle" = "not-allowed"
+"d9ce0ab605698f320427677b458ad60b" = "help"
+"dnd-copy" = "copy"
+"dnd-none" = "dnd-move"
+"e29285e634086352946a0e7090d73106" = "pointer"
+"e-resize" = "size_hor"
+"ew-resize" = "size_hor"
+"fcf21c00b30f7e3f83fe0dfd12e71cff" = "dnd-move"
+"forbidden" = "no-drop"
+"grab" = "openhand"
+"grabbing" = "dnd-move"
+"half-busy" = "progress"
+"hand1" = "pointer"
+"hand2" = "pointer"
+"h_double_arrow" = "size_hor"
+"ibeam" = "text"
+"left_ptr" = "default"
+"left_ptr_help" = "help"
+"left_ptr_watch" = "progress"
+"link" = "alias"
+"move" = "dnd-move"
+"ne-resize" = "size_bdiag"
+"nesw-resize" = "size_bdiag"
+"n-resize" = "size_ver"
+"ns-resize" = "size_ver"
+"nw-resize" = "size_fdiag"
+"nwse-resize" = "size_fdiag"
+"plus" = "cell"
+"pointing_hand" = "pointer"
+"question_arrow" = "help"
+"sb_h_double_arrow" = "size_hor"
+"sb_v_double_arrow" = "size_ver"
+"se-resize" = "size_fdiag"
+"size_all" = "fleur"
+"size-bdiag" = "default"
+"size-fdiag" = "default"
+"size-hor" = "default"
+"size-ver" = "default"
+"split_h" = "col-resize"
+"split_v" = "row-resize"
+"s-resize" = "size_ver"
+"sw-resize" = "size_bdiag"
+"tcross" = "crosshair"
+"top_left_arrow" = "default"
+"v_double_arrow" = "size_ver"
+"watch" = "wait"
+"whats_this" = "help"
+"w-resize" = "size_hor"
+"xterm" = "text"

@@ -13,14 +13,16 @@
 | Esquema do Konsole | Área do terminal | `.colorscheme` com opacidade e blur próprios, mais o perfil `GraphiteBlue.profile` | Opaco | Opacidade do nível Glass, a validar | Gerado; instalável; não aplicado |
 | Estilo Kvantum | Aplicações Qt Widgets | Tema Kvantum gerado (SVG e `.kvconfig`), aplicado por `style apply` | Opaco | Janelas e vistas com o alfa do nível de Glass, blur e menus translúcidos | `themes/GraphiteBlue<Modo>/Kvantum/` (ADR 0012) |
 | Ícones | Pastas do usuário e lixeira | Tema `GraphiteBlue`, herda o Breeze Dark | Igual | Igual | `icons/GraphiteBlue/` (ADR 0012) |
+| Papel de parede | "Noite na serra": serra nevada à noite sobre um lago, com brilho violeta no vale | Pacote de imagens do Plasma com um SVG de 2560×1080 só com cores da paleta; `wallpaper apply` nas áreas de trabalho e na tela de bloqueio (ADR 0015) | Igual | Igual | Gerado e testado; desenho em avaliação pelo usuário; falta o uso no desktop |
+| Cursores | Os 45 cursores do Breeze que os aplicativos usam (o resto herda o Breeze) e os 68 apelidos, em desenho minimalista: escuros com contorno branco, mãos claras; a mão de apontar ergue o dedo do meio | SVGs para o KWin (`cursors_scalable/`) e XCursor convertido pelo `kcursorgen`; `cursors apply` (ADR 0015) | Igual | Igual | SVGs gerados e testados; o XCursor depende do `xorg-xcursorgen` |
 | Tema global e layout | Barra superior, dock, lançador (tecla Meta) e widgets da área de trabalho; agrupa esquema, tema do Plasma e decoração | Pacote look-and-feel com `defaults` e script de layout da API de scripts do Plasma 6, mais o ícone do lançador (ADR 0008) | Variante Solid | Variante Glass (mesmo layout) | Gerado; aplicado no desktop em 2026-12-15 (`compatibility.md`) |
 | Widgets QML | Barra superior (Locais, Sistema, áreas de trabalho, data e hora), cartões da área de trabalho (relógio, player, Sistema, Rede, Clima) e dock | Plasmoids `org.graphiteblue.*` em QML, com estilo gerado dos tokens (`[[bundle]]`), instalados com o tema global (ADR 0011) | Mesmo widget; o fundo do cartão vem do tema do Plasma | Idem | Gerados; lint, views e `plasmawindowed --smoke-test` sem erros; ainda não aplicados no desktop |
 
 Componente auxiliar: prévia em SVG (`build/glass/preview/` e `build/solid/preview/`), gerada dos mesmos tokens, para revisão visual. Ela não substitui a validação no Plasma.
 
 ## Fora do escopo inicial, a decidir
-- Ícones fora das pastas e da lixeira, e cursores. Os demais ícones vêm do Breeze Dark; um conjunto completo próprio é um projeto à parte.
-- Tela de login (SDDM), splash e tela de bloqueio. Exigem permissões de sistema (SDDM) ou têm impacto menor.
+- Ícones fora das pastas e da lixeira. Os demais ícones vêm do Breeze Dark; um conjunto completo próprio é um projeto à parte.
+- Tela de login (SDDM), splash e o desenho da tela de bloqueio (que já recebe o papel de parede). Exigem permissões de sistema (SDDM) ou têm impacto menor.
 - Aplicações GTK, Electron e libadwaita: dependem da sincronização de cores do KDE e respeitam os ajustes apenas em parte (ver `compatibility.md`).
 
 ## Regras

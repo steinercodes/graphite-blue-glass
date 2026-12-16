@@ -82,6 +82,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Validação das chaves do `.kvconfig` contra as que o Kvantum 1.1.9 lê (`gbg/kvantum_keys.py`): o Kvantum ignora uma chave com erro de digitação sem aviso.
 - Testes do Vitral isolados da sessão (`vitral/tests/isolated.sh`, usado pelo `ctest`): barramento D-Bus próprio que só ativa os serviços do KIO, HOME temporário também para eles, e encerramento do que o barramento ativou. Antes, rodavam no barramento real: os jobs de teste apareciam nas notificações do Plasma, e os plugins do menu de contexto ativavam o KDE Connect e as Atividades num barramento de teste, o que segurava o `ctest` por 10 minutos.
 
+- Etapa 7, identidade (ADR 0015):
+  - papel de parede "Noite na serra" (`src/wallpaper/`): serra nevada à noite sobre um lago, com brilho violeta no vale, Via Láctea, névoa, floresta, abetos no primeiro plano e reflexo; um SVG de 2560×1080 num pacote de imagens do Plasma, só com cores da paleta;
+  - tema de cursores `GraphiteBlue-cursors`, gerado de `src/cursors/cursors.toml` por `gbg/cursors.py` (`[[cursortheme]]`): 45 cursores e os 68 apelidos do Breeze 6.8.4, desenho minimalista (corpo quase preto com contorno branco e sombra suave; mãos e lupa claras; a mão de apontar ergue o dedo do meio, a pedido), giro animado em 18 quadros; SVGs para o KWin e arquivos XCursor convertidos pelo `kcursorgen` no `gbg build` (exige o pacote `xorg-xcursorgen`); instalado em `~/.icons/`, o único lugar de usuário em que o `plasma-apply-cursortheme` e as Configurações procuram cursores;
+  - instalador: componentes `wallpaper` e `cursors`; `wallpaper apply|revert` (todas as áreas de trabalho, pela API de scripts do Plasma, e a tela de bloqueio) e `cursors apply|revert` (`plasma-apply-cursortheme`), que registram o estado anterior (se a troca de cursor falha, o registro é desfeito); `uninstall` e `status` cobrem os dois.
+
 ### Corrigido
 - Instalador:
   - `uninstall` confere todos os registros (atalhos, `busctl`, serviço D-Bus) antes de mudar qualquer coisa; uma falha no meio diz o que já foi desfeito;
@@ -128,6 +133,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Barra de status do Dolphin na largura toda (`dolphin.status_bar = "FullWidth"`) e ícones de 48 px no modo de ícones (novo token `dolphin.icon_size`, que grava `IconSize` e `PreviewSize` de `[IconsMode]`), como na referência 2.
 - Nova direção visual (ADR 0009), medida na referência 2. Paleta de grafites quase pretos e acentos violeta, ciano, verde, laranja, rosa, amarelo e vermelho. Novos papéis `surface.panel`, `surface.card`, `surface.card_raised`, `surface.input`, `surface.active`, `text.muted` e o grupo `color.tint`, com 14 regras de contraste novas. Raios de 6, 8 e 12 px, controles de 28 px e barra de título de 40 px. O terminal usa a paleta nova. Barra e dock usam `surface.panel`, e widgets usam `surface.card`.
 - Perfil do Konsole gerado (`konsole/GraphiteBlue.profile`) que usa o esquema do modo.
+- O pytest guarda só as pastas temporárias dos testes que falharam (`tmp_path_retention_policy = "failed"`). Uma execução completa ocupa cerca de 1 GB no `/tmp`, e guardar as três últimas, como é o padrão, estourava a cota do tmpfs.
 
 ### Alterado
 - Padrão do Glass discreto (nível 0,4); `opacity_strong` de cada superfície é a menor opacidade legível.

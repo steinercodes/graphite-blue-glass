@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from gbg import build
+from gbg import build, cursors
 from gbg.errors import GbgError, Issue, ValidationError
 from gbg.fsutil import atomic_write
 from gbg.tokens import (
@@ -361,4 +361,5 @@ class Session:
         if not report.valid:
             raise ValidationError(report.issues)
         assert report.tokens is not None
-        return build.write(build.plan(report.tokens, src_dir), out, repo_root)
+        result = build.plan(report.tokens, src_dir, xcursor=cursors.render_xcursors)
+        return build.write(result, out, repo_root)

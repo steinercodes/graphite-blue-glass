@@ -1,0 +1,54 @@
+# ADR 0015 — Papel de parede desenhado e cursores minimalistas
+
+- Status: Proposto (2026-12-16). Visual em avaliação pelo usuário; falta o uso no desktop.
+- Contexto:
+  - Etapa 7 do plano (identidade): papel de parede e cursores próprios.
+  - Três rodadas de papel de parede:
+    - um SVG facetado (low-poly) gerado dos tokens, recusado: o usuário pediu "o wallpaper mais realista possível, sem esses destaques de prisma";
+    - uma foto de domínio público (Lake McDonald, NPS), escolhida e depois trocada: o usuário pediu um desenho completo, "para mais se adequar ao design";
+    - um primeiro desenho próprio, aprovado na linha geral mas "meio quadrado": o pedido foi deixá-lo mais realista ("não tem problema parecer algo fictício, mas deverá ser perfeito").
+  - Cursores: a primeira versão, com uma faceta que lembrava o prisma do tema, também foi recusada. O pedido foi "algum simples, amigável e minimalista, estilo Apple".
+  - Como o resto do tema, os dois precisam ser reproduzíveis e ter apply e revert que registram o estado anterior (ADR 0007).
+  - O papel de parede de cada área de trabalho fica na configuração do plasmashell, que ele mantém em memória (o mesmo problema do layout, ADR 0008).
+  - Formatos de cursor no Plasma 6.8.4:
+    - o KWin desenha SVGs (`cursors_scalable/<nome>/` com `metadata.json`) no Wayland, em qualquer escala;
+    - aplicativos X11 (XWayland) e GTK 3 leem só o formato XCursor (`cursors/<nome>`), com imagens prontas por tamanho;
+    - o `plasma-apply-cursortheme` e o módulo das Configurações só reconhecem um tema que tenha `cursors/left_ptr` (verificado nas mensagens do binário do plasma-workspace 6.8.4).
+- Decisão:
+  - **Papel de parede "Noite na serra":** um SVG de 2560×1080 (`src/wallpaper/wallpaper.svg.in`) num pacote de imagens do Plasma (`wallpapers/GraphiteBlue/`, `KPackageStructure` `Wallpaper/Images`).
+    - A cena é uma serra nevada à noite sobre um lago, com a Via Láctea subindo atrás da serra da direita e pinheiros nas margens do primeiro plano. O céu vai do grafite das janelas ao violeta do acento, com um brilho atrás do vale central, longe dos widgets das laterais.
+    - Busca o realismo sem facetas:
+      - a cumeada tem cumes assimétricos com encostas côncavas e relevo fino feito de ruído em várias escalas;
+      - a face de cada cume oposta ao brilho fica na sombra, até o colo, e arestas descem dos cumes com o lado oposto ao brilho mais escuro;
+      - a rocha tem centenas de sulcos de erosão que seguem o declive e cortam a neve; a neve tem borda irregular e canaletas;
+      - as encostas baixas têm floresta, as colinas próximas têm pinheiros na crista e as margens do primeiro plano têm abetos, arbustos e capim;
+      - há névoa entre as camadas, perspectiva atmosférica, nuvens finas iluminadas por baixo, a Via Láctea com faixas de poeira e o reflexo do lago, desfocado só na vertical e quebrado por ondulações claras e escuras;
+      - uma granulação leve (um padrão de pontos de 160 px) tira o aspecto de vetor chapado e as faixas dos degradês.
+    - Só cores da paleta (`{{ palette.* }}`): trocar uma cor do tema muda o desenho. Um teste confere que nenhuma cor do SVG fica fora da paleta.
+    - A geometria foi gerada uma vez por um script com semente fixa, fora do repositório, e o SVG resultante é a fonte versionada. Para mudar o desenho, edita-se o SVG.
+    - Usa só o que o QtSvg 6.12 desenha, verificado renderizando cada recurso: desfoque (`feGaussianBlur`, também com raios diferentes em x e y), recorte, máscara e padrão. Ruído (`feTurbulence`) e deslocamento (`feDisplacementMap`) ele ignora, por isso a textura é geometria.
+    - O QtSvg não aplica o `clipPath` a um retângulo preenchido com degradê dentro do grupo recortado: o degradê vazava para o céu como faixas verticais. Preenchimentos que devem seguir a silhueta usam o próprio contorno da serra (`<use>`), não um retângulo recortado.
+    - O plugin de imagem do Plasma desenha o SVG na resolução de cada tela.
+  - **Cursores:** especificação em `src/cursors/cursors.toml`, gerador em `generator/gbg/cursors.py` (`[[cursortheme]]` no `components.toml`).
+    - Desenho próprio, no espírito dos cursores do macOS, sem copiar a arte da Apple:
+      - corpo quase preto (`palette.ink`) com contorno branco (`palette.white`) e sombra suave, sem efeitos;
+      - as mãos e a lente da lupa invertem as cores (corpo claro e contorno escuro);
+      - selos (copiar, vincular, ajuda, menu) em `color.accent.base` e o de "não pode soltar" em `color.state.negative`.
+    - A mão de apontar (`pointer`, usada em links) ergue o dedo do meio, a pedido do usuário. O ponto de clique fica na ponta desse dedo. Para voltar ao indicador, basta trocar a forma `hand` e o `hotspot` do `pointer`.
+    - Formas em caminhos SVG, num quadro de 32 com tamanho nominal 24, como o Breeze. O contorno de todas as partes vem antes do corpo, então partes que se tocam formam uma silhueta só.
+    - 45 dos 47 cursores do Breeze 6.8.4 e os mesmos 68 apelidos. `pirate` e `wayland-cursor` ficam com o Breeze, herdado (`Inherits=breeze_cursors`). Os apelidos são cópias, porque o instalador não instala links simbólicos.
+    - `wait` e `progress` têm 18 quadros de 40 ms: um arco na cor de destaque gira sobre um trilho discreto.
+  - **XCursor:** os arquivos são convertidos dos SVGs gerados pelo `kcursorgen` do Breeze (pacote `breeze`). Ele desenha cada tamanho e chama o `xcursorgen` (pacote `xorg-xcursorgen`) para montar os arquivos. São 11 tamanhos, de 12 a 72 px, os mesmos do Breeze.
+    - A conversão entra no `build.plan` por injeção (`xcursor=`). `gbg build` e o editor a pedem; `gbg validate` e os testes não, e os testes usam um conversor falso que só monta o cabeçalho.
+    - O plano confere a saída de qualquer conversor: um arquivo por cursor e por apelido, cabeçalho `Xcur` e a contagem de imagens por tamanho e quadro.
+    - Sem as duas ferramentas, `gbg build` falha com o nome dos pacotes, em vez de gerar um tema sem XCursor, que o Plasma não listaria.
+  - **Instalador:** componentes `wallpaper` e `cursors`, mais os comandos `wallpaper apply|revert` e `cursors apply|revert`. O registro ganha os campos `wallpaper` e `cursors`.
+    - O papel de parede é lido e trocado pela API de scripts do Plasma, como o `plasma-apply-wallpaperimage` faz. O registro guarda o plugin e a imagem de cada área de trabalho e a imagem da tela de bloqueio.
+    - O tema de cursores é instalado em `~/.icons/GraphiteBlue-cursors/` (no build, `home/.icons/`; o prefixo `home/` é a única parte do build relativa ao `$HOME`, e o resto vai para `$XDG_DATA_HOME`). Na primeira aplicação real, com o tema em `~/.local/share/icons`, o `plasma-apply-cursortheme` 6.8.4 respondeu que o tema não existia. Num HOME temporário, o mesmo tema e uma cópia do Capitaine apareceram em `~/.icons` e sumiram em `~/.local/share/icons`; com `XCURSOR_PATH` apontando para lá, apareceram. `~/.icons` é também onde o KDE instala temas de cursor baixados, e o KWin, a libXcursor 1.2.3 e o GTK o leem.
+    - Os cursores usam o `plasma-apply-cursortheme`. Além de gravar a chave do `kcminputrc`, ele avisa o KWin e atualiza o ambiente dos aplicativos novos (`XCURSOR_THEME`). Gravar só a chave deixaria os apps X11 e GTK 3 com o cursor antigo até a próxima sessão.
+- Consequências:
+  - O SVG do papel de parede tem cerca de 930 kB. O QtSvg o desenha em cerca de 2,3 s em 2560×1080 (medido no `qml` 6.12 em modo offscreen; o `qml` vazio leva 0,03 s), uma vez por mudança de tela ou de imagem. O Plasma carrega o papel de parede em segundo plano.
+  - `make build` passa a exigir o `xorg-xcursorgen`, que o `kcursorgen` chama (verificado: sem ele, o `kcursorgen` 6.8.4 falha com "xcursorgen failed"). `make check` não exige: o teste da conversão real é pulado sem as ferramentas e diz o motivo.
+  - O XCursor ocupa 40 MB por modo (113 arquivos), contra 15 MB do Breeze, porque os apelidos são cópias e não links. Medido no `make build` de 2026-12-16, com o `xorg-xcursorgen` 1.0.9; duas gerações seguidas dão os mesmos bytes (`gbg build --check`).
+  - O tema global (`defaults`) continua sem papel de parede e sem cursor. Aplicá-lo pelas Configurações não troca nenhum dos dois sem o registro do instalador.
+  - Tela de login (SDDM) e tela de abertura (splash) ficam para depois.

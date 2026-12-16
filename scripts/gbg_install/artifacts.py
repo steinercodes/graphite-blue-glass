@@ -2,21 +2,24 @@
 
 O layout de `build/<modo>/` espelha $XDG_DATA_HOME: `color-schemes/`, `konsole/`,
 `plasma/desktoptheme/`, `plasma/look-and-feel/`, `plasma/plasmoids/`, `icons/`,
-`themes/` (Kvantum), `vitral/` e `fonts/`. Os dois modos são instalados juntos, para que trocar de modo seja só
-reaplicar nomes; quando um caminho existe nos dois modos (o perfil do Konsole e os
-widgets), vale o do modo ativo.
+`themes/` (Kvantum), `vitral/`, `wallpapers/` e `fonts/`. A exceção é `home/`, relativo ao
+$HOME: o tema de cursores vai para `~/.icons/`, o único lugar de usuário em que o
+`plasma-apply-cursortheme` e as Configurações procuram cursores (ADR 0015). Os dois modos são instalados
+juntos, para que trocar de modo seja só reaplicar nomes; quando um caminho existe nos dois
+modos (o perfil do Konsole e os widgets), vale o do modo ativo.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from gbg.build import read_manifest
 from gbg_install.backup import sha256
 from gbg_install.errors import InstallError
 from gbg_install.kde import check_name
+from gbg_install.paths import Location
 from gbg_install.state import MODES
 
 
@@ -33,6 +36,8 @@ COMPONENTS = (
     Component("konsole", "Konsole (esquema e perfil)", ("konsole/",)),
     # Antes do global-theme, que leva o resto de `icons/` (o ícone do lançador).
     Component("icons", "Ícones de pastas e lixeira", ("icons/GraphiteBlue/",)),
+    Component("cursors", "Cursores", ("home/.icons/",)),
+    Component("wallpaper", "Papel de parede Noite na serra", ("wallpapers/",)),
     Component("kvantum", "Estilo Kvantum dos aplicativos Qt", ("themes/",)),
     # O tema do Vitral (ADR 0014): só o do modo ativo; trocar de modo o regrava, e o Vitral
     # aberto recarrega sozinho.
@@ -70,6 +75,24 @@ def component_of(path: str) -> Component | None:
     if path.startswith(NOT_INSTALLED):
         return None
     raise InstallError(f"build: {path} não pertence a nenhum componente instalável; atualize o instalador")
+
+
+HOME_PREFIX = "home/"
+
+
+def location_of(path: str) -> Location:
+    """Onde um caminho do build (arquivo ou pasta) fica no sistema: `home/…` em $HOME, o resto em $XDG_DATA_HOME."""
+    if path == HOME_PREFIX.rstrip("/"):
+        return Location("home", ".")
+    if path.startswith(HOME_PREFIX):
+        return Location("home", path.removeprefix(HOME_PREFIX))
+    return Location("data", path)
+
+
+def package_of(path: str, component: Component) -> str:
+    """Primeira pasta depois do prefixo do componente: o pacote ou o tema."""
+    prefix = next(p for p in component.prefixes if path.startswith(p))
+    return PurePosixPath(path.removeprefix(prefix)).parts[0]
 
 
 def other_mode(mode: str) -> str:

@@ -89,6 +89,22 @@ template = "icons/graphite-blue.svg.in"
 output = "icons/hicolor/scalable/apps/graphite-blue.svg"
 format = "svg"
 
+# --- Identidade (etapa 7) ---
+# Papel de parede: pacote de imagens do Plasma com um SVG desenhado só com cores da paleta,
+# que o plugin de imagem desenha (com o QtSvg) na resolução de cada tela. Igual nos dois
+# modos; `gbg-install wallpaper apply` (ADR 0015).
+[[component]]
+id = "wallpaper-metadata"
+template = "wallpaper/metadata.json.in"
+output = "wallpapers/{id}/metadata.json"
+format = "json"
+
+[[component]]
+id = "wallpaper-image"
+template = "wallpaper/wallpaper.svg.in"
+output = "wallpapers/{id}/contents/images/2560x1080.svg"
+format = "svg"
+
 # Fontes globais do KDE: lidas pelo instalador (`fonts apply`), não instaladas.
 [[component]]
 id = "kde-fonts"
@@ -231,6 +247,16 @@ id = "kvantum-config"
 template = "kvantum/theme.kvconfig.in"
 output = "themes/{id}{mode}/Kvantum/{id}{mode}.kvconfig"
 format = "kconfig"
+
+# --- Tema de cursores (etapa 7) ---
+# SVGs em cursors_scalable/ (KWin, Wayland) e, em `gbg build`, arquivos XCursor em cursors/
+# (X11 e GTK3) convertidos pelo kcursorgen. `home/` é relativo ao $HOME: instalado em
+# ~/.icons/<id>-cursors/, onde o KDE põe temas de cursor do usuário. O plasma-apply-cursortheme
+# 6.8.4 e as Configurações não procuram em $XDG_DATA_HOME/icons (ADR 0015).
+[[cursortheme]]
+id = "cursor-theme"
+spec = "cursors/cursors.toml"
+output = "home/.icons/{id}-cursors"
 
 # --- Tema de ícones de pastas e lixeira (ADR 0012) ---
 # Herda o Breeze Dark; instalado em $XDG_DATA_HOME/icons/<id>/.

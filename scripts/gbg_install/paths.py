@@ -16,7 +16,10 @@ APP = "graphite-blue-glass"
 
 @dataclass(frozen=True, order=True)
 class Location:
-    """Arquivo do usuário relativo a uma raiz: `config` ($XDG_CONFIG_HOME) ou `data` ($XDG_DATA_HOME)."""
+    """Arquivo do usuário relativo a uma raiz.
+
+    Raízes: `config` ($XDG_CONFIG_HOME), `data` ($XDG_DATA_HOME) ou `home` ($HOME).
+    """
 
     root: str
     path: str
@@ -57,6 +60,8 @@ class Roots:
             return self.config
         if root == "data":
             return self.data
+        if root == "home":
+            return self.home
         raise InstallError(f"raiz desconhecida: {root!r}")
 
     def locate(self, location: Location) -> Path:
@@ -77,4 +82,7 @@ class Roots:
     def display(self, location: Location) -> str:
         """Caminho legível, com `~` no lugar da pasta pessoal."""
         path = self.base(location.root) / location.path
-        return f"~/{path.relative_to(self.home)}" if path.is_relative_to(self.home) else str(path)
+        if not path.is_relative_to(self.home):
+            return str(path)
+        relative = path.relative_to(self.home)
+        return "~" if relative == Path() else f"~/{relative}"

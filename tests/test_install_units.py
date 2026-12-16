@@ -151,9 +151,9 @@ class TestState:
         path = roots.state / "installed.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         assert data["schema"] == 2
-        data["wallpaper"] = {"x": None}
+        data["splash"] = {"x": None}
         path.write_text(json.dumps(data), encoding="utf-8")
-        with pytest.raises(InstallError, match="campos desconhecidos: wallpaper"):
+        with pytest.raises(InstallError, match="campos desconhecidos: splash"):
             load_state(roots)
 
     def test_records_of_schema_1_are_still_read(self, user_env: dict[str, str]) -> None:

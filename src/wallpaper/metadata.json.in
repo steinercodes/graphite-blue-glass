@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Wallpaper/Images",
+    "KPlugin": {
+        "Authors": [{"Name": "Graphite Blue Glass"}],
+        "Description": "Serra noturna sobre um lago, desenhada com as cores do tema",
+        "Id": "{{ meta.id | text }}",
+        "License": "LGPL-2.1-or-later",
+        "Name": "{{ meta.name | text }} — Noite na serra",
+        "Version": "0.1.0"
+    }
+}

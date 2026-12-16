@@ -18,7 +18,19 @@ from pathlib import Path, PurePosixPath
 from typing import TextIO
 
 from gbg.fsutil import atomic_write
-from gbg_install.artifacts import COMPONENT_IDS, Artifacts, NameSets, load_artifacts, names_in, other_mode
+from gbg_install import identity
+from gbg_install.artifacts import (
+    COMPONENT_IDS,
+    COMPONENTS,
+    Artifacts,
+    NameSets,
+    component_of,
+    load_artifacts,
+    location_of,
+    names_in,
+    other_mode,
+    package_of,
+)
 from gbg_install.backup import (
     CONFIG_FILES,
     Backup,
@@ -351,10 +363,16 @@ class Installer:
         print(text, file=self.out)
 
     def _data(self, path: str) -> Path:
-        return self.roots.locate(Location("data", path))
+        """Arquivo instalado de um caminho do build (em $XDG_DATA_HOME, ou em $HOME para `home/…`)."""
+        return self.roots.locate(location_of(path))
 
     def _show(self, path: str) -> str:
-        return self.roots.display(Location("data", path))
+        return self.roots.display(location_of(path))
+
+    def _folder(self, relative: str) -> Path:
+        """Pasta de um caminho do build; as pastas criadas pelo instalador ficam registradas assim."""
+        location = location_of(relative)
+        return self.roots.base(location.root) / location.path
 
     def _require_tools(self, names: Sequence[str] = REQUIRED_TOOLS) -> None:
         missing = self.kde.missing_tools(names)
@@ -379,7 +397,7 @@ class Installer:
         """Remove, das mais fundas para as mais rasas, as pastas criadas pelo instalador que ficaram vazias."""
         kept = []
         for relative in sorted(created, key=lambda p: p.count("/"), reverse=True):
-            directory = self.roots.data / relative
+            directory = self._folder(relative)
             if directory.is_dir() and not directory.is_symlink() and not any(directory.iterdir()):
                 directory.rmdir()
             elif directory.exists():
@@ -523,7 +541,9 @@ class Installer:
         summary = ", ".join(
             f"{n} a {action}" if action != UNCHANGED else f"{n} idêntico(s)" for action, n in counts.items()
         )
-        self._say(f"Arquivos em {self.roots.display(Location('data', '.'))}: {summary}")
+        roots = sorted({location_of(c.path).root for c in changes}, key=("data", "home").index)
+        where = " e ".join(self.roots.display(Location(root, ".")) for root in roots) or "~/.local/share"
+        self._say(f"Arquivos em {where}: {summary}")
         for change in changes:
             if change.action not in counts:
                 self._say(f"  - {self._show(change.path)}: {change.action}")
@@ -563,7 +583,7 @@ class Installer:
             steps = self._activation(mode, selected, artifacts, active, written) if apply else []
             if apply and state is not None:
                 steps += self._mode_settings_steps(state, mode)
-            to_backup = [Location("data", c.path) for c in changes if c.backup]
+            to_backup = [location_of(c.path) for c in changes if c.backup]
             if state is None:
                 to_backup += config_locations()
 
@@ -602,7 +622,7 @@ class Installer:
                 if change.writes:
                     for parent in reversed(PurePosixPath(change.path).parents):
                         name = str(parent)
-                        if name != "." and name not in created and not (self.roots.data / parent).exists():
+                        if name != "." and name not in created and not self._folder(name).exists():
                             created.append(name)
             owned = dict(state.files) if state else {}
             # Diário: se a execução parar no meio, a próxima reconhece o que já foi gravado.
@@ -660,7 +680,7 @@ class Installer:
             self._data(path).unlink(missing_ok=True)
             return
         backup = originals[backup_id]
-        entry = backup.entry(Location("data", path))
+        entry = backup.entry(location_of(path))
         if entry is None or not entry.present:
             raise InstallError(f"backup {backup_id} não contém o original de {self._show(path)}")
         restore_entry(self.roots, backup, entry)
@@ -879,6 +899,160 @@ class Installer:
             state.fonts = None
             save_state(self.roots, state)
             self._say("Concluído: fontes anteriores restauradas.")
+            return 0
+
+    # --- Papel de parede e cursores (etapa 7) ------------------------------------
+
+    def _component_name(self, state: State, component: str, command: str) -> str:
+        """Nome da pasta instalada de um componente (o pacote ou o tema), conferido com o registro."""
+        if component not in state.components:
+            listed = " ".join(f"--component {c}" for c in [*state.components, component])
+            raise InstallError(
+                f"`{command}` precisa do componente {component}, que não está instalado; "
+                f"use `install --mode {state.mode} {listed}`. Nada foi alterado."
+            )
+        paths = [path for path in state.files if (owner := component_of(path)) and owner.id == component]
+        broken = [
+            path
+            for path in paths
+            if not self._data(path).is_file() or sha256(self._data(path).read_bytes()) != state.files[path]
+        ]
+        if broken:
+            raise InstallError(f"{self._show(broken[0])}: ausente ou editado; repita `install`. Nada foi alterado.")
+        owner = next(c for c in COMPONENTS if c.id == component)
+        names = {package_of(path, owner) for path in paths}
+        if len(names) != 1:
+            raise InstallError(f"componente {component}: esperado um só pacote, há {sorted(names)}. Nada foi alterado.")
+        return names.pop()
+
+    def _set_wallpapers(self, wallpapers: list[identity.Wallpaper]) -> None:
+        output = self.kde.evaluate_script(identity.set_script(wallpapers))
+        if identity.WALLPAPER_DONE not in output:
+            raise InstallError(
+                f"o Plasma não confirmou a troca do papel de parede (saída: {output.strip() or 'vazia'})"
+            )
+
+    def wallpaper_apply(self, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = self._require_state()
+            package = self._component_name(state, "wallpaper", "wallpaper apply")
+            self._require_tools(("qdbus6", "kreadconfig6", "kwriteconfig6"))
+            # A pasta do pacote: o plugin de imagem escolhe nela a imagem do tamanho da tela.
+            image = self._data(f"wallpapers/{package}/metadata.json").parent.as_uri()
+            first = state.wallpaper is None
+            self._say(f"Usar o papel de parede {package}:")
+            self._say("  - em todas as áreas de trabalho (plugin de imagem do Plasma)")
+            self._say(f"  - na tela de bloqueio ({identity.LOCKSCREEN_KEY[0]})")
+            if first:
+                self._say("O papel de parede atual fica registrado; `wallpaper revert` e `uninstall` voltam a ele.")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+
+            current = identity.parse_read(self.kde.evaluate_script(identity.read_script()))
+            record = dict(state.wallpaper or {})
+            # Áreas de trabalho novas desde o último apply também ganham o ponto de retorno.
+            for name, value in identity.record_entries(current).items():
+                record.setdefault(name, value)
+            if identity.LOCKSCREEN_ENTRY not in record:
+                record[identity.LOCKSCREEN_ENTRY] = self.kde.read(*identity.LOCKSCREEN_KEY) or None
+            state.wallpaper = record
+            save_state(self.roots, state)
+            ours = [identity.Wallpaper(w.desktop, identity.WALLPAPER_PLUGIN, image) for w in current]
+            self._set_wallpapers(ours)
+            self.kde.write(*identity.LOCKSCREEN_KEY, image)
+            self._say("Concluído: papel de parede aplicado.")
+            return 0
+
+    def _revert_wallpaper(self, saved: identity.WallpaperRecord) -> None:
+        self._set_wallpapers(saved.desktops)
+        if saved.lockscreen is None:
+            self.kde.delete(*identity.LOCKSCREEN_KEY)
+        else:
+            self.kde.write(*identity.LOCKSCREEN_KEY, saved.lockscreen)
+
+    def _say_wallpaper_record(self, saved: identity.WallpaperRecord) -> None:
+        for w in saved.desktops:
+            image = w.image or "a padrão do Plasma"
+            self._say(f"  - área de trabalho {w.desktop}: plugin {w.plugin}, imagem {image}")
+        self._say(f"  - tela de bloqueio: {saved.lockscreen or 'a padrão do Plasma (remover a chave)'}")
+
+    def wallpaper_revert(self, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = self._require_state()
+            if state.wallpaper is None:
+                raise InstallError("`wallpaper apply` não foi usado; nada a desfazer")
+            saved = identity.parse_record(state.wallpaper)
+            self._require_tools(("qdbus6", "kwriteconfig6"))
+            self._say("Voltar ao papel de parede de antes do `wallpaper apply`:")
+            self._say_wallpaper_record(saved)
+            if (code := self._gate(dry_run)) is not None:
+                return code
+            self._revert_wallpaper(saved)
+            state.wallpaper = None
+            save_state(self.roots, state)
+            self._say("Concluído: papel de parede anterior restaurado.")
+            return 0
+
+    def _cursor_theme(self) -> str | None:
+        return self.kde.read(*identity.CURSOR_KEY) or None
+
+    def _switch_cursor(self, target: str) -> None:
+        """Aplica `target` se ainda não for o tema da sessão (a ferramenta ignora o tema já aplicado)."""
+        if (self._cursor_theme() or identity.CURSOR_DEFAULT) != target:
+            self.kde.apply_cursor_theme(target)
+
+    def cursors_apply(self, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = self._require_state()
+            theme = self._component_name(state, "cursors", "cursors apply")
+            self._require_tools((identity.CURSOR_TOOL, "kreadconfig6"))
+            current = self._cursor_theme()
+            first = state.cursors is None
+            self._say(f"Usar os cursores {theme} (atual: {current or f'{identity.CURSOR_DEFAULT}, o padrão'}).")
+            if first:
+                self._say("O tema atual fica registrado; `cursors revert` e `uninstall` voltam a ele.")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+            if first:
+                state.cursors = {identity.CURSOR_ENTRY: current}
+                save_state(self.roots, state)
+            try:
+                self._switch_cursor(theme)
+            except InstallError:
+                if first:
+                    # A ferramenta confere o tema antes de trocar: se falhou, nada mudou e o registro não vale.
+                    state.cursors = None
+                    save_state(self.roots, state)
+                raise
+            self._say("Concluído: cursores aplicados.")
+            self._say("Aplicativos X11 e GTK 3 abertos antes trocam o cursor ao reabrir.")
+            return 0
+
+    def _cursor_record(self, record: Mapping[str, str | None]) -> str | None:
+        if set(record) != {identity.CURSOR_ENTRY}:
+            raise InstallError(f"registro: chaves inesperadas em `cursors`: {sorted(record)}; nada foi alterado")
+        return record[identity.CURSOR_ENTRY]
+
+    def _revert_cursors(self, previous: str | None) -> None:
+        self._switch_cursor(previous or identity.CURSOR_DEFAULT)
+        if previous is None:
+            # Sem a chave, como antes; o padrão do Plasma é o mesmo tema que acabou de ser aplicado.
+            self.kde.delete(*identity.CURSOR_KEY)
+
+    def cursors_revert(self, *, dry_run: bool = False) -> int:
+        with self._lock(dry_run):
+            state = self._require_state()
+            if state.cursors is None:
+                raise InstallError("`cursors apply` não foi usado; nada a desfazer")
+            previous = self._cursor_record(state.cursors)
+            self._require_tools((identity.CURSOR_TOOL, "kreadconfig6", "kwriteconfig6"))
+            self._say(f"Voltar aos cursores {previous or f'{identity.CURSOR_DEFAULT} (padrão, remover a chave)'}.")
+            if (code := self._gate(dry_run)) is not None:
+                return code
+            self._revert_cursors(previous)
+            state.cursors = None
+            save_state(self.roots, state)
+            self._say("Concluído: cursores anteriores restaurados.")
             return 0
 
     # --- Conjuntos de configurações: decoração das janelas e Dolphin ----------------
@@ -1242,6 +1416,12 @@ class Installer:
                 for settings in SETTINGS_SETS.values()
                 if (previous := getattr(state, settings.name)) is not None
             }
+            wallpaper = identity.parse_record(state.wallpaper) if state.wallpaper is not None else None
+            if wallpaper is not None:
+                self._require_tools(("qdbus6",))
+            cursor = self._cursor_record(state.cursors) if state.cursors is not None else None
+            if state.cursors is not None:
+                self._require_tools((identity.CURSOR_TOOL,))
             remove: list[str] = []
             keep: list[str] = []
             for path, digest in sorted(state.files.items()):
@@ -1259,6 +1439,11 @@ class Installer:
                 self._say(f"Painéis: voltar ao backup {layout_backup.id} (o Plasma é reiniciado)")
             if state.fonts is not None:
                 self._say("Fontes: voltar às de antes do `fonts apply`")
+            if wallpaper is not None:
+                self._say("Papel de parede: voltar ao de antes do `wallpaper apply`")
+                self._say_wallpaper_record(wallpaper)
+            if state.cursors is not None:
+                self._say(f"Cursores: voltar a {cursor or identity.CURSOR_DEFAULT}")
             for settings in SETTINGS_SETS.values():
                 if settings.name in plans:
                     self._say(f"{settings.label}: voltar ao que havia antes do `{settings.name} apply`")
@@ -1289,6 +1474,16 @@ class Installer:
                     state.fonts = None
                     save_state(self.roots, state)
                     done.append("fontes")
+                if wallpaper is not None:
+                    self._revert_wallpaper(wallpaper)
+                    state.wallpaper = None
+                    save_state(self.roots, state)
+                    done.append("papel de parede")
+                if state.cursors is not None:
+                    self._revert_cursors(cursor)
+                    state.cursors = None
+                    save_state(self.roots, state)
+                    done.append("cursores")
                 for settings in SETTINGS_SETS.values():
                     previous = getattr(state, settings.name)
                     if previous is not None:
@@ -1425,6 +1620,10 @@ class Installer:
                 self._say("Layout: não aplicado por este instalador.")
             if state.fonts is not None:
                 self._say("Fontes: Inter e JetBrains Mono em todos os aplicativos; `fonts revert` volta às anteriores.")
+            if state.wallpaper is not None:
+                self._say("Papel de parede: o do tema; `wallpaper revert` volta ao anterior.")
+            if state.cursors is not None:
+                self._say("Cursores: os do tema; `cursors revert` volta aos anteriores.")
             for settings in SETTINGS_SETS.values():
                 if getattr(state, settings.name) is not None:
                     self._say(settings.status)

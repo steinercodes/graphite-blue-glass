@@ -137,7 +137,7 @@ def _entry(raw: Any, where: str) -> Entry:
     if not isinstance(raw, dict) or not isinstance(raw.get("present"), bool):
         raise InstallError(f"{where}: entrada inválida")
     root, path = raw.get("root"), raw.get("path")
-    if root not in {"config", "data"} or not isinstance(path, str):
+    if root not in {"config", "data", "home"} or not isinstance(path, str):
         raise InstallError(f"{where}: caminho inválido")
     try:
         safe_relative(path)

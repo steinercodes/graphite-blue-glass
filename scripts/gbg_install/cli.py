@@ -100,6 +100,20 @@ def _parser() -> argparse.ArgumentParser:
         "revert", help="volta ao gerenciador de arquivos de antes do `vitral apply`"
     )
 
+    wallpaper = commands.add_parser("wallpaper", help="papel de parede do tema")
+    wallpaper_commands = wallpaper.add_subparsers(dest="wallpaper_command", required=True)
+    wallpaper_apply = wallpaper_commands.add_parser(
+        "apply", help="nas áreas de trabalho e na tela de bloqueio (registra o atual)"
+    )
+    wallpaper_revert = wallpaper_commands.add_parser(
+        "revert", help="volta ao papel de parede de antes do `wallpaper apply`"
+    )
+
+    cursors = commands.add_parser("cursors", help="cursores do tema")
+    cursor_commands = cursors.add_subparsers(dest="cursors_command", required=True)
+    cursors_apply = cursor_commands.add_parser("apply", help="usa os cursores do tema (registra os atuais)")
+    cursors_revert = cursor_commands.add_parser("revert", help="volta aos cursores de antes do `cursors apply`")
+
     restore = commands.add_parser("restore", help="restaura um backup (padrão: o mais recente)")
     restore.add_argument("backup_id", nargs="?", metavar="ID")
 
@@ -122,6 +136,10 @@ def _parser() -> argparse.ArgumentParser:
         style_revert,
         vitral_apply,
         vitral_revert,
+        wallpaper_apply,
+        wallpaper_revert,
+        cursors_apply,
+        cursors_revert,
         restore,
         uninstall,
     ):
@@ -194,6 +212,14 @@ def main(
             if getattr(args, f"{command}_command") == "apply":
                 return installer.settings_apply(command, dry_run=args.dry_run)
             return installer.settings_revert(command, dry_run=args.dry_run)
+        if command == "wallpaper":
+            if args.wallpaper_command == "apply":
+                return installer.wallpaper_apply(dry_run=args.dry_run)
+            return installer.wallpaper_revert(dry_run=args.dry_run)
+        if command == "cursors":
+            if args.cursors_command == "apply":
+                return installer.cursors_apply(dry_run=args.dry_run)
+            return installer.cursors_revert(dry_run=args.dry_run)
         if command == "restore":
             return installer.restore(args.backup_id, dry_run=args.dry_run)
         return installer.uninstall(force=args.force, dry_run=args.dry_run)
