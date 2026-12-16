@@ -1,6 +1,6 @@
 import pytest
 
-from gbg.color import BLACK, WHITE, Color, contrast_ratio
+from matiz.color import BLACK, WHITE, Color, contrast_ratio
 
 
 def test_hex_roundtrip() -> None:

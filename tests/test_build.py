@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from gbg import build
-from gbg.errors import GbgError, UnsafePathError, ValidationError
-from gbg.tokens import Tokens
+from matiz import build
+from matiz.errors import MatizError, UnsafePathError, ValidationError
+from matiz.tokens import Tokens
 from tests.conftest import REPO_ROOT, SRC_DIR
 
 EXPECTED = {
@@ -122,7 +122,7 @@ def test_hand_edited_output_requires_force(plan: build.Plan, tmp_path: Path) -> 
     build.write(plan, out, REPO_ROOT)
     edited = out / "solid/color-schemes/GraphiteBlueSolid.colors"
     edited.write_text("editado\n", encoding="utf-8")
-    with pytest.raises(GbgError, match="editados à mão"):
+    with pytest.raises(MatizError, match="editados à mão"):
         build.write(plan, out, REPO_ROOT)
     assert edited.read_text(encoding="utf-8") == "editado\n", "nada pode ser sobrescrito sem --force"
     build.write(plan, out, REPO_ROOT, force=True)
@@ -153,7 +153,7 @@ def test_refuses_foreign_manifest(plan: build.Plan, tmp_path: Path) -> None:
     out = tmp_path / "out"
     out.mkdir()
     (out / "manifest.json").write_text('{"generator": "outro", "files": {}}', encoding="utf-8")
-    with pytest.raises(GbgError, match="não pertence"):
+    with pytest.raises(MatizError, match="não pertence"):
         build.write(plan, out, REPO_ROOT)
 
 

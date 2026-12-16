@@ -1,6 +1,6 @@
 # Símbolos da interface do Vitral (vitral/, ADR 0014), em traço num
 # quadro de 24 x 24, como os de src/icons/places.toml (pastas, locais e tipos de
-# arquivo vêm de lá). Vão para o tema do app (`[[apptheme]]`, gbg/apptheme.py).
+# arquivo vêm de lá). Vão para o tema do app (`[[apptheme]]`, matiz/apptheme.py).
 
 [[glyph]]
 id = "back"

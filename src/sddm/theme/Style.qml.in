@@ -1,5 +1,5 @@
 // {{ meta.name | text }}: estilo da tela de login (SDDM), modo {{ mode.title | text }}.
-// Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+// Gerado por matiz a partir de palette/tokens.toml. Não edite: altere os tokens.
 pragma ComponentBehavior: Bound
 
 import QtQuick

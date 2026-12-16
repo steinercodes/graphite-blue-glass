@@ -3,9 +3,9 @@ from typing import Any
 
 import pytest
 
-from gbg.color import Color
-from gbg.errors import ValidationError
-from gbg.tokens import load_tokens, merge_overrides, parse_tokens
+from matiz.color import Color
+from matiz.errors import ValidationError
+from matiz.tokens import load_tokens, merge_overrides, parse_tokens
 from tests.conftest import TOKENS_FILE
 
 
@@ -130,7 +130,7 @@ class TestOverrides:
         overlay = tmp_path / "overrides.toml"
         overlay.write_text('[color.text]\nprimary = "#30343C"\n', encoding="utf-8")
         tokens = load_tokens(TOKENS_FILE, overlay)
-        from gbg.validators import contrast
+        from matiz.validators import contrast
 
         assert any("texto principal" in str(issue) for issue in contrast.check(tokens))
 

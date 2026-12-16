@@ -20,14 +20,14 @@ O `Makefile` define `PYTHONPATH=generator:scripts:editor`, então nada precisa s
 | `make vitral` | Compila o Vitral (ADR 0014) em `build-vitral/`; exige `cmake` e `extra-cmake-modules` |
 | `make vitral-test` | Compila e roda os testes do Vitral (QtTest, fora da tela) por `vitral/tests/isolated.sh`: barramento D-Bus próprio, que só ativa os serviços do KIO, e HOME e pastas XDG temporários. Nada chega à sessão do usuário |
 | `make vitral-run` | Gera o tema e abre o Vitral com ele. `PASTA=` escolhe a pasta inicial e `MODE=solid`, o modo |
-| `make vitral-install` | Instala o Vitral em `~/.local` (`bin/vitral` e o `.desktop`); `make vitral-uninstall` remove o que foi instalado. Tornar padrão é `gbg-install vitral apply` |
+| `make vitral-install` | Instala o Vitral em `~/.local` (`bin/vitral` e o `.desktop`); `make vitral-uninstall` remove o que foi instalado. Tornar padrão é `matiz-install vitral apply` |
 | `make clean` | Apaga `build/` |
 
 A CLI também pode ser usada diretamente:
 
 ```sh
-PYTHONPATH=generator python3 -m gbg build --out /tmp/gbg-teste
-PYTHONPATH=generator python3 -m gbg validate --overrides minhas-cores.toml
+PYTHONPATH=generator python3 -m matiz build --out /tmp/matiz-teste
+PYTHONPATH=generator python3 -m matiz validate --overrides minhas-cores.toml
 ```
 
 O gerador recusa destinos dentro das pastas de fonte do repositório, a pasta pessoal, `~/.config`, `~/.local` e as pastas do sistema. Também recusa diretórios não vazios que não criou e arquivos gerados editados à mão (sobrescrevê-los exige `--force`).

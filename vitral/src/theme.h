@@ -1,4 +1,4 @@
-// Tema do Vitral: o JSON gerado pelo gbg (`[[apptheme]]`, build/<modo>/vitral/theme.json).
+// Tema do Vitral: o JSON gerado pelo matiz (`[[apptheme]]`, build/<modo>/vitral/theme.json).
 // Recarrega sozinho quando o arquivo muda (o instalador troca o arquivo ao mudar de modo).
 #pragma once
 
@@ -13,7 +13,7 @@ class Theme : public QObject
     Q_PROPERTY(QString error READ error NOTIFY changed)
 
 public:
-    static constexpr int Format = 1; // gbg/apptheme.py FORMAT
+    static constexpr int Format = 1; // matiz/apptheme.py FORMAT
 
     explicit Theme(const QString &path, QObject *parent = nullptr);
 

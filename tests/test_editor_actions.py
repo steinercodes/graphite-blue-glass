@@ -1,7 +1,7 @@
 """Página Aplicar do editor: comandos, senha pelo pkexec e o fluxo plano → confirmação → instalador.
 
-Os testes de ponta a ponta passam pela ponte do editor e pelo instalador real (`gbg_install.cli` e
-`gbg_install.system`), com HOME temporário, KDE simulado e uma raiz falsa para o sistema: nada sai
+Os testes de ponta a ponta passam pela ponte do editor e pelo instalador real (`matiz_install.cli` e
+`matiz_install.system`), com HOME temporário, KDE simulado e uma raiz falsa para o sistema: nada sai
 da pasta do teste e nenhum pkexec de verdade roda.
 """
 
@@ -15,9 +15,9 @@ from typing import Any
 
 import pytest
 
-from gbg_editor import actions
-from gbg_install import cli, system
-from gbg_install.state import load_state
+from matiz_editor import actions
+from matiz_install import cli, system
+from matiz_install.state import load_state
 from tests.conftest import REPO_ROOT
 from tests.test_installer import Harness
 from tests.test_system import DISPLAY_MANAGER, FakeSystemctl, fake_root
@@ -47,7 +47,7 @@ def test_every_command_is_accepted_by_the_real_tools(item: actions.Item, action:
         line = line[1:]
     script = Path(line[0])
     assert script.is_absolute() and script.is_file(), "o pkexec exige o caminho absoluto"
-    parser = cli._parser() if script.name == "gbg-install" else system.parser()
+    parser = cli._parser() if script.name == "matiz-install" else system.parser()
     args = parser.parse_args(line[1:])
     assert args.build == BUILD
     assert (args.dry_run, args.yes) == (dry_run, not dry_run)
@@ -127,13 +127,13 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtCore import QCoreApplication, QEventLoop  # noqa: E402
 
-from gbg_editor import bridge as bridge_module  # noqa: E402
-from gbg_editor.bridge import EditorBridge  # noqa: E402
-from gbg_editor.session import Session  # noqa: E402
+from matiz_editor import bridge as bridge_module  # noqa: E402
+from matiz_editor.bridge import EditorBridge  # noqa: E402
+from matiz_editor.session import Session  # noqa: E402
 
 
 class Machine:
-    """Faz as vezes dos scripts: o instalador real com KDE simulado e o gbg-system numa raiz falsa.
+    """Faz as vezes dos scripts: o instalador real com KDE simulado e o matiz-system numa raiz falsa.
 
     `password` decide a janela do pkexec: True confirma, False cancela (126). Cada linha de comando
     fica registrada, para conferir o que o editor pediu.
@@ -154,12 +154,12 @@ class Machine:
                 return actions.PKEXEC_DISMISSED, ""
             line = line[1:]
         out = io.StringIO()
-        if Path(line[0]).name == "gbg-install":
+        if Path(line[0]).name == "matiz-install":
             code = cli.main(
                 line[1:], out=out, err=out, stdin=io.StringIO(""), env=self.harness.env, runner=self.harness.runner
             )
             return code, out.getvalue()
-        assert Path(line[0]).name == "gbg-system"
+        assert Path(line[0]).name == "matiz-system"
         assert line[1] == "--build"
         args = [*line[1:3], "--root", str(self.root), *line[3:]]
         code = system.main(args, out=out, run=self.systemctl, check=self.systemctl.check_theme)

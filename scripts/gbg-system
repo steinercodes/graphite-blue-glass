@@ -1,13 +1,7 @@
 #!/usr/bin/env bash
-# Tela de login do SDDM no sistema (ADR 0016). Rode com pkexec; --dry-run mostra o plano sem root.
+# Nome de antes do Matiz (ADR 0017): avisa e chama scripts/matiz-system com os mesmos argumentos.
 set -Eeuo pipefail
 
-repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
-python="${PYTHON:-python3}"
-if ! command -v -- "$python" >/dev/null; then
-	echo "Erro: $python não encontrado." >&2
-	exit 1
-fi
-export PYTHONPATH="$repo/generator:$repo/scripts"
-export PYTHONDONTWRITEBYTECODE=1
-exec "$python" -P -m gbg_install.system "$@"
+here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+echo "Aviso: scripts/gbg-system agora se chama scripts/matiz-system." >&2
+exec "$here/matiz-system" "$@"

@@ -7,12 +7,12 @@
   - O Kvantum 1.1.9 (pacote `kvantum` do repositório extra) desenha os widgets a partir de um SVG e de um `.kvconfig`, com translucidez e blur próprios, inclusive no Wayland.
 - Decisão:
   - O estilo dos aplicativos Qt Widgets passa a ser um tema Kvantum **gerado** dos tokens, um por modo (`GraphiteBlueGlass`, `GraphiteBlueSolid`):
-    - o SVG sai de `src/kvantum/theme.toml` pelo `gbg/kvantum.py`: painéis (moldura 3x3 e interior por estado), indicadores (setas, caixas, rádio, botão do slider) e linhas; nenhuma cor no arquivo, só referências a tokens;
+    - o SVG sai de `src/kvantum/theme.toml` pelo `matiz/kvantum.py`: painéis (moldura 3x3 e interior por estado), indicadores (setas, caixas, rádio, botão do slider) e linhas; nenhuma cor no arquivo, só referências a tokens;
     - o `.kvconfig` sai de `src/kvantum/theme.kvconfig.in`. O raio dos cantos vem do token: `frame.expansion` = 2 x raio, pois o Kvantum desenha os cantos com metade da expansão;
     - o build confere que cada elemento citado no `.kvconfig` existe no SVG. Um elemento ausente não quebra o Kvantum, mas cai no tema padrão e mistura identidades sem aviso;
-    - o build também recusa chaves que o Kvantum 1.1.9 não lê (`gbg/kvantum_keys.py`, conferida no plugin instalado): o Kvantum ignora uma chave com erro de digitação sem aviso.
+    - o build também recusa chaves que o Kvantum 1.1.9 não lê (`matiz/kvantum_keys.py`, conferida no plugin instalado): o Kvantum ignora uma chave com erro de digitação sem aviso.
   - Glass liga `composite`, `translucent_windows` e `blurring`, com o alfa das cores de janela e de vista vindo de `mode.alpha.*` (o mesmo nível de Glass do shell). Solid desliga as três.
-  - Tema de ícones `GraphiteBlue`, gerado de `src/icons/places.toml` pelo `gbg/icons.py`: pastas do usuário e lixeira, que herdam o Breeze Dark no resto.
+  - Tema de ícones `GraphiteBlue`, gerado de `src/icons/places.toml` pelo `matiz/icons.py`: pastas do usuário e lixeira, que herdam o Breeze Dark no resto.
     - Tudo em traço, como na referência 2 (ADR 0009). Grande (escalável): toda pasta é o mesmo contorno de pasta em ciano; lixeira, recentes e discos, o próprio símbolo. Um redesenho intermediário com pastas cheias e coloridas foi descartado pelo usuário em favor da referência 2.
     - Pequenos (16 e 22 px): o símbolo do tipo em traço, na cor do tipo, como na barra lateral da referência. A cor não muda na seleção.
     - Cada nome tem os três tamanhos: o Qt não volta ao tema herdado para outro tamanho de um nome que encontrou.

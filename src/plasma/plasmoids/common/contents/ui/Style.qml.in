@@ -1,5 +1,5 @@
 // {{ meta.name | text }}: estilo dos widgets, modo {{ mode.title | text }}.
-// Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+// Gerado por matiz a partir de palette/tokens.toml. Não edite: altere os tokens.
 // Cada widget carrega uma cópia (um plasmoid não importa arquivos de outro).
 pragma ComponentBehavior: Bound
 

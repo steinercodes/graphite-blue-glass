@@ -1,5 +1,5 @@
 # {{ meta.name | text }} — Vitral como gerenciador de arquivos padrão, modo {{ mode.title | text }}.
-# Gerado por gbg. Não é instalado: `gbg-install vitral apply` grava estas chaves (com
+# Gerado por matiz. Não é instalado: `matiz-install vitral apply` grava estas chaves (com
 # kwriteconfig6 --notify), depois de registrar os valores atuais para `vitral revert` e
 # `uninstall`, e cria o serviço D-Bus org.freedesktop.FileManager1 do Vitral. Cada seção
 # é "arquivo:grupo".

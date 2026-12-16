@@ -15,13 +15,13 @@ from typing import Any
 
 import pytest
 
-from gbg import build, svgraster
-from gbg.tokens import parse_tokens
-from gbg_install import identity
-from gbg_install.artifacts import component_of
-from gbg_install.errors import InstallError
-from gbg_install.installer import INSTALL_FIELDS
-from gbg_install.state import State, load_state, save_state
+from matiz import build, svgraster
+from matiz.tokens import parse_tokens
+from matiz_install import identity
+from matiz_install.artifacts import component_of
+from matiz_install.errors import InstallError
+from matiz_install.installer import INSTALL_FIELDS
+from matiz_install.state import State, load_state, save_state
 from tests.conftest import SRC_DIR, fake_raster, next_wallpaper
 from tests.test_installer import Harness
 

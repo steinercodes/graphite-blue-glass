@@ -10,8 +10,8 @@ from typing import Any
 
 import pytest
 
-from gbg import cursors, svgraster
-from gbg.tokens import Tokens, parse_tokens
+from matiz import cursors, svgraster
+from matiz.tokens import Tokens, parse_tokens
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TOKENS_FILE = REPO_ROOT / "palette" / "tokens.toml"
@@ -93,7 +93,7 @@ def fake_raster(svg: str, sizes: list[tuple[int, int]], where: str) -> dict[tupl
 
 @pytest.fixture(autouse=True)
 def _no_real_xcursor(monkeypatch: pytest.MonkeyPatch) -> None:
-    """`gbg build` e o editor convertem cursores e desenham PNG com ferramentas externas; nos testes, falsos."""
+    """`matiz build` e o editor convertem cursores e desenham PNG com ferramentas externas; nos testes, falsos."""
     monkeypatch.setattr(cursors, "render_xcursors", fake_xcursors)
     monkeypatch.setattr(svgraster, "render_pngs", fake_raster)
 
@@ -112,8 +112,8 @@ Mutator = Callable[[dict[str, Any]], None]
 @pytest.fixture(scope="session")
 def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """build/ gerado dos tokens e templates reais, numa pasta temporária."""
-    from gbg import build
-    from gbg.tokens import load_tokens
+    from matiz import build
+    from matiz.tokens import load_tokens
 
     out = tmp_path_factory.mktemp("repo") / "build"
     build.write(
@@ -122,7 +122,7 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return out
 
 
-# O que o Plasma traz de fábrica, na pasta de sistema falsa do `user_env` (gbg_install.available).
+# O que o Plasma traz de fábrica, na pasta de sistema falsa do `user_env` (matiz_install.available).
 SYSTEM_FILES = (
     "color-schemes/BreezeDark.colors",
     "color-schemes/BreezeLight.colors",

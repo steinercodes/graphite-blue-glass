@@ -1,7 +1,7 @@
 import pytest
 
-from gbg.color import Color
-from gbg.expr import ExprError, Literal, Mix, Ref, evaluate, parse, references
+from matiz.color import Color
+from matiz.expr import ExprError, Literal, Mix, Ref, evaluate, parse, references
 
 
 def test_parse_literal_ref_and_nested_mix() -> None:

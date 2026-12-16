@@ -1,5 +1,5 @@
 // {{ meta.name | text }}: tela de abertura (KSplashQML), modo {{ mode.title | text }}.
-// Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+// Gerado por matiz a partir de palette/tokens.toml. Não edite: altere os tokens.
 // O céu noturno do papel de parede, o nome do tema e uma linha de progresso pelas
 // etapas do login (`stage`, de 1 a 6, informado pelo ksplashqml). Só QtQuick: sem
 // imagens, nada para carregar além deste arquivo. O fundo está no primeiro quadro; o nome e

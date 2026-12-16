@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from gbg_install import cli
-from gbg_install.errors import InstallError
-from gbg_install.installer import SERVICE_HEADER, VITRAL_DESKTOP, VITRAL_SERVICE
-from gbg_install.state import load_state, save_state
+from matiz_install import cli
+from matiz_install.errors import InstallError
+from matiz_install.installer import SERVICE_HEADER, VITRAL_DESKTOP, VITRAL_SERVICE
+from matiz_install.state import load_state, save_state
 from tests.fakes import META_E, read_ini
 from tests.test_installer import Harness
 

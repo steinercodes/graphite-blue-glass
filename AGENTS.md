@@ -1,7 +1,7 @@
-# Graphite Blue Glass — Instruções para agentes de desenvolvimento
+# Matiz — Instruções para agentes de desenvolvimento
 
 ## Objetivo
-Desenvolver e manter o Graphite Blue Glass como um projeto de software e sistema visual para KDE Plasma, com modos Glass e Solid, um aplicativo editor do tema, instalação reversível e foco em legibilidade, estabilidade e manutenção.
+Desenvolver e manter o Matiz, um gerenciador de temas para KDE Plasma (ADR 0017), e o seu primeiro tema, o Graphite Blue, com modos Glass e Solid: um aplicativo editor dos temas, instalação reversível e foco em legibilidade, estabilidade e manutenção. Identificadores já gravados nas máquinas (ids do tema, `org.graphiteblue.vitral`, pastas de registro) não mudam de nome; veja o ADR 0017 antes de renomear algo.
 
 ## Contexto técnico conhecido
 - Sistema-alvo inicial: CachyOS.
@@ -14,7 +14,7 @@ Desenvolver e manter o Graphite Blue Glass como um projeto de software e sistema
 Esses dados descrevem o ambiente de referência, não uma promessa de compatibilidade universal. Verifique versões e capacidades antes de declarar suporte.
 
 ## Estado atual do repositório
-Existem tokens (`palette/`), templates (`src/`), fontes de terceiros (`vendor/`), o gerador (`generator/gbg/`), o instalador (`scripts/gbg_install/`), testes (`tests/`), `pyproject.toml` e `Makefile`. `editor/gbg_editor/` tem o editor (núcleo testado sem interface gráfica, ponte e interface QML/Kirigami com PySide6). `vitral/` tem o Vitral, o gerenciador de arquivos do tema (ADR 0014), em C++ com KDE Frameworks e QML. Os testes dele criam o próprio HOME temporário; ao abri-lo para verificar, use também um HOME de teste, nunca a pasta pessoal real. O build oficial é CMake (`make vitral`, `make vitral-test`). Testes do instalador usam um HOME temporário e um KDE simulado; nunca rode o instalador de verdade sem autorização. Confira `docs/implementation-status.md` antes de supor que algo está implementado. Rode `make check` antes de concluir qualquer alteração.
+Existem tokens (`palette/`), templates (`src/`), fontes de terceiros (`vendor/`), o gerador (`generator/matiz/`), o instalador (`scripts/matiz_install/`), testes (`tests/`), `pyproject.toml` e `Makefile`. `editor/matiz_editor/` tem o editor (núcleo testado sem interface gráfica, ponte e interface QML/Kirigami com PySide6). `vitral/` tem o Vitral, o gerenciador de arquivos do tema (ADR 0014), em C++ com KDE Frameworks e QML. Os testes dele criam o próprio HOME temporário; ao abri-lo para verificar, use também um HOME de teste, nunca a pasta pessoal real. O build oficial é CMake (`make vitral`, `make vitral-test`). Testes do instalador usam um HOME temporário e um KDE simulado; nunca rode o instalador de verdade sem autorização. Confira `docs/implementation-status.md` antes de supor que algo está implementado. Rode `make check` antes de concluir qualquer alteração.
 
 ## Regras obrigatórias
 1. Trabalhe somente no repositório do projeto, salvo autorização explícita.

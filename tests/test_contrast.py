@@ -2,9 +2,9 @@ from typing import Any
 
 import pytest
 
-from gbg.color import BLACK, WHITE, Color, contrast_ratio
-from gbg.tokens import Tokens, parse_tokens
-from gbg.validators.contrast import check, effective_backgrounds, evaluate, max_safe_glass_level
+from matiz.color import BLACK, WHITE, Color, contrast_ratio
+from matiz.tokens import Tokens, parse_tokens
+from matiz.validators.contrast import check, effective_backgrounds, evaluate, max_safe_glass_level
 
 
 def test_project_tokens_pass_in_both_modes(tokens: Tokens) -> None:

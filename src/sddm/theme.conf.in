@@ -1,4 +1,4 @@
-# {{ meta.name | text }}: configuração do tema do SDDM, modo {{ mode.title | text }}. Gerado por gbg. Não edite.
+# {{ meta.name | text }}: configuração do tema do SDDM, modo {{ mode.title | text }}. Gerado por matiz. Não edite.
 # O tema não lê opções daqui (cores e medidas vêm dos tokens, em Style.qml); o SDDM
 # exige o arquivo citado em ConfigFile.
 [General]

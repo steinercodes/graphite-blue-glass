@@ -1,7 +1,7 @@
 {
     "KPackageStructure": "Wallpaper/Images",
     "KPlugin": {
-        "Authors": [{"Name": "Graphite Blue Glass"}],
+        "Authors": [{"Name": "Matiz"}],
         "Description": "Serra noturna sobre um lago, desenhada com as cores do tema",
         "Id": "{{ meta.id | text }}",
         "License": "LGPL-2.1-or-later",

@@ -63,7 +63,7 @@ Todos devem sair com código 0 e sem nenhuma linha com `graphiteblue`. Um erro d
 - Offscreen, o Qt Quick usa o renderizador por software, sem efeitos de shader. Por isso o blur da prévia só é conferido à mão, numa sessão gráfica: `make editor OVERRIDES=/tmp/x.toml`.
 
 ## Comandos
-Implementados no `Makefile` (ver `development.md`): `make test`, `make lint`, `make format-check`, `make typecheck`, `make validate` e `make check`. `lint` e `format-check` também rodam ShellCheck e shfmt em `scripts/gbg-install`. Testes de ambiente usarão o marcador `environment`; ainda não existe nenhum.
+Implementados no `Makefile` (ver `development.md`): `make test`, `make lint`, `make format-check`, `make typecheck`, `make validate` e `make check`. `lint` e `format-check` também rodam ShellCheck e shfmt em `scripts/matiz-install`. Testes de ambiente usarão o marcador `environment`; ainda não existe nenhum.
 
 ## Instalador
 Os testes do instalador (`tests/test_installer.py`, `tests/test_install_units.py`) rodam sobre um HOME temporário. As ferramentas do KDE são substituídas por `tests/fakes.py`, que lê e grava arquivos INI reais e reproduz o comportamento observável das ferramentas reais (recusar nomes indisponíveis, ignorar nomes já aplicados). O comportamento dentro de uma sessão Plasma real só é verificado com autorização e fica registrado em `compatibility.md`.

@@ -1,4 +1,4 @@
-"""Núcleo do editor (editor/gbg_editor), testado sem interface gráfica (docs/editor.md)."""
+"""Núcleo do editor (editor/matiz_editor), testado sem interface gráfica (docs/editor.md)."""
 
 from __future__ import annotations
 
@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from gbg.errors import ValidationError
-from gbg.tokens import load_tokens
-from gbg_editor.session import HEADER, EditorError, Session
-from gbg_editor.toml_writer import dumps
+from matiz.errors import ValidationError
+from matiz.tokens import load_tokens
+from matiz_editor.session import HEADER, EditorError, Session
+from matiz_editor.toml_writer import dumps
 from tests.conftest import REPO_ROOT
 
 DEFAULTS = REPO_ROOT / "palette" / "tokens.toml"

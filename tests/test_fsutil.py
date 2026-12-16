@@ -2,8 +2,8 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from gbg.errors import UnsafePathError
-from gbg.fsutil import atomic_write, check_output_dir, join_inside, safe_relative
+from matiz.errors import UnsafePathError
+from matiz.fsutil import atomic_write, check_output_dir, join_inside, safe_relative
 from tests.conftest import REPO_ROOT
 
 

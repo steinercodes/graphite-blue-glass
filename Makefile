@@ -13,31 +13,31 @@ test:
 
 lint:
 	ruff check generator scripts editor tests
-	shellcheck scripts/gbg-install scripts/gbg-system scripts/gbg-editor
+	shellcheck scripts/matiz-install scripts/matiz-system scripts/matiz-editor scripts/gbg-install scripts/gbg-system scripts/gbg-editor
 
 format-check:
 	ruff format --check generator scripts editor tests
-	shfmt -d scripts/gbg-install scripts/gbg-system scripts/gbg-editor
+	shfmt -d scripts/matiz-install scripts/matiz-system scripts/matiz-editor scripts/gbg-install scripts/gbg-system scripts/gbg-editor
 
 typecheck:
 	mypy
 
 validate:
-	$(PYTHON) -m gbg validate
+	$(PYTHON) -m matiz validate
 
 build:
-	$(PYTHON) -m gbg build
+	$(PYTHON) -m matiz build
 
 build-check:
-	$(PYTHON) -m gbg build --check
+	$(PYTHON) -m matiz build --check
 
 contrast:
-	$(PYTHON) -m gbg contrast
+	$(PYTHON) -m matiz contrast
 
-# Abre o editor (exige PySide6). Sem OVERRIDES, edita ~/.config/graphite-blue-glass/overrides.toml
-# e aplica pelo build em ~/.cache/graphite-blue-glass/build (docs/editor.md).
+# Abre o editor (exige PySide6). Sem OVERRIDES, edita ~/.config/matiz/overrides.toml
+# e aplica pelo build em ~/.cache/matiz/build (docs/editor.md).
 editor:
-	$(PYTHON) -m gbg_editor $(if $(OVERRIDES),--overrides "$(OVERRIDES)")
+	$(PYTHON) -m matiz_editor $(if $(OVERRIDES),--overrides "$(OVERRIDES)")
 
 # Vitral (ADR 0014), em C++ com CMake e extra-cmake-modules, como os apps do KDE. Compila em
 # build-vitral/ (fora de build/, que é do gerador). `make vitral-run` abre com o tema gerado
@@ -55,7 +55,7 @@ vitral-run: vitral build
 	$(VITRAL_BUILD)/bin/vitral --theme build/$(or $(MODE),glass)/vitral/theme.json $(if $(PASTA),"$(PASTA)")
 
 # Instala o programa e o .desktop em ~/.local (bin/ e share/applications/), sem sudo. Tornar
-# o Vitral o padrão é outro passo, reversível: `scripts/gbg-install vitral apply`.
+# o Vitral o padrão é outro passo, reversível: `scripts/matiz-install vitral apply`.
 # `make vitral-uninstall` remove exatamente os arquivos que a instalação listou.
 VITRAL_PREFIX := $(HOME)/.local
 vitral-install: vitral
@@ -65,12 +65,12 @@ vitral-install: vitral
 # pasta" e o Meta+E apontando para nada: o alvo recusa e manda rodar `vitral revert` antes.
 vitral-uninstall:
 	@test -f $(VITRAL_BUILD)/install_manifest.txt || { echo 'Vitral: nada instalado por este build (sem install_manifest.txt).' >&2; exit 2; }
-	@$(PYTHON) -c 'import sys; from gbg_install.paths import Roots; from gbg_install.state import load_state; s = load_state(Roots.from_env()); sys.exit(3 if s is not None and s.vitral is not None else 0)' || { echo 'Vitral: ainda é o gerenciador de arquivos padrão (ou o registro da instalação não pôde ser lido). Rode `scripts/gbg-install vitral revert` antes de remover o programa.' >&2; exit 2; }
+	@$(PYTHON) -c 'import sys; from matiz_install.paths import Roots; from matiz_install.state import load_state; s = load_state(Roots.from_env()); sys.exit(3 if s is not None and s.vitral is not None else 0)' || { echo 'Vitral: ainda é o gerenciador de arquivos padrão (ou o registro da instalação não pôde ser lido). Rode `scripts/matiz-install vitral revert` antes de remover o programa.' >&2; exit 2; }
 	xargs -d '\n' -r rm -v -- < $(VITRAL_BUILD)/install_manifest.txt
 
 # Diagnóstico somente leitura do ambiente (não altera nada).
 doctor:
-	$(PYTHON) -m gbg_install doctor
+	$(PYTHON) -m matiz_install doctor
 
 clean:
 	rm -rf -- ./build ./$(VITRAL_BUILD)

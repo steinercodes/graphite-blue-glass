@@ -1,4 +1,4 @@
-"""Tema do Vitral gerado dos tokens (`[[apptheme]]`, gbg/apptheme.py, ADR 0014)."""
+"""Tema do Vitral gerado dos tokens (`[[apptheme]]`, matiz/apptheme.py, ADR 0014)."""
 
 from __future__ import annotations
 
@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from gbg import build
-from gbg.apptheme import FORMAT, load_app_themes, render_app_theme
-from gbg.errors import ValidationError
-from gbg.tokens import Tokens
+from matiz import build
+from matiz.apptheme import FORMAT, load_app_themes, render_app_theme
+from matiz.errors import ValidationError
+from matiz.tokens import Tokens
 from tests.conftest import REPO_ROOT, SRC_DIR
 
 ENTRY = {"id": "vitral-theme", "glyphs": ["icons/places.toml", "vitral/glyphs.toml"], "output": "vitral/theme.json"}

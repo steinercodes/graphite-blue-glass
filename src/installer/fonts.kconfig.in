@@ -1,6 +1,6 @@
 # {{ meta.name | text }} — fontes globais do KDE, modo {{ mode.title | text }}.
-# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
-# Não é instalado: `gbg-install fonts apply` grava estas chaves em kdeglobals
+# Gerado por matiz a partir de palette/tokens.toml. Não edite: altere os tokens.
+# Não é instalado: `matiz-install fonts apply` grava estas chaves em kdeglobals
 # (com kwriteconfig6 --notify), depois de registrar os valores atuais para
 # `fonts revert` e `uninstall`. Formato de QFont::toString do Qt 6.
 

@@ -1,8 +1,8 @@
 import pytest
 
-from gbg.color import Color
-from gbg.errors import ValidationError
-from gbg.render import render
+from matiz.color import Color
+from matiz.errors import ValidationError
+from matiz.render import render
 
 NS: dict[str, object] = {
     "c": Color(1, 2, 3),

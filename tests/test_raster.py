@@ -1,4 +1,4 @@
-"""SVG -> PNG no build (`[[raster]]`, gbg.svgraster): validação das entradas e o desenhista real."""
+"""SVG -> PNG no build (`[[raster]]`, matiz.svgraster): validação das entradas e o desenhista real."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from gbg import build, svgraster
-from gbg.errors import ValidationError
-from gbg.tokens import Tokens
+from matiz import build, svgraster
+from matiz.errors import ValidationError
+from matiz.tokens import Tokens
 from tests.conftest import fake_raster
 
 # Capturado antes da fixture automática que troca o desenhista pelo falso (conftest).
@@ -96,7 +96,7 @@ def test_bad_renderer_output_is_refused(tokens: Tokens, src_copy: Path) -> None:
 
 
 def test_without_renderer_there_are_no_images(tokens: Tokens, src_copy: Path) -> None:
-    """`gbg validate` não desenha (como os XCursor): as imagens só saem no `gbg build`."""
+    """`matiz validate` não desenha (como os XCursor): as imagens só saem no `matiz build`."""
     files = build.plan(tokens, src_copy).files
     assert not [path for path in files if path.endswith(".png")]
 

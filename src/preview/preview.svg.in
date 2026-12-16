@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Graphite Blue: prévia do modo {{ mode.title | text }}. Gerado por gbg a partir de palette/tokens.toml. Não edite. -->
+<!-- Graphite Blue: prévia do modo {{ mode.title | text }}. Gerado por matiz a partir de palette/tokens.toml. Não edite. -->
 <!-- Ilustração: posições e o wallpaper de fundo são só da prévia; todos os valores do tema vêm dos tokens. -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="800" viewBox="0 0 1280 800" font-family="{{ typography.ui_family | text }}, sans-serif" font-size="{{ typography.ui_size_pt | int }}pt">
   <defs>

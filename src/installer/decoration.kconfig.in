@@ -1,6 +1,6 @@
 # {{ meta.name | text }} — decoração das janelas (Breeze), modo {{ mode.title | text }}.
-# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
-# Não é instalado: `gbg-install decoration apply` grava estas chaves (com
+# Gerado por matiz a partir de palette/tokens.toml. Não edite: altere os tokens.
+# Não é instalado: `matiz-install decoration apply` grava estas chaves (com
 # kwriteconfig6 --notify), depois de registrar os valores atuais para
 # `decoration revert` e `uninstall`. Cada seção é "arquivo:grupo".
 

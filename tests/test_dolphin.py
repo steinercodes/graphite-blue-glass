@@ -11,14 +11,14 @@ from typing import Any
 
 import pytest
 
-from gbg import build
-from gbg.errors import ValidationError
-from gbg.tokens import parse_tokens
-from gbg_install import cli
-from gbg_install.errors import InstallError
-from gbg_install.installer import DOLPHIN_KEYS
-from gbg_install.kde import Kde
-from gbg_install.state import STATE_FILE, load_state
+from matiz import build
+from matiz.errors import ValidationError
+from matiz.tokens import parse_tokens
+from matiz_install import cli
+from matiz_install.errors import InstallError
+from matiz_install.installer import DOLPHIN_KEYS
+from matiz_install.kde import Kde
+from matiz_install.state import STATE_FILE, load_state
 from tests.conftest import SRC_DIR
 from tests.fakes import read_ini
 from tests.test_installer import Harness

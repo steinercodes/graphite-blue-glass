@@ -1,5 +1,5 @@
 # Graphite Blue — esquema de cores do KDE, modo {{ mode.title | text }}.
-# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+# Gerado por matiz a partir de palette/tokens.toml. Não edite: altere os tokens.
 # O cabeçalho e a barra de título levam alfa (R,G,B,A): com o Breeze, é isso que os torna translúcidos.
 
 [ColorEffects:Disabled]

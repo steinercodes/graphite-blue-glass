@@ -16,8 +16,8 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
-from gbg_install.kde import CommandResult
-from gbg_install.paths import Roots
+from matiz_install.kde import CommandResult
+from matiz_install.paths import Roots
 
 TOOLS = {
     "kreadconfig6",

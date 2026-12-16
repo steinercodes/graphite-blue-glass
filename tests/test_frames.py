@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from gbg import build, frames
-from gbg.errors import ValidationError
-from gbg.tokens import Tokens, parse_tokens
+from matiz import build, frames
+from matiz.errors import ValidationError
+from matiz.tokens import Tokens, parse_tokens
 from tests.conftest import SRC_DIR
 
 FRAME_FILES = (

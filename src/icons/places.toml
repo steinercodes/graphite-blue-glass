@@ -1,4 +1,4 @@
-# Tema de ícones GraphiteBlue (gbg/icons.py, ADR 0012): pastas, lixeira e locais.
+# Tema de ícones GraphiteBlue (matiz/icons.py, ADR 0012): pastas, lixeira e locais.
 # Herda o Breeze Dark em todo o resto. Cores sempre por referência a tokens.
 #
 # Tudo em traço, como na referência 2 (ADR 0009):

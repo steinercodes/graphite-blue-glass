@@ -50,7 +50,7 @@ Ambiente da sessão, lido com `qdbus6 org.kde.KWin /KWin supportInformation`: co
 Resultado: o tema gerado funciona nos dois caminhos do Plasma (com e sem blur), e a translucidez corresponde à opacidade do nível. O desempenho do blur com `llvmpipe` não foi medido.
 
 ### Teste: primeira instalação real pelo instalador (2026-12-15)
-Autorizado pelo usuário. Antes, o teste manual foi desfeito com `plasma-apply-colorscheme BreezeDark` e `plasma-apply-desktoptheme default`, apagando as cópias manuais e o `~/.config/plasmarc` criado por ele. Depois: `scripts/gbg-install install --dry-run` e `scripts/gbg-install install --yes` (commit `9d1dee3`).
+Autorizado pelo usuário. Antes, o teste manual foi desfeito com `plasma-apply-colorscheme BreezeDark` e `plasma-apply-desktoptheme default`, apagando as cópias manuais e o `~/.config/plasmarc` criado por ele. Depois: `scripts/matiz-install install --dry-run` e `scripts/matiz-install install --yes` (commit `9d1dee3`).
 
 | Verificação | Resultado |
 |---|---|

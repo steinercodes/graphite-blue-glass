@@ -1,6 +1,6 @@
 # {{ meta.name | text }} — ajustes do Dolphin, modo {{ mode.title | text }}.
-# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
-# Não é instalado: `gbg-install dolphin apply` grava estas chaves (com
+# Gerado por matiz a partir de palette/tokens.toml. Não edite: altere os tokens.
+# Não é instalado: `matiz-install dolphin apply` grava estas chaves (com
 # kwriteconfig6 --notify), depois de registrar os valores atuais para
 # `dolphin revert` e `uninstall`. Cada seção é "arquivo:grupo"; grupos
 # aninhados seguem a forma do KConfig, "[A][B]".

@@ -12,13 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from gbg_install import cli
-from gbg_install.backup import list_backups, load_backup
-from gbg_install.errors import InstallError
-from gbg_install.installer import LAYOUT_CLEAR_ONLY, LAYOUT_FILES, dock_script
-from gbg_install.kde import Kde
-from gbg_install.paths import Location
-from gbg_install.state import STATE_FILE, load_state
+from matiz_install import cli
+from matiz_install.backup import list_backups, load_backup
+from matiz_install.errors import InstallError
+from matiz_install.installer import LAYOUT_CLEAR_ONLY, LAYOUT_FILES, dock_script
+from matiz_install.kde import Kde
+from matiz_install.paths import Location
+from matiz_install.state import STATE_FILE, load_state
 from tests.fakes import APPLETSRC
 from tests.test_installer import Harness
 
@@ -216,7 +216,7 @@ class TestRevert:
         def broken(*_: object) -> None:
             raise OSError("disco cheio")
 
-        monkeypatch.setattr("gbg_install.installer.restore_entry", broken)
+        monkeypatch.setattr("matiz_install.installer.restore_entry", broken)
         with pytest.raises(OSError, match="disco cheio"):
             h.installer.layout_revert()
         assert h.runner.shell is True
@@ -284,7 +284,7 @@ def test_cli_layout_commands(installed: Harness) -> None:
 
 
 def test_layout_files_are_in_every_backup() -> None:
-    from gbg_install.backup import CONFIG_FILES
+    from matiz_install.backup import CONFIG_FILES
 
     assert {location.path for location in LAYOUT_FILES} <= set(CONFIG_FILES)
     assert all(location == Location("config", location.path) for location in LAYOUT_FILES)

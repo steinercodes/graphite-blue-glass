@@ -3,7 +3,7 @@
 ## Visão geral
 O projeto separa definição visual, geração, artefatos de tema e operações no sistema.
 
-O diagrama descreve a arquitetura decidida no ADR 0003. `editor/` tem o núcleo (`gbg_editor.session`), a ponte e a interface QML. `vitral/` tem o Vitral (ADR 0014), em C++, que lê o tema gerado pelo `gbg` (`build/<modo>/vitral/theme.json`). O instalador (`scripts/`) segue o ADR 0007. Ver `implementation-status.md`.
+O diagrama descreve a arquitetura decidida no ADR 0003. `editor/` tem o núcleo (`matiz_editor.session`), a ponte e a interface QML. `vitral/` tem o Vitral (ADR 0014), em C++, que lê o tema gerado pelo `matiz` (`build/<modo>/vitral/theme.json`). O instalador (`scripts/`) segue o ADR 0007. Ver `implementation-status.md`.
 
 ```text
 palette/tokens.toml      src/ (templates e assets escritos à mão)    vendor/ (fontes de terceiros)
@@ -35,7 +35,7 @@ palette/tokens.toml      src/ (templates e assets escritos à mão)    vendor/ (
 ## Princípios de dependência
 - O gerador pode ler tokens e templates, mas não deve depender de configurações do desktop ativo.
 - Validadores devem funcionar sem aplicar o tema.
-- Duas etapas do `gbg build` chamam programas externos, por injeção: a conversão dos cursores para XCursor (`kcursorgen` e `xcursorgen`) e o desenho dos SVG de `[[raster]]` em PNG (`gbg/svgraster.py`, com o PySide6, ADR 0015). `gbg validate` e os testes não dependem deles.
+- Duas etapas do `matiz build` chamam programas externos, por injeção: a conversão dos cursores para XCursor (`kcursorgen` e `xcursorgen`) e o desenho dos SVG de `[[raster]]` em PNG (`matiz/svgraster.py`, com o PySide6, ADR 0015). `matiz validate` e os testes não dependem deles.
 - Scripts de instalação consomem artefatos validados; não geram estilos ad hoc.
 - O editor depende da biblioteca do gerador, nunca o contrário. O núcleo (tokens, validação, geração) usa só a biblioteca padrão do Python.
 - Nenhum componente deve escrever em diretórios pessoais durante testes unitários.
@@ -48,7 +48,7 @@ Os modos compartilham identidade, geometria, tipografia, ícones, espaçamento e
 Não prometer transparência em aplicações que não respeitam o mecanismo utilizado. A área de conteúdo do Dolphin deve permanecer altamente legível.
 
 ## Instalação e restauração
-Implementada em `scripts/gbg_install/` (`installation.md`, ADR 0007). A instalação:
+Implementada em `scripts/matiz_install/` (`installation.md`, ADR 0007). A instalação:
 1. Detectar ambiente e dependências.
 2. Mostrar o plano de alterações.
 3. Criar backup dos arquivos que serão alterados.

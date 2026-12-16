@@ -76,7 +76,7 @@ template = "plasma/look-and-feel/defaults.in"
 output = "plasma/look-and-feel/{id}{mode}/contents/defaults"
 format = "kconfig"
 
-# Tela de abertura (etapa 8, ADR 0016): usada só depois de `gbg-install splash apply`.
+# Tela de abertura (etapa 8, ADR 0016): usada só depois de `matiz-install splash apply`.
 [[component]]
 id = "lookandfeel-splash"
 template = "plasma/look-and-feel/Splash.qml.in"
@@ -98,9 +98,9 @@ format = "svg"
 
 # --- Identidade (etapa 7) ---
 # Papel de parede: pacote de imagens do Plasma com um SVG desenhado só com cores da paleta.
-# O SVG vira PNG no build (QtSvg, `gbg/svgraster.py`): desenhá-lo no login levava 1,5 s; abrir
+# O SVG vira PNG no build (QtSvg, `matiz/svgraster.py`): desenhá-lo no login levava 1,5 s; abrir
 # o PNG leva ~20 ms. 2560x1080 é o monitor de referência; 5120x2160 cobre telas 4K (o Plasma
-# corta as laterais em 16:9). Igual nos dois modos; `gbg-install wallpaper apply` (ADR 0015).
+# corta as laterais em 16:9). Igual nos dois modos; `matiz-install wallpaper apply` (ADR 0015).
 [[component]]
 id = "wallpaper-metadata"
 template = "wallpaper/metadata.json.in"
@@ -257,7 +257,7 @@ sources = ["plasma/plasmoids/dock", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.dock"
 
 # --- Tela de login do SDDM (etapa 8, ADR 0016) ---
-# Tema completo em build/<modo>/sddm/GraphiteBlue/. Não é instalado pelo gbg-install, que
+# Tema completo em build/<modo>/sddm/GraphiteBlue/. Não é instalado pelo matiz-install, que
 # só escreve na pasta pessoal: vai para /usr/share/sddm/themes/ pelo script de sistema.
 # Leva o papel de parede e a fonte Inter, porque o usuário do SDDM não lê a pasta pessoal.
 
@@ -312,7 +312,7 @@ output = "themes/{id}{mode}/Kvantum/{id}{mode}.kvconfig"
 format = "kconfig"
 
 # --- Tema de cursores (etapa 7) ---
-# SVGs em cursors_scalable/ (KWin, Wayland) e, em `gbg build`, arquivos XCursor em cursors/
+# SVGs em cursors_scalable/ (KWin, Wayland) e, em `matiz build`, arquivos XCursor em cursors/
 # (X11 e GTK3) convertidos pelo kcursorgen. `home/` é relativo ao $HOME: instalado em
 # ~/.icons/<id>-cursors/, onde o KDE põe temas de cursor do usuário. O plasma-apply-cursortheme
 # 6.8.4 e as Configurações não procuram em $XDG_DATA_HOME/icons (ADR 0015).

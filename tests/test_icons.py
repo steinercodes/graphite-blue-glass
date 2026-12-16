@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from gbg import icons
-from gbg.errors import ValidationError
-from gbg.tokens import Tokens
+from matiz import icons
+from matiz.errors import ValidationError
+from matiz.tokens import Tokens
 from tests.conftest import SRC_DIR
 
 ENTRY: dict[str, object] = {"id": "icon-theme", "spec": "icons/places.toml", "output": "icons/{id}"}

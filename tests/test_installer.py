@@ -9,16 +9,16 @@ from pathlib import Path
 
 import pytest
 
-from gbg import build
-from gbg.tokens import load_tokens
-from gbg_install import cli
-from gbg_install import installer as installer_module
-from gbg_install.backup import list_backups, load_backup
-from gbg_install.errors import InstallError
-from gbg_install.installer import Installer
-from gbg_install.kde import Kde
-from gbg_install.paths import Location, Roots
-from gbg_install.state import IN_PROGRESS, INSTALLED, load_state
+from matiz import build
+from matiz.tokens import load_tokens
+from matiz_install import cli
+from matiz_install import installer as installer_module
+from matiz_install.backup import list_backups, load_backup
+from matiz_install.errors import InstallError
+from matiz_install.installer import Installer
+from matiz_install.kde import Kde
+from matiz_install.paths import Location, Roots
+from matiz_install.state import IN_PROGRESS, INSTALLED, load_state
 from tests.conftest import ORIGINAL_KDEGLOBALS, SRC_DIR, TOKENS_FILE, USER_SCHEME, next_wallpaper, snapshot
 from tests.fakes import FakeRunner, read_ini
 
@@ -234,7 +234,7 @@ class TestInstall:
         data = json.loads(state_file.read_text(encoding="utf-8"))
         stale = h.data("color-schemes/GraphiteBlueAntigo.colors")
         stale.write_text("antigo", encoding="utf-8")
-        from gbg_install.backup import sha256
+        from matiz_install.backup import sha256
 
         data["files"]["color-schemes/GraphiteBlueAntigo.colors"] = sha256(b"antigo")
         state_file.write_text(json.dumps(data), encoding="utf-8")

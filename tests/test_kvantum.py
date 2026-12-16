@@ -10,10 +10,10 @@ from typing import Any
 
 import pytest
 
-from gbg import build, kvantum
-from gbg.errors import ValidationError
-from gbg.render import render
-from gbg.tokens import Tokens, parse_tokens
+from matiz import build, kvantum
+from matiz.errors import ValidationError
+from matiz.render import render
+from matiz.tokens import Tokens, parse_tokens
 from tests.conftest import SRC_DIR
 
 ENTRY: dict[str, object] = {"id": "kvantum-svg", "spec": "kvantum/theme.toml", "output": "x/{id}{mode}.svg"}

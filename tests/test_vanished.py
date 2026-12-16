@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from gbg_install import identity
-from gbg_install.available import Available
-from gbg_install.errors import InstallError
-from gbg_install.installer import KVANTUM_TOOL, SPLASH_TOOL
-from gbg_install.paths import Roots
-from gbg_install.state import load_state
+from matiz_install import identity
+from matiz_install.available import Available
+from matiz_install.errors import InstallError
+from matiz_install.installer import KVANTUM_TOOL, SPLASH_TOOL
+from matiz_install.paths import Roots
+from matiz_install.state import load_state
 from tests.test_installer import Harness
 
 GONE = "não existe mais nesta máquina"

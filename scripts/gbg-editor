@@ -1,14 +1,7 @@
 #!/usr/bin/env bash
-# Abre o editor do tema (exige PySide6): edita, gera e aplica, com a mesma biblioteca da CLI.
+# Nome de antes do Matiz (ADR 0017): avisa e chama scripts/matiz-editor com os mesmos argumentos.
 set -Eeuo pipefail
 
-repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
-python="${PYTHON:-python3}"
-if ! command -v -- "$python" >/dev/null; then
-	echo "Erro: $python não encontrado." >&2
-	exit 1
-fi
-export PYTHONPATH="$repo/generator:$repo/scripts:$repo/editor"
-export PYTHONDONTWRITEBYTECODE=1
-# -P: não acrescenta a pasta atual ao caminho de importação.
-exec "$python" -P -m gbg_editor "$@"
+here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+echo "Aviso: scripts/gbg-editor agora se chama scripts/matiz-editor." >&2
+exec "$here/matiz-editor" "$@"

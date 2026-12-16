@@ -1,5 +1,5 @@
 # {{ meta.name | text }} — tema Kvantum dos aplicativos Qt, modo {{ mode.title | text }} (ADR 0012).
-# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens ou
+# Gerado por matiz a partir de palette/tokens.toml. Não edite: altere os tokens ou
 # src/kvantum/. O SVG ao lado vem de src/kvantum/theme.toml; o build confere que
 # todo elemento citado aqui existe nele. Chaves: Theme-Config do Kvantum 1.1.9.
 

@@ -1,4 +1,4 @@
-// Vitral: gerenciador de arquivos do Graphite Blue Glass (ADR 0014).
+// Vitral: gerenciador de arquivos do Matiz (ADR 0014).
 #include "filemanagerservice.h"
 #include "foldermodel.h"
 #include "operations.h"
@@ -51,7 +51,7 @@ int main(int argc, char **argv)
     KAboutData about(QStringLiteral("vitral"),
                      QStringLiteral("Vitral"),
                      QStringLiteral("0.1.0"),
-                     QStringLiteral("Gerenciador de arquivos do Graphite Blue Glass"),
+                     QStringLiteral("Gerenciador de arquivos do Matiz"),
                      KAboutLicense::GPL_V3);
     about.setDesktopFileName(QStringLiteral("org.graphiteblue.vitral"));
     about.setOrganizationDomain(QByteArrayLiteral("graphiteblue.org")); // D-Bus: org.graphiteblue.vitral

@@ -19,9 +19,9 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtCore import QCoreApplication, QEventLoop
 
-from gbg_editor.app import default_build, default_overrides
-from gbg_editor.bridge import SECTIONS, EditorBridge
-from gbg_editor.session import Session
+from matiz_editor.app import default_build, default_overrides
+from matiz_editor.bridge import SECTIONS, EditorBridge
+from matiz_editor.session import Session
 from tests.conftest import REPO_ROOT
 
 DEFAULTS = REPO_ROOT / "palette" / "tokens.toml"
@@ -130,11 +130,11 @@ def test_read_only_file_is_reported_and_edits_fail(tmp_path: Path) -> None:
 def test_default_paths_follow_xdg(tmp_path: Path) -> None:
     """As personalizações ficam no perfil (decisão de 2026-12-15); o tema gerado, no cache."""
     home = {"HOME": str(tmp_path)}
-    assert default_overrides(home) == tmp_path / ".config/graphite-blue-glass/overrides.toml"
-    assert default_build(home) == tmp_path / ".cache/graphite-blue-glass/build"
+    assert default_overrides(home) == tmp_path / ".config/matiz/overrides.toml"
+    assert default_build(home) == tmp_path / ".cache/matiz/build"
     xdg = {**home, "XDG_CONFIG_HOME": str(tmp_path / "cfg"), "XDG_CACHE_HOME": str(tmp_path / "cache")}
-    assert default_overrides(xdg) == tmp_path / "cfg/graphite-blue-glass/overrides.toml"
-    assert default_build(xdg) == tmp_path / "cache/graphite-blue-glass/build"
+    assert default_overrides(xdg) == tmp_path / "cfg/matiz/overrides.toml"
+    assert default_build(xdg) == tmp_path / "cache/matiz/build"
     relative = {**home, "XDG_CONFIG_HOME": "relativo", "XDG_CACHE_HOME": "relativo"}
     assert default_overrides(relative).is_relative_to(tmp_path / ".config"), "o XDG manda ignorar caminho relativo"
     assert default_build(relative).is_relative_to(tmp_path / ".cache")
@@ -155,7 +155,7 @@ def test_app_opens_every_page_without_qml_warnings(tmp_path: Path, page: str) ->
         [
             sys.executable,
             "-m",
-            "gbg_editor",
+            "matiz_editor",
             "--overrides",
             str(tmp_path / "o.toml"),
             "--page",

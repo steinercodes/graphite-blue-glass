@@ -4,9 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+### Alterado
+- A ferramenta passa a se chamar **Matiz**, um gerenciador de temas; o tema continua **Graphite Blue** (Glass e Solid). Comandos `scripts/matiz-install`, `scripts/matiz-system` e `scripts/matiz-editor`, gerador `python -m matiz`, pacotes `matiz`, `matiz_install` e `matiz_editor`. Os comandos `scripts/gbg-*` continuam como atalhos que avisam do nome novo. O que já está instalado continua funcionando: ids do tema, `org.graphiteblue.vitral` e as pastas de registro não mudam, e as marcas antigas (manifesto do build, serviço do Vitral, marcador e configuração do SDDM) continuam reconhecidas, regravadas com a marca nova na próxima aplicação (ADR 0017, `tests/test_legacy_names.py`). O editor guarda a sobreposição em `~/.config/matiz/` e o build em `~/.cache/matiz/`.
+
 ### Adicionado
-- Editor: página Aplicar no desktop. Instala, atualiza, troca de modo e desinstala o tema, e aplica ou desfaz layout, fontes, decoração, Dolphin, estilo, Vitral, papel de parede, cursores e tela de abertura; no sistema, instala o tema da tela de login e troca o gerenciador de login. Cada ação gera o tema da sobreposição gravada, mostra o plano do instalador e só roda com a confirmação; o que é do sistema pede a senha pelo `pkexec` e continua depois dela. A sobreposição fica em `~/.config/graphite-blue-glass/overrides.toml` e o tema gerado em `~/.cache/graphite-blue-glass/build` (docs/editor.md).
-- `scripts/gbg-editor`, que abre o editor; `status --json` no `gbg-install` e no `gbg-system`.
+- Editor: página Aplicar no desktop. Instala, atualiza, troca de modo e desinstala o tema, e aplica ou desfaz layout, fontes, decoração, Dolphin, estilo, Vitral, papel de parede, cursores e tela de abertura; no sistema, instala o tema da tela de login e troca o gerenciador de login. Cada ação gera o tema da sobreposição gravada, mostra o plano do instalador e só roda com a confirmação; o que é do sistema pede a senha pelo `pkexec` e continua depois dela. A sobreposição fica em `~/.config/matiz/overrides.toml` e o tema gerado em `~/.cache/matiz/build` (docs/editor.md).
+- `scripts/matiz-editor`, que abre o editor; `status --json` no `matiz-install` e no `matiz-system`.
 - Documentação inicial integrada na raiz: `README.md`, `AGENTS.md`, `DEFINITION_OF_DONE.md`, `docs/` e ADRs 0001 e 0002.
 - `docs/implementation-status.md`: requisitos especificados e ainda não implementados, mais as questões resolvidas e em aberto.
 - Verificação somente leitura das versões do ambiente de referência em `docs/compatibility.md`.
@@ -17,11 +20,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Repositório git e `.gitignore`.
 
 - Tokens em `palette/tokens.toml`: paleta, papéis semânticos, terminal, geometria, tipografia, modos Glass/Solid e 35 regras de contraste.
-- Gerador `gbg` (`generator/gbg/`): expressões de cor (`mix`, referências), validação de esquema com erros acumulados, sobreposição do usuário, validação de contraste com composição Glass sobre o pior fundo, templates com filtros explícitos, build atômico e idempotente com manifesto, `build --check` e recusa de destinos inseguros.
+- Gerador `matiz` (`generator/matiz/`): expressões de cor (`mix`, referências), validação de esquema com erros acumulados, sobreposição do usuário, validação de contraste com composição Glass sobre o pior fundo, templates com filtros explícitos, build atômico e idempotente com manifesto, `build --check` e recusa de destinos inseguros.
 - Artefatos gerados para Glass e Solid: esquema de cores do KDE, esquema do Konsole e prévia em SVG.
 - `pyproject.toml`, `Makefile` (`check`, `test`, `lint`, `format-check`, `typecheck`, `validate`, `build`, `build-check`, `contrast`) e 126 testes.
 
-- Nível do Glass (`modes.glass.level`, com `level_min`, `level_max`, `opacity` e `opacity_strong`), cálculo do nível máximo legível e `gbg contrast --glass-level`.
+- Nível do Glass (`modes.glass.level`, com `level_min`, `level_max`, `opacity` e `opacity_strong`), cálculo do nível máximo legível e `matiz contrast --glass-level`.
 - Alfa no cabeçalho e na barra de título do esquema de cores Glass, para translucidez com o Breeze.
 - Regras de contraste para o texto de menus e do painel.
 
@@ -29,7 +32,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Tokens `geometry.frame_padding`, `geometry.shadow_size`, `effects.shadow_opacity` e `color.shadow.base`; filtro de template `json`.
 - ADR 0006: Glass no shell do Plasma e decoração Breeze.
 
-- Instalador (`scripts/gbg_install/`, atalho `scripts/gbg-install`): `doctor`, `status`, `backup`, `install`, `mode`, `restore` e `uninstall`, com plano e confirmação, backup verificável, propriedade por sha256, diário contra interrupções, trava e recusa de links simbólicos. ADR 0007 e `make doctor`.
+- Instalador (`scripts/matiz_install/`, atalho `scripts/matiz-install`): `doctor`, `status`, `backup`, `install`, `mode`, `restore` e `uninstall`, com plano e confirmação, backup verificável, propriedade por sha256, diário contra interrupções, trava e recusa de links simbólicos. ADR 0007 e `make doctor`.
 
 - Prévia da etapa 2 (`src/preview/desktop.svg.in`, 2560x1080): área de trabalho, lançador e dock na lateral, aprovada em 2026-12-15.
 - Tokens de layout (`[layout]`): barra superior, dock (posição, ícones, visibilidade, atalhos) e widgets da área de trabalho, com validação.
@@ -40,7 +43,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Registro da primeira aplicação real do layout em `compatibility.md`.
 
 - Fontes Inter e JetBrains Mono (OFL) em `vendor/fonts/`, copiadas pelo gerador com sha256 conferido (`[[asset]]`), e componente `fonts` do instalador, com `fc-cache`. Tokens de tipografia e o perfil do Konsole passam a usá-las. ADR 0010.
-- `gbg-install fonts apply` e `fonts revert`: Inter e JetBrains Mono como fontes de todos os aplicativos (`kdeglobals`), com os valores anteriores registrados e restaurados também no `uninstall`. Token `typography.title_weight`.
+- `matiz-install fonts apply` e `fonts revert`: Inter e JetBrains Mono como fontes de todos os aplicativos (`kdeglobals`), com os valores anteriores registrados e restaurados também no `uninstall`. Token `typography.title_weight`.
 
 - Widgets QML próprios (`src/plasma/plasmoids/`, ADR 0011):
   - na barra superior: menus Locais e Sistema, áreas de trabalho em pílula, data e hora com calendário;
@@ -51,8 +54,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Testes dos widgets: pacotes, `qmllint` e a lógica das views no `qml6`.
 - Widget Clima próprio, pelo motor `weather` do Plasma: condição, temperatura, máxima e mínima e a previsão de três dias, com glifos de nuvem, chuva, tempestade, neve e névoa. A cidade é buscada em todos os provedores na configuração.
 - Dock próprio: apps fixos e abertos em cartões tingidos pela cor do ícone, ponto para janela aberta, traço violeta para a ativa e laranja para quem pede atenção, mais botão de aplicativos e lixeira. Funciona nas três bordas.
-- Estilo Kvantum gerado dos tokens (`src/kvantum/`, `gbg/kvantum.py`), um tema por modo: SVG de painéis, indicadores e linhas, e `.kvconfig` com raio dos tokens e translucidez com blur no Glass. O build confere cada elemento citado no `.kvconfig` contra o SVG. Filtro de template `byte`.
-- Tema de ícones `GraphiteBlue` (`src/icons/places.toml`, `gbg/icons.py`), em traço como na referência 2: pastas grandes em contorno ciano; na barra lateral, o símbolo de cada local na cor do tipo (pastas do usuário, lixeira, Rede, Recentes e discos); três tamanhos, herdando o Breeze Dark.
+- Estilo Kvantum gerado dos tokens (`src/kvantum/`, `matiz/kvantum.py`), um tema por modo: SVG de painéis, indicadores e linhas, e `.kvconfig` com raio dos tokens e translucidez com blur no Glass. O build confere cada elemento citado no `.kvconfig` contra o SVG. Filtro de template `byte`.
+- Tema de ícones `GraphiteBlue` (`src/icons/places.toml`, `matiz/icons.py`), em traço como na referência 2: pastas grandes em contorno ciano; na barra lateral, o símbolo de cada local na cor do tipo (pastas do usuário, lixeira, Rede, Recentes e discos); três tamanhos, herdando o Breeze Dark.
 - Vitral (`vitral/`, ADR 0014), gerenciador de arquivos do tema em C++ com KDE Frameworks, para substituir o Dolphin. Fase 1:
   - listagem, locais e operações pelo KIO, com desfazer (Ctrl+Z), progresso nas notificações do Plasma e diálogo de conflitos do KDE;
   - menu de contexto com "Abrir com", ações de serviço e propriedades; miniaturas;
@@ -69,44 +72,44 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
   - interface D-Bus `org.freedesktop.FileManager1` ("mostrar na pasta" dos aplicativos: abre a pasta com os itens selecionados) e modo `--daemon`, iniciado pelo D-Bus;
   - uma janela só: outra execução do `vitral` vira abas na janela aberta;
   - `make vitral-install` e `vitral-uninstall` (em `~/.local`, sem sudo);
-  - `gbg-install vitral apply`/`revert`: o Vitral como gerenciador de arquivos padrão (`mimeapps.list` e serviço D-Bus), com registro para voltar ao anterior;
+  - `matiz-install vitral apply`/`revert`: o Vitral como gerenciador de arquivos padrão (`mimeapps.list` e serviço D-Bus), com registro para voltar ao anterior;
   - medição contra o Dolphin 26.12.0 (`compatibility.md`).
-- Tema de aplicativo gerado (`[[apptheme]]`, `gbg/apptheme.py`): `build/<modo>/vitral/theme.json`, instalado pelo novo componente `vitral`.
-- Símbolos de tipos de arquivo em `src/icons/places.toml` e da interface do Vitral em `src/vitral/glyphs.toml`; `gbg.icons.parse_glyphs` passou a ser público.
-- Instalador: componentes `kvantum` e `icons`, e `gbg-install style apply` e `style revert` (estilo Kvantum e ícones, com registro e reversão; a troca de modo troca o tema do Kvantum). ADR 0012, que adota o Kvantum por decisão do usuário.
-- `gbg-install dolphin apply` e `dolphin revert`: barra de ferramentas só com ícones, barra de status flutuante e até duas linhas no nome dos arquivos, a partir dos novos tokens `dolphin.*`, editáveis no editor. A decoração e o Dolphin passam a usar o mesmo mecanismo de registro e reversão, e o instalador grava grupos aninhados do KConfig.
+- Tema de aplicativo gerado (`[[apptheme]]`, `matiz/apptheme.py`): `build/<modo>/vitral/theme.json`, instalado pelo novo componente `vitral`.
+- Símbolos de tipos de arquivo em `src/icons/places.toml` e da interface do Vitral em `src/vitral/glyphs.toml`; `matiz.icons.parse_glyphs` passou a ser público.
+- Instalador: componentes `kvantum` e `icons`, e `matiz-install style apply` e `style revert` (estilo Kvantum e ícones, com registro e reversão; a troca de modo troca o tema do Kvantum). ADR 0012, que adota o Kvantum por decisão do usuário.
+- `matiz-install dolphin apply` e `dolphin revert`: barra de ferramentas só com ícones, barra de status flutuante e até duas linhas no nome dos arquivos, a partir dos novos tokens `dolphin.*`, editáveis no editor. A decoração e o Dolphin passam a usar o mesmo mecanismo de registro e reversão, e o instalador grava grupos aninhados do KConfig.
 - Interface do editor em PySide6 + QML/Kirigami (`make editor OVERRIDES=...`): seções de tokens com controles derivados do esquema, página do Glass limitada ao nível legível, página de contraste, prévia Glass/Solid sobre gradiente ou imagem, desfazer e refazer, diferença antes de salvar e geração em `build/`.
-- Núcleo do editor (`editor/gbg_editor/`), sem interface gráfica: sessão sobre os padrões e a sobreposição do usuário, com validação e contraste pela biblioteca do gerador, faixa segura do Glass, desfazer e refazer, diferença antes de salvar, gravação atômica com cópia anterior e modo somente leitura para arquivos inválidos.
-- `gbg-install decoration apply` e `decoration revert`: decoração Breeze com título à esquerda, botões e barra maiores, sem borda e com contorno de 1 px, a partir dos novos tokens `decoration.*`. Os valores anteriores ficam registrados, e o `uninstall` também volta a eles.
+- Núcleo do editor (`editor/matiz_editor/`), sem interface gráfica: sessão sobre os padrões e a sobreposição do usuário, com validação e contraste pela biblioteca do gerador, faixa segura do Glass, desfazer e refazer, diferença antes de salvar, gravação atômica com cópia anterior e modo somente leitura para arquivos inválidos.
+- `matiz-install decoration apply` e `decoration revert`: decoração Breeze com título à esquerda, botões e barra maiores, sem borda e com contorno de 1 px, a partir dos novos tokens `decoration.*`. Os valores anteriores ficam registrados, e o `uninstall` também volta a eles.
 - Token `geometry.card_padding` (16 px), recuo do conteúdo dos cartões, e a escala de espaçamento dos widgets (4, 8, 12 e 16 px) em `design-system.md`.
 
 - Ícones: cores de pasta do Dolphin (`folder-red`, `folder-brown` e as demais, token novo `color.tint.brown`), pastas de cofres e criptografadas (`folder-locked`/`unlocked`, `encrypted`/`decrypted`), `folder-new`/`folder-add` e `drive-harddisk-encrypted`. Sem elas, o KIconLoader encurtava esses nomes para `folder` e `drive-harddisk` no nosso tema antes de olhar o Breeze. Um teste compara com os nomes do Breeze 6.33 (`tests/data/`) e exige motivo para cada nome encoberto.
-- Validação das chaves do `.kvconfig` contra as que o Kvantum 1.1.9 lê (`gbg/kvantum_keys.py`): o Kvantum ignora uma chave com erro de digitação sem aviso.
+- Validação das chaves do `.kvconfig` contra as que o Kvantum 1.1.9 lê (`matiz/kvantum_keys.py`): o Kvantum ignora uma chave com erro de digitação sem aviso.
 - Testes do Vitral isolados da sessão (`vitral/tests/isolated.sh`, usado pelo `ctest`): barramento D-Bus próprio que só ativa os serviços do KIO, HOME temporário também para eles, e encerramento do que o barramento ativou. Antes, rodavam no barramento real: os jobs de teste apareciam nas notificações do Plasma, e os plugins do menu de contexto ativavam o KDE Connect e as Atividades num barramento de teste, o que segurava o `ctest` por 10 minutos.
 
 - Etapa 7, identidade (ADR 0015):
   - papel de parede "Noite na serra" (`src/wallpaper/`): serra nevada à noite sobre um lago, com brilho violeta no vale, Via Láctea, névoa, floresta, abetos no primeiro plano e reflexo; um SVG de 2560×1080 num pacote de imagens do Plasma, só com cores da paleta;
-  - tema de cursores `GraphiteBlue-cursors`, gerado de `src/cursors/cursors.toml` por `gbg/cursors.py` (`[[cursortheme]]`): 45 cursores e os 68 apelidos do Breeze 6.8.4, desenho minimalista (corpo quase preto com contorno branco e sombra suave; mãos e lupa claras; a mão de apontar ergue o dedo do meio, a pedido), giro animado em 18 quadros; SVGs para o KWin e arquivos XCursor convertidos pelo `kcursorgen` no `gbg build` (exige o pacote `xorg-xcursorgen`); instalado em `~/.icons/`, o único lugar de usuário em que o `plasma-apply-cursortheme` e as Configurações procuram cursores;
+  - tema de cursores `GraphiteBlue-cursors`, gerado de `src/cursors/cursors.toml` por `matiz/cursors.py` (`[[cursortheme]]`): 45 cursores e os 68 apelidos do Breeze 6.8.4, desenho minimalista (corpo quase preto com contorno branco e sombra suave; mãos e lupa claras; a mão de apontar ergue o dedo do meio, a pedido), giro animado em 18 quadros; SVGs para o KWin e arquivos XCursor convertidos pelo `kcursorgen` no `matiz build` (exige o pacote `xorg-xcursorgen`); instalado em `~/.icons/`, o único lugar de usuário em que o `plasma-apply-cursortheme` e as Configurações procuram cursores;
   - instalador: componentes `wallpaper` e `cursors`; `wallpaper apply|revert` (todas as áreas de trabalho, pela API de scripts do Plasma, e a tela de bloqueio) e `cursors apply|revert` (`plasma-apply-cursortheme`), que registram o estado anterior (se a troca de cursor falha, o registro é desfeito); `uninstall` e `status` cobrem os dois.
 
 - Etapa 8, tela de abertura e tela de login (ADR 0016):
   - tela de abertura no tema global de cada modo (`src/plasma/look-and-feel/Splash.qml.in`): o céu noturno do papel de parede, o nome do tema e uma linha de progresso pelas etapas do login; só QtQuick, gerada dos tokens;
-  - `gbg-install splash apply|revert`: grava e desfaz o `ksplashrc` (`Engine=KSplashQML`, `Theme` do modo), registrando os valores anteriores; a troca de modo regrava o tema; `uninstall` e `status` cobrem o comando;
+  - `matiz-install splash apply|revert`: grava e desfaz o `ksplashrc` (`Engine=KSplashQML`, `Theme` do modo), registrando os valores anteriores; a troca de modo regrava o tema; `uninstall` e `status` cobrem o comando;
   - testes: carregamento real no `ksplashqml` sem tela, achando o tema pelo nome e conferindo o arquivo carregado; `qmllint` sem avisos; linha de progresso em cada etapa no `qml` do Qt;
   - tela de login: tema do SDDM `GraphiteBlue` gerado dos tokens (`src/sddm/`), com o papel de parede "Noite na serra", relógio grande, cartão de vidro (desfoque do papel de parede no Glass, opaco no Solid) com foto, nome e senha, tremida e aviso na senha errada, aviso de Caps Lock, vários usuários ou campo de usuário, escolha de sessão, layout do teclado e botões de energia; leva a fonte Inter e o papel de parede, porque o usuário do SDDM não lê a pasta pessoal. O Plasma Login Manager 6.8.4, que vinha no desktop, não tem temas;
-  - `scripts/gbg-system` (`install`, `enable`, `revert`, `status`, com `--dry-run`): instala o tema e os cursores no sistema e troca o gerenciador de login, registrando o anterior; separado do `gbg-install`, que só escreve na pasta pessoal;
+  - `scripts/matiz-system` (`install`, `enable`, `revert`, `status`, com `--dry-run`): instala o tema e os cursores no sistema e troca o gerenciador de login, registrando o anterior; separado do `matiz-install`, que só escreve na pasta pessoal;
   - testes do tema com o SDDM simulado no `qml`, `qmllint` e o `sddm-greeter-qt6` em modo de teste; testes do script numa raiz falsa;
   - gerador: formato `qml` em `[[component]]`.
 
 ### Corrigido
-- Instalador: o `revert` e o `uninstall` paravam no meio quando o esquema de cores, o tema do Plasma ou os cursores de antes tinham sido removidos da máquina (as ferramentas do Plasma recusam o nome), e devolviam ao Plasma imagens de papel de parede que não existiam mais. Agora conferem o que ainda existe e, para o que sumiu, voltam ao padrão do Plasma, com aviso no plano (`gbg_install/available.py`).
+- Instalador: o `revert` e o `uninstall` paravam no meio quando o esquema de cores, o tema do Plasma ou os cursores de antes tinham sido removidos da máquina (as ferramentas do Plasma recusam o nome), e devolviam ao Plasma imagens de papel de parede que não existiam mais. Agora conferem o que ainda existe e, para o que sumiu, voltam ao padrão do Plasma, com aviso no plano (`matiz_install/available.py`).
 - Instalador: reinstalar ou trocar de modo apagava o registro do `wallpaper apply` e do `cursors apply`, e o `revert`/`uninstall` deles perdia o valor anterior. O `install` agora copia todos os registros dos outros comandos, inclusive os que vierem a existir.
 - Tela de login: no modo de teste do SDDM, depois de digitar a senha, o cartão ficava preso esperando uma resposta que nunca vem. Agora o tema reconhece o modo de teste e avisa na hora que a senha não é conferida; no login real, sem resposta em 15 s, destrava com um aviso. Revisão completa do tema: fundo no primeiro quadro (PNG síncrono, sem a transição de 0,9 s nem a entrada de 0,7 s do cartão), motivo do sistema na senha recusada, "Outro usuário" e usuários ocultos, senha limpa ao trocar de usuário, sem envio duplo, foto genérica do SDDM trocada pelas iniciais, layout do teclado pelo teclado, hibernar, clique fora devolve o foco (ADR 0016).
-- Papel de parede: o Plasma, a tela de bloqueio e o SDDM desenhavam o SVG a cada login (1,5 a 2 s). Agora o `gbg build` gera PNG de 2560×1080 e 5120×2160 (`[[raster]]`, `gbg/svgraster.py`, com o PySide6), que abrem em cerca de 20 ms; um aviso do QtSvg reprova o build (ADR 0015).
-- `gbg-system enable` só troca o gerenciador de login se o tema instalado abrir sem erros no greeter real, como o usuário `sddm`.
+- Papel de parede: o Plasma, a tela de bloqueio e o SDDM desenhavam o SVG a cada login (1,5 a 2 s). Agora o `matiz build` gera PNG de 2560×1080 e 5120×2160 (`[[raster]]`, `matiz/svgraster.py`, com o PySide6), que abrem em cerca de 20 ms; um aviso do QtSvg reprova o build (ADR 0015).
+- `matiz-system enable` só troca o gerenciador de login se o tema instalado abrir sem erros no greeter real, como o usuário `sddm`.
 - Tela de login, reanálise com o código do SDDM 0.21: cartão em todas as telas (o SDDM não atualiza a tela principal), foco na tela ativa, Caps Lock deduzido das teclas em Wayland, "Senha incorreta" no lugar do texto genérico do PAM, a recusa repetida não apaga a nova digitação, sem reenvio enquanto espera, aviso quando não há sessão instalada e o último usuário já no campo de nome (ADR 0016).
-- `gbg-system`: troca do gerenciador com `systemctl enable --force` (sem momento sem gerenciador), arquivo `zz-graphite-blue.conf` com aviso quando `/etc/sddm.conf` o sobrepõe, leitura do build sem seguir links e com arquivos comuns apenas, permissões fixas e `revert` que recusa um serviço anterior inexistente.
-- `gbg build`: os desenhos do papel de parede rodam com um prazo só e são encerrados em qualquer erro ou Ctrl+C; as regras de log do usuário não escondem mais os avisos do QtSvg; o `PYTHONPATH` de quem chama é mantido.
+- `matiz-system`: troca do gerenciador com `systemctl enable --force` (sem momento sem gerenciador), arquivo `zz-graphite-blue.conf` com aviso quando `/etc/sddm.conf` o sobrepõe, leitura do build sem seguir links e com arquivos comuns apenas, permissões fixas e `revert` que recusa um serviço anterior inexistente.
+- `matiz build`: os desenhos do papel de parede rodam com um prazo só e são encerrados em qualquer erro ou Ctrl+C; as regras de log do usuário não escondem mais os avisos do QtSvg; o `PYTHONPATH` de quem chama é mantido.
 - Instalador: `splash apply` exige o `Splash.qml` instalado e íntegro (registro antigo pede `install`); `install --no-apply` com troca de modo avisa das chaves que ficam no modo anterior; uma atualização do papel de parede aplicado avisa que a imagem nova aparece no próximo login.
 - Editor: "Gerar em build/" roda em segundo plano; a janela não congela mais durante os segundos do build.
 - Tela de abertura: o nome e a barra entram em 200 ms (eram 600 ms), e a barra anda em 250 ms por etapa.
@@ -163,4 +166,4 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - ADR 0005 (Aurorae) substituído pelo ADR 0006: decoração Breeze, Glass restrito ao shell do Plasma.
 - Texto secundário, texto desabilitado e preto brilhante do terminal ficaram mais claros, e a barra lateral do Glass passou a 0,88 de opacidade, para atender às regras de contraste.
 - ADR 0001 passou de "Proposto" para "Aceito".
-- Validadores definidos em `generator/gbg/validators/`; `src/` passa a ser só fonte, com a saída do gerador em `build/`.
+- Validadores definidos em `generator/matiz/validators/`; `src/` passa a ser só fonte, com a saída do gerador em `build/`.

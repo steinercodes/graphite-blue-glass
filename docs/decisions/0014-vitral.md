@@ -24,7 +24,7 @@
     - o tipo MIME vem só pela extensão durante a listagem (`setDelayedMimeTypes`);
     - a contagem de itens de cada subpasta roda num `QThreadPool` próprio (`DirCounter`, com `readdir` e sem `stat` por item), em vez da contagem síncrona do `KDirModel`;
     - as visões só criam e reaproveitam os delegates visíveis (`reuseItems`).
-  - **Tema:** o `gbg` gera `build/<modo>/vitral/theme.json` (`[[apptheme]]`, `gbg/apptheme.py`) com cores, opacidades, medidas, fontes e símbolos resolvidos.
+  - **Tema:** o `matiz` gera `build/<modo>/vitral/theme.json` (`[[apptheme]]`, `matiz/apptheme.py`) com cores, opacidades, medidas, fontes e símbolos resolvidos.
     - O componente `vitral` do instalador o grava em `$XDG_DATA_HOME/vitral/theme.json`, só o do modo ativo.
     - O Vitral vigia o arquivo e troca de tema na hora quando o modo muda.
     - Os símbolos são os de `src/icons/places.toml` (os mesmos do tema de ícones) e de `src/vitral/glyphs.toml`.

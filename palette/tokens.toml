@@ -1,4 +1,4 @@
-# Graphite Blue Glass — tokens (fonte única, ADR 0001)
+# Graphite Blue — tokens (fonte única, ADR 0001)
 #
 # Cores aceitam:
 #   "#RRGGBB"                 literal
@@ -181,7 +181,7 @@ mono_size_pt = 10
 title_weight = 500     # barra de título (100 a 900; 400 é o normal)
 
 # --- Decoração das janelas (Breeze, ADR 0006) --------------------------------------
-# Não é instalada: `gbg-install decoration apply` grava estes valores em breezerc e
+# Não é instalada: `matiz-install decoration apply` grava estes valores em breezerc e
 # kwinrc, depois de registrar os atuais para `decoration revert`. Os valores são os
 # nomes das opções do Breeze e do KWin 6.8.4. O Breeze não deixa mudar o raio dos
 # cantos nem desenhar botões próprios.
@@ -192,7 +192,7 @@ border_size = "None"           # None | NoSides | Tiny | Normal | Large | VeryLa
 outline = true                 # contorno de 1 px em volta da janela, no lugar da borda
 
 # --- Dolphin ---------------------------------------------------------------------
-# Gravados no dolphinrc por `gbg-install dolphin apply`, que registra os valores
+# Gravados no dolphinrc por `matiz-install dolphin apply`, que registra os valores
 # atuais para `dolphin revert` e `uninstall`. Nomes das opções do Dolphin 26.12
 # (dolphin_generalsettings.kcfg, dolphin_iconsmodesettings.kcfg) e do KXmlGui
 # 6.33. As cores vêm do esquema de cores. O Breeze 6.8 não deixa a área de
@@ -204,7 +204,7 @@ label_lines = 2             # linhas do nome na visualização em ícones
 icon_size = 48              # px dos ícones na visualização em ícones; pastas pequenas, como na referência 2
 
 # --- Layout da área de trabalho (ADR 0008) -----------------------------------------
-# Usado pelo tema global e por `gbg-install layout apply`, que guarda os painéis
+# Usado pelo tema global e por `matiz-install layout apply`, que guarda os painéis
 # atuais no backup antes de trocá-los. O editor ajusta estes valores pela
 # sobreposição do usuário.
 [layout.topbar]

@@ -1,4 +1,4 @@
-"""Script de sistema da tela de login (gbg_install.system) numa raiz falsa, com o systemctl simulado."""
+"""Script de sistema da tela de login (matiz_install.system) numa raiz falsa, com o systemctl simulado."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from gbg_install import system
-from gbg_install.errors import InstallError
-from gbg_install.system import CONFIG, CONFIG_TEXT, CURSOR_DIR, DISPLAY_MANAGER, MARKER, STATE, THEME_DIR, System
+from matiz_install import system
+from matiz_install.errors import InstallError
+from matiz_install.system import CONFIG, CONFIG_TEXT, CURSOR_DIR, DISPLAY_MANAGER, MARKER, STATE, THEME_DIR, System
 
 
 class FakeSystemctl:

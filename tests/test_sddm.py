@@ -14,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from gbg import build
-from gbg.tokens import parse_tokens
-from gbg_install.artifacts import component_of
+from matiz import build
+from matiz.tokens import parse_tokens
+from matiz_install.artifacts import component_of
 from tests.conftest import REPO_ROOT, SRC_DIR, fake_raster, solid_png
 
 THEME = "sddm/GraphiteBlue"

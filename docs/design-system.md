@@ -1,4 +1,4 @@
-# Design System — Graphite Blue Glass
+# Design System — Graphite Blue
 
 Identidade visual chamada "Graphite Blue / Nocturne" no rascunho original.
 

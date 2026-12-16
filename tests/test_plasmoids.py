@@ -17,8 +17,8 @@ from typing import Any
 
 import pytest
 
-from gbg import build
-from gbg.tokens import parse_tokens
+from matiz import build
+from matiz.tokens import parse_tokens
 from tests.conftest import SRC_DIR
 
 WIDGETS = ("clock", "player", "system", "network", "weather", "places", "session", "workspaces", "topclock", "dock")

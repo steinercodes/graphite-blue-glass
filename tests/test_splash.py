@@ -14,13 +14,13 @@ from typing import Any
 
 import pytest
 
-from gbg import build
-from gbg.tokens import parse_tokens
-from gbg_install import cli
-from gbg_install.artifacts import component_of
-from gbg_install.errors import InstallError
-from gbg_install.installer import SPLASH_KEYS, SPLASH_TOOL
-from gbg_install.state import load_state, save_state
+from matiz import build
+from matiz.tokens import parse_tokens
+from matiz_install import cli
+from matiz_install.artifacts import component_of
+from matiz_install.errors import InstallError
+from matiz_install.installer import SPLASH_KEYS, SPLASH_TOOL
+from matiz_install.state import load_state, save_state
 from tests.conftest import SRC_DIR
 from tests.test_installer import Harness
 

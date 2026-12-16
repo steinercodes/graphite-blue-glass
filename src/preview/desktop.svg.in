@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Graphite Blue: prévia do layout da área de trabalho, modo {{ mode.title | text }}. Gerado por gbg a partir de palette/tokens.toml. Não edite. -->
+<!-- Graphite Blue: prévia do layout da área de trabalho, modo {{ mode.title | text }}. Gerado por matiz a partir de palette/tokens.toml. Não edite. -->
 <!-- Ilustração da etapa 2 no monitor de referência (2560x1080). Três cenas lado a lado:
      1) área de trabalho com dock embaixo, widgets e janelas; 2) lançador aberto pela tecla Meta;
      3) dock na lateral, com o menu de posição.
@@ -451,8 +451,8 @@
     <circle cx="2176" cy="492" r="7" fill="{{ color.window_button.maximize | hex }}"/>
     <circle cx="2198" cy="492" r="7" fill="{{ color.window_button.close | hex }}"/>
     <g font-family="{{ typography.mono_family | text }}, monospace" font-size="{{ typography.mono_size_pt | int }}pt" xml:space="preserve">
-      <text x="1520" y="544" fill="{{ ansi.normal.magenta | hex }}">Graphite Blue — zsh. Digite "gbg-install --help" para ver os comandos.</text>
-      <text x="1520" y="576"><tspan fill="{{ ansi.normal.green | hex }}">user@plasma</tspan><tspan fill="{{ terminal.foreground | hex }}"> : </tspan><tspan fill="{{ ansi.normal.blue | hex }}">~</tspan><tspan fill="{{ terminal.foreground | hex }}"> $ </tspan><tspan fill="{{ terminal.foreground_intense | hex }}">gbg-install status</tspan></text>
+      <text x="1520" y="544" fill="{{ ansi.normal.magenta | hex }}">Graphite Blue — zsh. Digite "matiz-install --help" para ver os comandos.</text>
+      <text x="1520" y="576"><tspan fill="{{ ansi.normal.green | hex }}">user@plasma</tspan><tspan fill="{{ terminal.foreground | hex }}"> : </tspan><tspan fill="{{ ansi.normal.blue | hex }}">~</tspan><tspan fill="{{ terminal.foreground | hex }}"> $ </tspan><tspan fill="{{ terminal.foreground_intense | hex }}">matiz-install status</tspan></text>
       <text x="1520" y="600" fill="{{ terminal.foreground | hex }}">modo ativo        <tspan fill="{{ ansi.normal.cyan | hex }}">{{ mode.title | text }}</tspan></text>
       <text x="1520" y="620" fill="{{ terminal.foreground | hex }}">esquema de cores  <tspan fill="{{ ansi.normal.green | hex }}">ok</tspan></text>
       <text x="1520" y="640" fill="{{ terminal.foreground | hex }}">tema do Plasma    <tspan fill="{{ ansi.normal.green | hex }}">ok</tspan></text>

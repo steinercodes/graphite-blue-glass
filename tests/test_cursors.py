@@ -14,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from gbg import build, cursors
-from gbg.errors import ValidationError
-from gbg.tokens import Tokens, parse_tokens
+from matiz import build, cursors
+from matiz.errors import ValidationError
+from matiz.tokens import Tokens, parse_tokens
 from tests.conftest import REPO_ROOT, SRC_DIR, fake_xcursors
 
 # A entrada real do components.toml: o teste segue o destino declarado lá.

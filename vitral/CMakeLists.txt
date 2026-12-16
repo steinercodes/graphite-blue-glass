@@ -1,4 +1,4 @@
-# Vitral, gerenciador de arquivos do Graphite Blue Glass (ADR 0014).
+# Vitral, gerenciador de arquivos do Matiz (ADR 0014).
 # Build com CMake e extra-cmake-modules, como os aplicativos do KDE:
 #   cmake -B build/vitral -S vitral -G Ninja && cmake --build build/vitral && ctest --test-dir build/vitral
 cmake_minimum_required(VERSION 3.22)

@@ -9,13 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from gbg import build
-from gbg.errors import ValidationError
-from gbg.tokens import Tokens
-from gbg_install import cli
-from gbg_install.artifacts import COMPONENT_IDS
-from gbg_install.errors import InstallError
-from gbg_install.state import STATE_FILE, load_state
+from matiz import build
+from matiz.errors import ValidationError
+from matiz.tokens import Tokens
+from matiz_install import cli
+from matiz_install.artifacts import COMPONENT_IDS
+from matiz_install.errors import InstallError
+from matiz_install.state import STATE_FILE, load_state
 from tests.conftest import REPO_ROOT, SRC_DIR
 from tests.fakes import read_ini
 from tests.test_installer import Harness

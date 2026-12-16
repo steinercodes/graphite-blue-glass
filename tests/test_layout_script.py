@@ -18,9 +18,9 @@ from typing import Any
 
 import pytest
 
-from gbg import build
-from gbg.tokens import parse_tokens
-from gbg_install.installer import dock_script
+from matiz import build
+from matiz.tokens import parse_tokens
+from matiz_install.installer import dock_script
 from tests.conftest import SRC_DIR
 
 LAYOUT = "plasma/look-and-feel/GraphiteBlue{mode}/contents/layouts/org.kde.plasma.desktop-layout.js"

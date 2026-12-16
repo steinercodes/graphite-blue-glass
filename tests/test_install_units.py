@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from gbg_install import backup as bk
-from gbg_install.artifacts import load_artifacts
-from gbg_install.errors import InstallError
-from gbg_install.paths import Location, Roots
-from gbg_install.state import IN_PROGRESS, INSTALLED, Previous, State, load_state, locked, save_state
+from matiz_install import backup as bk
+from matiz_install.artifacts import load_artifacts
+from matiz_install.errors import InstallError
+from matiz_install.paths import Location, Roots
+from matiz_install.state import IN_PROGRESS, INSTALLED, Previous, State, load_state, locked, save_state
 
 
 def roots_for(env: dict[str, str]) -> Roots:

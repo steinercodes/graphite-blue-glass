@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from gbg.cli import main
+from matiz.cli import main
 from tests.conftest import TOKENS_FILE
 
 

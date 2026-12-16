@@ -1,4 +1,4 @@
-# Molduras do tema do Plasma (gbg/frames.py). Cada uma gera as variantes
+# Molduras do tema do Plasma (matiz/frames.py). Cada uma gera as variantes
 # widgets/, opaque/, solid/ e translucent/ nos dois modos.
 # surface: chave de opacidade do modo (só a variante translucent do Glass a usa).
 

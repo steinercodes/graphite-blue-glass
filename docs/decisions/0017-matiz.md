@@ -1,0 +1,34 @@
+# ADR 0017 — Matiz: a ferramenta ganha nome próprio
+
+- Status: Aceito (2026-12-16), a pedido do usuário.
+- Contexto:
+  - O projeto tinha o nome do seu primeiro tema, "Graphite Blue Glass". O usuário quer que a ferramenta seja um gerenciador de temas, capaz de receber outros temas.
+  - Gerador, instalador, editor, `matiz-system` e Vitral já não dependem do tema: o nome e o id do tema vêm do `[meta]` de `palette/tokens.toml`.
+  - A máquina de referência já tem o tema instalado no usuário e no sistema, com SDDM, Meta+E no Vitral e registros de desfazer. A troca não pode quebrar nada disso.
+- Nome:
+  - **Matiz**: em português, uma variação de uma cor. Combina com vários temas e com o Vitral.
+  - Busca de conflitos em 2026-12-16 (KDE, AUR, GitHub, pacotes do CachyOS): nenhum programa com esse nome.
+  - Descartado: "Ateliê", porque o KDE já tem o aplicativo Atelier (impressoras 3D).
+- Decisão:
+  - **A ferramenta se chama Matiz.**
+    - Comandos: `scripts/matiz-install`, `scripts/matiz-system`, `scripts/matiz-editor`; gerador: `python -m matiz`.
+    - Pacotes Python: `matiz` (`generator/matiz`), `matiz_install`, `matiz_editor`; erro base `MatizError`.
+    - Os comandos antigos (`scripts/gbg-install`, `gbg-system`, `gbg-editor`) continuam como atalhos que avisam do nome novo e chamam o novo.
+  - **O tema continua Graphite Blue**, com os modos Glass e Solid. "Graphite Blue Glass" passa a ser só o nome do modo Glass, como já era no esquema de cores.
+  - **Ficam como estão** os identificadores já gravados na máquina, porque mudá-los quebraria algo ou moveria pontos de retorno:
+    - ids do tema (`GraphiteBlue`, `GraphiteBlueGlass`, `GraphiteBlue-cursors`...), usados pelo Plasma, pelo SDDM e pela configuração do usuário;
+    - o id do Vitral, `org.graphiteblue.vitral`, usado pelo atalho Meta+E, pela associação de pastas (`mimeapps.list`) e pelos lançadores do painel;
+    - a pasta do registro e dos backups, `~/.local/state/graphite-blue-glass`, e o registro do gerenciador de login, `/var/lib/graphite-blue-glass/display-manager`;
+    - `/etc/sddm.conf.d/zz-graphite-blue.conf`, que leva o nome do tema;
+    - os nomes do protocolo entre o instalador e o script de layout (`gbg`, `gbgClearOnly`, `gbgWallpapers`): uma versão nova conversando com uma cópia antiga do script poderia aplicar o layout em vez de só limpar.
+  - **Marcas novas, antigas reconhecidas.** O que o Matiz grava daqui em diante leva a marca nova, e as antigas continuam valendo:
+    - o gerador do manifesto do build (`matiz`; antes `graphite-blue-glass/gbg`);
+    - o cabeçalho do serviço D-Bus do Vitral (`# Criado por matiz-install`; antes `gbg-install`);
+    - o marcador das pastas do SDDM e dos cursores no sistema (`.matiz`; antes `.graphite-blue-glass`);
+    - o cabeçalho da configuração do SDDM (`# Matiz: tela de login.`; antes `# Graphite Blue Glass: tela de login.`).
+    - O próximo `vitral apply`, `make build` ou `matiz-system install` regrava com a marca nova. Os testes (`tests/test_legacy_names.py`) usam as marcas antigas copiadas da máquina de referência.
+  - O editor guarda a sobreposição em `~/.config/matiz/overrides.toml` e o build em `~/.cache/matiz/build`. As pastas antigas existiram só no código de 2026-12-16 e não foram criadas na máquina de referência (verificado), então não há migração.
+  - A pasta do repositório e o repositório no GitHub não foram renomeados: isso fica a critério do usuário.
+- Consequências:
+  - Os ADRs anteriores e o CHANGELOG foram atualizados para os comandos e caminhos novos. O plano rejeitado de `filemanager/gbg_files/` (ADR 0013) ficou como estava.
+  - O suporte a vários temas (uma pasta por tema, escolha no editor e no instalador) é o passo seguinte, com decisão própria.

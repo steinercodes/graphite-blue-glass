@@ -1,6 +1,6 @@
 // Graphite Blue: layout da área de trabalho, modo {{ mode.title | text }}. Gerado por gbg a partir de palette/tokens.toml. Não edite.
 // Roda no plasmashell (API de scripts do Plasma 6): ao aplicar o tema global com "layout"
-// e em `gbg-install layout apply`, que antes guarda os painéis atuais no backup.
+// e em `matiz-install layout apply`, que antes guarda os painéis atuais no backup.
 // Troca todos os painéis e os widgets da área de trabalho dos tipos usados aqui; o wallpaper
 // e os demais widgets ficam como estão. Rodar de novo dá o mesmo resultado.
 
@@ -47,7 +47,7 @@ var DONE = "graphite-blue: layout aplicado";
 var CLEARED = "graphite-blue: área de trabalho limpa";
 var FAILED = "graphite-blue: erro: ";
 // O Plasma só descarta um widget removido quando o script termina, e um widget novo no mesmo
-// lugar desvia dele (verificado no Plasma 6.8.4). Por isso `gbg-install layout apply` roda
+// lugar desvia dele (verificado no Plasma 6.8.4). Por isso `matiz-install layout apply` roda
 // antes uma passada só de limpeza, com `var gbgClearOnly = true;` na frente do script.
 var CLEAR_ONLY = typeof gbgClearOnly !== "undefined" && gbgClearOnly === true;
 

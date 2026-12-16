@@ -1,4 +1,4 @@
-# Elementos do tema Kvantum (gbg/kvantum.py, ADR 0012). Tudo por referência a tokens.
+# Elementos do tema Kvantum (matiz/kvantum.py, ADR 0012). Tudo por referência a tokens.
 #
 # [[panel]]: elemento de nove peças (moldura e interior) por estado. Estados:
 #   normal, focused (mouse em cima), pressed, toggled (marcado/selecionado), disabled.

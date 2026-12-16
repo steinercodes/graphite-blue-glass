@@ -1,15 +1,15 @@
 # Instalação e ciclo de vida
 
-> Implementado em `scripts/gbg_install/` (atalho: `scripts/gbg-install`). Testado com um HOME temporário e um KDE simulado (`tests/test_installer.py`, `tests/test_layout_installer.py`). A primeira instalação real foi feita em 2026-12-15 (`compatibility.md`); `mode`, `restore`, `uninstall` e os comandos `layout` ainda não foram usados no desktop. Decisões de projeto: ADR 0007 (instalador) e ADR 0008 (layout).
+> Implementado em `scripts/matiz_install/` (atalho: `scripts/matiz-install`). Testado com um HOME temporário e um KDE simulado (`tests/test_installer.py`, `tests/test_layout_installer.py`). A primeira instalação real foi feita em 2026-12-15 (`compatibility.md`); `mode`, `restore`, `uninstall` e os comandos `layout` ainda não foram usados no desktop. Decisões de projeto: ADR 0007 (instalador) e ADR 0008 (layout).
 
 ## Uso
 Gere os artefatos e confira o ambiente antes de instalar:
 
 ```sh
 make build
-scripts/gbg-install doctor            # diagnóstico, só leitura
-scripts/gbg-install install --dry-run # mostra o plano, não altera nada
-scripts/gbg-install install           # mostra o plano e pede confirmação
+scripts/matiz-install doctor            # diagnóstico, só leitura
+scripts/matiz-install install --dry-run # mostra o plano, não altera nada
+scripts/matiz-install install           # mostra o plano e pede confirmação
 ```
 
 | Operação | O que faz |
@@ -126,19 +126,19 @@ O `plasma-apply-cursortheme` só reconhece temas que tenham arquivos XCursor (`c
 A tela de abertura fica no pacote do tema global de cada modo (`contents/splash/Splash.qml`), instalado pelo componente `global-theme`, mas só é usada depois de `splash apply`. O comando grava `[KSplash] Engine=KSplashQML` e `Theme=GraphiteBlue<Modo>` no `ksplashrc`. A troca de modo regrava o `Theme`, e `splash revert` e `uninstall` voltam aos valores registrados, inclusive a tela de abertura desligada (`Engine=none`). Se o QML falhar, o `ksplashqml` termina e o login segue sem ela (ADR 0016).
 
 ## Pelo editor
-O editor (`scripts/gbg-editor`, docs/editor.md) tem a página Aplicar no desktop: os mesmos comandos desta página, com o plano numa janela antes de cada um e a senha de administrador pedida pelo `pkexec` no que é do sistema. Ele instala o tema gerado com as personalizações, em `~/.cache/graphite-blue-glass/build`. `scripts/gbg-install status --json` e `scripts/gbg-system status --json` dão o estado para programas, sem mudar nada.
+O editor (`scripts/matiz-editor`, docs/editor.md) tem a página Aplicar no desktop: os mesmos comandos desta página, com o plano numa janela antes de cada um e a senha de administrador pedida pelo `pkexec` no que é do sistema. Ele instala o tema gerado com as personalizações, em `~/.cache/matiz/build`. `scripts/matiz-install status --json` e `scripts/matiz-system status --json` dão o estado para programas, sem mudar nada.
 
 ## Tela de login
-O desktop de referência vinha com o Plasma Login Manager 6.8.4, que não aceita temas (ADR 0016). A tela de login do tema é um tema do SDDM (`build/<modo>/sddm/GraphiteBlue/`), instalado no sistema por um script separado, `scripts/gbg-system`, que precisa de root. O `gbg-install` não mexe no sistema.
+O desktop de referência vinha com o Plasma Login Manager 6.8.4, que não aceita temas (ADR 0016). A tela de login do tema é um tema do SDDM (`build/<modo>/sddm/GraphiteBlue/`), instalado no sistema por um script separado, `scripts/matiz-system`, que precisa de root. O `matiz-install` não mexe no sistema.
 
 | Comando | O que faz |
 |---|---|
-| `gbg-system install --mode glass\|solid` | Copia o tema para `/usr/share/sddm/themes/GraphiteBlue/` e os cursores para `/usr/share/icons/GraphiteBlue-cursors/`, e escolhe os dois em `/etc/sddm.conf.d/zz-graphite-blue.conf` (o `zz` faz ele ser lido por último entre os `.conf.d`; um `Current=` em `/etc/sddm.conf` ainda vence, e o `install` avisa). Não troca o gerenciador de login |
-| `gbg-system enable` | Troca o gerenciador de login atual pelo SDDM, no próximo boot, e registra o anterior em `/var/lib/graphite-blue-glass/display-manager` |
-| `gbg-system revert` | Volta ao gerenciador registrado e remove o tema, os cursores e o arquivo de configuração |
-| `gbg-system status` | Mostra o gerenciador ativo e o que está instalado |
+| `matiz-system install --mode glass\|solid` | Copia o tema para `/usr/share/sddm/themes/GraphiteBlue/` e os cursores para `/usr/share/icons/GraphiteBlue-cursors/`, e escolhe os dois em `/etc/sddm.conf.d/zz-graphite-blue.conf` (o `zz` faz ele ser lido por último entre os `.conf.d`; um `Current=` em `/etc/sddm.conf` ainda vence, e o `install` avisa). Não troca o gerenciador de login |
+| `matiz-system enable` | Troca o gerenciador de login atual pelo SDDM, no próximo boot, e registra o anterior em `/var/lib/graphite-blue-glass/display-manager` |
+| `matiz-system revert` | Volta ao gerenciador registrado e remove o tema, os cursores e o arquivo de configuração |
+| `matiz-system status` | Mostra o gerenciador ativo e o que está instalado |
 
-`install`, `enable` e `revert` aceitam `--dry-run` (sem root) e `--yes`. Uso: `pkexec scripts/gbg-system install --mode glass`, depois `pkexec scripts/gbg-system enable`. Pré-requisito: o pacote `sddm` (0.21). A configuração do pacote do CachyOS, em `/usr/lib/sddm/sddm.conf.d`, fica como está: o SDDM roda em Wayland, com o KWin.
+`install`, `enable` e `revert` aceitam `--dry-run` (sem root) e `--yes`. Uso: `pkexec scripts/matiz-system install --mode glass`, depois `pkexec scripts/matiz-system enable`. Pré-requisito: o pacote `sddm` (0.21). A configuração do pacote do CachyOS, em `/usr/lib/sddm/sddm.conf.d`, fica como está: o SDDM roda em Wayland, com o KWin.
 
 Para ver o tema antes de trocar, numa janela da sessão atual, sem mexer no login: `sddm-greeter-qt6 --test-mode --theme build/glass/sddm/GraphiteBlue`. No modo de teste não há o serviço do SDDM: a senha não é conferida (o cartão avisa na hora) e os botões de energia não aparecem. Feche a janela para sair.
 
@@ -148,9 +148,9 @@ Se o login gráfico não aparecer depois da troca: Ctrl+Alt+F3, entre com seu us
 
 O que o tema faz no login (ADR 0016): o cartão aparece em todas as telas, e a que fica ativa recebe o foco; em Wayland o SDDM 0.21 não informa o Caps Lock, e o tema o deduz das letras digitadas; uma senha errada mostra "Senha incorreta" (o texto genérico do PAM é trocado pelo do tema, e um motivo específico, como conta bloqueada, aparece no lugar); a recusa repetida que o SDDM manda não apaga o que já se digita de novo; sem nenhuma sessão instalada, o cartão diz isso em vez de esperar; sem a lista de usuários, o campo de nome já vem com o último que entrou.
 
-Segurança do `gbg-system`: ele roda como root o código deste repositório (`scripts/gbg_install/system.py`); rode-o só de uma cópia sua, que você confere. Ele lê o build sem seguir links simbólicos, recusa arquivos que não são comuns, com mais de um link ou de outro dono, copia tudo para a memória antes de pedir confirmação e grava com permissões fixas (0755/0644), sem depender do umask de quem chama.
+Segurança do `matiz-system`: ele roda como root o código deste repositório (`scripts/matiz_install/system.py`); rode-o só de uma cópia sua, que você confere. Ele lê o build sem seguir links simbólicos, recusa arquivos que não são comuns, com mais de um link ou de outro dono, copia tudo para a memória antes de pedir confirmação e grava com permissões fixas (0755/0644), sem depender do umask de quem chama.
 
-Trocar de modo no `gbg-install` não muda a tela de login; repita `gbg-system install --mode` para isso.
+Trocar de modo no `matiz-install` não muda a tela de login; repita `matiz-system install --mode` para isso.
 
 ## Garantias
 - **Desfazer mesmo quando o anterior sumiu.** Antes de voltar a um valor registrado, o `revert` e o `uninstall` conferem se ele ainda existe na máquina, nas mesmas pastas em que o KDE procura (`$XDG_DATA_HOME`, `$XDG_DATA_DIRS`, `~/.icons`, `~/.config/Kvantum`). O que sumiu (pacote desinstalado, arquivo apagado) volta ao padrão do Plasma, e o plano avisa:

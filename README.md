@@ -1,8 +1,10 @@
-# Graphite Blue Glass
+# Matiz
 
-Sistema visual modular para KDE Plasma, com duas apresentações — **Glass** e **Solid** — construídas a partir de um conjunto central de tokens, e um aplicativo editor para ajustar o tema com prévia e validação.
+Gerenciador de temas para KDE Plasma. Cada tema é gerado de um conjunto central de tokens, ajustado num editor com prévia e validação de contraste e instalado de forma reversível: no usuário (`scripts/matiz-install`) e, para a tela de login, no sistema (`scripts/matiz-system`, com a senha pelo `pkexec`).
 
-> Estado: em desenvolvimento. Já existem os tokens, o gerador, os artefatos (esquema de cores do KDE, tema do Plasma, esquema e perfil do Konsole, prévia em SVG) o instalador com backup e restauração e o layout da área de trabalho. O instalador e o layout já foram usados no desktop de referência (`docs/compatibility.md`). Ainda não há editor.
+O primeiro tema é o **Graphite Blue**, com duas apresentações, **Glass** e **Solid**. O Matiz traz também o **Vitral**, um gerenciador de arquivos que segue o tema. O nome e o que mudou com ele estão no ADR 0017.
+
+> Estado: em desenvolvimento, em uso no desktop de referência (`docs/compatibility.md`). Já existem o gerador, o instalador com backup e restauração, o editor (`scripts/matiz-editor`), o Vitral e a tela de login. O suporte a vários temas é o próximo passo (`docs/implementation-status.md`).
 
 ## Objetivos
 - Identidade escura, sofisticada e minimalista.
@@ -28,8 +30,8 @@ Definida no ADR 0003 (`docs/decisions/0003-repository-layout.md`):
 - `generator/`: biblioteca e CLI de geração, incluindo os validadores.
 - `build/`: artefatos gerados, por modo. Não versionado.
 - `scripts/`: diagnóstico, backup, instalação, modo e restauração.
-- `editor/`: aplicativo editor do tema.
-- `vitral/`: Vitral, o gerenciador de arquivos do tema, em C++ com KDE Frameworks (ADR 0014).
+- `editor/`: aplicativo editor dos temas.
+- `vitral/`: Vitral, o gerenciador de arquivos do Matiz, em C++ com KDE Frameworks (ADR 0014).
 - `tests/`: testes automatizados.
 - `docs/`: arquitetura, design, componentes, editor, instalação, desenvolvimento e suporte.
 
