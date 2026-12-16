@@ -11,11 +11,14 @@
 ## Uso
 ```sh
 scripts/matiz-editor            # ou: make editor
-scripts/matiz-editor --overrides /outro/overrides.toml --build /outra/pasta
+scripts/matiz-editor --theme brasa       # ou: make editor THEME=brasa
+scripts/matiz-editor --theme obsidiana --overrides /outro/overrides.toml --build /outra/pasta
 ```
 
-- **Arquivo de sobreposição:** por padrão, `$XDG_CONFIG_HOME/matiz/overrides.toml` (`~/.config/...`), a decisão de 2026-12-15 abaixo; `--overrides` escolhe outro. O arquivo é criado ao salvar. A restrição da fase de desenvolvimento (ADR 0002), que recusava o perfil, saiu em 2026-12-16, a pedido do usuário, para o editor aplicar o tema.
-- **Gerar:** grava o tema da edição atual em `$XDG_CACHE_HOME/matiz/build` (ou em `--build`), como o `matiz build`. O `build/` do repositório fica com os padrões do projeto, para o desenvolvimento e o `make build-check`.
+- **Tema:** o editor abre no tema instalado (`matiz-install status`) ou, sem ele, no `obsidiana`; `--theme` escolhe outro de `themes/`. A escolha no topo da barra lateral troca de tema; com alterações não salvas, a troca é recusada (ADR 0018).
+
+- **Arquivo de sobreposição:** um por tema, por padrão `$XDG_CONFIG_HOME/matiz/themes/<tema>/overrides.toml` (`~/.config/...`), a decisão de 2026-12-15 abaixo; `--overrides` escolhe outro, que vale só para o tema aberto (a escolha de tema fica desligada). O arquivo é criado ao salvar. A restrição da fase de desenvolvimento (ADR 0002), que recusava o perfil, saiu em 2026-12-16, a pedido do usuário, para o editor aplicar o tema.
+- **Gerar:** grava o tema da edição atual em `$XDG_CACHE_HOME/matiz/build/<tema>/` (ou em `--build`), como o `matiz build --theme <tema>`; o build do editor tem só o tema aberto. O `build/` do repositório fica com os padrões do projeto, para o desenvolvimento e o `make build-check`.
 - **Aplicar no desktop:** página própria, descrita abaixo.
 - **Layout da janela:**
   - à esquerda, as seções dos tokens, com o número de tokens alterados em cada uma, mais as páginas Glass e Contraste;
@@ -41,6 +44,7 @@ Pedido de 2026-12-16: aplicar e desfazer o tema pelo editor; o que precisa de pe
   - um plano vale uma vez, e é recusado se a sobreposição mudou depois dele;
   - um trabalho por vez (gerar, ler o estado ou aplicar); a janela segue respondendo;
   - a saída completa do último comando fica na página.
+- Outro tema instalado: a página diz qual é. Instalar faz a troca de tema (`install --theme <tema>`): reaplica o que estiver aplicado, passa ao tema novo os cursores e o papel de parede que ainda eram do anterior e mantém os pontos de volta. As outras partes da pasta pessoal ficam desligadas até a troca, porque o build do editor não tem o tema instalado. Como o build também não tem o nome do tema instalado, o plano o mostra pela pasta (`obsidiana`). A tela de login recebe o tema aberto (`matiz-system install --theme <tema>`).
 - Mistura com a linha de comando: o `scripts/matiz-install` sem `--build` usa o `build/` do repositório, com os padrões. Quem personalizou pelo editor deve aplicar pelo editor (ou passar `--build ~/.cache/matiz/build`), ou as personalizações saem.
 
 ## Objetivo
@@ -76,7 +80,7 @@ Permitir ajustar o tema sem editar arquivos à mão, com prévia imediata e sem 
 
 ## Personalizações do usuário
 Decisão de 2026-12-15:
-- `palette/tokens.toml` contém os padrões do projeto e o editor nunca o altera em uma instalação.
-- As personalizações ficam em um arquivo de sobreposição, `$XDG_CONFIG_HOME/matiz/overrides.toml` (por padrão `~/.config/matiz/overrides.toml`), que contém só os tokens alterados.
+- `themes/<tema>/tokens.toml` contém os padrões do projeto e o editor nunca o altera em uma instalação. Para um tema derivado, os padrões são o tema já combinado com o de que ele herda.
+- As personalizações ficam em um arquivo de sobreposição por tema, `$XDG_CONFIG_HOME/matiz/themes/<tema>/overrides.toml` (por padrão `~/.config/matiz/themes/<tema>/overrides.toml`), que contém só os tokens alterados. Até o ADR 0018 havia um só, `~/.config/matiz/overrides.toml`; ele nunca foi criado na máquina de referência (o editor ainda não tinha salvado ali), então não há migração.
 - A geração combina padrões e sobreposição e valida o resultado completo. Uma sobreposição que torne o conjunto inválido é recusada inteira.
 - Até 2026-12-16 (fase de desenvolvimento, ADR 0002), o editor só abria arquivos indicados explicitamente e não escrevia no perfil do usuário. Com a página Aplicar, o padrão passou a ser o arquivo acima.

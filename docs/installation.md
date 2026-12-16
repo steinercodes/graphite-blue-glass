@@ -17,7 +17,7 @@ scripts/matiz-install install           # mostra o plano e pede confirmação
 | `doctor` | Diagnóstico somente leitura: desktop, sessão, versão do Plasma, ferramentas, build, links simbólicos nas configurações, registro da instalação, backups e blur do KWin. Sai com 1 se algo impede a instalação |
 | `status` | O que está instalado, o que está aplicado agora e quantos backups existem |
 | `backup [--list]` | Backup das configurações de aparência e layout, ou a lista dos backups |
-| `install [--mode glass\|solid] [--component ID]...` | Instala ou atualiza os arquivos e aplica na sessão. Padrão: modo Glass, todos os componentes |
+| `install [--theme TEMA] [--mode glass\|solid] [--component ID]...` | Instala ou atualiza os arquivos e aplica na sessão. Padrão: o tema instalado (numa instalação nova, `obsidiana`), modo Glass, todos os componentes. Com outro tema, troca de tema (veja Temas, abaixo) |
 | `mode glass\|solid` | Troca de modo: reaplica os nomes do outro modo e o perfil do Konsole correspondente |
 | `layout apply` | Troca os painéis pela barra superior e pelo dock e põe os widgets na área de trabalho, sem reiniciar o Plasma. Na primeira vez, guarda os painéis atuais num backup |
 | `layout dock bottom\|left\|right` | Muda o dock de borda na sessão |
@@ -43,16 +43,30 @@ scripts/matiz-install install           # mostra o plano e pede confirmação
 
 `install`, `mode`, `layout apply|dock|revert`, `fonts apply|revert`, `decoration apply|revert`, `dolphin apply|revert`, `style apply|revert`, `vitral apply|revert`, `wallpaper apply|revert`, `cursors apply|revert`, `splash apply|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
 
+## Temas
+O build tem todos os temas de `themes/` (`build/<tema>/`, ADR 0018): hoje o `obsidiana` e o `brasa`. Os nomes instalados seguem o id do tema (`<Id>` nas tabelas abaixo: `Obsidiana`, `Brasa`); a pasta das fontes, os widgets (`org.graphiteblue.*`) e o Vitral são os mesmos para todos.
+
+`install --theme <tema>` com outro tema instalado faz a troca:
+- instala os arquivos do tema novo e aplica o esquema de cores, o tema do Plasma e o perfil do Konsole;
+- reaplica, com os valores do tema novo, cada conjunto já aplicado: fontes, decoração, Dolphin, estilo, Vitral e tela de abertura;
+- troca cursores, papel de parede (áreas de trabalho e tela de bloqueio), ícones, estilo Kvantum, tela de abertura e tema global onde a sessão ainda usa um pacote do tema que sai, mesmo escolhido nas Configurações do Sistema; o que aponta para outra coisa fica;
+- só então remove os arquivos do tema anterior. Se a troca parar no meio (falha, Ctrl+C, disco cheio), os arquivos dos dois temas ficam e o registro fica "em andamento" com o tema anterior: `install --theme <novo>` conclui a troca, e `install` ou `mode` voltam ao anterior; os dois reaplicam tudo antes de remover os arquivos do outro;
+- não mexe no layout (os widgets passam às cores do tema novo; `layout apply` aplica o arranjo do tema novo) nem nos pontos de volta: `uninstall` e cada `revert` voltam ao que havia antes do primeiro `install` e de cada `apply`.
+
+A troca exige aplicar na sessão (`--no-apply` é recusado). `status` mostra o tema instalado.
+
+Um registro de antes dos temas (sem tema gravado) é o do Graphite Blue, o nome antigo do Obsidiana, que o build não tem mais. `status`, `revert` e `uninstall` funcionam com ele; os comandos que leem o build do tema instalado (`<nome> apply`, `mode`, `layout apply`) pedem `install --mode <modo>`, que troca para o Obsidiana.
+
 ## Componentes
 | Id | Arquivos em `$XDG_DATA_HOME` (exceto `cursors`) | Aplicação na sessão |
 |---|---|---|
-| `color-scheme` | `color-schemes/GraphiteBlue{Glass,Solid}.colors` | `plasma-apply-colorscheme` |
-| `plasma-theme` | `plasma/desktoptheme/GraphiteBlue{Glass,Solid}/` | `plasma-apply-desktoptheme` |
-| `konsole` | `konsole/GraphiteBlue{Glass,Solid}.colorscheme` e `konsole/GraphiteBlue.profile` | `DefaultProfile` em `konsolerc`, via `kwriteconfig6`; vale para janelas novas |
+| `color-scheme` | `color-schemes/<Id>{Glass,Solid}.colors` | `plasma-apply-colorscheme` |
+| `plasma-theme` | `plasma/desktoptheme/<Id>{Glass,Solid}/` | `plasma-apply-desktoptheme` |
+| `konsole` | `konsole/<Id>{Glass,Solid}.colorscheme` e `konsole/<Id>.profile` | `DefaultProfile` em `konsolerc`, via `kwriteconfig6`; vale para janelas novas |
 | `fonts` | `fonts/GraphiteBlue/`: Inter e JetBrains Mono (fontes variáveis) e suas licenças | `fc-cache -f` na pasta, se existir; o fontconfig também detecta sozinho. Não troca a fonte global do KDE (ADR 0010) |
-| `cursors` | `~/.icons/GraphiteBlue-cursors/` (no `$HOME`, ver abaixo): SVGs (`cursors_scalable/`, para o KWin no Wayland) e arquivos XCursor (`cursors/`, para aplicativos X11 e GTK 3), com cópias no lugar de links | Nenhuma no `install`; `cursors apply` |
-| `wallpaper` | `wallpapers/GraphiteBlue/`: pacote de imagens do Plasma com PNG de 2560×1080 e 5120×2160 | Nenhuma no `install`; `wallpaper apply`. Também aparece em Configurações do Sistema > Papel de parede |
-| `global-theme` | `plasma/look-and-feel/GraphiteBlue{Glass,Solid}/`, os widgets `plasma/plasmoids/org.graphiteblue.*/` e `icons/hicolor/scalable/apps/graphite-blue.svg` | Nenhuma no `install`. O layout só é aplicado por `layout apply`. O tema global também aparece em Configurações do Sistema > Tema global |
+| `cursors` | `~/.icons/<Id>-cursors/` (no `$HOME`, ver abaixo): SVGs (`cursors_scalable/`, para o KWin no Wayland) e arquivos XCursor (`cursors/`, para aplicativos X11 e GTK 3), com cópias no lugar de links | Nenhuma no `install`; `cursors apply` |
+| `wallpaper` | `wallpapers/<Id>/`: pacote de imagens do Plasma com PNG de 2560×1080 e 5120×2160 | Nenhuma no `install`; `wallpaper apply`. Também aparece em Configurações do Sistema > Papel de parede |
+| `global-theme` | `plasma/look-and-feel/<Id>{Glass,Solid}/`, os widgets `plasma/plasmoids/org.graphiteblue.*/` e `icons/hicolor/scalable/apps/graphite-blue.svg` | Nenhuma no `install`. O layout só é aplicado por `layout apply`. O tema global também aparece em Configurações do Sistema > Tema global |
 
 Os dois modos são instalados juntos, então trocar de modo não copia temas inteiros. O perfil do Konsole, os widgets e o tema do Vitral (`$XDG_DATA_HOME/vitral/theme.json`, componente `vitral`, ADR 0014) têm o mesmo nome nos dois modos e recebem o conteúdo do modo ativo. Componentes podem ser acrescentados com `install --component`, listando também os que já estão instalados. Por exemplo, numa instalação anterior ao layout: `install --component color-scheme --component plasma-theme --component konsole --component global-theme`. Numa instalação anterior à etapa 7, acrescente `--component cursors --component wallpaper` aos componentes já instalados (o `status` os lista). Para retirar um, use `uninstall` e instale de novo.
 
@@ -62,17 +76,17 @@ Os dois modos são instalados juntos, então trocar de modo não copia temas int
 - troca na área de trabalho só os widgets de relógio, player, Sistema, Rede e Clima, sejam os próprios (ADR 0011) ou os padrões do Plasma usados antes;
 - mantém o wallpaper e os outros widgets.
 
-O instalador roda o script em duas chamadas. A primeira, com `var gbgClearOnly = true;` na frente, só remove os widgets da área de trabalho. A segunda aplica o layout. O Plasma só descarta um widget removido quando o script termina, e um widget novo no mesmo lugar desviaria dele (verificado no Plasma 6.8.4). Cada chamada imprime um marcador, que o instalador confere. O Plasma não é reiniciado: os widgets próprios carregam direto. Antes, o reinício servia ao monitor do sistema padrão, e um reinício logo depois do script perdia as posições dos widgets, ainda não gravadas. Pelas Configurações do Sistema, o script roda numa chamada só, e os widgets podem desviar dos antigos. Se os widgets estiverem bloqueados, ou se os widgets do Graphite Blue não estiverem instalados, o script recusa e nada muda. O Clima pede a cidade na primeira vez: o botão Configurar do cartão abre a busca, que consulta os provedores do Plasma (BBC, DWD, Environment Canada, NOAA, wetter.com).
+O instalador roda o script em duas chamadas. A primeira, com `var gbgClearOnly = true;` na frente, só remove os widgets da área de trabalho. A segunda aplica o layout. O Plasma só descarta um widget removido quando o script termina, e um widget novo no mesmo lugar desviaria dele (verificado no Plasma 6.8.4). Cada chamada imprime um marcador, que o instalador confere. O Plasma não é reiniciado: os widgets próprios carregam direto. Antes, o reinício servia ao monitor do sistema padrão, e um reinício logo depois do script perdia as posições dos widgets, ainda não gravadas. Pelas Configurações do Sistema, o script roda numa chamada só, e os widgets podem desviar dos antigos. Se os widgets estiverem bloqueados, ou se os widgets do Matiz não estiverem instalados, o script recusa e nada muda. O Clima pede a cidade na primeira vez: o botão Configurar do cartão abre a busca, que consulta os provedores do Plasma (BBC, DWD, Environment Canada, NOAA, wetter.com).
 
 O ponto de retorno é o backup feito antes do primeiro `layout apply`; aplicar de novo não o troca. `layout revert`, `uninstall` e `restore` desses arquivos param o `plasma-plasmashell.service`, gravam os arquivos e iniciam o serviço de novo, porque o plasmashell grava os painéis que tem em memória ao sair. Antes, o layout atual vai para um novo backup. Sem o serviço ativo, os comandos de layout são recusados.
 
 ## Fontes globais
-`fonts apply` exige o componente `fonts` instalado e íntegro. Ele grava, com `kwriteconfig6 --notify`, as chaves `font`, `menuFont`, `toolBarFont`, `smallestReadableFont` e `fixed` de `[General]` e `activeFont` de `[WM]` em `kdeglobals`. Os valores vêm de `build/<modo>/installer/fonts.kconfig`, gerado dos tokens `typography.*`. Antes, registra os valores atuais, e uma chave ausente fica registrada como ausente. `fonts revert` e `uninstall` gravam de volta esses valores ou removem as chaves que não existiam.
+`fonts apply` exige o componente `fonts` instalado e íntegro. Ele grava, com `kwriteconfig6 --notify`, as chaves `font`, `menuFont`, `toolBarFont`, `smallestReadableFont` e `fixed` de `[General]` e `activeFont` de `[WM]` em `kdeglobals`. Os valores vêm de `build/<tema>/<modo>/installer/fonts.kconfig`, gerado dos tokens `typography.*`. Antes, registra os valores atuais, e uma chave ausente fica registrada como ausente. `fonts revert` e `uninstall` gravam de volta esses valores ou removem as chaves que não existiam.
 
 Depois de gravar, o instalador emite com `dbus-send` os mesmos sinais do módulo de fontes das Configurações do Sistema: `org.kde.KDEPlatformTheme.refreshFonts`, que a integração do Plasma escuta, e `org.kde.KGlobalSettings.notifyChange`. Também pede ao KWin, com `qdbus6`, que releia a configuração. Um aplicativo Qt só conhece as fontes que existiam quando ele abriu. Por isso, na primeira vez, os aplicativos abertos só mudam ao reabrir, e os painéis e as barras de título ao sair e entrar na sessão (verificado no Plasma 6.8.4).
 
 ## Decoração das janelas
-`decoration apply` grava, com `kwriteconfig6 --notify`, `TitleAlignment` e `ButtonSize` de `[Windeco]` e `OutlineEnabled` de `[Common]` em `breezerc`, e `library`, `theme`, `BorderSize` e `BorderSizeAuto` de `[org.kde.kdecoration2]` em `kwinrc`. Os valores vêm de `build/<modo>/installer/decoration.kconfig`, gerado dos tokens `decoration.*`. Os nomes são os das opções do Breeze e do KWin 6.8.4 (`/usr/share/config.kcfg/breeze-decoration.kcfg` e `kwindecorationsettings.kcfg`). Como nas fontes, os valores atuais ficam registrados antes, e `decoration revert` e `uninstall` voltam a eles. Depois de gravar, o instalador pede ao KWin, com `qdbus6`, que releia a configuração. As outras chaves de decoração, como os botões de cada lado, não são tocadas.
+`decoration apply` grava, com `kwriteconfig6 --notify`, `TitleAlignment` e `ButtonSize` de `[Windeco]` e `OutlineEnabled` de `[Common]` em `breezerc`, e `library`, `theme`, `BorderSize` e `BorderSizeAuto` de `[org.kde.kdecoration2]` em `kwinrc`. Os valores vêm de `build/<tema>/<modo>/installer/decoration.kconfig`, gerado dos tokens `decoration.*`. Os nomes são os das opções do Breeze e do KWin 6.8.4 (`/usr/share/config.kcfg/breeze-decoration.kcfg` e `kwindecorationsettings.kcfg`). Como nas fontes, os valores atuais ficam registrados antes, e `decoration revert` e `uninstall` voltam a eles. Depois de gravar, o instalador pede ao KWin, com `qdbus6`, que releia a configuração. As outras chaves de decoração, como os botões de cada lado, não são tocadas.
 
 ## Dolphin
 `dolphin apply` grava no `dolphinrc`, com `kwriteconfig6 --notify`:
@@ -80,17 +94,17 @@ Depois de gravar, o instalador emite com `dbus-send` os mesmos sinais do módulo
 - `MaximumTextLines`, `IconSize` e `PreviewSize` de `[IconsMode]` (com as prévias ligadas, o padrão, as pastas usam `PreviewSize`);
 - `ToolButtonStyle` de `[MainWindow][Toolbar mainToolBar]`, um grupo aninhado (um `--group` por nível).
 
-Os valores vêm de `build/<modo>/installer/dolphin.kconfig`, gerado dos tokens `dolphin.*`. Os nomes são os das opções do Dolphin 26.12.0 (`dolphin_generalsettings.kcfg` e `dolphin_iconsmodesettings.kcfg`) e da barra de ferramentas do KXmlGui 6.33.
+Os valores vêm de `build/<tema>/<modo>/installer/dolphin.kconfig`, gerado dos tokens `dolphin.*`. Os nomes são os das opções do Dolphin 26.12.0 (`dolphin_generalsettings.kcfg` e `dolphin_iconsmodesettings.kcfg`) e da barra de ferramentas do KXmlGui 6.33.
 
 Como na decoração, os valores atuais ficam registrados antes, e `dolphin revert` e `uninstall` voltam a eles. O revert também desfaz uma mudança que você tenha feito depois no Dolphin, nessas chaves (inclusive o zoom do modo de ícones). As cores do Dolphin vêm do esquema de cores. O desenho dos botões, campos, abas e seleção vem do estilo, em `style apply`.
 
 ## Estilo dos aplicativos e ícones
 `style apply` grava, com `kwriteconfig6 --notify`:
 - `widgetStyle=kvantum` em `[KDE]` do `kdeglobals`;
-- `Theme=GraphiteBlue` em `[Icons]` do `kdeglobals`;
-- `theme=GraphiteBlueGlass` ou `GraphiteBlueSolid` em `[General]` do `$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig`. As outras chaves desse arquivo, como temas por aplicativo, não são tocadas.
+- `Theme=<Id>` em `[Icons]` do `kdeglobals`;
+- `theme=<Id>Glass` ou `<Id>Solid` em `[General]` do `$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig`. As outras chaves desse arquivo, como temas por aplicativo, não são tocadas.
 
-Os valores vêm de `build/<modo>/installer/style.kconfig`. O tema Kvantum fica em `$XDG_DATA_HOME/themes/GraphiteBlue<Modo>/Kvantum/` (componente `kvantum`) e o de ícones em `$XDG_DATA_HOME/icons/GraphiteBlue/` (componente `icons`). Com o `style apply` em uso, `mode glass|solid` também troca o tema do Kvantum.
+Os valores vêm de `build/<tema>/<modo>/installer/style.kconfig`. O tema Kvantum fica em `$XDG_DATA_HOME/themes/<Id><Modo>/Kvantum/` (componente `kvantum`) e o de ícones em `$XDG_DATA_HOME/icons/<Id>/` (componente `icons`). Com o `style apply` em uso, `mode glass|solid` também troca o tema do Kvantum.
 
 O pacote `kvantum` precisa estar instalado (no CachyOS: `sudo pacman -S --needed kvantum`); sem o `kvantummanager`, o comando recusa sem mudar nada. O Kvantum 1.1.9 só procura temas do usuário em `~/.local/share/themes`. Com `$XDG_DATA_HOME` em outro lugar, `style apply` recusa e explica. Aplicativos QML/Kirigami não usam o estilo Kvantum. Como nos outros conjuntos, `style revert` e `uninstall` voltam aos valores registrados.
 
@@ -104,43 +118,43 @@ O programa é instalado à parte, sem sudo: `make vitral vitral-install` compila
 - cria `$XDG_DATA_HOME/dbus-1/services/org.graphiteblue.vitral.FileManager1.service`, que inicia `vitral --daemon` quando um aplicativo pede `org.freedesktop.FileManager1` e o Vitral não está aberto. O arquivo leva uma linha de marca; um arquivo com esse nome sem a marca não é trocado nem removido. Depois de criar (ou, no revert, remover) o arquivo, pede ao barramento da sessão que releia os serviços (`ReloadConfig`);
 - passa o atalho global Meta+E do Dolphin para o Vitral pela interface D-Bus do kglobalaccel (`doRegister` e `setForeignShortcutKeys`, as mesmas da página de atalhos das Configurações do Sistema). No Plasma 6 o serviço de atalhos guarda tudo em memória: editar o `kglobalshortcutsrc` com ele rodando não teria efeito. Os atalhos anteriores dos dois aplicativos ficam no registro; outros atalhos do Dolphin continuam com ele. Se outro aplicativo usa Meta+E, o comando avisa e não força a troca. Sem o `busctl`, o atalho fica como estava.
 
-Os valores vêm de `build/<modo>/installer/vitral.kconfig`. O comando recusa, sem mudar nada, se o `vitral` não estiver no PATH, se o `.desktop` não estiver em nenhuma pasta `applications` do XDG ou se o caminho do programa tiver espaços ou aspas (ele vai no `Exec=` do serviço). Como nos outros conjuntos, `vitral revert` e `uninstall` voltam ao padrão anterior; também removem o serviço e as pastas `dbus-1/services` que o apply criou, se ficarem vazias, e devolvem os atalhos (Meta+E volta ao Dolphin; no `kglobalshortcutsrc` ele fica gravado explicitamente, `_launch=Meta+E`, em vez de vir só do `.desktop`).
+Os valores vêm de `build/<tema>/<modo>/installer/vitral.kconfig`. O comando recusa, sem mudar nada, se o `vitral` não estiver no PATH, se o `.desktop` não estiver em nenhuma pasta `applications` do XDG ou se o caminho do programa tiver espaços ou aspas (ele vai no `Exec=` do serviço). Como nos outros conjuntos, `vitral revert` e `uninstall` voltam ao padrão anterior; também removem o serviço e as pastas `dbus-1/services` que o apply criou, se ficarem vazias, e devolvem os atalhos (Meta+E volta ao Dolphin; no `kglobalshortcutsrc` ele fica gravado explicitamente, `_launch=Meta+E`, em vez de vir só do `.desktop`).
 
 O Vitral só atende `org.freedesktop.FileManager1` quando é o padrão (ou quando o D-Bus o inicia com `--daemon`). Com o Dolphin ainda como padrão, os pedidos continuam indo para o Dolphin. Por que o serviço do Vitral passa à frente do serviço do Dolphin, em `/usr/share`: ver `compatibility.md`.
 
 ## Papel de parede
 O papel de parede de cada área de trabalho mora na configuração do plasmashell, que ele mantém em memória. Por isso `wallpaper apply` não edita o arquivo: lê e troca pela API de scripts do Plasma, pelo D-Bus (`evaluateScript`), como o `plasma-apply-wallpaperimage`. O comando:
 - lê o plugin (`wallpaperPlugin`) e a imagem do plugin de imagem (`Image`) de cada área de trabalho e os guarda no registro, junto com a imagem da tela de bloqueio (`kscreenlockerrc`, `[Greeter][Wallpaper][org.kde.image][General] Image`);
-- põe o plugin de imagem com a pasta do pacote `$XDG_DATA_HOME/wallpapers/GraphiteBlue/` em todas as áreas de trabalho, e a mesma imagem na tela de bloqueio, com `kwriteconfig6 --notify`.
+- põe o plugin de imagem com a pasta do pacote `$XDG_DATA_HOME/wallpapers/<Id>/` em todas as áreas de trabalho, e a mesma imagem na tela de bloqueio, com `kwriteconfig6 --notify`.
 
 Aplicar de novo não troca o ponto de retorno, mas acrescenta o de áreas de trabalho novas (outra tela, outra atividade). `wallpaper revert` e `uninstall` devolvem o plugin e a imagem de cada área de trabalho registrada. Uma imagem que não estava configurada volta vazia, que o plugin de imagem lê como a padrão do Plasma; a chave da tela de bloqueio que não existia é removida. Os scripts imprimem marcadores que o instalador confere; uma resposta inesperada do Plasma é recusada antes de qualquer mudança. Precisa do `qdbus6` e do plasmashell rodando.
 
 O plugin de imagem escolhe, na pasta `contents/images/` do pacote, a imagem mais próxima do tamanho de cada tela. O pacote tem um SVG só (2560×1080), que o QtSvg desenha em qualquer resolução: em telas de outra proporção, o preenchimento padrão (`FillMode` 2, cortar mantendo a proporção) corta as bordas.
 
 ## Cursores
-`cursors apply` chama `plasma-apply-cursortheme GraphiteBlue-cursors`, o mesmo caminho do módulo de cursores das Configurações do Sistema: grava `[Mouse] cursorTheme` no `kcminputrc`, avisa o KWin, que troca o cursor na hora, e põe o tema no ambiente dos aplicativos iniciados depois (`XCURSOR_THEME`). Aplicativos X11 e GTK 3 que já estavam abertos trocam o cursor ao reabrir. O tema anterior fica no registro; `cursors revert` e `uninstall` o reaplicam. Se não havia a chave, reaplicam o padrão do Plasma 6.8.4 (`breeze_cursors`) e removem a chave.
+`cursors apply` chama `plasma-apply-cursortheme <Id>-cursors`, o mesmo caminho do módulo de cursores das Configurações do Sistema: grava `[Mouse] cursorTheme` no `kcminputrc`, avisa o KWin, que troca o cursor na hora, e põe o tema no ambiente dos aplicativos iniciados depois (`XCURSOR_THEME`). Aplicativos X11 e GTK 3 que já estavam abertos trocam o cursor ao reabrir. O tema anterior fica no registro; `cursors revert` e `uninstall` o reaplicam. Se não havia a chave, reaplicam o padrão do Plasma 6.8.4 (`breeze_cursors`) e removem a chave.
 
 O `plasma-apply-cursortheme` só reconhece temas que tenham arquivos XCursor (`cursors/left_ptr`), por isso o tema traz os dois formatos. Do usuário, ele só procura em `~/.icons` (ou no `XCURSOR_PATH`, se definido), não em `$XDG_DATA_HOME/icons`: verificado no 6.8.4 com um HOME temporário, em que o mesmo tema aparecia em `~/.icons` e sumia em `~/.local/share/icons`. As Configurações usam a mesma lista, e o KDE instala lá os temas de cursor baixados. Por isso o componente `cursors` é o único fora de `$XDG_DATA_HOME`; se o instalador criar a pasta `~/.icons`, o `uninstall` a remove quando ela ficar vazia. O tema herda o Breeze (`Inherits=breeze_cursors`): os dois nomes que não desenhamos (`pirate` e `wayland-cursor`) vêm de lá.
 
 ## Tela de abertura
-A tela de abertura fica no pacote do tema global de cada modo (`contents/splash/Splash.qml`), instalado pelo componente `global-theme`, mas só é usada depois de `splash apply`. O comando grava `[KSplash] Engine=KSplashQML` e `Theme=GraphiteBlue<Modo>` no `ksplashrc`. A troca de modo regrava o `Theme`, e `splash revert` e `uninstall` voltam aos valores registrados, inclusive a tela de abertura desligada (`Engine=none`). Se o QML falhar, o `ksplashqml` termina e o login segue sem ela (ADR 0016).
+A tela de abertura fica no pacote do tema global de cada modo (`contents/splash/Splash.qml`), instalado pelo componente `global-theme`, mas só é usada depois de `splash apply`. O comando grava `[KSplash] Engine=KSplashQML` e `Theme=<Id><Modo>` no `ksplashrc`. A troca de modo regrava o `Theme`, e `splash revert` e `uninstall` voltam aos valores registrados, inclusive a tela de abertura desligada (`Engine=none`). Se o QML falhar, o `ksplashqml` termina e o login segue sem ela (ADR 0016).
 
 ## Pelo editor
 O editor (`scripts/matiz-editor`, docs/editor.md) tem a página Aplicar no desktop: os mesmos comandos desta página, com o plano numa janela antes de cada um e a senha de administrador pedida pelo `pkexec` no que é do sistema. Ele instala o tema gerado com as personalizações, em `~/.cache/matiz/build`. `scripts/matiz-install status --json` e `scripts/matiz-system status --json` dão o estado para programas, sem mudar nada.
 
 ## Tela de login
-O desktop de referência vinha com o Plasma Login Manager 6.8.4, que não aceita temas (ADR 0016). A tela de login do tema é um tema do SDDM (`build/<modo>/sddm/GraphiteBlue/`), instalado no sistema por um script separado, `scripts/matiz-system`, que precisa de root. O `matiz-install` não mexe no sistema.
+O desktop de referência vinha com o Plasma Login Manager 6.8.4, que não aceita temas (ADR 0016). A tela de login do tema é um tema do SDDM (`build/<tema>/<modo>/sddm/<Id>/`), instalado no sistema por um script separado, `scripts/matiz-system`, que precisa de root. O `matiz-install` não mexe no sistema.
 
 | Comando | O que faz |
 |---|---|
-| `matiz-system install --mode glass\|solid` | Copia o tema para `/usr/share/sddm/themes/GraphiteBlue/` e os cursores para `/usr/share/icons/GraphiteBlue-cursors/`, e escolhe os dois em `/etc/sddm.conf.d/zz-graphite-blue.conf` (o `zz` faz ele ser lido por último entre os `.conf.d`; um `Current=` em `/etc/sddm.conf` ainda vence, e o `install` avisa). Não troca o gerenciador de login |
+| `matiz-system install [--theme TEMA] --mode glass\|solid` | Copia o tema para `/usr/share/sddm/themes/<Id>/` e os cursores para `/usr/share/icons/<Id>-cursors/`, e escolhe os dois em `/etc/sddm.conf.d/zz-graphite-blue.conf` (o `zz` faz ele ser lido por último entre os `.conf.d`; um `Current=` em `/etc/sddm.conf` ainda vence, e o `install` avisa). As pastas de outro tema instalado por este script saem depois que a configuração aponta para o novo, menos as que `/etc/sddm.conf` escolhe à mão. O build é lido sem seguir links simbólicos. Não troca o gerenciador de login. Padrão do tema: `obsidiana` |
 | `matiz-system enable` | Troca o gerenciador de login atual pelo SDDM, no próximo boot, e registra o anterior em `/var/lib/graphite-blue-glass/display-manager` |
 | `matiz-system revert` | Volta ao gerenciador registrado e remove o tema, os cursores e o arquivo de configuração |
 | `matiz-system status` | Mostra o gerenciador ativo e o que está instalado |
 
 `install`, `enable` e `revert` aceitam `--dry-run` (sem root) e `--yes`. Uso: `pkexec scripts/matiz-system install --mode glass`, depois `pkexec scripts/matiz-system enable`. Pré-requisito: o pacote `sddm` (0.21). A configuração do pacote do CachyOS, em `/usr/lib/sddm/sddm.conf.d`, fica como está: o SDDM roda em Wayland, com o KWin.
 
-Para ver o tema antes de trocar, numa janela da sessão atual, sem mexer no login: `sddm-greeter-qt6 --test-mode --theme build/glass/sddm/GraphiteBlue`. No modo de teste não há o serviço do SDDM: a senha não é conferida (o cartão avisa na hora) e os botões de energia não aparecem. Feche a janela para sair.
+Para ver o tema antes de trocar, numa janela da sessão atual, sem mexer no login: `sddm-greeter-qt6 --test-mode --theme build/obsidiana/glass/sddm/Obsidiana`. No modo de teste não há o serviço do SDDM: a senha não é conferida (o cartão avisa na hora) e os botões de energia não aparecem. Feche a janela para sair.
 
 Antes de trocar o gerenciador, o `enable` abre o tema instalado no greeter, sem tela, como o usuário `sddm`, e recusa a troca se houver qualquer erro.
 
@@ -150,7 +164,7 @@ O que o tema faz no login (ADR 0016): o cartão aparece em todas as telas, e a q
 
 Segurança do `matiz-system`: ele roda como root o código deste repositório (`scripts/matiz_install/system.py`); rode-o só de uma cópia sua, que você confere. Ele lê o build sem seguir links simbólicos, recusa arquivos que não são comuns, com mais de um link ou de outro dono, copia tudo para a memória antes de pedir confirmação e grava com permissões fixas (0755/0644), sem depender do umask de quem chama.
 
-Trocar de modo no `matiz-install` não muda a tela de login; repita `matiz-system install --mode` para isso.
+Trocar de modo ou de tema no `matiz-install` não muda a tela de login; repita `matiz-system install --theme <tema> --mode <modo>` para isso.
 
 ## Garantias
 - **Desfazer mesmo quando o anterior sumiu.** Antes de voltar a um valor registrado, o `revert` e o `uninstall` conferem se ele ainda existe na máquina, nas mesmas pastas em que o KDE procura (`$XDG_DATA_HOME`, `$XDG_DATA_DIRS`, `~/.icons`, `~/.config/Kvantum`). O que sumiu (pacote desinstalado, arquivo apagado) volta ao padrão do Plasma, e o plano avisa:
@@ -175,7 +189,7 @@ Trocar de modo no `matiz-install` não muda a tela de login; repita `matiz-syste
 - O instalador nunca apaga backups.
 
 ## Limitações conhecidas
-- Se um tema Graphite Blue já estiver aplicado sem ter sido instalado pelo instalador (cópia manual), a instalação é recusada, porque o estado anterior não pode ser registrado. Volte ao tema anterior e remova as cópias antes.
+- Se um tema do Matiz já estiver aplicado sem ter sido instalado pelo instalador (cópia manual), a instalação é recusada, porque o estado anterior não pode ser registrado. Volte ao tema anterior e remova as cópias antes.
 - As ferramentas `plasma-apply-*` ignoram um nome já aplicado. Para recarregar um tema regenerado (por exemplo, com outro nível Glass), o instalador aplica o do outro modo e volta. Se o Plasma ainda mostrar a versão antiga por cache, isso precisa ser verificado no desktop real.
 - O build não é comparado com os tokens: o instalador confere a integridade de `build/` pelo manifesto, mas não se ele está atualizado. Rode `make build` depois de mudar tokens.
 - Não há rollback perfeito para configurações que o KDE ou os aplicativos reescrevem por conta própria.

@@ -25,9 +25,9 @@ from tests.conftest import SRC_DIR
 from tests.test_installer import Harness
 
 KSPLASH = shutil.which(SPLASH_TOOL)
-SPLASH = "plasma/look-and-feel/GraphiteBlue{mode}/contents/splash/Splash.qml"
+SPLASH = "plasma/look-and-feel/Obsidiana{mode}/contents/splash/Splash.qml"
 EXPECTED = {
-    mode: {("ksplashrc", "KSplash", "Engine"): "KSplashQML", ("ksplashrc", "KSplash", "Theme"): f"GraphiteBlue{title}"}
+    mode: {("ksplashrc", "KSplash", "Engine"): "KSplashQML", ("ksplashrc", "KSplash", "Theme"): f"Obsidiana{title}"}
     for mode, title in (("glass", "Glass"), ("solid", "Solid"))
 }
 # Antes do `splash apply`: tela de abertura desligada, como no desktop de referência.
@@ -71,7 +71,7 @@ def test_ksplashqml_loads_the_theme_by_name(built: Path, tmp_path: Path, mode: s
     no rastreamento das importações (e nenhum Splash.qml de outro tema).
     """
     assert KSPLASH is not None
-    data = built / mode.lower()
+    data = built / "obsidiana" / mode.lower()
     env = {
         **os.environ,
         "XDG_DATA_HOME": str(data),
@@ -82,7 +82,7 @@ def test_ksplashqml_loads_the_theme_by_name(built: Path, tmp_path: Path, mode: s
         "LC_ALL": "C.UTF-8",
     }
     done = subprocess.run(
-        [KSPLASH, "--test", "--window", "--nofork", f"GraphiteBlue{mode}"],
+        [KSPLASH, "--test", "--window", "--nofork", f"Obsidiana{mode}"],
         capture_output=True,
         text=True,
         timeout=60,
@@ -107,7 +107,7 @@ QMLLINT = next((path for path in QMLLINT_CANDIDATES if path and Path(path).exist
 def test_qmllint_has_no_warnings(built: Path, mode: str) -> None:
     """Pega o que o QtQuick 6.12 aceita calado, como uma propriedade com nome errado (a cor vira branco)."""
     assert QMLLINT is not None
-    splash = built / mode.lower() / SPLASH.format(mode=mode)
+    splash = built / "obsidiana" / mode.lower() / SPLASH.format(mode=mode)
     done = subprocess.run(
         [QMLLINT, "--max-warnings", "0", splash.name],
         cwd=splash.parent,
@@ -159,7 +159,7 @@ Window {
 def test_progress_follows_the_login_stages_without_qml_warnings(built: Path, tmp_path: Path) -> None:
     """O ksplashqml cala os avisos de binding do QML; o `qml` do Qt os mostra, e eles reprovam."""
     assert QML is not None
-    splash = built / "glass" / SPLASH.format(mode="Glass")
+    splash = built / "obsidiana" / "glass" / SPLASH.format(mode="Glass")
     harness = tmp_path / "splash.qml"
     harness.write_text(HARNESS.replace("__SPLASH__", splash.as_uri()), encoding="utf-8")
     env = {**os.environ, "QT_FORCE_STDERR_LOGGING": "1", "QT_QPA_PLATFORM": "offscreen", "LC_ALL": "C.UTF-8"}
@@ -228,7 +228,7 @@ def test_no_apply_mode_change_warns_about_the_splash_left_behind(installed: Harn
     assert values(h) == EXPECTED["glass"], "nada gravado na sessão"
     out = h.out.getvalue()
     assert "Atenção: estas chaves continuam no modo anterior" in out
-    assert "ksplashrc [KSplash] Theme = GraphiteBlueSolid" in out
+    assert "ksplashrc [KSplash] Theme = ObsidianaSolid" in out
     assert h.installer.install("solid") == 0
     assert values(h) == EXPECTED["solid"]
 
@@ -238,7 +238,7 @@ def test_uninstall_restores_the_previous_splash(installed: Harness) -> None:
     assert h.installer.settings_apply("splash") == 0
     assert h.installer.uninstall() == 0
     assert values(h) == BEFORE
-    assert not h.data("plasma/look-and-feel/GraphiteBlueGlass").exists()
+    assert not h.data("plasma/look-and-feel/ObsidianaGlass").exists()
 
 
 def test_refused_without_ksplashqml(installed: Harness) -> None:
@@ -266,7 +266,7 @@ def test_refused_without_the_global_theme(user_env: dict[str, str], built: Path)
 def test_refused_without_the_installed_splash(installed: Harness, damage: str) -> None:
     """Quem atualizou o repositório sem repetir `install` não tem o Splash.qml: o Plasma usaria o do Breeze."""
     h = installed
-    path = "plasma/look-and-feel/GraphiteBlueGlass/contents/splash/Splash.qml"
+    path = "plasma/look-and-feel/ObsidianaGlass/contents/splash/Splash.qml"
     if damage == "registro antigo":
         state = load_state(h.roots)
         assert state is not None
@@ -278,7 +278,7 @@ def test_refused_without_the_installed_splash(installed: Harness, damage: str) -
     before = h.home()
     with pytest.raises(
         InstallError,
-        match=r"GraphiteBlueGlass/contents/splash/Splash\.qml não está instalado ou foi editado; repita `install",
+        match=r"ObsidianaGlass/contents/splash/Splash\.qml não está instalado ou foi editado; repita `install",
     ):
         h.installer.settings_apply("splash")
     assert h.home() == before
@@ -296,7 +296,7 @@ def test_cli_splash_commands(installed: Harness) -> None:
     assert run("splash", "apply", "--dry-run") == 0, err.getvalue()
     assert values(h) == BEFORE, "simulação não grava"
     assert run("splash", "apply", "--yes") == 0, err.getvalue()
-    assert "Theme = GraphiteBlueGlass" in out.getvalue()
+    assert "Theme = ObsidianaGlass" in out.getvalue()
     assert run("status") == 0
     assert "Tela de abertura: a do tema" in out.getvalue()
     assert run("splash", "revert", "--yes") == 0, err.getvalue()

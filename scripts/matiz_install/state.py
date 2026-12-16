@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 
 from matiz.fsutil import atomic_write
+from matiz.themes import SLUG
 from matiz_install.errors import InstallError
 from matiz_install.paths import Roots
 
@@ -66,6 +67,9 @@ class State:
     wallpaper: dict[str, str | None] | None = None
     # Cursores antes de `cursors apply` ("kcminputrc/Mouse/cursorTheme"; None = o padrão do Plasma).
     cursors: dict[str, str | None] | None = None
+    # Tema instalado: a pasta dele em themes/ (ADR 0018). None = registro anterior aos temas, com o
+    # Graphite Blue de antes; o próximo `install` o troca e grava o tema.
+    theme: str | None = None
 
 
 def _fail(roots: Roots, detail: str) -> InstallError:
@@ -120,6 +124,8 @@ def _parse(roots: Roots, data: Any) -> State:
         "cursors": _settings_or_none(data.get("cursors")),
         # Ausente em registros anteriores à tela de abertura (2026-12-16).
         "splash": _settings_or_none(data.get("splash")),
+        # Ausente em registros anteriores aos temas (2026-12-16). Vira caminho no build: só nomes de tema.
+        "theme": data.get("theme") is None or (isinstance(data["theme"], str) and bool(SLUG.fullmatch(data["theme"]))),
     }
     invalid = [name for name, ok in checks.items() if not ok]
     if invalid:
@@ -143,6 +149,7 @@ def _parse(roots: Roots, data: Any) -> State:
         wallpaper=None if data.get("wallpaper") is None else dict(data["wallpaper"]),
         cursors=None if data.get("cursors") is None else dict(data["cursors"]),
         splash=None if data.get("splash") is None else dict(data["splash"]),
+        theme=data.get("theme"),
     )
 
 

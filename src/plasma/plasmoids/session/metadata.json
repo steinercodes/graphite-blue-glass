@@ -3,7 +3,7 @@
     "X-Plasma-API-Minimum-Version": "6.0",
     "KPlugin": {
         "Id": "org.graphiteblue.session",
-        "Name": "Graphite Blue: Sistema (menu)",
+        "Name": "Matiz: Sistema (menu)",
         "Description": "Menu da barra superior: configurações, monitor, terminal e sessão",
         "Icon": "system-shutdown",
         "Category": "Power Management",

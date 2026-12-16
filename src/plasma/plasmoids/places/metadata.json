@@ -3,7 +3,7 @@
     "X-Plasma-API-Minimum-Version": "6.0",
     "KPlugin": {
         "Id": "org.graphiteblue.places",
-        "Name": "Graphite Blue: Locais",
+        "Name": "Matiz: Locais",
         "Description": "Menu da barra superior com as pastas do usuário",
         "Icon": "folder",
         "Category": "Windows and Tasks",

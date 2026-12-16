@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "matiz"
 version = "0.1.0"
-description = "Gerenciador de temas para KDE Plasma, gerados de tokens e instalados de forma reversível; tema Graphite Blue (Glass/Solid)."
+description = "Gerenciador de temas para KDE Plasma, gerados de tokens e instalados de forma reversível; temas Obsidiana e Brasa (Glass/Solid)."
 readme = "README.md"
 # tomllib exige 3.11. Versão verificada no ambiente de referência: 3.14.10.
 requires-python = ">=3.11"

@@ -3,18 +3,18 @@
 ## Visão geral
 O projeto separa definição visual, geração, artefatos de tema e operações no sistema.
 
-O diagrama descreve a arquitetura decidida no ADR 0003. `editor/` tem o núcleo (`matiz_editor.session`), a ponte e a interface QML. `vitral/` tem o Vitral (ADR 0014), em C++, que lê o tema gerado pelo `matiz` (`build/<modo>/vitral/theme.json`). O instalador (`scripts/`) segue o ADR 0007. Ver `implementation-status.md`.
+O diagrama descreve a arquitetura decidida no ADR 0003. `editor/` tem o núcleo (`matiz_editor.session`), a ponte e a interface QML. `vitral/` tem o Vitral (ADR 0014), em C++, que lê o tema gerado pelo `matiz` (`build/<tema>/<modo>/vitral/theme.json`). O instalador (`scripts/`) segue o ADR 0007. Há um tema por pasta em `themes/`, que pode herdar de outro (ADR 0018). Ver `implementation-status.md`.
 
 ```text
-palette/tokens.toml      src/ (templates e assets escritos à mão)    vendor/ (fontes de terceiros)
+themes/<tema>/tokens.toml  src/ (templates e assets escritos à mão)  vendor/ (fontes de terceiros)
           \                 /
            v               v
       generator/ (biblioteca + CLI, inclui generator/validators/)
            |          ^
            |          | mesma biblioteca
            v          |
-      build/glass/    editor/ (edita tokens, prévia, gera em build/)
-      build/solid/
+      build/<tema>/glass/    editor/ (edita um tema, prévia, gera o build dele)
+      build/<tema>/solid/
            |
            v
       scripts/ (diagnóstico, backup, instalação, modo, layout, restauração)

@@ -6,10 +6,15 @@ import argparse
 import os
 import sys
 from collections.abc import Sequence
+from functools import partial
 from pathlib import Path
 
 from matiz.errors import MatizError
+from matiz.themes import DEFAULT_THEME, available
 from matiz_editor.session import Session
+from matiz_install.errors import InstallError
+from matiz_install.paths import Roots
+from matiz_install.state import load_state
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 QML_DIR = Path(__file__).resolve().parent / "qml"
@@ -22,9 +27,19 @@ def _user_dir(env: dict[str, str], variable: str, fallback: str) -> Path:
     return Path(value) if value and Path(value).is_absolute() else home / fallback
 
 
-def default_overrides(env: dict[str, str]) -> Path:
-    """Onde ficam as personalizações (decisão de 2026-12-15, docs/editor.md)."""
-    return _user_dir(env, "XDG_CONFIG_HOME", ".config") / "matiz" / "overrides.toml"
+def default_overrides(env: dict[str, str], theme: str) -> Path:
+    """Onde ficam as personalizações de cada tema (decisão de 2026-12-15, docs/editor.md; ADR 0018)."""
+    return _user_dir(env, "XDG_CONFIG_HOME", ".config") / "matiz" / "themes" / theme / "overrides.toml"
+
+
+def installed_theme(env: dict[str, str]) -> str | None:
+    """O tema instalado na pasta pessoal, para abrir o editor nele; só leitura."""
+    try:
+        state = load_state(Roots.from_env(env))
+    except InstallError:
+        # Registro ilegível: o editor abre o tema padrão; `matiz-install status` mostra o problema.
+        return None
+    return state.theme if state is not None else None
 
 
 def default_build(env: dict[str, str]) -> Path:
@@ -35,12 +50,16 @@ def default_build(env: dict[str, str]) -> Path:
 def _parser(env: dict[str, str]) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="matiz-editor", description="Editor de temas do Matiz.")
     parser.add_argument(
+        "--theme",
+        help=f"tema a editar, de themes/ (padrão: o instalado; sem ele, {DEFAULT_THEME})",
+    )
+    parser.add_argument(
         "--overrides",
         type=Path,
-        default=default_overrides(env),
-        help="arquivo de sobreposição a editar, criado ao salvar (padrão: %(default)s)",
+        help="arquivo de sobreposição a editar, criado ao salvar, só deste tema "
+        "(padrão: ~/.config/matiz/themes/<tema>/overrides.toml)",
     )
-    parser.add_argument("--tokens", type=Path, default=REPO_ROOT / "palette" / "tokens.toml")
+    parser.add_argument("--themes-dir", type=Path, default=REPO_ROOT / "themes")
     parser.add_argument("--src", type=Path, default=REPO_ROOT / "src")
     parser.add_argument(
         "--build", type=Path, default=default_build(env), help="tema gerado e aplicado (padrão: %(default)s)"
@@ -51,9 +70,15 @@ def _parser(env: dict[str, str]) -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = _parser(dict(os.environ)).parse_args(argv)
+    env = dict(os.environ)
+    args = _parser(env).parse_args(argv)
+    theme = args.theme or installed_theme(env) or DEFAULT_THEME
+    if theme not in available(args.themes_dir):
+        # O tema instalado pode ter saído do repositório; o padrão sempre existe.
+        theme = args.theme or DEFAULT_THEME
+    overrides_for = None if args.overrides else partial(default_overrides, env)
     try:
-        session = Session(args.tokens, args.overrides)
+        session = Session(args.themes_dir, theme, args.overrides or default_overrides(env, theme))
     except MatizError as exc:
         print(f"Erro: {exc}", file=sys.stderr)
         return 1
@@ -71,7 +96,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     app.setApplicationDisplayName("Matiz")
     if not os.environ.get("QT_QUICK_CONTROLS_STYLE"):
         QQuickStyle.setStyle("org.kde.desktop")
-    bridge = EditorBridge(session, args.src, args.build, REPO_ROOT)
+    bridge = EditorBridge(session, args.src, args.build, REPO_ROOT, overrides_for=overrides_for)
     engine = QQmlApplicationEngine()
     engine.setInitialProperties({"editor": bridge, "initialPage": args.page})
     engine.load(QUrl.fromLocalFile(str(QML_DIR / "Main.qml")))

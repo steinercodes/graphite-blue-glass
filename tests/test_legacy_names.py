@@ -17,7 +17,7 @@ from matiz import build
 from matiz.errors import MatizError
 from matiz.tokens import Tokens
 from matiz_install.installer import SERVICE_HEADER, VITRAL_SERVICE
-from matiz_install.system import CONFIG, CONFIG_TEXT, CURSOR_DIR, MARKER, THEME_DIR, System
+from matiz_install.system import CONFIG, MARKER, System, config_text, theme_dirs
 from tests.conftest import REPO_ROOT
 from tests.test_installer import Harness
 from tests.test_system import FakeSystemctl, fake_root
@@ -27,6 +27,9 @@ OLD_MANIFEST_GENERATOR = "graphite-blue-glass/gbg"
 OLD_SERVICE_HEADER = "# Criado por gbg-install (`vitral apply`); `vitral revert` e `uninstall` o removem.\n"
 OLD_MARKER = ".graphite-blue-glass"
 OLD_MARKER_TEXT = "Instalado por scripts/gbg-system (Graphite Blue Glass). Removido por `gbg-system revert`.\n"
+# A tela de login de antes: o tema GraphiteBlue, que o build não tem mais (ADR 0018).
+OLD_THEME_DIR, OLD_CURSOR_DIR = theme_dirs("GraphiteBlue")
+NEW_THEME_DIR, NEW_CURSOR_DIR = theme_dirs("Obsidiana")
 OLD_CONFIG = (
     "# Graphite Blue Glass: tela de login. Criado por scripts/gbg-system; `gbg-system revert` remove.\n"
     "[Theme]\nCurrent=GraphiteBlue\nCursorTheme=GraphiteBlue-cursors\n\n[General]\nInputMethod=\n"
@@ -108,10 +111,10 @@ def test_doctor_checks_the_old_service(vitral_applied_before: Harness) -> None:
 def old_login(tmp_path: Path, built: Path) -> tuple[System, Path]:
     """Tema, cursores e configuração do SDDM como a versão de antes deixou."""
     root = fake_root(tmp_path)
-    for folder in (THEME_DIR, CURSOR_DIR):
+    for folder in (OLD_THEME_DIR, OLD_CURSOR_DIR):
         (root / folder).mkdir(parents=True)
         (root / folder / OLD_MARKER).write_text(OLD_MARKER_TEXT, encoding="utf-8")
-    (root / THEME_DIR / "Main.qml").write_text("// antigo\n", encoding="utf-8")
+    (root / OLD_THEME_DIR / "Main.qml").write_text("// antigo\n", encoding="utf-8")
     (root / CONFIG).parent.mkdir(parents=True)
     (root / CONFIG).write_text(OLD_CONFIG, encoding="utf-8")
     fake = FakeSystemctl(root)
@@ -122,19 +125,23 @@ def test_old_login_install_is_recognized(old_login: tuple[System, Path]) -> None
     sut, _ = old_login
     status = sut.status_data()
     assert (status["theme"], status["cursors"], status["config"]) == (True, True, True)
+    assert status["installed"] == [str(OLD_THEME_DIR), str(OLD_CURSOR_DIR)]
+    assert sut.configured() == OLD_THEME_DIR, "o enable abre no greeter o tema que a configuração escolhe"
 
 
-def test_updating_the_old_login_install_writes_the_new_marks(old_login: tuple[System, Path], built: Path) -> None:
+def test_installing_over_the_old_login_switches_to_the_new_theme(old_login: tuple[System, Path], built: Path) -> None:
     sut, root = old_login
     assert sut.install("glass") == 0
-    theme = root / THEME_DIR
-    assert (theme / MARKER).is_file() and not (theme / OLD_MARKER).exists()
-    assert (theme / "Main.qml").read_bytes() == (built / "glass/sddm/GraphiteBlue/Main.qml").read_bytes()
-    assert (root / CONFIG).read_text(encoding="utf-8") == CONFIG_TEXT
+    theme = root / NEW_THEME_DIR
+    assert (theme / MARKER).is_file()
+    assert (theme / "Main.qml").read_bytes() == (built / "obsidiana/glass/sddm/Obsidiana/Main.qml").read_bytes()
+    assert (root / CONFIG).read_text(encoding="utf-8") == config_text("Obsidiana")
+    assert not (root / OLD_THEME_DIR).exists() and not (root / OLD_CURSOR_DIR).exists(), "as pastas antigas saem"
+    assert sut.installed() == [NEW_THEME_DIR, NEW_CURSOR_DIR]
 
 
 def test_revert_removes_the_old_login_install(old_login: tuple[System, Path]) -> None:
     sut, root = old_login
     assert sut.revert() == 0
-    assert not (root / THEME_DIR).exists() and not (root / CURSOR_DIR).exists()
+    assert not (root / OLD_THEME_DIR).exists() and not (root / OLD_CURSOR_DIR).exists()
     assert not (root / CONFIG).exists()

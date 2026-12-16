@@ -1,4 +1,4 @@
-// Graphite Blue: layout da área de trabalho, modo {{ mode.title | text }}. Gerado por gbg a partir de palette/tokens.toml. Não edite.
+// {{ meta.name | text }}: layout da área de trabalho, modo {{ mode.title | text }}. Gerado pelo Matiz a partir dos tokens do tema. Não edite.
 // Roda no plasmashell (API de scripts do Plasma 6): ao aplicar o tema global com "layout"
 // e em `matiz-install layout apply`, que antes guarda os painéis atuais no backup.
 // Troca todos os painéis e os widgets da área de trabalho dos tipos usados aqui; o wallpaper
@@ -206,7 +206,7 @@ function main() {
     // Sem os widgets próprios o Plasma mostraria caixas de erro no lugar deles.
     var missing = missingWidgets();
     if (missing.length > 0) {
-        print(FAILED + "widgets do Graphite Blue não instalados (" + missing.join(", ")
+        print(FAILED + "widgets do Matiz não instalados (" + missing.join(", ")
             + "); instale o componente global-theme");
         return;
     }

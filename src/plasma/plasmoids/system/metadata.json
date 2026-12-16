@@ -3,7 +3,7 @@
     "X-Plasma-API-Minimum-Version": "6.0",
     "KPlugin": {
         "Id": "org.graphiteblue.system",
-        "Name": "Graphite Blue: Sistema",
+        "Name": "Matiz: Sistema",
         "Description": "Uso de CPU, memória e disco em anéis",
         "Icon": "utilities-system-monitor",
         "Category": "System Information",

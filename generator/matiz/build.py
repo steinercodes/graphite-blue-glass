@@ -16,7 +16,7 @@ import hashlib
 import json
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -25,10 +25,12 @@ from matiz import __version__, apptheme, cursors, frames, icons, kvantum, svgras
 from matiz.errors import Issue, MatizError, UnsafePathError, ValidationError
 from matiz.fsutil import atomic_write, check_output_dir, join_inside, safe_relative
 from matiz.render import render
+from matiz.themes import check_slug, check_unique_ids
 from matiz.tokens import Tokens, read_toml
 from matiz.validators import contrast
 
 MANIFEST = "manifest.json"
+THEME_INFO = "theme.json"
 MANIFEST_GENERATOR = "matiz"
 # O nome de antes do Matiz (ADR 0017): um build gerado antes da troca continua sendo deste gerador.
 LEGACY_MANIFEST_GENERATORS = frozenset({"graphite-blue-glass/gbg"})
@@ -568,7 +570,7 @@ def plan(
         for bundle, files in bundle_files:
             for relative_output, path in files.items():
                 source = f"src/{path.relative_to(src_dir).as_posix()}"
-                relative = f"{mode}/{safe_relative(bundle.output)}/{relative_output}"
+                relative = f"{mode}/{safe_relative(bundle.output.format(id=tokens.id))}/{relative_output}"
                 fmt = BUNDLE_FORMATS.get(PurePosixPath(relative_output).suffix)
                 if fmt is None:
                     issues.append(Issue(source, "extensão sem validador; use .qml, .json, .xml, .svg ou .js"))
@@ -629,13 +631,38 @@ def plan(
                 issues.append(Issue(relative, "saída duplicada"))
             result.files[relative] = data
         for asset in assets:
-            relative = f"{mode}/{asset.output}"
+            relative = f"{mode}/{safe_relative(asset.output.format(id=tokens.id))}"
             if relative in result.files:
                 issues.append(Issue(f"components.toml asset {asset.id}", f"saída duplicada {relative}"))
             result.files[relative] = asset_data[asset.id]
     if issues:
         raise ValidationError(issues)
     return result
+
+
+def plan_themes(
+    themes: Mapping[str, Tokens],
+    src_dir: Path,
+    vendor_dir: Path | None = None,
+    *,
+    xcursor: XcursorRenderer | None = None,
+    raster: RasterRenderer | None = None,
+) -> Plan:
+    """Vários temas num build só (ADR 0018): `<tema>/<modo>/...` e `<tema>/theme.json` de cada um."""
+    check_unique_ids(themes)
+    result = Plan()
+    for slug, tokens in sorted(themes.items()):
+        single = plan(tokens, src_dir, vendor_dir, xcursor=xcursor, raster=raster)
+        for path, data in single.files.items():
+            result.files[f"{check_slug(slug)}/{path}"] = data
+        result.files[f"{slug}/{THEME_INFO}"] = theme_info_bytes(slug, tokens)
+    return result
+
+
+def theme_info_bytes(slug: str, tokens: Tokens) -> bytes:
+    """O que o instalador e o editor leem do tema sem os tokens: pasta, nome e id."""
+    data = {"slug": slug, "name": tokens.name, "id": tokens.id}
+    return (json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
 
 
 def read_manifest(out: Path) -> dict[str, str] | None:

@@ -1,5 +1,5 @@
-# Graphite Blue — configuração do tema do Plasma, modo {{ mode.title | text }}.
-# Gerado por matiz a partir de palette/tokens.toml. Não edite.
+# {{ meta.name | text }} — configuração do tema do Plasma, modo {{ mode.title | text }}.
+# Gerado pelo Matiz a partir dos tokens do tema. Não edite.
 
 [AdaptiveTransparency]
 enabled=true

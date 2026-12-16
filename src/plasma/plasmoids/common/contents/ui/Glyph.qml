@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 
-// Ícones de traço do Graphite Blue (24x24), os mesmos da prévia (src/preview/desktop.svg.in).
+// Ícones de traço do Matiz (24x24), os mesmos da prévia (src/preview/desktop.svg.in).
 // `name` escolhe o ícone; `color` pinta traço e preenchimento. Sem dependência do tema de ícones.
 Item {
     id: glyph

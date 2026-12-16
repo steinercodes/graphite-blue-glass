@@ -12,12 +12,12 @@ from matiz.tokens import Tokens
 from tests.conftest import REPO_ROOT, SRC_DIR
 
 EXPECTED = {
-    "glass/color-schemes/GraphiteBlueGlass.colors",
-    "glass/konsole/GraphiteBlueGlass.colorscheme",
-    "solid/color-schemes/GraphiteBlueSolid.colors",
-    "solid/konsole/GraphiteBlueSolid.colorscheme",
-    "glass/preview/GraphiteBlueGlass.svg",
-    "solid/preview/GraphiteBlueSolid.svg",
+    "glass/color-schemes/ObsidianaGlass.colors",
+    "glass/konsole/ObsidianaGlass.colorscheme",
+    "solid/color-schemes/ObsidianaSolid.colors",
+    "solid/konsole/ObsidianaSolid.colorscheme",
+    "glass/preview/ObsidianaGlass.svg",
+    "solid/preview/ObsidianaSolid.svg",
 }
 
 
@@ -42,17 +42,17 @@ def test_plan_contains_both_modes(plan: build.Plan) -> None:
 
 
 def test_color_scheme_maps_tokens(plan: build.Plan, tokens: Tokens) -> None:
-    scheme = _kconfig(plan.files["glass/color-schemes/GraphiteBlueGlass.colors"])
-    assert scheme["General"]["ColorScheme"] == "GraphiteBlueGlass"
-    assert scheme["General"]["Name"] == "Graphite Blue Glass"
+    scheme = _kconfig(plan.files["glass/color-schemes/ObsidianaGlass.colors"])
+    assert scheme["General"]["ColorScheme"] == "ObsidianaGlass"
+    assert scheme["General"]["Name"] == "Obsidiana Glass"
     assert scheme["Colors:View"]["BackgroundNormal"] == tokens.colors["color.surface.view"].kde_rgb
     assert scheme["Colors:Selection"]["BackgroundNormal"] == tokens.colors["color.selection.background"].kde_rgb
     assert "Colors:Header][Inactive" in scheme.sections()
 
 
 def test_glass_and_solid_share_identity(plan: build.Plan) -> None:
-    glass = _kconfig(plan.files["glass/color-schemes/GraphiteBlueGlass.colors"])
-    solid = _kconfig(plan.files["solid/color-schemes/GraphiteBlueSolid.colors"])
+    glass = _kconfig(plan.files["glass/color-schemes/ObsidianaGlass.colors"])
+    solid = _kconfig(plan.files["solid/color-schemes/ObsidianaSolid.colors"])
     assert glass.sections() == solid.sections()
     for section in glass.sections():
         if section != "General":
@@ -65,8 +65,8 @@ def _rgb_only(section: configparser.SectionProxy) -> dict[str, str]:
 
 
 def test_header_alpha_follows_glass_level(plan: build.Plan, tokens: Tokens) -> None:
-    glass = _kconfig(plan.files["glass/color-schemes/GraphiteBlueGlass.colors"])
-    solid = _kconfig(plan.files["solid/color-schemes/GraphiteBlueSolid.colors"])
+    glass = _kconfig(plan.files["glass/color-schemes/ObsidianaGlass.colors"])
+    solid = _kconfig(plan.files["solid/color-schemes/ObsidianaSolid.colors"])
     alpha = int(tokens.modes["glass"].opacity["header"] * 255 + 0.5)
     assert 0 < alpha < 255
     for scheme, expected in ((glass, alpha), (solid, 255)):
@@ -77,8 +77,8 @@ def test_header_alpha_follows_glass_level(plan: build.Plan, tokens: Tokens) -> N
 
 
 def test_konsole_material_differs_by_mode(plan: build.Plan, tokens: Tokens) -> None:
-    glass = _kconfig(plan.files["glass/konsole/GraphiteBlueGlass.colorscheme"])
-    solid = _kconfig(plan.files["solid/konsole/GraphiteBlueSolid.colorscheme"])
+    glass = _kconfig(plan.files["glass/konsole/ObsidianaGlass.colorscheme"])
+    solid = _kconfig(plan.files["solid/konsole/ObsidianaSolid.colorscheme"])
     assert float(glass["General"]["Opacity"]) == tokens.modes["glass"].opacity["terminal"]
     assert glass["General"]["Blur"] == "true"
     assert solid["General"]["Opacity"] == "1"
@@ -112,21 +112,21 @@ def test_write_then_check_is_clean_and_idempotent(plan: build.Plan, tmp_path: Pa
 def test_check_detects_outdated_output(plan: build.Plan, tmp_path: Path) -> None:
     out = tmp_path / "out"
     build.write(plan, out, REPO_ROOT)
-    (out / "glass/konsole/GraphiteBlueGlass.colorscheme").unlink()
+    (out / "glass/konsole/ObsidianaGlass.colorscheme").unlink()
     kinds = {(d.path, d.kind) for d in build.diff(plan, out)}
-    assert ("glass/konsole/GraphiteBlueGlass.colorscheme", "ausente") in kinds
+    assert ("glass/konsole/ObsidianaGlass.colorscheme", "ausente") in kinds
 
 
 def test_hand_edited_output_requires_force(plan: build.Plan, tmp_path: Path) -> None:
     out = tmp_path / "out"
     build.write(plan, out, REPO_ROOT)
-    edited = out / "solid/color-schemes/GraphiteBlueSolid.colors"
+    edited = out / "solid/color-schemes/ObsidianaSolid.colors"
     edited.write_text("editado\n", encoding="utf-8")
     with pytest.raises(MatizError, match="editados à mão"):
         build.write(plan, out, REPO_ROOT)
     assert edited.read_text(encoding="utf-8") == "editado\n", "nada pode ser sobrescrito sem --force"
     build.write(plan, out, REPO_ROOT, force=True)
-    assert edited.read_bytes() == plan.files["solid/color-schemes/GraphiteBlueSolid.colors"]
+    assert edited.read_bytes() == plan.files["solid/color-schemes/ObsidianaSolid.colors"]
 
 
 def test_stale_owned_files_are_removed_but_foreign_files_kept(plan: build.Plan, tmp_path: Path) -> None:
@@ -202,8 +202,8 @@ def test_kconfig_validator(text: str, ok: bool) -> None:
 
 
 def test_preview_reflects_mode_opacity(plan: build.Plan, tokens: Tokens) -> None:
-    glass = plan.files["glass/preview/GraphiteBlueGlass.svg"].decode("utf-8")
-    solid = plan.files["solid/preview/GraphiteBlueSolid.svg"].decode("utf-8")
+    glass = plan.files["glass/preview/ObsidianaGlass.svg"].decode("utf-8")
+    solid = plan.files["solid/preview/ObsidianaSolid.svg"].decode("utf-8")
     sidebar = tokens.modes["glass"].opacity["sidebar"]
     assert f'fill-opacity="{sidebar:g}"' in glass
     assert f'fill-opacity="{sidebar:g}"' not in solid

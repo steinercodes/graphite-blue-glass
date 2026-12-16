@@ -21,7 +21,7 @@ from tests.conftest import REPO_ROOT, SRC_DIR, fake_xcursors
 
 # A entrada real do components.toml: o teste segue o destino declarado lá.
 (ENTRY,) = tomllib.loads((SRC_DIR / "components.toml").read_text(encoding="utf-8"))["cursortheme"]
-BASE = "home/.icons/GraphiteBlue-cursors"
+BASE = "home/.icons/Obsidiana-cursors"
 BREEZE_NAMES = REPO_ROOT / "tests/data/breeze-6.8.4-cursors.txt"
 # Nomes do Breeze que o tema deixa, de propósito, para o Breeze herdado: um cursor de pirata
 # (brincadeira do X11) e o cursor de reserva do próprio KWin.

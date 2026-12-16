@@ -1,4 +1,4 @@
-# Componentes gerados a partir de palette/tokens.toml (ADR 0003).
+# Componentes gerados a partir dos tokens de cada tema em themes/ (ADR 0003 e 0018).
 # output aceita {id} (meta.id) e {mode} (Glass ou Solid); é relativo a build/<modo>/.
 
 [[component]]
@@ -36,7 +36,7 @@ output = "preview/{id}{mode}-desktop.svg"
 format = "svg"
 
 # --- Tema do Plasma (desktoptheme) ---
-# O diretório e o Id do tema são {id}{mode}, por exemplo GraphiteBlueGlass.
+# O diretório e o Id do tema são {id}{mode}, por exemplo ObsidianaGlass.
 
 [[component]]
 id = "plasma-metadata"
@@ -164,7 +164,8 @@ format = "kconfig"
 
 # --- Fontes (ADR 0010) ---
 # Arquivos de terceiros em vendor/, copiados sem alteração para build/<modo>/ e
-# instalados em $XDG_DATA_HOME/fonts/GraphiteBlue/. O sha256 é conferido a cada
+# instalados em $XDG_DATA_HOME/fonts/GraphiteBlue/ (pasta da ferramenta, comum a todos os temas;
+# mantém o nome de antes, ADR 0018). O sha256 é conferido a cada
 # build: um arquivo trocado ou corrompido interrompe a geração.
 [[asset]]
 id = "font-inter"
@@ -257,14 +258,14 @@ sources = ["plasma/plasmoids/dock", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.dock"
 
 # --- Tela de login do SDDM (etapa 8, ADR 0016) ---
-# Tema completo em build/<modo>/sddm/GraphiteBlue/. Não é instalado pelo matiz-install, que
+# Tema completo em build/<tema>/<modo>/sddm/{id}/. Não é instalado pelo matiz-install, que
 # só escreve na pasta pessoal: vai para /usr/share/sddm/themes/ pelo script de sistema.
 # Leva o papel de parede e a fonte Inter, porque o usuário do SDDM não lê a pasta pessoal.
 
 [[bundle]]
 id = "sddm-theme"
 sources = ["sddm/theme"]
-output = "sddm/GraphiteBlue"
+output = "sddm/{id}"
 
 [[component]]
 id = "sddm-metadata"
@@ -288,13 +289,13 @@ sizes = ["2560x1080", "5120x2160"]
 [[asset]]
 id = "sddm-font-inter"
 source = "fonts/InterVariable.ttf"
-output = "sddm/GraphiteBlue/fonts/InterVariable.ttf"
+output = "sddm/{id}/fonts/InterVariable.ttf"
 sha256 = "4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf"
 
 [[asset]]
 id = "sddm-font-inter-license"
 source = "fonts/Inter-OFL.txt"
-output = "sddm/GraphiteBlue/fonts/Inter-OFL.txt"
+output = "sddm/{id}/fonts/Inter-OFL.txt"
 sha256 = "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
 
 # --- Estilo Kvantum dos aplicativos Qt (ADR 0012) ---

@@ -3,7 +3,7 @@
     "X-Plasma-API-Minimum-Version": "6.0",
     "KPlugin": {
         "Id": "org.graphiteblue.weather",
-        "Name": "Graphite Blue: Clima",
+        "Name": "Matiz: Clima",
         "Description": "Temperatura, condição e previsão de três dias pelo motor de clima do Plasma",
         "Icon": "weather-few-clouds",
         "Category": "Environment and Weather",

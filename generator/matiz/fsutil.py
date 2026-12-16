@@ -10,7 +10,7 @@ from pathlib import Path, PurePosixPath
 from matiz.errors import UnsafePathError
 
 # Diretórios do repositório que só contêm fontes: o gerador nunca escreve neles.
-SOURCE_DIRS = ("palette", "src", "generator", "docs", "tests", "editor", "scripts", ".git")
+SOURCE_DIRS = ("themes", "src", "generator", "docs", "tests", "editor", "scripts", ".git")
 
 _SYSTEM_DIRS = (
     "/bin",

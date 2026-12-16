@@ -300,8 +300,8 @@ def render_frame(frame: FrameSpec, tokens: Tokens, mode: str, variant: str) -> s
 
     header = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        f"<!-- Graphite Blue: moldura {frame.file}, modo {tokens.modes[mode].title}, variante {variant}. "
-        "Gerado por matiz a partir de palette/tokens.toml. Não edite. -->\n"
+        f"<!-- {tokens.name}: moldura {frame.file}, modo {tokens.modes[mode].title}, variante {variant}. "
+        "Gerado pelo Matiz a partir dos tokens do tema. Não edite. -->\n"
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{_n(width)}" height="{_n(height)}" '
         f'viewBox="0 0 {_n(width)} {_n(height)}">\n'
     )

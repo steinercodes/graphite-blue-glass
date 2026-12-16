@@ -1,0 +1,39 @@
+# ADR 0018 — Vários temas: Obsidiana e Brasa
+
+- Status: Aceito (2026-12-16), a pedido do usuário.
+- Contexto:
+  - Com o Matiz (ADR 0017), a ferramenta deixou de ter o nome do tema. O tema continuava "Graphite Blue", mas a cor de destaque é lilás (`#BD93F9`) desde a revisão da paleta: o nome não descrevia mais o tema.
+  - O usuário quer um gerenciador de temas, com mais de um tema. Até aqui havia um só arquivo de tokens, `palette/tokens.toml`, e um build com um tema (`build/<modo>/`).
+  - A máquina de referência tem o Graphite Blue instalado no usuário (com layout, fontes, cursores, papel de parede e os conjuntos `apply`) e no sistema (SDDM). Nada disso pode quebrar.
+- Decisão:
+  - **Um tema por pasta: `themes/<nome>/tokens.toml`.** O nome da pasta é o identificador do tema na linha de comando e no registro (`[a-z][a-z0-9-]*`, até 40 caracteres; nunca vira caminho sem essa conferência). `palette/` deixa de existir.
+  - **Temas derivados.** `[meta] extends = "<tema>"` herda tudo de outro tema e muda só o que declara, com as mesmas regras da sobreposição do usuário (`merge_overrides`): chaves desconhecidas são recusadas e as regras de contraste não podem ser alteradas, só herdadas. O resultado é validado inteiro, contraste incluído. Herança circular e tema base inexistente são erros.
+  - **O tema se chama Obsidiana** (pasta `obsidiana`, id `Obsidiana`): pedra vulcânica escura e vítrea, o que combina com o fundo grafite e com o modo Glass. Os ids gerados seguem o id: `ObsidianaGlass`, `ObsidianaSolid`, `Obsidiana.profile`, `Obsidiana-cursors`, `sddm/Obsidiana`.
+  - **Segundo tema: Brasa** (pasta `brasa`, id `Brasa`), derivado do Obsidiana com destaque âmbar (`#FFB454`). Ele prova a herança e a troca de tema com um exemplo real; o modo Glass vai até 0,94 de opacidade, como o contraste permite.
+  - **Build com todos os temas:** `build/<tema>/<modo>/...` e `build/<tema>/theme.json` (nome, pasta e id), com um só `manifest.json` na raiz. O primeiro `make build` remove os arquivos de `build/<modo>/` que o manifesto antigo registrava; o que não era do gerador fica. O instalador recusa um build do formato antigo e pede `make build`.
+  - **Instalador:** `install --theme <tema>` (padrão: o instalado; numa instalação nova, `obsidiana`). O registro ganha o campo `theme`.
+    - **Trocar de tema** é um `install` com outro tema. Ele instala os arquivos do novo, reaplica tudo o que estava aplicado (esquema, tema do Plasma, perfil do Konsole e cada conjunto `apply`: fontes, decoração, Dolphin, estilo, Vitral e tela de abertura), e só então remove os arquivos do tema anterior.
+    - Cursores, papel de parede, ícones, estilo Kvantum, tela de abertura e tema global mudam onde a sessão ainda usa um pacote do tema que sai, mesmo que escolhido nas Configurações do Sistema (sem o `apply`): senão, apontariam para arquivos removidos. O que aponta para outra coisa fica. O que não foi aplicado pelo instalador não ganha ponto de volta (como antes: o `uninstall` não o desfaz).
+    - Interrompida em qualquer ponto (falha de uma etapa, Ctrl+C, disco cheio), a troca fica "em andamento", com o tema anterior no registro e os arquivos dos dois temas. A próxima execução reaplica tudo, para o tema novo (`install --theme <novo>`) ou de volta ao anterior (`install` ou `mode`), e só então remove os arquivos do outro.
+    - Chaves que um conjunto ganhou depois do primeiro `apply` (o Dolphin ganhou `IconSize`) entram no registro, com o valor atual, antes de serem gravadas; vale também para `<nome> apply` repetido.
+    - Depois de regravar, o KWin relê a decoração e os aplicativos são avisados das fontes.
+    - A troca exige aplicar na sessão: `--no-apply` é recusado, porque o Plasma ficaria apontando para arquivos removidos.
+    - Os pontos de volta não mudam: `uninstall` e cada `revert` voltam ao que havia antes do primeiro `install` e de cada `apply`, não ao tema anterior.
+    - O layout não é reaplicado: os painéis ficam e os widgets passam às cores do tema novo. `layout apply` aplica o arranjo do tema novo.
+  - **Registro de antes dos temas** (sem `theme`): é o Graphite Blue, que o build não tem mais. `status`, `revert` e `uninstall` funcionam, porque não leem o build. Os comandos que precisam do build do tema instalado (`<nome> apply`, `mode`, `layout apply`) param e pedem `install --mode <modo>`, que faz a troca para o Obsidiana.
+  - **`matiz-system install --theme <tema>`:** as pastas do sistema seguem o id (`/usr/share/sddm/themes/<id>`, `/usr/share/icons/<id>-cursors`). Depois que a configuração aponta para o tema novo, o script remove as pastas de outro tema com o seu marcador, menos as que `/etc/sddm.conf` escolhe à mão (`Current=`, `CursorTheme=`); `revert` remove todas. `status --json` lista as pastas instaladas.
+  - **O build é do usuário e o `matiz-system` roda como root.** O manifesto e o `theme.json` são lidos sem seguir links simbólicos em nenhum nível abaixo do build (um link poderia levar o root a ler outro arquivo, ou um FIFO). Um manifesto ilegível é uma mensagem de erro, não um traceback. `status` e `uninstall` não dependem do build: sem ele, o tema aparece pelo nome da pasta.
+  - **Nome de exibição do tema:** até 48 letras (inclusive acentuadas), algarismos, espaços e `- . ' ( ) +`. Ele vai sem escape para `metadata.json`, QML, INI e o plano do root: aspas, barras, `< >` e caracteres de controle quebrariam esses arquivos (um nome com aspas podia trocar o `Id` do tema global) ou forjariam linhas no plano. O gerador recusa na validação, e o instalador recusa um `theme.json` assim.
+  - **Editor:** abre no tema instalado (ou no `obsidiana`), com uma escolha de tema no topo da barra lateral (a lista é lida uma vez, ao abrir; um tema inválido aparece marcado e abri-lo mostra o erro). Cada tema tem a sua sobreposição, em `~/.config/matiz/themes/<tema>/overrides.toml`; trocar de tema com alterações não salvas é recusado. O build do editor (`~/.cache/matiz/build`) tem só o tema em edição. Com outro tema instalado, a página Aplicar diz isso, deixa Instalar (que faz a troca) e espera a troca para as outras partes da pasta pessoal.
+  - **Ficam como estão** (ADR 0017), porque não são do tema e sim da ferramenta, ou porque mudá-los moveria a configuração do usuário:
+    - os ids dos widgets, `org.graphiteblue.*`: o painel guarda neles a configuração de cada widget (a cidade do Clima, por exemplo);
+    - o id do Vitral, `org.graphiteblue.vitral`, e o ícone do lançador, `graphite-blue`;
+    - a pasta das fontes, `fonts/GraphiteBlue`, a mesma para todos os temas: na troca, as fontes não são reinstaladas;
+    - as pastas do registro e o arquivo `zz-graphite-blue.conf` do SDDM;
+    - os nomes do protocolo do script de layout e a marca do papel de parede.
+- Consequências:
+  - Revisão de 2026-12-16 (dois revisores independentes, antes de aplicar): os pontos acima sobre interrupção, chaves fora dos conjuntos, links simbólicos, nome do tema e `/etc/sddm.conf` vieram dela. O build leva o tempo de cada tema (cerca de 6 s por tema, quase tudo no desenho do papel de parede).
+  - Os textos dos temas (widgets, tela de login, tela de abertura, Vitral, editor) são em português, fixos; datas, horas, números e unidades seguem o idioma do sistema (`Qt.locale()`). Traduzir os textos é um passo próprio.
+  - Uma pasta nova em `themes/` com um `tokens.toml` válido é um tema novo, sem código. O build leva o tempo de cada tema (cursores e papel de parede).
+  - Na máquina de referência, a troca do Graphite Blue para o Obsidiana é um `install --mode glass` (pasta pessoal) e um `matiz-system install --theme obsidiana --mode glass` (sistema), cada um com o plano conferido antes (`--dry-run`).
+  - O ADR 0017 dizia que o tema continuava Graphite Blue e que os ids do tema ficavam: esta decisão os troca, de forma reversível, pela troca de tema.

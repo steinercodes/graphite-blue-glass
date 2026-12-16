@@ -1,4 +1,6 @@
-# Graphite Blue — tokens (fonte única, ADR 0001)
+# Obsidiana — tokens do primeiro tema do Matiz (fonte única, ADR 0001 e 0018)
+#
+# Grafites quase pretos, vidro e noite; acento violeta. Antes chamado Graphite Blue (ADR 0018).
 #
 # Cores aceitam:
 #   "#RRGGBB"                 literal
@@ -10,8 +12,8 @@
 
 [meta]
 schema = 1
-name = "Graphite Blue"
-id = "GraphiteBlue"
+name = "Obsidiana"
+id = "Obsidiana"
 
 # --- Paleta base (docs/design-system.md) ---------------------------------------
 # Grafites quase pretos com um fio de azul, medidos na referência aprovada em

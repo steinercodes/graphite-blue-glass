@@ -41,16 +41,18 @@ from pathlib import Path, PurePosixPath
 from typing import TextIO
 
 from matiz.fsutil import atomic_write
+from matiz.themes import DEFAULT_THEME, SLUG
+from matiz_install.artifacts import ThemeInfo, build_themes
 from matiz_install.errors import InstallError
 
-THEME = "GraphiteBlue"
-CURSORS = "GraphiteBlue-cursors"
+# O tema e os cursores têm o id do tema do build (ADR 0018): /usr/share/sddm/themes/<id> e
+# /usr/share/icons/<id>-cursors. Os deste script são reconhecidos pelo marcador.
+THEMES_ROOT = Path("usr/share/sddm/themes")
+ICONS_ROOT = Path("usr/share/icons")
 MARKER = ".matiz"
 MARKER_TEXT = b"Instalado por scripts/matiz-system (Matiz). Removido por `matiz-system revert`.\n"
 # Marca e cabeçalho de antes do Matiz (ADR 0017): o que já foi instalado continua sendo reconhecido.
 LEGACY_MARKERS = (".graphite-blue-glass",)
-THEME_DIR = Path("usr/share/sddm/themes") / THEME
-CURSOR_DIR = Path("usr/share/icons") / CURSORS
 # O SDDM lê /usr/lib/sddm/sddm.conf.d, depois /etc/sddm.conf.d em ordem alfabética (o último
 # vence) e por fim /etc/sddm.conf. "zz-" deixa este arquivo depois do kde_settings.conf que o
 # módulo de configurações do SDDM grava.
@@ -60,14 +62,26 @@ CONFIG_HEADER = "# Matiz: tela de login."
 LEGACY_CONFIG_HEADERS = ("# Graphite Blue Glass: tela de login.",)
 # InputMethod vazio: o tema não tem teclado virtual, e o do pacote do CachyOS
 # (qtvirtualkeyboard) ficaria sem painel.
-CONFIG_TEXT = f"""{CONFIG_HEADER} Criado por scripts/matiz-system; `matiz-system revert` remove.
+CONFIG_TEMPLATE = """{header} Criado por scripts/matiz-system; `matiz-system revert` remove.
 [Theme]
-Current={THEME}
-CursorTheme={CURSORS}
+Current={theme}
+CursorTheme={cursors}
 
 [General]
 InputMethod=
 """
+
+
+def theme_dirs(theme_id: str) -> tuple[Path, Path]:
+    """Onde vão o tema do SDDM e os cursores de um tema."""
+    return THEMES_ROOT / theme_id, ICONS_ROOT / f"{theme_id}-cursors"
+
+
+def config_text(theme_id: str) -> str:
+    theme, cursors = theme_dirs(theme_id)
+    return CONFIG_TEMPLATE.format(header=CONFIG_HEADER, theme=theme.name, cursors=cursors.name)
+
+
 # Registro do gerenciador de antes; mantém o nome de antes do Matiz para não perder o caminho de volta (ADR 0017).
 STATE = Path("var/lib/graphite-blue-glass/display-manager")
 DISPLAY_MANAGER = Path("etc/systemd/system/display-manager.service")
@@ -244,6 +258,7 @@ class System:
     run: Runner = run_command
     confirm: Callable[[str], bool] = field(default=lambda _question: True)
     check: ThemeCheck = check_theme
+    theme: str = DEFAULT_THEME
 
     def path(self, relative: Path) -> Path:
         return self.root / relative
@@ -274,6 +289,39 @@ class System:
         headers = (CONFIG_HEADER, *LEGACY_CONFIG_HEADERS)
         return config.is_file() and config.read_text(encoding="utf-8").startswith(headers)
 
+    def installed(self) -> list[Path]:
+        """As pastas de tema e de cursores deste script (com o marcador), de qualquer tema."""
+        found = []
+        for root in (THEMES_ROOT, ICONS_ROOT):
+            base = self.path(root)
+            if not base.is_dir():
+                continue
+            for entry in sorted(base.iterdir()):
+                # As pastas temporárias de `_stage` e `_swap` começam com ponto.
+                visible = not entry.name.startswith(".") and entry.is_dir() and not entry.is_symlink()
+                if visible and self.ours(root / entry.name):
+                    found.append(root / entry.name)
+        return found
+
+    def configured(self) -> Path | None:
+        """A pasta do tema que a configuração deste script escolhe, se for deste script."""
+        if not self.our_config():
+            return None
+        for line in self.path(CONFIG).read_text(encoding="utf-8").splitlines():
+            name = line.removeprefix("Current=").strip() if line.startswith("Current=") else ""
+            if name and "/" not in name and name not in {".", ".."} and self.ours(THEMES_ROOT / name):
+                return THEMES_ROOT / name
+        return None
+
+    def _info(self) -> ThemeInfo:
+        themes = {info.slug: info for info in build_themes(self.build)}
+        if self.theme not in themes:
+            listed = ", ".join(sorted(themes)) or "nenhum"
+            raise InstallError(
+                f"{self.build}: o tema {self.theme!r} não está no build (temas: {listed}); rode `make build`"
+            )
+        return themes[self.theme]
+
     def recorded(self) -> str | None:
         state = self.path(STATE)
         if not state.exists():
@@ -282,6 +330,18 @@ class System:
         if UNIT_NAME.fullmatch(unit) is None or unit == SDDM_UNIT:
             raise InstallError(f"{state}: registro inválido ({unit!r}); confira, apague o arquivo e tente de novo")
         return unit
+
+    def _chosen_by_main_config(self) -> set[str]:
+        """Pastas que /etc/sddm.conf escolhe à mão (Current= e CursorTheme=): uma troca não as remove."""
+        main_config = self.path(MAIN_CONFIG)
+        if not main_config.is_file():
+            return set()
+        names = set()
+        for line in main_config.read_text(encoding="utf-8").splitlines():
+            key, sep, value = line.strip().partition("=")
+            if sep and key.strip() in {"Current", "CursorTheme"} and value.strip():
+                names.add(value.strip())
+        return names
 
     def _overridden(self) -> bool:
         """/etc/sddm.conf é lido por último: um Current= nele vence o deste script."""
@@ -292,12 +352,14 @@ class System:
 
     # --- passos -----------------------------------------------------------
 
-    def _read_sources(self, mode: str) -> dict[Path, Tree]:
+    def _read_sources(self, info: ThemeInfo, mode: str) -> dict[Path, Tree]:
         if mode not in MODES:
             raise InstallError(f"modo desconhecido: {mode!r} (válidos: {', '.join(MODES)})")
+        theme_dir, cursor_dir = theme_dirs(info.id)
+        built = self.build / info.slug / mode
         sources = {
-            THEME_DIR: (self.build / mode / "sddm" / THEME, PurePosixPath("Main.qml")),
-            CURSOR_DIR: (self.build / mode / "home/.icons" / CURSORS, PurePosixPath("cursors/left_ptr")),
+            theme_dir: (built / "sddm" / theme_dir.name, PurePosixPath("Main.qml")),
+            cursor_dir: (built / "home/.icons" / cursor_dir.name, PurePosixPath("cursors/left_ptr")),
         }
         trees = {}
         for target, (source, required) in sources.items():
@@ -341,17 +403,27 @@ class System:
             shutil.rmtree(old)
 
     def install(self, mode: str, *, dry_run: bool = False) -> int:
-        for target in (THEME_DIR, CURSOR_DIR):
+        info = self._info()
+        theme_dir, cursor_dir = theme_dirs(info.id)
+        for target in (theme_dir, cursor_dir):
             if self.path(target).exists() and not self.ours(target):
                 raise InstallError(f"/{target} já existe e não foi instalado por este script; nada foi alterado")
         # Um arquivo de versão anterior deste script (mesmo cabeçalho) é substituído; outro, não.
         if self.path(CONFIG).exists() and not self.our_config():
             raise InstallError(f"/{CONFIG} já existe e não foi criado por este script; nada foi alterado")
-        trees = self._read_sources(mode)
-        self._say(f"Instalar a tela de login Graphite Blue (modo {mode}):")
+        trees = self._read_sources(info, mode)
+        # As pastas de outro tema deste script saem depois que a configuração aponta para o novo.
+        chosen = self._chosen_by_main_config()
+        leaving = [folder for folder in self.installed() if folder not in trees and folder.name not in chosen]
+        kept = [folder for folder in self.installed() if folder not in trees and folder.name in chosen]
+        self._say(f"Instalar a tela de login {info.name} (modo {mode}):")
         for target, files in trees.items():
-            self._say(f"  - /{target} ({len(files)} arquivos de {self.build / mode})")
-        self._say(f"  - /{CONFIG}: tema {THEME} e cursores {CURSORS}")
+            self._say(f"  - /{target} ({len(files)} arquivos de {self.build / info.slug / mode})")
+        self._say(f"  - /{CONFIG}: tema {theme_dir.name} e cursores {cursor_dir.name}")
+        for folder in leaving:
+            self._say(f"  - remover /{folder} (de outro tema), depois da troca")
+        for folder in kept:
+            self._say(f"  - manter /{folder} (de outro tema): /{MAIN_CONFIG} a escolhe; `revert` a remove")
         if self._overridden():
             self._say(f"Aviso: /{MAIN_CONFIG} escolhe outro tema (Current=) e vence este arquivo.")
         live = self.display_manager() == SDDM_UNIT
@@ -371,7 +443,7 @@ class System:
                 self.path(target).parent.mkdir(parents=True, exist_ok=True)
                 staged[target] = self._stage(files, self.path(target))
             if live:
-                problems = self.check(staged[THEME_DIR])
+                problems = self.check(staged[theme_dir])
                 if problems:
                     listed = "\n  ".join(problems)
                     raise InstallError(f"o tema novo não abriu sem erros no greeter; o atual fica:\n  {listed}")
@@ -382,7 +454,9 @@ class System:
         for target, staging in staged.items():
             self._swap(staging, self.path(target))
         self.path(CONFIG).parent.mkdir(parents=True, exist_ok=True)
-        atomic_write(self.path(CONFIG), CONFIG_TEXT.encode("utf-8"), 0o644)
+        atomic_write(self.path(CONFIG), config_text(info.id).encode("utf-8"), 0o644)
+        for folder in leaving:
+            shutil.rmtree(self.path(folder))
         self._say("Concluído: tema instalado.")
         return 0
 
@@ -403,7 +477,8 @@ class System:
 
     def enable(self, *, dry_run: bool = False) -> int:
         current = self.display_manager()
-        if not (self.ours(THEME_DIR) and self.our_config()):
+        theme = self.configured()
+        if theme is None:
             raise InstallError("o tema não está instalado; rode `install` antes. Nada foi alterado.")
         missing = [
             what
@@ -431,7 +506,7 @@ class System:
         if dry_run:
             self._say("Simulação: nada foi alterado.")
             return 0
-        problems = self.check(self.path(THEME_DIR))
+        problems = self.check(self.path(theme))
         if problems:
             listed = "\n  ".join(problems)
             raise InstallError(f"o tema instalado não abriu sem erros no greeter; nada foi alterado:\n  {listed}")
@@ -462,7 +537,7 @@ class System:
                 f"{previous} não está mais instalado: voltar a ele deixaria o computador sem login gráfico. "
                 f"Instale-o de novo (ou escolha outro com `systemctl enable --force`); nada foi alterado"
             )
-        removals = [p for p in (THEME_DIR, CURSOR_DIR) if self.ours(p)]
+        removals = self.installed()
         config = self.our_config()
         if not (switch or removals or config or previous):
             self._say("Nada a desfazer.")
@@ -499,9 +574,10 @@ class System:
             previous, problem = None, str(exc)
         return {
             "display_manager": self.display_manager(),
-            "theme": self.ours(THEME_DIR),
-            "cursors": self.ours(CURSOR_DIR),
+            "theme": self.configured() is not None,
+            "cursors": any(folder.parent == ICONS_ROOT for folder in self.installed()),
             "config": self.our_config(),
+            "installed": [str(folder) for folder in self.installed()],
             "overridden": self._overridden(),
             "previous": previous,
             "problem": problem,
@@ -509,9 +585,15 @@ class System:
 
     def status(self) -> int:
         self._say(f"Gerenciador de login: {self.display_manager() or 'nenhum'}")
-        self._say(f"Tema /{THEME_DIR}: {'instalado' if self.ours(THEME_DIR) else 'não instalado'}")
-        self._say(f"Cursores /{CURSOR_DIR}: {'instalados' if self.ours(CURSOR_DIR) else 'não instalados'}")
-        self._say(f"Configuração /{CONFIG}: {'presente' if self.our_config() else 'ausente'}")
+        installed = self.installed()
+        for folder in installed:
+            theme = folder.parent == THEMES_ROOT
+            self._say(f"Tema /{folder}: instalado" if theme else f"Cursores /{folder}: instalados")
+        if not installed:
+            self._say("Tema e cursores: não instalados")
+        configured = self.configured()
+        state = f"presente, tema {configured.name}" if configured else ("presente" if self.our_config() else "ausente")
+        self._say(f"Configuração /{CONFIG}: {state}")
         if self._overridden():
             self._say(f"Aviso: /{MAIN_CONFIG} escolhe outro tema (Current=) e vence o deste script.")
         try:
@@ -534,6 +616,7 @@ def parser() -> argparse.ArgumentParser:
     commands = main.add_subparsers(dest="command", required=True)
     install = commands.add_parser("install", help="instala o tema do SDDM e os cursores (não troca o login)")
     install.add_argument("--mode", choices=MODES, required=True)
+    install.add_argument("--theme", default=DEFAULT_THEME, help=f"tema do build (padrão: {DEFAULT_THEME})")
     enable = commands.add_parser("enable", help="troca o gerenciador de login pelo SDDM no próximo boot")
     revert = commands.add_parser("revert", help="volta ao gerenciador anterior e remove o tema")
     status = commands.add_parser("status", help="mostra o que está instalado")
@@ -564,7 +647,11 @@ def main(
             raise InstallError("sem terminal para confirmar; use --yes")
         return input(f"{question} [s/N] ").strip().lower() in {"s", "sim"}
 
-    system = System(args.root, args.build.resolve(), out, run, ask, check)
+    theme = getattr(args, "theme", DEFAULT_THEME)
+    if SLUG.fullmatch(theme) is None:
+        print(f"Erro: nome de tema inválido: {theme!r}", file=sys.stderr)
+        return 2
+    system = System(args.root, args.build.resolve(), out, run, ask, check, theme)
     # O que vai para /usr/share precisa ser legível pelo usuário sddm, qualquer que seja o umask de quem chamou.
     previous_umask = os.umask(0o022)
     try:

@@ -151,7 +151,7 @@ def _n(value: float) -> str:
 def _header(size: int) -> str:
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        "<!-- Graphite Blue: gerado por matiz a partir de palette/tokens.toml e src/icons/. Não edite. -->\n"
+        "<!-- Gerado pelo Matiz a partir dos tokens do tema e de src/icons/. Não edite. -->\n"
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">\n'
     )
 
@@ -190,7 +190,7 @@ def render_index(theme: IconTheme, tokens: Tokens) -> str:
         "# Gerado por matiz a partir de src/icons/places.toml. Não edite.",
         "[Icon Theme]",
         f"Name={tokens.values['meta.name']}",
-        "Comment=Pastas e lixeira do Graphite Blue; o resto vem do Breeze Dark",
+        f"Comment=Pastas e lixeira do tema {tokens.values['meta.name']}; o resto vem do Breeze Dark",
         "Inherits=breeze-dark,hicolor",
         f"Directories={','.join([*small, 'places/scalable'])}",
         "",

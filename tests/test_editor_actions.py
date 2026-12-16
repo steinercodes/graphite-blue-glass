@@ -16,13 +16,15 @@ from typing import Any
 import pytest
 
 from matiz_editor import actions
+from matiz_editor.app import installed_theme
 from matiz_install import cli, system
 from matiz_install.state import load_state
 from tests.conftest import REPO_ROOT
 from tests.test_installer import Harness
 from tests.test_system import DISPLAY_MANAGER, FakeSystemctl, fake_root
 
-DEFAULTS = REPO_ROOT / "palette" / "tokens.toml"
+THEMES = REPO_ROOT / "themes"
+DEFAULTS = THEMES / "obsidiana" / "tokens.toml"
 BUILD = Path("/caminho/do/build")
 
 
@@ -41,7 +43,7 @@ COMMANDS = [
 @pytest.mark.parametrize("dry_run", [True, False])
 def test_every_command_is_accepted_by_the_real_tools(item: actions.Item, action: str, dry_run: bool) -> None:
     """O catálogo não pode inventar opções: cada linha passa pelo parser do instalador de verdade."""
-    command = actions.command_for(item.key, action, "solid")
+    command = actions.command_for(item.key, action, "solid", "obsidiana")
     line = actions.argv(command, REPO_ROOT, BUILD, dry_run=dry_run)
     if line[0] == actions.PKEXEC:
         line = line[1:]
@@ -57,7 +59,7 @@ def test_every_command_is_accepted_by_the_real_tools(item: actions.Item, action:
 
 def test_only_the_system_asks_for_the_password() -> None:
     for item in actions.ITEMS:
-        command = actions.command_for(item.key, actions.APPLY, "glass")
+        command = actions.command_for(item.key, actions.APPLY, "glass", "obsidiana")
         final = actions.argv(command, REPO_ROOT, BUILD, dry_run=False)
         plan = actions.argv(command, REPO_ROOT, BUILD, dry_run=True)
         assert (final[0] == actions.PKEXEC) == (item.tool == actions.SYSTEM) == command.needs_password
@@ -67,16 +69,16 @@ def test_only_the_system_asks_for_the_password() -> None:
 
 def test_unknown_actions_and_modes_are_refused() -> None:
     with pytest.raises(actions.ActionError, match="ação desconhecida"):
-        actions.command_for("nada", actions.APPLY, "glass")
+        actions.command_for("nada", actions.APPLY, "glass", "obsidiana")
     with pytest.raises(actions.ActionError, match="modo desconhecido"):
-        actions.command_for("theme", actions.APPLY, "translucido")
+        actions.command_for("theme", actions.APPLY, "translucido", "obsidiana")
     with pytest.raises(actions.ActionError, match="não há como"):
-        actions.command_for("login-theme", actions.REVERT, "glass")
+        actions.command_for("login-theme", actions.REVERT, "glass", "obsidiana")
 
 
 def test_outcome_explains_the_password_window() -> None:
-    login = actions.command_for("login-manager", actions.APPLY, "glass")
-    fonts = actions.command_for("fonts", actions.APPLY, "glass")
+    login = actions.command_for("login-manager", actions.APPLY, "glass", "obsidiana")
+    fonts = actions.command_for("fonts", actions.APPLY, "glass", "obsidiana")
     assert actions.outcome(login, 126, "", dry_run=False) == (
         "A senha de administrador não foi confirmada. Nada foi alterado.",
         True,
@@ -174,7 +176,7 @@ def machine(user_env: dict[str, str], built: Path, tmp_path: Path) -> Machine:
 @pytest.fixture
 def bridge(machine: Machine, tmp_path: Path) -> EditorBridge:
     assert QCoreApplication.instance() or QCoreApplication([])
-    session = Session(DEFAULTS, tmp_path / "overrides.toml")
+    session = Session(THEMES, "obsidiana", tmp_path / "overrides.toml")
     return EditorBridge(session, REPO_ROOT / "src", tmp_path / "editor-build", REPO_ROOT, runner=machine)
 
 
@@ -205,9 +207,9 @@ def test_install_from_the_editor_shows_the_plan_then_applies(bridge: EditorBridg
     assert item(bridge, "theme")["applied"] is False and item(bridge, "fonts")["canApply"] is False
     assert bridge.prepare("theme", "apply", "solid")
     wait(bridge)
-    assert (bridge._build_dir / "solid").is_dir(), "o editor gera o tema antes do plano"
+    assert (bridge._build_dir / "obsidiana/solid").is_dir(), "o editor gera o tema antes do plano"
     assert len(plans) == 1 and plans[0][2] is False
-    assert "Instalar Graphite Blue Solid" in plans[0][1] and "Simulação: nada foi alterado." in plans[0][1]
+    assert "Instalar Obsidiana Solid" in plans[0][1] and "Simulação: nada foi alterado." in plans[0][1]
     assert load_state(machine.harness.roots) is None, "o plano não muda nada"
     assert bridge.confirm()
     wait(bridge)
@@ -244,12 +246,12 @@ def test_login_asks_for_the_password_and_cancel_changes_nothing(bridge: EditorBr
     assert bridge.prepare("login-theme", "apply", "glass")
     wait(bridge)
     assert plans[-1][2] is True, "a janela avisa que vai pedir a senha"
-    assert "/usr/share/sddm/themes/GraphiteBlue" in plans[-1][1]
+    assert "/usr/share/sddm/themes/Obsidiana" in plans[-1][1]
     machine.password = False
     assert bridge.confirm()
     wait(bridge)
     assert messages[-1] == ("A senha de administrador não foi confirmada. Nada foi alterado.", True)
-    assert not (machine.root / "usr/share/sddm/themes/GraphiteBlue").exists()
+    assert not (machine.root / "usr/share/sddm/themes/Obsidiana").exists()
     assert machine.calls[-3][0] == actions.PKEXEC
 
     machine.password = True
@@ -258,7 +260,7 @@ def test_login_asks_for_the_password_and_cancel_changes_nothing(bridge: EditorBr
         wait(bridge)
         assert bridge.confirm()
         wait(bridge)
-    assert (machine.root / "usr/share/sddm/themes/GraphiteBlue/Main.qml").is_file()
+    assert (machine.root / "usr/share/sddm/themes/Obsidiana/Main.qml").is_file()
     assert (machine.root / DISPLAY_MANAGER).readlink().name == "sddm.service"
     assert item(bridge, "login-manager")["applied"] is True
     assert item(bridge, "login-manager")["canApply"] is False, "já está no SDDM"
@@ -269,7 +271,7 @@ def test_login_asks_for_the_password_and_cancel_changes_nothing(bridge: EditorBr
     assert bridge.confirm()
     wait(bridge)
     assert (machine.root / DISPLAY_MANAGER).readlink().name == "plasmalogin.service"
-    assert not (machine.root / "usr/share/sddm/themes/GraphiteBlue").exists()
+    assert not (machine.root / "usr/share/sddm/themes/Obsidiana").exists()
 
 
 def test_unsaved_or_changed_edits_are_never_applied(bridge: EditorBridge, machine: Machine) -> None:
@@ -298,9 +300,9 @@ def test_build_is_reused_while_the_saved_edit_is_the_same(
     builds: list[Path] = []
     real = bridge_module.write_build
 
-    def counted(tokens: Any, src: Path, out: Path, repo: Path) -> Any:
+    def counted(theme: str, tokens: Any, src: Path, out: Path, repo: Path) -> Any:
         builds.append(out)
-        return real(tokens, src, out, repo)
+        return real(theme, tokens, src, out, repo)
 
     monkeypatch.setattr(bridge_module, "write_build", counted)
     for _ in range(2):
@@ -308,7 +310,7 @@ def test_build_is_reused_while_the_saved_edit_is_the_same(
         wait(bridge)
         bridge.cancelPlan()
     assert len(builds) == 1, "mesma edição: o build não é refeito"
-    style = bridge._build_dir / "glass/sddm/GraphiteBlue/Style.qml"
+    style = bridge._build_dir / "obsidiana/glass/sddm/Obsidiana/Style.qml"
     before = style.read_text(encoding="utf-8")
     bridge.setValue("geometry.radius_large", 14, False)
     assert bridge.save()
@@ -323,3 +325,57 @@ def test_one_job_at_a_time(bridge: EditorBridge) -> None:
     assert not bridge.prepare("fonts", "apply", "glass")
     assert not bridge.refreshStatus()
     wait(bridge)
+
+
+def test_switching_themes_from_the_editor(machine: Machine, tmp_path: Path) -> None:
+    """Outro tema aberto: as partes da pasta pessoal esperam a troca, que Instalar faz com o plano."""
+    assert QCoreApplication.instance() or QCoreApplication([])
+    assert installed_theme(machine.harness.env) is None
+    session = Session(THEMES, "obsidiana", tmp_path / "obsidiana.toml")
+    bridge = EditorBridge(
+        session,
+        REPO_ROOT / "src",
+        tmp_path / "editor-build",
+        REPO_ROOT,
+        runner=machine,
+        overrides_for=lambda theme: tmp_path / f"{theme}.toml",
+    )
+    messages, plans = record(bridge)
+    assert bridge.prepare("theme", "apply", "glass")
+    wait(bridge)
+    assert bridge.confirm()
+    wait(bridge)
+    assert installed_theme(machine.harness.env) == "obsidiana", "o editor abre no tema instalado"
+    assert bridge.installedTheme == "obsidiana" and item(bridge, "fonts")["canApply"] is True
+    assert bridge.prepare("login-theme", "apply", "glass")
+    wait(bridge)
+    assert bridge.confirm()
+    wait(bridge)
+    assert item(bridge, "theme")["applyLabel"] == item(bridge, "login-theme")["applyLabel"] == "Atualizar"
+
+    assert bridge.selectTheme("brasa")
+    assert item(bridge, "fonts")["canApply"] is False, "o build do Brasa não é o instalado"
+    assert item(bridge, "theme")["canApply"] is True
+    assert item(bridge, "theme")["applyLabel"] == item(bridge, "login-theme")["applyLabel"] == "Trocar"
+    assert bridge.prepare("theme", "apply", "glass")
+    wait(bridge)
+    # O build do editor só tem o tema em edição: o instalado aparece pela pasta (`_theme_name`).
+    assert "Trocar o tema obsidiana por Brasa Glass" in plans[-1][1]
+    assert (bridge._build_dir / "brasa/theme.json").is_file()
+    assert bridge.confirm()
+    wait(bridge)
+    assert messages[-1][1] is False, messages[-1]
+    assert installed_theme(machine.harness.env) == "brasa"
+    assert bridge.installedTheme == "brasa" and item(bridge, "fonts")["canApply"] is True
+    assert machine.harness.runner.value("kdeglobals", "General", "ColorScheme") == "BrasaGlass"
+    assert item(bridge, "theme")["applyLabel"] == "Atualizar"
+
+    assert bridge.prepare("login-theme", "apply", "glass")
+    wait(bridge)
+    assert "Instalar a tela de login Brasa" in plans[-1][1]
+    assert "remover /usr/share/sddm/themes/Obsidiana (de outro tema)" in plans[-1][1]
+    assert bridge.confirm()
+    wait(bridge)
+    assert (machine.root / "usr/share/sddm/themes/Brasa/Main.qml").is_file()
+    assert not (machine.root / "usr/share/sddm/themes/Obsidiana").exists()
+    assert item(bridge, "login-theme")["applyLabel"] == "Atualizar"

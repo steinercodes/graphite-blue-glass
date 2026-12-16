@@ -2,9 +2,9 @@
 
 Gerenciador de temas para KDE Plasma. Cada tema é gerado de um conjunto central de tokens, ajustado num editor com prévia e validação de contraste e instalado de forma reversível: no usuário (`scripts/matiz-install`) e, para a tela de login, no sistema (`scripts/matiz-system`, com a senha pelo `pkexec`).
 
-O primeiro tema é o **Graphite Blue**, com duas apresentações, **Glass** e **Solid**. O Matiz traz também o **Vitral**, um gerenciador de arquivos que segue o tema. O nome e o que mudou com ele estão no ADR 0017.
+Os temas são o **Obsidiana**, grafite com destaque lilás, e o **Brasa**, derivado dele com destaque âmbar, cada um com duas apresentações, **Glass** e **Solid**. Um tema novo é uma pasta em `themes/`, e pode herdar de outro. O Matiz traz também o **Vitral**, um gerenciador de arquivos que segue o tema. O nome da ferramenta está no ADR 0017; os temas, no ADR 0018 (o Obsidiana é o antigo Graphite Blue).
 
-> Estado: em desenvolvimento, em uso no desktop de referência (`docs/compatibility.md`). Já existem o gerador, o instalador com backup e restauração, o editor (`scripts/matiz-editor`), o Vitral e a tela de login. O suporte a vários temas é o próximo passo (`docs/implementation-status.md`).
+> Estado: em desenvolvimento, em uso no desktop de referência (`docs/compatibility.md`). Já existem o gerador, o instalador com backup e restauração, o editor (`scripts/matiz-editor`), o Vitral e a tela de login. Ver `docs/implementation-status.md`.
 
 ## Objetivos
 - Identidade escura, sofisticada e minimalista.
@@ -25,17 +25,17 @@ O primeiro tema é o **Graphite Blue**, com duas apresentações, **Glass** e **
 ## Estrutura
 Definida no ADR 0003 (`docs/decisions/0003-repository-layout.md`):
 
-- `palette/`: tokens e metadados do sistema visual.
+- `themes/`: um tema por pasta (`themes/<tema>/tokens.toml`), com os tokens e os metadados do sistema visual.
 - `src/`: fontes escritas à mão dos componentes KDE (templates, SVGs, metadados).
 - `generator/`: biblioteca e CLI de geração, incluindo os validadores.
-- `build/`: artefatos gerados, por modo. Não versionado.
+- `build/`: artefatos gerados, por tema e modo. Não versionado.
 - `scripts/`: diagnóstico, backup, instalação, modo e restauração.
 - `editor/`: aplicativo editor dos temas.
 - `vitral/`: Vitral, o gerenciador de arquivos do Matiz, em C++ com KDE Frameworks (ADR 0014).
 - `tests/`: testes automatizados.
 - `docs/`: arquitetura, design, componentes, editor, instalação, desenvolvimento e suporte.
 
-Existem hoje `palette/`, `src/`, `vendor/`, `generator/`, `scripts/`, `editor/`, `vitral/`, `tests/` e `docs/`; `build/` é criado por `make build`.
+Existem hoje `themes/`, `src/`, `vendor/`, `generator/`, `scripts/`, `editor/`, `vitral/`, `tests/` e `docs/`; `build/` é criado por `make build`.
 
 ## Estado de implementação
 Consulte `CHANGELOG.md` e `docs/implementation-status.md`. O esquema de cores e o tema do Plasma foram testados no Plasma real (`docs/compatibility.md`). Não presuma que recursos descritos nas especificações já estejam implementados.
@@ -45,7 +45,7 @@ Leia `AGENTS.md`, `DEFINITION_OF_DONE.md` e `docs/development.md` antes de contr
 
 ```sh
 make check      # lint, formatação, tipos, testes e validação dos tokens
-make build      # gera build/glass/ e build/solid/ (não instala nada)
+make build      # gera build/<tema>/glass/ e build/<tema>/solid/ (não instala nada)
 make contrast   # tabela de contraste por modo
 make doctor     # diagnóstico do ambiente para o instalador (só leitura)
 ```

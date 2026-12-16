@@ -3,7 +3,7 @@
     "X-Plasma-API-Minimum-Version": "6.0",
     "KPlugin": {
         "Id": "org.graphiteblue.player",
-        "Name": "Graphite Blue: Player",
+        "Name": "Matiz: Player",
         "Description": "Mídia tocando (MPRIS): capa, faixa, progresso e controles",
         "Icon": "media-playback-start",
         "Category": "Multimedia",

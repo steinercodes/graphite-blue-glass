@@ -24,7 +24,7 @@ Kirigami.ApplicationWindow {
     height: 860
     minimumWidth: 1100
     minimumHeight: 640
-    title: "Editor do tema" + (root.editor.dirty ? " •" : "")
+    title: "Matiz — " + root.editor.themeName + (root.editor.dirty ? " •" : "")
 
     Connections {
         target: root.editor
@@ -34,6 +34,11 @@ Kirigami.ApplicationWindow {
         function onMessage(text, isError) {
             root.notice = text;
             root.noticeIsError = isError;
+        }
+        function onThemeSwitched() {
+            // Um tema derivado pode ter outras cores na paleta: a página relê a lista de tokens.
+            pageLoader.active = false;
+            pageLoader.active = true;
         }
         function onPlanReady(title, plan, needsPassword) {
             planDialog.title = title;
@@ -121,36 +126,61 @@ Kirigami.ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                // Seções.
-                QQC2.ScrollView {
+                // Tema e seções.
+                ColumnLayout {
+                    spacing: 0
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 13
+                    Layout.maximumWidth: Kirigami.Units.gridUnit * 13
                     Layout.fillHeight: true
 
-                    ListView {
-                        id: sectionList
-                        model: root.editor.sections.concat(root.specialPages)
-                        currentIndex: -1
-                        delegate: QQC2.ItemDelegate {
-                            id: entry
-                            required property var modelData
-                            width: ListView.view.width
-                            highlighted: root.page === modelData.key
-                            text: modelData.title
-                            onClicked: root.page = modelData.key
+                    QQC2.ComboBox {
+                        id: themeBox
+                        Layout.fillWidth: true
+                        Layout.margins: Kirigami.Units.smallSpacing
+                        model: root.editor.themes
+                        textRole: "name"
+                        valueRole: "slug"
+                        enabled: root.editor.canSwitchTheme
+                        // Busca na lista, não indexOfValue: este roda antes de o modelo carregar e devolve -1.
+                        currentIndex: root.editor.themes.findIndex(entry => entry.slug === root.editor.theme)
+                        QQC2.ToolTip.text: root.editor.canSwitchTheme ? "Tema em edição" : "Tema em edição (a sobreposição indicada vale só para ele)"
+                        QQC2.ToolTip.visible: hovered
+                        onActivated: {
+                            if (!root.editor.selectTheme(currentValue))
+                                currentIndex = root.editor.themes.findIndex(entry => entry.slug === root.editor.theme);
+                        }
+                    }
 
-                            contentItem: RowLayout {
-                                QQC2.Label {
-                                    text: entry.text
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                }
-                                QQC2.Label {
-                                    // As páginas Glass e Contraste não têm contagem de alterados.
-                                    readonly property int count: entry.modelData.changed || 0
-                                    visible: count > 0
-                                    text: String(count)
-                                    color: Kirigami.Theme.highlightColor
-                                    font.weight: Font.DemiBold
+                    QQC2.ScrollView {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+
+                        ListView {
+                            id: sectionList
+                            model: root.editor.sections.concat(root.specialPages)
+                            currentIndex: -1
+                            delegate: QQC2.ItemDelegate {
+                                id: entry
+                                required property var modelData
+                                width: ListView.view.width
+                                highlighted: root.page === modelData.key
+                                text: modelData.title
+                                onClicked: root.page = modelData.key
+
+                                contentItem: RowLayout {
+                                    QQC2.Label {
+                                        text: entry.text
+                                        elide: Text.ElideRight
+                                        Layout.fillWidth: true
+                                    }
+                                    QQC2.Label {
+                                        // As páginas Glass e Contraste não têm contagem de alterados.
+                                        readonly property int count: entry.modelData.changed || 0
+                                        visible: count > 0
+                                        text: String(count)
+                                        color: Kirigami.Theme.highlightColor
+                                        font.weight: Font.DemiBold
+                                    }
                                 }
                             }
                         }
@@ -168,6 +198,7 @@ Kirigami.ApplicationWindow {
                     contentWidth: availableWidth
 
                     Loader {
+                        id: pageLoader
                         width: editorScroll.availableWidth
                         sourceComponent: root.page === "glass" ? glassPage
                             : root.page === "contrast" ? contrastPage

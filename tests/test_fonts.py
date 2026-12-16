@@ -83,7 +83,7 @@ def test_asset_entries_are_validated(tokens: Tokens, src_copy: Path, entry: str,
 
 def test_konsole_profile_and_tokens_use_the_bundled_fonts(tokens: Tokens) -> None:
     result = build.plan(tokens, SRC_DIR)
-    profile = result.files["glass/konsole/GraphiteBlue.profile"].decode("utf-8")
+    profile = result.files["glass/konsole/Obsidiana.profile"].decode("utf-8")
     assert "Font=JetBrains Mono," in profile
     assert tokens.values["typography.ui_family"] == "Inter Variable"
 
@@ -147,7 +147,7 @@ def test_apply_writes_every_font_key_and_notifies(installed: Harness) -> None:
         assert ini[group][key].startswith(f"{family},"), (group, key)
     assert ini["General"]["smallestReadableFont"].split(",")[1] == "8"
     assert ini["WM"]["activeFont"].split(",")[4] == "500"
-    assert ini["General"]["ColorScheme"] == "GraphiteBlueGlass", "outras chaves ficam como estão"
+    assert ini["General"]["ColorScheme"] == "ObsidianaGlass", "outras chaves ficam como estão"
     assert h.runner.signals == [
         ["/KDEPlatformTheme", "org.kde.KDEPlatformTheme.refreshFonts"],
         ["/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:1", "int32:0"],
@@ -229,7 +229,7 @@ def test_tampered_record_is_refused(installed: Harness) -> None:
     path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(InstallError, match="chave de fonte inesperada"):
         h.installer.fonts_revert()
-    assert kdeglobals(h)["General"]["ColorScheme"] == "GraphiteBlueGlass"
+    assert kdeglobals(h)["General"]["ColorScheme"] == "ObsidianaGlass"
 
 
 def test_cli_fonts_commands(installed: Harness) -> None:

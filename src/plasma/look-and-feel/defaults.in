@@ -1,4 +1,4 @@
-# Graphite Blue: padrões do tema global, modo {{ mode.title | text }}. Gerado por matiz. Não edite.
+# {{ meta.name | text }}: padrões do tema global, modo {{ mode.title | text }}. Gerado por matiz. Não edite.
 # Só o que o projeto define: ícones, cursor, wallpaper e tela de abertura continuam os do usuário
 # (os do tema entram pelos comandos `cursors`, `wallpaper` e `splash apply`, reversíveis).
 # Sem widgetStyle: o estilo dos aplicativos é do `matiz-install style apply` (Kvantum, reversível).

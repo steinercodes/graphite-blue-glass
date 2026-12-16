@@ -1,6 +1,8 @@
 """Artefatos validados de `build/` e os componentes instaláveis.
 
-O layout de `build/<modo>/` espelha $XDG_DATA_HOME: `color-schemes/`, `konsole/`,
+O build traz um ou mais temas (ADR 0018), cada um em `build/<tema>/`, com um `theme.json` (pasta,
+nome e id) e uma pasta por modo. O layout de `build/<tema>/<modo>/` espelha $XDG_DATA_HOME:
+`color-schemes/`, `konsole/`,
 `plasma/desktoptheme/`, `plasma/look-and-feel/`, `plasma/plasmoids/`, `icons/`,
 `themes/` (Kvantum), `vitral/`, `wallpapers/` e `fonts/`. A exceção é `home/`, relativo ao
 $HOME: o tema de cursores vai para `~/.icons/`, o único lugar de usuário em que o
@@ -11,11 +13,14 @@ modos (o perfil do Konsole e os widgets), vale o do modo ativo.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from matiz.build import read_manifest
+from matiz.build import MANIFEST, THEME_INFO, read_manifest
+from matiz.errors import MatizError
+from matiz.tokens import DISPLAY_NAME, IDENT
 from matiz_install.backup import sha256
 from matiz_install.errors import InstallError
 from matiz_install.kde import check_name
@@ -28,14 +33,19 @@ class Component:
     id: str
     title: str
     prefixes: tuple[str, ...]
+    # Caminhos sob os prefixos que são de outro componente.
+    excludes: tuple[str, ...] = ()
+
+    def owns(self, path: str) -> bool:
+        return path.startswith(self.prefixes) and not path.startswith(self.excludes)
 
 
 COMPONENTS = (
     Component("color-scheme", "Esquema de cores", ("color-schemes/",)),
     Component("plasma-theme", "Tema do Plasma", ("plasma/desktoptheme/",)),
     Component("konsole", "Konsole (esquema e perfil)", ("konsole/",)),
-    # Antes do global-theme, que leva o resto de `icons/` (o ícone do lançador).
-    Component("icons", "Ícones de pastas e lixeira", ("icons/GraphiteBlue/",)),
+    # O tema de ícones tem o id do tema; `icons/hicolor/` (o ícone do lançador) é do global-theme.
+    Component("icons", "Ícones de pastas e lixeira", ("icons/",), excludes=("icons/hicolor/",)),
     Component("cursors", "Cursores", ("home/.icons/",)),
     Component("wallpaper", "Papel de parede Noite na serra", ("wallpapers/",)),
     Component("kvantum", "Estilo Kvantum dos aplicativos Qt", ("themes/",)),
@@ -45,7 +55,7 @@ COMPONENTS = (
     Component(
         "global-theme",
         "Tema global (layout, widgets e ícone do lançador)",
-        ("plasma/look-and-feel/", "plasma/plasmoids/", "icons/"),
+        ("plasma/look-and-feel/", "plasma/plasmoids/", "icons/hicolor/"),
     ),
     Component("fonts", "Fontes Inter e JetBrains Mono", ("fonts/",)),
 )
@@ -71,7 +81,7 @@ class Names:
 
 def component_of(path: str) -> Component | None:
     for component in COMPONENTS:
-        if path.startswith(component.prefixes):
+        if component.owns(path):
             return component
     if path.startswith(NOT_INSTALLED):
         return None
@@ -101,9 +111,17 @@ def other_mode(mode: str) -> str:
 
 
 @dataclass(frozen=True)
+class ThemeInfo:
+    slug: str
+    name: str
+    id: str
+
+
+@dataclass(frozen=True)
 class Artifacts:
     files: dict[str, dict[str, bytes]]
     names: dict[str, Names]
+    theme: ThemeInfo
 
     def desired(self, mode: str, components: Iterable[str]) -> dict[str, bytes]:
         """Arquivos a instalar, relativos a $XDG_DATA_HOME. O modo ativo vence nos caminhos comuns."""
@@ -148,7 +166,7 @@ def names_in(paths: Iterable[str]) -> NameSets:
 
 def _single(values: frozenset[str], what: str, mode: str) -> str:
     if len(values) != 1:
-        raise InstallError(f"build/{mode}: esperado exatamente um {what}, encontrado(s) {sorted(values)}")
+        raise InstallError(f"build/<tema>/{mode}: esperado exatamente um {what}, encontrado(s) {sorted(values)}")
     return check_name(next(iter(values)))
 
 
@@ -162,26 +180,99 @@ def _names(files: Iterable[str], mode: str) -> Names:
     )
 
 
-def load_artifacts(build_dir: Path) -> Artifacts:
-    """Lê `build/` e confere cada arquivo com o sha256 do manifesto do gerador."""
-    hint = "rode `make build` (ou `python -m matiz build`) e tente de novo"
-    manifest = read_manifest(build_dir)
+HINT = "rode `make build` (ou `python -m matiz build`) e tente de novo"
+
+
+def _no_links(build_dir: Path, key: str) -> Path:
+    """O arquivo do build, recusando links simbólicos em qualquer nível abaixo de `build_dir`.
+
+    O `matiz-system` roda como root e lê o build de uma pasta do usuário: um link poderia levá-lo a
+    ler outro arquivo (ou um FIFO, que travaria a leitura).
+    """
+    current = build_dir
+    for part in PurePosixPath(key).parts:
+        current = current / part
+        if current.is_symlink():
+            raise InstallError(f"{current}: link simbólico no build; {HINT}")
+    return current
+
+
+def _manifest(build_dir: Path) -> dict[str, str]:
+    path = _no_links(build_dir, MANIFEST)
+    if path.exists() and not path.is_file():
+        raise InstallError(f"{path}: não é um arquivo; {HINT}")
+    try:
+        manifest = read_manifest(build_dir)
+    except InstallError:
+        raise
+    except MatizError as exc:
+        # Manifesto ilegível ou alheio: erro do build, com a mesma orientação dos outros.
+        raise InstallError(f"{exc}; {HINT}") from None
+    except OSError as exc:
+        raise InstallError(f"{path}: não foi possível ler ({exc.strerror or exc}); {HINT}") from None
     if manifest is None:
-        raise InstallError(f"{build_dir}: sem manifest.json; {hint}")
-    files: dict[str, dict[str, bytes]] = {mode: {} for mode in MODES}
+        raise InstallError(f"{build_dir}: sem manifest.json; {HINT}")
+    if any(key.partition("/")[0] in MODES for key in manifest):
+        raise InstallError(f"{build_dir}: build de antes dos temas (sem build/<tema>/); {HINT}")
+    return manifest
+
+
+def _read_checked(build_dir: Path, key: str, digest: str) -> bytes:
+    source = _no_links(build_dir, key)
+    if not source.is_file():
+        raise InstallError(f"{source}: ausente; {HINT}")
+    data = source.read_bytes()
+    if sha256(data) != digest:
+        raise InstallError(f"{source}: difere do manifesto (editado à mão?); {HINT}")
+    return data
+
+
+def _theme_info(build_dir: Path, slug: str, data: bytes) -> ThemeInfo:
+    try:
+        info = json.loads(data.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise InstallError(f"{build_dir / slug / THEME_INFO}: ilegível ({exc}); {HINT}") from None
+    if (
+        not isinstance(info, dict)
+        or info.get("slug") != slug
+        or not isinstance(info.get("name"), str)
+        or DISPLAY_NAME.fullmatch(info["name"]) is None
+        or not isinstance(info.get("id"), str)
+        or IDENT.fullmatch(info["id"]) is None
+    ):
+        raise InstallError(f"{build_dir / slug / THEME_INFO}: inválido; {HINT}")
+    return ThemeInfo(slug, info["name"], check_name(info["id"]))
+
+
+def build_themes(build_dir: Path) -> list[ThemeInfo]:
+    """Os temas de um build, conferidos com o manifesto."""
+    manifest = _manifest(build_dir)
+    infos = []
     for key, digest in sorted(manifest.items()):
+        slug, _, rest = key.partition("/")
+        if rest == THEME_INFO:
+            infos.append(_theme_info(build_dir, slug, _read_checked(build_dir, key, digest)))
+    return infos
+
+
+def load_artifacts(build_dir: Path, theme: str) -> Artifacts:
+    """Lê um tema do build e confere cada arquivo com o sha256 do manifesto do gerador."""
+    manifest = _manifest(build_dir)
+    prefix = f"{theme}/"
+    entries = {key.removeprefix(prefix): digest for key, digest in manifest.items() if key.startswith(prefix)}
+    if THEME_INFO not in entries:
+        found = sorted({key.partition("/")[0] for key in manifest})
+        raise InstallError(f"{build_dir}: o tema {theme!r} não está no build (temas: {', '.join(found)}); {HINT}")
+    info = _theme_info(build_dir, theme, _read_checked(build_dir, prefix + THEME_INFO, entries.pop(THEME_INFO)))
+    files: dict[str, dict[str, bytes]] = {mode: {} for mode in MODES}
+    for key, digest in sorted(entries.items()):
         mode, _, path = key.partition("/")
         if mode not in files or not path:
-            raise InstallError(f"{build_dir}: entrada inesperada no manifesto: {key}")
-        source = build_dir / key
-        if source.is_symlink() or not source.is_file():
-            raise InstallError(f"{source}: ausente; {hint}")
-        data = source.read_bytes()
-        if sha256(data) != digest:
-            raise InstallError(f"{source}: difere do manifesto (editado à mão?); {hint}")
+            raise InstallError(f"{build_dir}: entrada inesperada no manifesto: {prefix}{key}")
+        data = _read_checked(build_dir, prefix + key, digest)
         if component_of(path) is not None or path.startswith(INSTALLER_DATA):
             files[mode][path] = data
     for mode, mode_files in files.items():
         if not mode_files:
-            raise InstallError(f"{build_dir}: modo {mode} ausente; {hint}")
-    return Artifacts(files=files, names={mode: _names(files[mode], mode) for mode in MODES})
+            raise InstallError(f"{build_dir}: modo {mode} do tema {theme} ausente; {HINT}")
+    return Artifacts(files=files, names={mode: _names(files[mode], mode) for mode in MODES}, theme=info)

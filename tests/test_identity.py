@@ -25,8 +25,8 @@ from matiz_install.state import State, load_state, save_state
 from tests.conftest import SRC_DIR, fake_raster, next_wallpaper
 from tests.test_installer import Harness
 
-PACKAGE = "wallpapers/GraphiteBlue"
-CURSORS = "home/.icons/GraphiteBlue-cursors"  # no build; instalado em ~/.icons/GraphiteBlue-cursors
+PACKAGE = "wallpapers/Obsidiana"
+CURSORS = "home/.icons/Obsidiana-cursors"  # no build; instalado em ~/.icons/Obsidiana-cursors
 NEXT = "file:///usr/share/wallpapers/Next/"
 QML = next((path for path in (shutil.which("qml6"), "/usr/lib/qt6/bin/qml") if path and Path(path).exists()), None)
 
@@ -49,7 +49,7 @@ def test_wallpaper_package_is_a_plasma_image_package(token_data: dict[str, Any])
     files = build.plan(parse_tokens(token_data), SRC_DIR, raster=fake_raster).files
     metadata = json.loads(files[f"glass/{PACKAGE}/metadata.json"])
     assert metadata["KPackageStructure"] == "Wallpaper/Images"
-    assert metadata["KPlugin"]["Id"] == "GraphiteBlue"
+    assert metadata["KPlugin"]["Id"] == "Obsidiana"
     images = sorted(p for p in files if p.startswith(f"glass/{PACKAGE}/contents/images/"))
     # Só PNG prontos: um SVG no pacote faria o Plasma desenhá-lo (1,5 s) a cada login.
     assert images == [f"glass/{PACKAGE}/contents/images/{size}.png" for size in ("2560x1080", "5120x2160")]
@@ -116,7 +116,7 @@ def test_wallpaper_renders_every_filter(built: Path, tmp_path: Path, size: tuple
     """
     assert QML is not None
     width, height = size
-    svg = built / "glass/preview/wallpaper.svg"
+    svg = built / "obsidiana/glass/preview/wallpaper.svg"
     harness = tmp_path / "render.qml"
     text = RENDER_HARNESS.replace("__SVG__", svg.as_uri()).replace("__W__", str(width)).replace("__H__", str(height))
     harness.write_text(text, encoding="utf-8")
@@ -132,7 +132,7 @@ def test_paths_belong_to_their_components() -> None:
     assert found is not None and found.id == "wallpaper"
     found = component_of(f"{CURSORS}/cursors_scalable/default/default.svg")
     assert found is not None and found.id == "cursors"
-    found = component_of("icons/GraphiteBlue/places/scalable/folder.svg")
+    found = component_of("icons/Obsidiana/places/scalable/folder.svg")
     assert found is not None and found.id == "icons"
 
 
@@ -269,8 +269,8 @@ def test_corrupted_wallpaper_record_is_refused_before_any_change(h: Harness) -> 
 def test_cursors_apply_and_revert_without_a_previous_key(h: Harness) -> None:
     key = identity.CURSOR_KEY
     assert h.installer.cursors_apply() == 0
-    assert h.runner.value(*key) == "GraphiteBlue-cursors"
-    assert ["plasma-apply-cursortheme", "GraphiteBlue-cursors"] in h.runner.calls
+    assert h.runner.value(*key) == "Obsidiana-cursors"
+    assert ["plasma-apply-cursortheme", "Obsidiana-cursors"] in h.runner.calls
     assert h.installer.cursors_revert() == 0
     assert h.runner.value(*key) is None, "sem a chave, como antes (o padrão é o Breeze)"
     assert ["plasma-apply-cursortheme", "breeze_cursors"] in h.runner.calls
@@ -285,10 +285,10 @@ def test_cursors_revert_returns_the_chosen_theme(h: Harness) -> None:
 
 
 def test_cursor_theme_is_installed_where_plasma_looks(h: Harness) -> None:
-    theme = h.roots.home / ".icons/GraphiteBlue-cursors"
+    theme = h.roots.home / ".icons/Obsidiana-cursors"
     assert (theme / "cursors/left_ptr").is_file() and (theme / "index.theme").is_file()
     assert (theme / "cursors_scalable/default/metadata.json").is_file()
-    assert not h.data("icons/GraphiteBlue-cursors").exists(), "fora de $XDG_DATA_HOME/icons, que o Plasma não lê"
+    assert not h.data("icons/Obsidiana-cursors").exists(), "fora de $XDG_DATA_HOME/icons, que o Plasma não lê"
     state = load_state(h.roots)
     assert state is not None and ".icons" in h.installer._show(next(p for p in state.files if p.startswith(CURSORS)))
 
@@ -310,7 +310,7 @@ def test_cursors_need_the_tool_and_the_xcursor_files(h: Harness) -> None:
     state = load_state(h.roots)
     assert state is not None and state.cursors is None
     h.runner.tools.add(identity.CURSOR_TOOL)
-    (h.roots.home / ".icons/GraphiteBlue-cursors/cursors/left_ptr").unlink()
+    (h.roots.home / ".icons/Obsidiana-cursors/cursors/left_ptr").unlink()
     with pytest.raises(InstallError, match="ausente ou editado"):
         h.installer.cursors_apply()
 
@@ -323,7 +323,7 @@ def test_uninstall_returns_wallpaper_and_cursors(h: Harness) -> None:
     assert h.runner.value(*identity.CURSOR_KEY) is None
     assert not h.data(PACKAGE).exists()
     assert not (h.roots.home / ".icons").exists(), "a pasta ~/.icons foi criada pelo instalador e sai junto"
-    assert h.runner.calls[-1] != ["plasma-apply-cursortheme", "GraphiteBlue-cursors"]
+    assert h.runner.calls[-1] != ["plasma-apply-cursortheme", "Obsidiana-cursors"]
     assert ["plasma-apply-cursortheme", "breeze_cursors"] in h.runner.calls
     state_dir = h.roots.state / "installed.json"
     assert not state_dir.exists(), "registro removido: nada ficou pendente"

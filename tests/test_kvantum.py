@@ -17,7 +17,7 @@ from matiz.tokens import Tokens, parse_tokens
 from tests.conftest import SRC_DIR
 
 ENTRY: dict[str, object] = {"id": "kvantum-svg", "spec": "kvantum/theme.toml", "output": "x/{id}{mode}.svg"}
-THEME = "themes/GraphiteBlue{mode}/Kvantum/GraphiteBlue{mode}"
+THEME = "themes/Obsidiana{mode}/Kvantum/Obsidiana{mode}"
 
 
 def files(token_data: dict[str, Any], src: Path = SRC_DIR) -> dict[str, str]:

@@ -1,4 +1,4 @@
-"""Linha de comando: `python -m matiz {validate,build,contrast}`.
+"""Linha de comando: `python -m matiz {validate,build,contrast}`, para todos os temas ou os de `--theme`.
 
 Códigos de saída: 0 sucesso; 1 validação falhou, saída desatualizada ou
 operação recusada; 2 uso incorreto (argparse).
@@ -12,9 +12,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TextIO
 
-from matiz import build, cursors, svgraster
+from matiz import build, cursors, svgraster, themes
 from matiz.errors import MatizError, ValidationError
-from matiz.tokens import MODES, Tokens, load_tokens
+from matiz.tokens import MODES, Tokens, read_toml
 from matiz.validators import contrast
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -22,12 +22,16 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 def _common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
-        "--tokens",
-        type=Path,
-        default=REPO_ROOT / "palette" / "tokens.toml",
-        help="arquivo de tokens (padrão: palette/tokens.toml)",
+        "--theme",
+        action="append",
+        dest="themes",
+        metavar="TEMA",
+        help="tema de themes/ (repetível; padrão: todos)",
     )
-    parser.add_argument("--overrides", type=Path, help="sobreposição do usuário aplicada sobre os tokens")
+    parser.add_argument(
+        "--themes-dir", type=Path, default=REPO_ROOT / "themes", help="pasta dos temas (padrão: themes/)"
+    )
+    parser.add_argument("--overrides", type=Path, help="sobreposição do usuário; exige um único --theme")
     parser.add_argument("--src", type=Path, default=REPO_ROOT / "src", help="diretório de templates (padrão: src/)")
 
 
@@ -38,9 +42,11 @@ def _parser() -> argparse.ArgumentParser:
     validate = commands.add_parser("validate", help="valida tokens, contraste e templates sem escrever nada")
     _common(validate)
 
-    build_cmd = commands.add_parser("build", help="gera os artefatos Glass e Solid")
+    build_cmd = commands.add_parser("build", help="gera os artefatos Glass e Solid dos temas")
     _common(build_cmd)
-    build_cmd.add_argument("--out", type=Path, default=REPO_ROOT / "build", help="destino (padrão: build/)")
+    build_cmd.add_argument(
+        "--out", type=Path, default=REPO_ROOT / "build", help="destino (padrão: build/); fica só com os temas pedidos"
+    )
     build_cmd.add_argument("--check", action="store_true", help="só compara com o destino; não escreve")
     build_cmd.add_argument("--force", action="store_true", help="sobrescreve arquivos gerados editados à mão")
 
@@ -51,19 +57,24 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _load(args: argparse.Namespace) -> Tokens:
-    return load_tokens(args.tokens, args.overrides)
+def _load(args: argparse.Namespace) -> dict[str, Tokens]:
+    if args.overrides is None:
+        return themes.load_themes(args.themes_dir, args.themes)
+    if not args.themes or len(args.themes) != 1:
+        raise MatizError("--overrides vale para um tema só: indique-o com --theme")
+    slug = args.themes[0]
+    return {slug: themes.load_theme(args.themes_dir, slug, read_toml(args.overrides))}
 
 
 def _cmd_validate(args: argparse.Namespace, out: TextIO) -> int:
-    tokens = _load(args)
-    result = build.plan(tokens, args.src)
-    print(
-        f"OK: {len(tokens.colors)} cores, {len(tokens.contrast)} regras de contraste x {len(tokens.modes)} modos, "
-        f"{len(result.files)} arquivos renderizados e validados.",
-        file=out,
-    )
-    print(_glass_summary(tokens), file=out)
+    for slug, tokens in _load(args).items():
+        result = build.plan(tokens, args.src)
+        print(
+            f"OK: {tokens.name} ({slug}): {len(tokens.colors)} cores, {len(tokens.contrast)} regras de contraste x "
+            f"{len(tokens.modes)} modos, {len(result.files)} arquivos renderizados e validados.",
+            file=out,
+        )
+        print(_glass_summary(tokens), file=out)
     return 0
 
 
@@ -76,8 +87,7 @@ def _glass_summary(tokens: Tokens) -> str:
 
 
 def _cmd_build(args: argparse.Namespace, out: TextIO) -> int:
-    tokens = _load(args)
-    result = build.plan(tokens, args.src, xcursor=cursors.render_xcursors, raster=svgraster.render_pngs)
+    result = build.plan_themes(_load(args), args.src, xcursor=cursors.render_xcursors, raster=svgraster.render_pngs)
     if args.check:
         target = args.out.expanduser().resolve()
         differences = build.diff(result, target)
@@ -96,7 +106,14 @@ def _cmd_build(args: argparse.Namespace, out: TextIO) -> int:
 
 
 def _cmd_contrast(args: argparse.Namespace, out: TextIO) -> int:
-    tokens = _load(args)
+    failed = False
+    for slug, tokens in _load(args).items():
+        print(f"# {tokens.name} ({slug})", file=out)
+        failed |= _contrast_report(tokens, args, out)
+    return 1 if failed else 0
+
+
+def _contrast_report(tokens: Tokens, args: argparse.Namespace, out: TextIO) -> bool:
     if args.glass_level is not None:
         try:
             tokens = tokens.with_glass_level(args.glass_level)
@@ -114,7 +131,8 @@ def _cmd_contrast(args: argparse.Namespace, out: TextIO) -> int:
                 f"{status} {result.ratio:5.2f}:1 (mín {result.rule.minimum:g})  {result.rule.label}{surface}",
                 file=out,
             )
-    return 1 if failed else 0
+    print(file=out)
+    return failed
 
 
 def main(argv: Sequence[str] | None = None, out: TextIO = sys.stdout, err: TextIO = sys.stderr) -> int:

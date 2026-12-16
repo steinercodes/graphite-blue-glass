@@ -23,7 +23,7 @@ from matiz.tokens import parse_tokens
 from matiz_install.installer import dock_script
 from tests.conftest import SRC_DIR
 
-LAYOUT = "plasma/look-and-feel/GraphiteBlue{mode}/contents/layouts/org.kde.plasma.desktop-layout.js"
+LAYOUT = "plasma/look-and-feel/Obsidiana{mode}/contents/layouts/org.kde.plasma.desktop-layout.js"
 QML = next((path for path in (shutil.which("qml6"), "/usr/lib/qt6/bin/qml") if path and Path(path).exists()), None)
 
 pytestmark = pytest.mark.skipif(QML is None, reason="qml6 (Qt 6) não encontrado: o script não pode ser executado")
@@ -289,7 +289,7 @@ def test_missing_own_widgets_change_nothing(token_data: dict[str, Any], tmp_path
     known = [t for t in DEFAULT_SETUP["widgetTypes"] if t != "org.graphiteblue.player"]
     result = run(layout_script(token_data), tmp_path, {**DEFAULT_SETUP, "widgetTypes": known})
     assert result["prints"] == [
-        "graphite-blue: erro: widgets do Graphite Blue não instalados (org.graphiteblue.player); "
+        "graphite-blue: erro: widgets do Matiz não instalados (org.graphiteblue.player); "
         "instale o componente global-theme"
     ]
     assert [panel["removed"] for panel in result["panels"]] == [False]

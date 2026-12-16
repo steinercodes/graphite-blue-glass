@@ -367,7 +367,7 @@ def render_cursor_svg(theme: CursorTheme, cursor: Cursor, frame: int = 0) -> str
         )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        "<!-- Graphite Blue: gerado por matiz a partir de palette/tokens.toml e src/cursors/. Não edite. -->\n"
+        "<!-- Gerado pelo Matiz a partir dos tokens do tema e de src/cursors/. Não edite. -->\n"
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{CANVAS}" height="{CANVAS}" viewBox="0 0 {CANVAS} {CANVAS}">\n'
         f"  <defs>{shadow}</defs>\n"
         f'  <g opacity="{_n(numbers["shadow_opacity"])}" transform="translate(0 1)"'
@@ -406,7 +406,7 @@ def render_index(tokens: Tokens) -> str:
             "# Gerado por matiz a partir de src/cursors/cursors.toml. Não edite.",
             "[Icon Theme]",
             f"Name={tokens.values['meta.name']}",
-            "Comment=Cursores do Graphite Blue; o que faltar vem do Breeze",
+            f"Comment=Cursores do tema {tokens.values['meta.name']}; o que faltar vem do Breeze",
             "Inherits=breeze_cursors",
             "",
         ]

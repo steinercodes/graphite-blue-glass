@@ -14,7 +14,9 @@ from matiz import cursors, svgraster
 from matiz.tokens import Tokens, parse_tokens
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-TOKENS_FILE = REPO_ROOT / "palette" / "tokens.toml"
+THEMES_DIR = REPO_ROOT / "themes"
+# O primeiro tema, completo; os testes de tokens partem dele.
+TOKENS_FILE = THEMES_DIR / "obsidiana" / "tokens.toml"
 SRC_DIR = REPO_ROOT / "src"
 
 
@@ -111,14 +113,12 @@ Mutator = Callable[[dict[str, Any]], None]
 
 @pytest.fixture(scope="session")
 def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """build/ gerado dos tokens e templates reais, numa pasta temporária."""
-    from matiz import build
-    from matiz.tokens import load_tokens
+    """build/ gerado de todos os temas e dos templates reais, numa pasta temporária."""
+    from matiz import build, themes
 
     out = tmp_path_factory.mktemp("repo") / "build"
-    build.write(
-        build.plan(load_tokens(TOKENS_FILE), SRC_DIR, xcursor=fake_xcursors, raster=fake_raster), out, REPO_ROOT
-    )
+    plan = build.plan_themes(themes.load_themes(THEMES_DIR), SRC_DIR, xcursor=fake_xcursors, raster=fake_raster)
+    build.write(plan, out, REPO_ROOT)
     return out
 
 

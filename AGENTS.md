@@ -1,7 +1,7 @@
 # Matiz — Instruções para agentes de desenvolvimento
 
 ## Objetivo
-Desenvolver e manter o Matiz, um gerenciador de temas para KDE Plasma (ADR 0017), e o seu primeiro tema, o Graphite Blue, com modos Glass e Solid: um aplicativo editor dos temas, instalação reversível e foco em legibilidade, estabilidade e manutenção. Identificadores já gravados nas máquinas (ids do tema, `org.graphiteblue.vitral`, pastas de registro) não mudam de nome; veja o ADR 0017 antes de renomear algo.
+Desenvolver e manter o Matiz, um gerenciador de temas para KDE Plasma (ADR 0017), e os seus temas (Obsidiana e o derivado Brasa, ADR 0018), com modos Glass e Solid: um aplicativo editor dos temas, instalação reversível e foco em legibilidade, estabilidade e manutenção. Identificadores já gravados nas máquinas (`org.graphiteblue.*`, pastas de registro, `fonts/GraphiteBlue`) não mudam de nome, e os ids de um tema só mudam pela troca de tema do instalador; veja os ADRs 0017 e 0018 antes de renomear algo.
 
 ## Contexto técnico conhecido
 - Sistema-alvo inicial: CachyOS.
@@ -14,14 +14,14 @@ Desenvolver e manter o Matiz, um gerenciador de temas para KDE Plasma (ADR 0017)
 Esses dados descrevem o ambiente de referência, não uma promessa de compatibilidade universal. Verifique versões e capacidades antes de declarar suporte.
 
 ## Estado atual do repositório
-Existem tokens (`palette/`), templates (`src/`), fontes de terceiros (`vendor/`), o gerador (`generator/matiz/`), o instalador (`scripts/matiz_install/`), testes (`tests/`), `pyproject.toml` e `Makefile`. `editor/matiz_editor/` tem o editor (núcleo testado sem interface gráfica, ponte e interface QML/Kirigami com PySide6). `vitral/` tem o Vitral, o gerenciador de arquivos do tema (ADR 0014), em C++ com KDE Frameworks e QML. Os testes dele criam o próprio HOME temporário; ao abri-lo para verificar, use também um HOME de teste, nunca a pasta pessoal real. O build oficial é CMake (`make vitral`, `make vitral-test`). Testes do instalador usam um HOME temporário e um KDE simulado; nunca rode o instalador de verdade sem autorização. Confira `docs/implementation-status.md` antes de supor que algo está implementado. Rode `make check` antes de concluir qualquer alteração.
+Existem os temas (`themes/<tema>/tokens.toml`), templates (`src/`), fontes de terceiros (`vendor/`), o gerador (`generator/matiz/`), o instalador (`scripts/matiz_install/`), testes (`tests/`), `pyproject.toml` e `Makefile`. `editor/matiz_editor/` tem o editor (núcleo testado sem interface gráfica, ponte e interface QML/Kirigami com PySide6). `vitral/` tem o Vitral, o gerenciador de arquivos do tema (ADR 0014), em C++ com KDE Frameworks e QML. Os testes dele criam o próprio HOME temporário; ao abri-lo para verificar, use também um HOME de teste, nunca a pasta pessoal real. O build oficial é CMake (`make vitral`, `make vitral-test`). Testes do instalador usam um HOME temporário e um KDE simulado; nunca rode o instalador de verdade sem autorização. Confira `docs/implementation-status.md` antes de supor que algo está implementado. Rode `make check` antes de concluir qualquer alteração.
 
 ## Regras obrigatórias
 1. Trabalhe somente no repositório do projeto, salvo autorização explícita.
 2. Durante desenvolvimento e validação, não instale pacotes, não use `sudo`, não altere `~/.config` ou `~/.local/share`, não aplique temas e não reinicie Plasma/KWin.
 3. Não modifique o tema ativo, arquivos do sistema ou configurações pessoais do usuário.
 4. Prefira APIs, formatos e ferramentas oficiais do KDE. Evite dependências abandonadas ou efeitos KWin compilados para versões específicas.
-5. Preserve a separação entre fonte (`src/`), tokens (`palette/`), gerador e validadores (`generator/`), artefatos gerados (`build/`, não versionado), editor (`editor/`) e Vitral (`vitral/`). O gerador nunca escreve em `src/` (ADR 0003).
+5. Preserve a separação entre fonte (`src/`), temas (`themes/`), gerador e validadores (`generator/`), artefatos gerados (`build/`, não versionado), editor (`editor/`) e Vitral (`vitral/`). O gerador nunca escreve em `src/` (ADR 0003).
 6. Gere resultados reproduzíveis e idempotentes: executar o gerador duas vezes com a mesma entrada deve produzir os mesmos arquivos.
 7. Não codifique a mesma cor ou dimensão em vários lugares. Use tokens centralizados e referências explícitas.
 8. Não esconda falhas com `except Exception`, `|| true`, redirecionamentos que descartem erros ou verificações superficiais.

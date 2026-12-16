@@ -24,11 +24,11 @@ SELECTOR = "Kvantum/kvantum.kvconfig"
 EXPECTED = {
     "glass": {
         ("kdeglobals", "KDE", "widgetStyle"): "kvantum",
-        ("kdeglobals", "Icons", "Theme"): "GraphiteBlue",
-        (SELECTOR, "General", "theme"): "GraphiteBlueGlass",
+        ("kdeglobals", "Icons", "Theme"): "Obsidiana",
+        (SELECTOR, "General", "theme"): "ObsidianaGlass",
     },
 }
-EXPECTED["solid"] = {**EXPECTED["glass"], (SELECTOR, "General", "theme"): "GraphiteBlueSolid"}
+EXPECTED["solid"] = {**EXPECTED["glass"], (SELECTOR, "General", "theme"): "ObsidianaSolid"}
 # Antes do `style apply`: o usuário já usava o Kvantum com outro tema e tinha ícones escolhidos.
 BEFORE_SELECTOR = "[General]\ntheme=KvArcDark\n\n[Applications]\nKvFlat=vlc\n"
 
@@ -48,11 +48,11 @@ def test_generated_file_names_the_theme_of_each_mode(token_data: dict[str, Any])
 
 
 def test_build_paths_belong_to_the_new_components(built: Path) -> None:
-    kvantum = built / "glass/themes/GraphiteBlueGlass/Kvantum"
-    assert {p.name for p in kvantum.iterdir()} == {"GraphiteBlueGlass.svg", "GraphiteBlueGlass.kvconfig"}
-    found = component_of("themes/GraphiteBlueGlass/Kvantum/GraphiteBlueGlass.svg")
+    kvantum = built / "obsidiana/glass/themes/ObsidianaGlass/Kvantum"
+    assert {p.name for p in kvantum.iterdir()} == {"ObsidianaGlass.svg", "ObsidianaGlass.kvconfig"}
+    found = component_of("themes/ObsidianaGlass/Kvantum/ObsidianaGlass.svg")
     assert found is not None and found.id == "kvantum"
-    found = component_of("icons/GraphiteBlue/places/scalable/folder.svg")
+    found = component_of("icons/Obsidiana/places/scalable/folder.svg")
     assert found is not None and found.id == "icons"
     found = component_of("icons/hicolor/scalable/apps/graphite-blue.svg")
     assert found is not None and found.id == "global-theme", "o ícone do lançador continua no tema global"
@@ -77,10 +77,10 @@ def installed(user_env: dict[str, str], built: Path) -> Harness:
 def test_install_puts_the_kvantum_theme_where_kvantum_looks(installed: Harness) -> None:
     h = installed
     for mode in ("Glass", "Solid"):
-        folder = h.data(f"themes/GraphiteBlue{mode}/Kvantum")
-        assert (folder / f"GraphiteBlue{mode}.kvconfig").is_file() and (folder / f"GraphiteBlue{mode}.svg").is_file()
-    assert h.data("icons/GraphiteBlue/index.theme").is_file()
-    assert h.data("icons/GraphiteBlue/places/16/user-trash.svg").is_file()
+        folder = h.data(f"themes/Obsidiana{mode}/Kvantum")
+        assert (folder / f"Obsidiana{mode}.kvconfig").is_file() and (folder / f"Obsidiana{mode}.svg").is_file()
+    assert h.data("icons/Obsidiana/index.theme").is_file()
+    assert h.data("icons/Obsidiana/places/16/user-trash.svg").is_file()
 
 
 def test_apply_writes_the_keys_and_keeps_the_rest_of_the_selector(installed: Harness) -> None:
@@ -111,8 +111,8 @@ def test_uninstall_restores_the_style_before_removing_the_theme(installed: Harne
     assert h.installer.uninstall() == 0
     assert h.runner.value(SELECTOR, "General", "theme") == "KvArcDark"
     assert h.runner.value("kdeglobals", "KDE", "widgetStyle") is None
-    assert not h.data("themes/GraphiteBlueGlass").exists()
-    assert not h.data("icons/GraphiteBlue").exists()
+    assert not h.data("themes/ObsidianaGlass").exists()
+    assert not h.data("icons/Obsidiana").exists()
 
 
 def test_refused_without_kvantum(installed: Harness) -> None:
@@ -211,8 +211,7 @@ def test_reinstalling_the_same_mode_with_the_style_applied_changes_nothing(insta
 def test_the_global_theme_does_not_choose_the_application_style(built: Path) -> None:
     """Escolher o tema global nas Configurações não pode desfazer o `style apply` (ADR 0012)."""
     for mode in ("Glass", "Solid"):
-        defaults = (built / mode.lower() / f"plasma/look-and-feel/GraphiteBlue{mode}/contents/defaults").read_text(
-            encoding="utf-8"
-        )
+        path = built / "obsidiana" / mode.lower() / f"plasma/look-and-feel/Obsidiana{mode}/contents/defaults"
+        defaults = path.read_text(encoding="utf-8")
         assert not re.search(r"^\s*widgetStyle\s*=", defaults, re.MULTILINE)
-        assert "[kdeglobals][General]\nColorScheme=GraphiteBlue" in defaults
+        assert "[kdeglobals][General]\nColorScheme=Obsidiana" in defaults

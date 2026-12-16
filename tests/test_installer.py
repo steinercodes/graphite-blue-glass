@@ -22,8 +22,8 @@ from matiz_install.state import IN_PROGRESS, INSTALLED, load_state
 from tests.conftest import ORIGINAL_KDEGLOBALS, SRC_DIR, TOKENS_FILE, USER_SCHEME, next_wallpaper, snapshot
 from tests.fakes import FakeRunner, read_ini
 
-GLASS_SCHEME = "color-schemes/GraphiteBlueGlass.colors"
-PROFILE = "konsole/GraphiteBlue.profile"
+GLASS_SCHEME = "color-schemes/ObsidianaGlass.colors"
+PROFILE = "konsole/Obsidiana.profile"
 VITRAL = "vitral/theme.json"
 
 
@@ -71,18 +71,18 @@ def build_variant(tmp_path: Path, level: float) -> Path:
     """Outro build com um nível Glass diferente, como o editor produziria."""
     out = tmp_path / f"build-{level}"
     tokens = load_tokens(TOKENS_FILE).with_glass_level(level)
-    build.write(build.plan(tokens, SRC_DIR), out, tmp_path)
+    build.write(build.plan_themes({"obsidiana": tokens}, SRC_DIR), out, tmp_path)
     return out
 
 
 class TestInstall:
     def test_first_install_backs_up_installs_and_applies(self, h: Harness) -> None:
         assert h.installer.install("glass") == 0
-        assert h.active() == ("GraphiteBlueGlass", "GraphiteBlueGlass", "GraphiteBlue.profile")
+        assert h.active() == ("ObsidianaGlass", "ObsidianaGlass", "Obsidiana.profile")
         assert h.data(GLASS_SCHEME).is_file()
-        assert h.data("color-schemes/GraphiteBlueSolid.colors").is_file()
-        assert h.data("plasma/desktoptheme/GraphiteBlueGlass/translucent/widgets/panel-background.svg").is_file()
-        assert b"ColorScheme=GraphiteBlueGlass" in h.data(PROFILE).read_bytes()
+        assert h.data("color-schemes/ObsidianaSolid.colors").is_file()
+        assert h.data("plasma/desktoptheme/ObsidianaGlass/translucent/widgets/panel-background.svg").is_file()
+        assert b"ColorScheme=ObsidianaGlass" in h.data(PROFILE).read_bytes()
         state = load_state(h.roots)
         assert state is not None and state.status == INSTALLED and state.mode == "glass"
         assert (state.previous.color_scheme, state.previous.desktop_theme, state.previous.konsole_profile) == (
@@ -115,8 +115,8 @@ class TestInstall:
         assert h.runner.applied == []
 
     def test_refuses_theme_applied_by_hand(self, h: Harness) -> None:
-        shutil.copy(h.build_dir / "glass" / GLASS_SCHEME, h.data(GLASS_SCHEME))
-        h.runner.run(["plasma-apply-colorscheme", "GraphiteBlueGlass"])
+        shutil.copy(h.build_dir / "obsidiana" / "glass" / GLASS_SCHEME, h.data(GLASS_SCHEME))
+        h.runner.run(["plasma-apply-colorscheme", "ObsidianaGlass"])
         before = h.home()
         with pytest.raises(InstallError, match="não foi instalado por este instalador"):
             h.installer.install("glass")
@@ -130,17 +130,17 @@ class TestInstall:
             h.installer.install("glass")
         assert h.home() == before
         assert h.installer.install("glass", replace_existing=True) == 0
-        assert b"GraphiteBlueGlass" in h.data(PROFILE).read_bytes()
+        assert b"ObsidianaGlass" in h.data(PROFILE).read_bytes()
         assert h.installer.uninstall() == 0
         assert h.data(PROFILE).read_text(encoding="utf-8") == "[General]\nName=Meu\n"
         assert h.data("konsole").is_dir()
 
     def test_identical_preexisting_file_is_kept_on_uninstall(self, h: Harness) -> None:
         h.data("konsole").mkdir()
-        shutil.copy(h.build_dir / "glass" / PROFILE, h.data(PROFILE))
+        shutil.copy(h.build_dir / "obsidiana" / "glass" / PROFILE, h.data(PROFILE))
         h.installer.install("glass")
         h.installer.uninstall()
-        assert h.data(PROFILE).read_bytes() == (h.build_dir / "glass" / PROFILE).read_bytes()
+        assert h.data(PROFILE).read_bytes() == (h.build_dir / "obsidiana" / "glass" / PROFILE).read_bytes()
 
     def test_edited_installed_file_needs_force(self, h: Harness, tmp_path: Path) -> None:
         h.installer.install("glass")
@@ -159,8 +159,8 @@ class TestInstall:
     def test_mode_switch_applies_other_names_without_backup(self, h: Harness) -> None:
         h.installer.install("glass")
         assert h.installer.set_mode("solid") == 0
-        assert h.active() == ("GraphiteBlueSolid", "GraphiteBlueSolid", "GraphiteBlue.profile")
-        assert b"ColorScheme=GraphiteBlueSolid" in h.data(PROFILE).read_bytes()
+        assert h.active() == ("ObsidianaSolid", "ObsidianaSolid", "Obsidiana.profile")
+        assert b"ColorScheme=ObsidianaSolid" in h.data(PROFILE).read_bytes()
         state = load_state(h.roots)
         assert state is not None and state.mode == "solid" and len(state.backups) == 1
 
@@ -169,7 +169,7 @@ class TestInstall:
         h.installer.install("glass")
         assert json.loads(h.data(VITRAL).read_bytes())["mode"] == "glass"
         assert h.installer.set_mode("solid") == 0
-        assert h.data(VITRAL).read_bytes() == (h.build_dir / "solid" / VITRAL).read_bytes()
+        assert h.data(VITRAL).read_bytes() == (h.build_dir / "obsidiana" / "solid" / VITRAL).read_bytes()
         assert json.loads(h.data(VITRAL).read_bytes())["mode"] == "solid"
 
     def test_new_glass_level_is_reapplied_through_the_other_mode(self, h: Harness, tmp_path: Path) -> None:
@@ -177,23 +177,23 @@ class TestInstall:
         h.build_dir = build_variant(tmp_path, 1.0)
         h.runner.calls.clear()
         assert h.installer.install("glass") == 0
-        assert ["plasma-apply-desktoptheme", "GraphiteBlueSolid"] in h.runner.calls
-        assert h.runner.calls.index(["plasma-apply-desktoptheme", "GraphiteBlueSolid"]) < h.runner.calls.index(
-            ["plasma-apply-desktoptheme", "GraphiteBlueGlass"]
+        assert ["plasma-apply-desktoptheme", "ObsidianaSolid"] in h.runner.calls
+        assert h.runner.calls.index(["plasma-apply-desktoptheme", "ObsidianaSolid"]) < h.runner.calls.index(
+            ["plasma-apply-desktoptheme", "ObsidianaGlass"]
         )
-        assert h.active()[1] == "GraphiteBlueGlass"
-        expected = h.build_dir / "glass/plasma/desktoptheme/GraphiteBlueGlass/translucent/dialogs/background.svg"
-        installed = h.data("plasma/desktoptheme/GraphiteBlueGlass/translucent/dialogs/background.svg")
+        assert h.active()[1] == "ObsidianaGlass"
+        expected = h.build_dir / "obsidiana/glass/plasma/desktoptheme/ObsidianaGlass/translucent/dialogs/background.svg"
+        installed = h.data("plasma/desktoptheme/ObsidianaGlass/translucent/dialogs/background.svg")
         assert installed.read_bytes() == expected.read_bytes()
 
     def test_components_can_be_added_but_not_dropped(self, h: Harness) -> None:
         h.installer.install("glass", ["color-scheme"])
-        assert h.active() == ("GraphiteBlueGlass", None, None)
+        assert h.active() == ("ObsidianaGlass", None, None)
         assert not h.data("plasma").exists()
         with pytest.raises(InstallError, match="uninstall"):
             h.installer.install("glass", ["konsole"])
         assert h.installer.install("glass", ["color-scheme", "konsole"]) == 0
-        assert h.active()[2] == "GraphiteBlue.profile"
+        assert h.active()[2] == "Obsidiana.profile"
 
     def test_failed_session_apply_keeps_a_consistent_record(self, h: Harness) -> None:
         h.runner.failing.add("plasma-apply-desktoptheme")
@@ -203,7 +203,7 @@ class TestInstall:
         assert state is not None and state.status == INSTALLED
         h.runner.failing.clear()
         assert h.installer.install("glass") == 0
-        assert h.active()[1] == "GraphiteBlueGlass"
+        assert h.active()[1] == "ObsidianaGlass"
 
     def test_interrupted_install_is_completed_by_the_next_run(
         self, h: Harness, monkeypatch: pytest.MonkeyPatch
@@ -232,11 +232,11 @@ class TestInstall:
         h.installer.install("glass")
         state_file = h.roots.state / "installed.json"
         data = json.loads(state_file.read_text(encoding="utf-8"))
-        stale = h.data("color-schemes/GraphiteBlueAntigo.colors")
+        stale = h.data("color-schemes/ObsidianaAntigo.colors")
         stale.write_text("antigo", encoding="utf-8")
         from matiz_install.backup import sha256
 
-        data["files"]["color-schemes/GraphiteBlueAntigo.colors"] = sha256(b"antigo")
+        data["files"]["color-schemes/ObsidianaAntigo.colors"] = sha256(b"antigo")
         state_file.write_text(json.dumps(data), encoding="utf-8")
         assert h.installer.install("glass") == 0
         assert not stale.exists()
@@ -260,7 +260,7 @@ class TestUninstall:
         assert h.data("color-schemes/Meu.colors").read_text(encoding="utf-8") == USER_SCHEME
         assert load_state(h.roots) is None
         assert len(list_backups(h.roots)) == 1
-        with pytest.raises(InstallError, match="não está instalado"):
+        with pytest.raises(InstallError, match="nenhum tema do Matiz está instalado"):
             h.installer.uninstall()
 
     def test_keeps_files_edited_after_install(self, h: Harness) -> None:
@@ -377,6 +377,7 @@ class TestCli:
         assert code == 0
         assert json.loads(out) == {
             "installed": False,
+            "theme": None,
             "status": None,
             "mode": None,
             "components": [],
@@ -388,6 +389,7 @@ class TestCli:
         assert run_cli(h, "install", "--mode", "solid", "--yes")[0] == 0
         data = json.loads(run_cli(h, "status", "--json")[1])
         assert data["installed"] and data["mode"] == "solid" and data["status"] == "instalado"
+        assert data["theme"] == "obsidiana"
         assert data["backups"] == 1 and "color-scheme" in data["components"]
         assert not any(data["applied"].values())
 

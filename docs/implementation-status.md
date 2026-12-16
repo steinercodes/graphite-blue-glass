@@ -6,7 +6,7 @@ Este documento compara as especificações com o conteúdo real do repositório.
 
 ## Conteúdo real do repositório
 
-- `palette/tokens.toml`: tokens com paleta, papéis semânticos, terminal, geometria, tipografia, layout da área de trabalho, matizes (`color.tint`), modos (Glass com nível ajustável) e 53 regras de contraste.
+- `themes/obsidiana/tokens.toml`: tokens com paleta, papéis semânticos, terminal, geometria, tipografia, layout da área de trabalho, matizes (`color.tint`), modos (Glass com nível ajustável) e 53 regras de contraste.
 - `src/`: `src/components.toml`; templates do esquema de cores do KDE, do esquema e do perfil do Konsole, das prévias em SVG (tema e área de trabalho), dos metadados do tema do Plasma e do tema global (metadados, `defaults` e script de layout); o ícone do lançador; `src/plasma/frames.toml` (molduras); e os dez widgets QML em `src/plasma/plasmoids/` (ADR 0011).
 - `generator/matiz/`: biblioteca e CLI (`validate`, `build`, `contrast --glass-level`), com validadores de contraste, KConfig, SVG, JSON e molduras, o gerador de molduras do Plasma (`frames.py`) e o cálculo do nível Glass máximo legível.
 - `scripts/matiz_install/` e `scripts/matiz-install`: instalador com `doctor`, `status`, `backup`, `install`, `mode`, `layout apply|dock|revert`, `restore` e `uninstall` (ADRs 0007 e 0008).
@@ -49,11 +49,11 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 
 | Área | Requisito | Origem | Estado |
 |---|---|---|---|
-| Tokens | `palette/tokens.toml` como fonte única de cores, tipografia, métricas, opacidades e estados | ADR 0001 | Implementado |
+| Tokens | `themes/<tema>/tokens.toml` como fonte única de cores, tipografia, métricas, opacidades e estados de cada tema | ADR 0001, ADR 0018 | Implementado |
 | Tokens | Tokens para hover, foco, pressionado, selecionado, desabilitado e erro | `design-system.md` | Parcial: falta "pressionado" e cores de estado próprias para a seleção |
 | Tokens | Tokens de tipografia, raios, bordas, espaçamentos e dimensões de controles | `design-system.md` | Implementado; só a prévia os usa por enquanto |
 | Tokens | Esquema dos tokens e sua validação | ADR 0001 | Implementado |
-| Gerador | Biblioteca e CLI determinísticas e idempotentes, saída em `build/glass` e `build/solid` | ADR 0003 | Implementado |
+| Gerador | Biblioteca e CLI determinísticas e idempotentes, saída em `build/<tema>/glass` e `build/<tema>/solid` | ADR 0003, ADR 0018 | Implementado |
 | Gerador | Modo de validação sem escrita | `development.md` | Implementado (`validate`, `build --check`) |
 | Validadores | Contraste (inclusive sobre superfícies translúcidas), KConfig, SVG e referências internas | `architecture.md` | Implementado |
 | Validadores | Referências a assets externos (arquivos SVG do Plasma, Kvantum, Aurorae) | `testing.md` | Kvantum: o build confere cada elemento do `.kvconfig` no SVG. Plasma e Aurorae: não implementado |
@@ -93,6 +93,7 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 | Editor | Edição de tokens com prévia Glass/Solid e contraste em tempo real | `editor.md` | Implementado (`matiz_editor.bridge` e `qml/`, PySide6 6.12.1): seções, controles derivados do esquema, página do Glass limitada ao máximo legível, página de contraste com falhas primeiro, prévia Glass/Solid sobre gradiente ou imagem, diálogo da diferença antes de salvar; o build roda em segundo plano, sem congelar a janela. 13 testes da ponte e do aplicativo offscreen, sem avisos do QML; 5 mutações pegas. Diferenças em `editor.md` |
 | Editor | Aplicar e desfazer o tema pelo editor, com senha de administrador para o sistema | pedido de 2026-12-16, `editor.md` | Implementado (`matiz_editor.actions`, página Aplicar): plano do instalador numa janela antes de cada ação, `pkexec` para a tela de login, estado por `status --json`, nada aplicado sem salvar, plano de uso único. `tests/test_editor_actions.py`: cada comando validado no parser real, ponta a ponta pela ponte com o instalador real (HOME temporário, KDE simulado, raiz falsa, senha confirmada e cancelada); 10 mutações pegas. Estado real lido sem mudar nada em 2026-12-16; nenhuma ação rodada no desktop pelo editor ainda |
 | Editor | Desfazer/refazer, diff antes de salvar, gravação atômica, recusa de arquivos inválidos | `editor.md` | Implementado e testado (`matiz_editor.session`, 17 testes; 8 mutações pegas): sobreposição, validação, contraste com grau AA, faixa segura do Glass, desfazer/refazer com edições contínuas agrupadas, diferença, gravação atômica com `.bak`, somente leitura em arquivo inválido, build |
+| Temas | Um tema por pasta (`themes/`), herança (`extends`), build com todos os temas, troca de tema no instalador, no `matiz-system` e no editor; Obsidiana (antigo Graphite Blue) e Brasa | ADR 0018, pedido de 2026-12-16 | Implementado e testado: `tests/test_themes.py` (13: herança, ciclo, base ausente, chaves e meta desconhecidas, contraste herdado, nomes que não viram caminho, ids repetidos, layout do build e limpeza do build antigo), `tests/test_theme_switch.py` (21: troca com tudo aplicado, troca interrompida nas etapas e na escrita dos arquivos, volta ao tema anterior depois de uma falha (`install` e `mode`), escolhas das Configurações do Sistema reapontadas, `status` e `uninstall` sem build legível, desinstalar depois da troca, escolhas do usuário mantidas, `--no-apply` recusado, falha no meio repetível, tema desconhecido, registro de antes dos temas, chaves novas de um conjunto registradas antes de gravadas), 11 testes novos em `tests/test_system.py` (inclui manifesto ilegível, links no build, nome forjado e `/etc/sddm.conf`), 2 em `tests/test_install_units.py`, 4 do editor e 10 de nomes de tema em `tests/test_themes.py`; 11 mutações do instalador, 5 do `matiz-system` e 4 do editor pegas, mais 12 das correções da revisão de 2026-12-16 (dois revisores independentes). Desinstalação com o registro real, numa cópia em HOME temporário com o KDE simulado: 793 arquivos removidos, configurações de volta e nada citando GraphiteBlue; o mesmo depois da troca. Planos de `uninstall`, de cada `revert` e do `matiz-system revert` idênticos aos da versão 5ec988c (`--dry-run` na máquina real). Simulação na máquina de referência (`install --mode glass --dry-run` e `matiz-system install --theme obsidiana --mode glass --dry-run`, 2026-12-16): troca do Graphite Blue pelo Obsidiana, remoção só dos arquivos com o id antigo. Ainda não aplicado no desktop de referência |
 | Scripts | `doctor`, `backup`, `install`, `mode glass\|solid`, `layout`, `fonts`, `restore`, `uninstall` | `installation.md` | Implementado e testado com KDE simulado; no desktop real, `doctor` e `install` (falta testar `mode`, `layout`, `restore` e `uninstall`) |
 | Scripts | Manifesto de propriedade dos arquivos, escrita atômica, validação de caminhos | `installation.md` | Implementado (ADR 0007) |
 | Testes | Testes de ambiente (Plasma real) | `testing.md` | Não implementado |
@@ -104,8 +105,8 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
 |---|---|
 | Local dos validadores (`generator/` ou `validators/`) | `generator/matiz/validators/` e `generator/matiz/build.py` (ADR 0003) |
 | Fonte ou saída gerada em `src/` | `src/` é só fonte; a saída vai para `build/`, não versionado (ADR 0003) |
-| Nome do design system | "Graphite Blue" (modos Glass e Solid); o nome original ficou registrado em `design-system.md` |
-| Nome da ferramenta | Matiz, gerenciador de temas; o tema continua Graphite Blue e os identificadores gravados nas máquinas não mudam (ADR 0017, 2026-12-16) |
+| Nome do design system | "Obsidiana" (modos Glass e Solid), antes "Graphite Blue"; os nomes anteriores ficaram registrados em `design-system.md` (ADR 0018) |
+| Nome da ferramenta | Matiz, gerenciador de temas; os identificadores da ferramenta gravados nas máquinas não mudam (ADR 0017, 2026-12-16) |
 | Status do ADR 0001 | Aceito |
 | Linguagem dos scripts | Python sobre a biblioteca do gerador (ADR 0003) |
 | Paleta | Medida na referência 2 e ajustada onde o contraste não passa (ADR 0009, `design-system.md`) |

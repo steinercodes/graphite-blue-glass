@@ -1,6 +1,6 @@
-# Design System — Graphite Blue
+# Design System — Obsidiana
 
-Identidade visual chamada "Graphite Blue / Nocturne" no rascunho original.
+Identidade visual chamada "Graphite Blue / Nocturne" no rascunho original e "Graphite Blue" até o ADR 0018, que a renomeou para Obsidiana: o destaque deixou de ser azul. O Brasa (`themes/brasa/`) herda tudo daqui e troca o destaque por âmbar (`#FFB454`), com a seleção e o foco acompanhando.
 
 ## Direção visual
 Tema escuro premium com identidade forte: grafites quase pretos com um fio de azul, bordas finas, cantos de 12 px e acentos saturados usados em pontos pequenos (indicadores, anéis, ícones, progresso), nunca em grandes áreas. O wallpaper continua sendo o foco. Direção definida pela referência de 2026-12-15 (ADR 0009); ela substitui a paleta contida "Mineral Blue" do rascunho original.
@@ -52,7 +52,7 @@ Os matizes de destaque da referência coincidem com os da paleta Dracula (licen�
 | `yellow` | `#F1FA8C` | Sol, amarelo do terminal |
 | `red` | `#FF6E6E` | Erro, fechar |
 
-A fonte canônica é `palette/tokens.toml`; esta tabela precisa acompanhar o arquivo.
+A fonte canônica é `themes/obsidiana/tokens.toml`; esta tabela precisa acompanhar o arquivo.
 
 Diferenças deliberadas em relação à referência, para cumprir as regras de contraste (inclusive em Glass sobre o pior wallpaper):
 - `muted` é `#9EA6CB`, e não `#7880A4`: o valor da referência mede 4,47:1 sobre a janela, abaixo do AA.
@@ -91,7 +91,7 @@ Consequência: com a regra do pior wallpaper (branco), o Glass é sempre discret
   - foco com a borda de destaque, menus com `radius_large`;
   - janela e vistas com o alfa do nível de Glass e blur; no Solid, tudo opaco.
 
-  As pastas usam o tema de ícones `GraphiteBlue`, tudo em traço, como na referência 2:
+  As pastas usam o tema de ícones do tema (`Obsidiana`), tudo em traço, como na referência 2:
   - na área de arquivos, toda pasta é o mesmo contorno em ciano (`style.folder`), sem preenchimento, com 48 px (`dolphin.icon_size`);
   - na barra lateral, o símbolo do tipo em traço na cor do tipo: início ciano, área de trabalho violeta, documentos laranja, imagens rosa, músicas verdes, downloads e lixeira em `text.secondary`;
   - lixeira, recentes e discos grandes são o próprio símbolo em traço.

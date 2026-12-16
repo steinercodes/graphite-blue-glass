@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import stat
 from pathlib import Path
 
 import pytest
 
+from matiz import build
+from matiz.tokens import Tokens
 from matiz_install import backup as bk
-from matiz_install.artifacts import load_artifacts
+from matiz_install.artifacts import build_themes, load_artifacts
 from matiz_install.errors import InstallError
 from matiz_install.paths import Location, Roots
 from matiz_install.state import IN_PROGRESS, INSTALLED, Previous, State, load_state, locked, save_state
+from tests.conftest import REPO_ROOT, SRC_DIR, fake_raster, fake_xcursors
 
 
 def roots_for(env: dict[str, str]) -> Roots:
@@ -174,24 +178,47 @@ class TestState:
 
 class TestArtifacts:
     def test_names_and_desired_files(self, built: Path) -> None:
-        artifacts = load_artifacts(built)
-        assert artifacts.names["glass"].color_scheme == "GraphiteBlueGlass"
-        assert artifacts.names["solid"].desktop_theme == "GraphiteBlueSolid"
-        assert artifacts.names["glass"].konsole_profile == "GraphiteBlue.profile"
+        artifacts = load_artifacts(built, "obsidiana")
+        assert artifacts.names["glass"].color_scheme == "ObsidianaGlass"
+        assert artifacts.names["solid"].desktop_theme == "ObsidianaSolid"
+        assert artifacts.names["glass"].konsole_profile == "Obsidiana.profile"
         desired = artifacts.desired("solid", ["color-scheme", "konsole"])
-        assert {"color-schemes/GraphiteBlueGlass.colors", "color-schemes/GraphiteBlueSolid.colors"} <= set(desired)
+        assert {"color-schemes/ObsidianaGlass.colors", "color-schemes/ObsidianaSolid.colors"} <= set(desired)
         assert not any(path.startswith(("plasma/", "preview/")) for path in desired)
-        assert b"ColorScheme=GraphiteBlueSolid" in desired["konsole/GraphiteBlue.profile"]
+        assert b"ColorScheme=ObsidianaSolid" in desired["konsole/Obsidiana.profile"]
 
     def test_edited_build_is_refused(self, built: Path, tmp_path: Path) -> None:
         import shutil
 
         copy = tmp_path / "build"
         shutil.copytree(built, copy)
-        (copy / "glass/konsole/GraphiteBlueGlass.colorscheme").write_text("editado", encoding="utf-8")
+        (copy / "obsidiana/glass/konsole/ObsidianaGlass.colorscheme").write_text("editado", encoding="utf-8")
         with pytest.raises(InstallError, match="difere do manifesto"):
-            load_artifacts(copy)
+            load_artifacts(copy, "obsidiana")
 
     def test_missing_build_is_refused(self, tmp_path: Path) -> None:
         with pytest.raises(InstallError, match="make build"):
-            load_artifacts(tmp_path)
+            load_artifacts(tmp_path, "obsidiana")
+
+    def test_build_from_before_the_themes_is_refused(self, tokens: Tokens, tmp_path: Path) -> None:
+        """build/<modo>/, sem a pasta do tema: o instalador pede `make build` em vez de adivinhar o tema."""
+        out = tmp_path / "build"
+        build.write(build.plan(tokens, SRC_DIR, xcursor=fake_xcursors, raster=fake_raster), out, REPO_ROOT)
+        with pytest.raises(InstallError, match=r"build de antes dos temas \(sem build/<tema>/\)"):
+            load_artifacts(out, "obsidiana")
+        with pytest.raises(InstallError, match="build de antes dos temas"):
+            build_themes(out)
+
+    def test_theme_info_must_match_its_folder(self, built: Path, tmp_path: Path) -> None:
+        import shutil
+
+        copy = tmp_path / "build"
+        shutil.copytree(built, copy)
+        info = copy / "brasa/theme.json"
+        info.write_text(json.dumps({"slug": "obsidiana", "name": "Brasa", "id": "Brasa"}), encoding="utf-8")
+        manifest = json.loads((copy / "manifest.json").read_text(encoding="utf-8"))
+        manifest["files"]["brasa/theme.json"] = hashlib.sha256(info.read_bytes()).hexdigest()
+        (copy / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        with pytest.raises(InstallError, match=r"brasa/theme\.json: inválido"):
+            load_artifacts(copy, "brasa")
+        assert load_artifacts(copy, "obsidiana").theme.name == "Obsidiana", "os outros temas continuam valendo"

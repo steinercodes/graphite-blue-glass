@@ -1,4 +1,4 @@
-// Graphite Blue: tela de login do SDDM (Theme-API 2.0, Qt 6).
+// Matiz: tela de login do SDDM (Theme-API 2.0, Qt 6).
 // O SDDM cria um Main.qml por tela e expõe, no contexto: sddm (login e energia),
 // userModel, sessionModel, keyboard, config e primaryScreen. Só este arquivo os usa;
 // os componentes recebem tudo por propriedades e podem ser testados sem o SDDM.

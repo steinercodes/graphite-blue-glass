@@ -10,7 +10,9 @@ from typing import Any
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
-from matiz.errors import MatizError
+from matiz.errors import MatizError, ValidationError
+from matiz.themes import available, theme_data
+from matiz.tokens import parse_tokens
 from matiz_editor import actions
 from matiz_editor.session import GLASS_LEVEL, Field, Report, Session, write_build
 
@@ -36,10 +38,25 @@ def _plain(value: Any) -> Any:
     return "\n".join(value) if isinstance(value, list) else value
 
 
-def _apply_label(item: actions.Item, applied: bool) -> str:
+def _theme_list(themes_dir: Path) -> list[dict[str, str]]:
+    """Nome de cada tema; um tema inválido continua na lista, marcado, e abri-lo mostra o erro."""
+    result = []
+    for slug in available(themes_dir):
+        try:
+            name = parse_tokens(theme_data(themes_dir, slug)).name
+        except ValidationError:
+            name = f"{slug} (inválido)"
+        result.append({"slug": slug, "name": name})
+    return result
+
+
+def _apply_label(item: actions.Item, applied: bool, other_theme: bool = False) -> str:
     if not applied:
         return item.apply_label
-    return "Atualizar" if item.key in {"theme", "login-theme"} else "Reaplicar"
+    if item.key in {"theme", "login-theme"}:
+        # Instalado, mas outro tema: o botão troca de tema.
+        return "Trocar" if other_theme else "Atualizar"
+    return "Reaplicar"
 
 
 class EditorBridge(QObject):
@@ -50,6 +67,8 @@ class EditorBridge(QObject):
     logChanged = Signal()
     # Plano de uma ação, para a janela de confirmação: (título, plano, vai pedir a senha?).
     planReady = Signal(str, str, bool)
+    # Outro tema aberto: as páginas recarregam a lista de tokens (um tema derivado pode ter outras cores).
+    themeSwitched = Signal()
     # Trabalho em segundo plano terminado: a função roda na thread da interface.
     _finished = Signal(object)
 
@@ -60,9 +79,12 @@ class EditorBridge(QObject):
         build_dir: Path,
         repo_root: Path,
         runner: actions.Runner = actions.run_process,
+        overrides_for: Callable[[str], Path] | None = None,
     ) -> None:
         super().__init__()
         self._session = session
+        # Sobreposição de cada tema; None quando o arquivo foi indicado à mão (--overrides): um tema só.
+        self._overrides_for = overrides_for
         self._src_dir, self._build_dir, self._repo_root = src_dir, build_dir, repo_root
         self._runner = runner
         self._report: Report = session.report()
@@ -75,6 +97,54 @@ class EditorBridge(QObject):
         self._system_status: dict[str, Any] | None = None
         self._status_error = ""
         self._log = ""
+        self._themes = _theme_list(session.themes_dir)
+
+    # --- Tema -------------------------------------------------------------------
+
+    @Property(str, notify=changed)
+    def theme(self) -> str:
+        return self._session.theme
+
+    @Property(str, notify=changed)
+    def themeName(self) -> str:
+        return self._session.theme_name
+
+    @Property(list, constant=True)
+    def themes(self) -> list[dict[str, str]]:
+        """Os temas de themes/, para a escolha no topo da janela (lidos uma vez, ao abrir)."""
+        return self._themes
+
+    @Property(bool, notify=busyChanged)
+    def canSwitchTheme(self) -> bool:
+        return self._overrides_for is not None and not self._busy
+
+    @Slot(str, result=bool)
+    def selectTheme(self, slug: str) -> bool:
+        """Abre outro tema, com a sobreposição dele. Recusa com alterações não salvas: elas se perderiam."""
+        if slug == self._session.theme:
+            return True
+        if self._overrides_for is None:
+            self.message.emit("O arquivo de sobreposição foi indicado com --overrides: ele vale para um tema só.", True)
+            return False
+        if self._busy:
+            self.message.emit("Aguarde a tarefa em andamento terminar.", True)
+            return False
+        if self._session.dirty:
+            self.message.emit("Salve ou desfaça as alterações antes de abrir outro tema.", True)
+            return False
+        try:
+            session = Session(self._session.themes_dir, slug, self._overrides_for(slug))
+        except MatizError as exc:
+            self.message.emit(str(exc), True)
+            return False
+        self._session = session
+        self._built_for = None
+        self._pending = None
+        self._refresh()
+        self.statusChanged.emit()
+        self.themeSwitched.emit()
+        self.message.emit(f"Tema {session.theme_name} aberto.", False)
+        return True
 
     # --- Estado -------------------------------------------------------------------
 
@@ -295,15 +365,16 @@ class EditorBridge(QObject):
         then()
 
     def _snapshot(self) -> str:
-        return json.dumps(self._session.overrides(), sort_keys=True)
+        """A edição que um build ou um plano representa: o tema e a sobreposição."""
+        return json.dumps({"theme": self._session.theme, "overrides": self._session.overrides()}, sort_keys=True)
 
     def _build_job(self) -> Callable[[], tuple[str, int]]:
         """Prepara (na thread da interface) o build da edição atual; a função devolvida o grava."""
         tokens = self._session.build_tokens()
-        snapshot = self._snapshot()
+        snapshot, theme = self._snapshot(), self._session.theme
 
         def write() -> tuple[str, int]:
-            return snapshot, len(write_build(tokens, self._src_dir, self._build_dir, self._repo_root))
+            return snapshot, len(write_build(theme, tokens, self._src_dir, self._build_dir, self._repo_root))
 
         return write
 
@@ -340,10 +411,13 @@ class EditorBridge(QObject):
     def items(self) -> list[dict[str, Any]]:
         """As partes do tema na página Aplicar, com o estado lido dos dois instaladores."""
         installed = bool(self._install_status and self._install_status["installed"])
+        # As partes da pasta pessoal vêm do tema instalado; com outro tema aberto, o build não as tem.
+        same = installed and self._install_status is not None and self._install_status["theme"] == self._session.theme
+        other = {"theme": installed and not same, "login-theme": self._other_login_theme()}
         result = []
         for item in actions.ITEMS:
             state = actions.applied(item, self._install_status, self._system_status)
-            needs_theme = item.tool == actions.INSTALLER and item.key != "theme"
+            needs_theme = actions.follows_installed_theme(item)
             result.append(
                 {
                     "key": item.key,
@@ -352,14 +426,30 @@ class EditorBridge(QObject):
                     "system": item.tool == actions.SYSTEM,
                     "applied": state is True,
                     "known": state is not None,
-                    "applyLabel": _apply_label(item, state is True),
+                    "applyLabel": _apply_label(item, state is True, other.get(item.key, False)),
                     "revertLabel": item.revert_label,
                     # Trocar para o SDDM de novo não faz nada; as outras partes podem ser reaplicadas.
-                    "canApply": (not needs_theme or installed) and not (item.key == "login-manager" and state),
+                    "canApply": (not needs_theme or same) and not (item.key == "login-manager" and state),
                     "canRevert": item.revert is not None and state is True,
                 }
             )
         return result
+
+    def _other_login_theme(self) -> bool:
+        """A tela de login tem pastas do Matiz, mas nenhuma do tema aberto (pelo id dele)."""
+        installed = self._system_status.get("installed") if self._system_status else None
+        tokens = self._report.tokens
+        if not isinstance(installed, list) or not installed or tokens is None:
+            return False
+        return not any(str(path).rstrip("/").endswith(f"/themes/{tokens.id}") for path in installed)
+
+    @Property(str, notify=statusChanged)
+    def installedTheme(self) -> str:
+        """O tema instalado na pasta pessoal: a pasta dele, "" se nenhum, "?" se for o de antes dos temas."""
+        if not self._install_status or not self._install_status["installed"]:
+            return ""
+        theme = self._install_status["theme"]
+        return theme if isinstance(theme, str) and theme else "?"
 
     @Property(str, notify=statusChanged)
     def installedMode(self) -> str:
@@ -444,7 +534,7 @@ class EditorBridge(QObject):
             self.message.emit(reason, True)
             return False
         try:
-            command = actions.command_for(key, action, mode)
+            command = actions.command_for(key, action, mode, self._session.theme)
             write = None if self._built_for == self._snapshot() and self._build_dir.is_dir() else self._build_job()
         except MatizError as exc:
             self.message.emit(str(exc), True)

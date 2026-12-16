@@ -15,7 +15,7 @@ from matiz.tokens import Tokens
 from tests.conftest import SRC_DIR
 
 ENTRY: dict[str, object] = {"id": "icon-theme", "spec": "icons/places.toml", "output": "icons/{id}"}
-BASE = "icons/GraphiteBlue"
+BASE = "icons/Obsidiana"
 # Nomes que o Dolphin e o painel de locais pedem para as pastas do usuário (xdg-user-dirs).
 USER_DIRS = (
     "user-home",
@@ -60,7 +60,7 @@ def test_every_name_has_every_size(tokens: Tokens) -> None:
 def test_index_declares_sizes_and_inherits_breeze_dark(tokens: Tokens) -> None:
     parser = index(theme_files(tokens))
     assert parser["Icon Theme"]["Inherits"] == "breeze-dark,hicolor"
-    assert parser["Icon Theme"]["Name"] == "Graphite Blue"
+    assert parser["Icon Theme"]["Name"] == "Obsidiana"
     for size in (16, 22):
         assert parser[f"places/{size}"]["Size"] == str(size) and parser[f"places/{size}"]["Type"] == "Fixed"
     assert parser["places/scalable"]["Type"] == "Scalable"

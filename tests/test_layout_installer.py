@@ -26,7 +26,7 @@ ORIGINAL_PANELS = (
     "[Containments][1]\nplugin=org.kde.panel\nlocation=bottom\n\n"
     "[Containments][1][Applets][2]\nplugin=org.kde.plasma.kickoff\n"
 )
-LAYOUT_SCRIPT = "plasma/look-and-feel/GraphiteBlueGlass/contents/layouts/org.kde.plasma.desktop-layout.js"
+LAYOUT_SCRIPT = "plasma/look-and-feel/ObsidianaGlass/contents/layouts/org.kde.plasma.desktop-layout.js"
 
 
 @pytest.fixture
@@ -109,7 +109,7 @@ class TestApply:
         assert h.runner.scripts == []
 
     def test_requires_an_installation(self, h: Harness) -> None:
-        with pytest.raises(InstallError, match="não está instalado"):
+        with pytest.raises(InstallError, match="nenhum tema do Matiz está instalado"):
             h.installer.layout_apply()
 
     def test_refuses_without_the_shell_service(self, installed: Harness) -> None:

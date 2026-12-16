@@ -15,7 +15,7 @@ def _messages(exc: pytest.ExceptionInfo[ValidationError]) -> list[str]:
 
 def test_project_tokens_are_valid() -> None:
     tokens = load_tokens(TOKENS_FILE)
-    assert tokens.id == "GraphiteBlue"
+    assert tokens.id == "Obsidiana"
     assert set(tokens.modes) == {"glass", "solid"}
     assert tokens.modes["solid"].is_opaque
     assert not tokens.modes["glass"].is_opaque

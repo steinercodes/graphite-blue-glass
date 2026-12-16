@@ -37,11 +37,11 @@ contrast:
 # Abre o editor (exige PySide6). Sem OVERRIDES, edita ~/.config/matiz/overrides.toml
 # e aplica pelo build em ~/.cache/matiz/build (docs/editor.md).
 editor:
-	$(PYTHON) -m matiz_editor $(if $(OVERRIDES),--overrides "$(OVERRIDES)")
+	$(PYTHON) -m matiz_editor $(if $(THEME),--theme "$(THEME)") $(if $(OVERRIDES),--overrides "$(OVERRIDES)")
 
 # Vitral (ADR 0014), em C++ com CMake e extra-cmake-modules, como os apps do KDE. Compila em
 # build-vitral/ (fora de build/, que é do gerador). `make vitral-run` abre com o tema gerado
-# em build/; PASTA= escolhe a pasta inicial e MODE=solid, o modo.
+# em build/; PASTA= escolhe a pasta inicial, MODE=solid o modo e THEME=brasa o tema.
 VITRAL_BUILD := build-vitral
 vitral:
 	@command -v cmake >/dev/null || { echo 'Vitral: falta o cmake (pacotes cmake e extra-cmake-modules).' >&2; exit 2; }
@@ -52,7 +52,7 @@ vitral-test: vitral
 	ctest --test-dir $(VITRAL_BUILD) --output-on-failure
 
 vitral-run: vitral build
-	$(VITRAL_BUILD)/bin/vitral --theme build/$(or $(MODE),glass)/vitral/theme.json $(if $(PASTA),"$(PASTA)")
+	$(VITRAL_BUILD)/bin/vitral --theme build/$(or $(THEME),obsidiana)/$(or $(MODE),glass)/vitral/theme.json $(if $(PASTA),"$(PASTA)")
 
 # Instala o programa e o .desktop em ~/.local (bin/ e share/applications/), sem sudo. Tornar
 # o Vitral o padrão é outro passo, reversível: `scripts/matiz-install vitral apply`.

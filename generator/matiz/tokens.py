@@ -1,6 +1,6 @@
 """Carregamento, sobreposição, validação de esquema e resolução dos tokens.
 
-O arquivo `palette/tokens.toml` é a fonte única (ADR 0001). Esta camada:
+O `tokens.toml` de cada tema em `themes/` é a fonte única (ADR 0001 e 0018). Esta camada:
 
 1. lê o TOML e, opcionalmente, uma sobreposição do usuário;
 2. valida o esquema inteiro, acumulando todos os problemas;
@@ -69,9 +69,21 @@ def _text(value: Any) -> str | None:
     return None
 
 
+# Nome de exibição do tema: vai sem escape para metadata.json, QML, INI e o plano do root. Letras
+# (inclusive acentuadas), algarismos, espaço e - . ' ( ) +; nada de aspas, barras, < > ou controle.
+DISPLAY_NAME = re.compile(r"[^\W_][\w .'()+-]{0,47}")
+IDENT = re.compile(r"[A-Z][A-Za-z0-9]{0,47}")
+
+
+def _display_name(value: Any) -> str | None:
+    if not isinstance(value, str) or DISPLAY_NAME.fullmatch(value) is None or value != value.strip():
+        return "deve ter até 48 letras, algarismos, espaços e - . ' ( ) +, começando por letra ou algarismo"
+    return None
+
+
 def _ident(value: Any) -> str | None:
-    if not isinstance(value, str) or re.fullmatch(r"[A-Z][A-Za-z0-9]*", value) is None:
-        return "deve ser um identificador em CamelCase, sem espaços (ex.: GraphiteBlue)"
+    if not isinstance(value, str) or IDENT.fullmatch(value) is None:
+        return "deve ser um identificador em CamelCase, sem espaços (ex.: Obsidiana)"
     return None
 
 
@@ -202,7 +214,7 @@ _GLASS_SCHEMA: dict[str, Any] = {
 }
 
 SCHEMA: dict[str, Any] = {
-    "meta": {"schema": _schema_version, "name": _text, "id": _ident},
+    "meta": {"schema": _schema_version, "name": _display_name, "id": _ident},
     "palette": {WILDCARD: _color},
     "color": {group: {role: _color for role in roles} for group, roles in COLOR_ROLES.items()},
     "ansi": {variant: {name: _color for name in ANSI_NAMES} for variant in ("normal", "bright", "faint")},

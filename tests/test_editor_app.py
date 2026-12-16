@@ -24,13 +24,14 @@ from matiz_editor.bridge import SECTIONS, EditorBridge
 from matiz_editor.session import Session
 from tests.conftest import REPO_ROOT
 
-DEFAULTS = REPO_ROOT / "palette" / "tokens.toml"
+THEMES = REPO_ROOT / "themes"
+DEFAULTS = THEMES / "obsidiana" / "tokens.toml"
 KIRIGAMI = Path("/usr/lib/qt6/qml/org/kde/kirigami")
 
 
 @pytest.fixture
 def bridge(tmp_path: Path) -> EditorBridge:
-    session = Session(DEFAULTS, tmp_path / "overrides.toml")
+    session = Session(THEMES, "obsidiana", tmp_path / "overrides.toml")
     return EditorBridge(session, REPO_ROOT / "src", tmp_path / "build", REPO_ROOT)
 
 
@@ -50,7 +51,7 @@ def test_sections_and_fields_describe_every_editable_token(bridge: EditorBridge,
     assert bridge.field("color.text.disabled")["resolved"].startswith("#")
     assert bridge.field("layout.dock.apps")["value"].count("\n") >= 1, "lista vira uma linha por item"
     assert "modes" not in {s["key"] for s in sections}, "o Glass tem página própria"
-    token_sections = {f.section for f in Session(DEFAULTS, tmp_path / "novo.toml").fields()} - {"modes"}
+    token_sections = {f.section for f in Session(THEMES, "obsidiana", tmp_path / "novo.toml").fields()} - {"modes"}
     assert token_sections == {key for key, _ in SECTIONS}, "toda seção dos tokens aparece no editor"
     assert all(p.startswith("geometry.") for p in bridge.paths("geometry"))
 
@@ -102,7 +103,9 @@ def test_save_and_build_report_what_they_did(bridge: EditorBridge, tmp_path: Pat
     assert bridge.build()
     assert bridge.busy and not bridge.build(), "um trabalho por vez"
     wait_for_build(bridge)
-    assert "TitleAlignment=AlignCenter" in (tmp_path / "build/glass/installer/decoration.kconfig").read_text("utf-8")
+    assert "TitleAlignment=AlignCenter" in (tmp_path / "build/obsidiana/glass/installer/decoration.kconfig").read_text(
+        "utf-8"
+    )
     assert [error for _, error in received] == [False, False, False], "salvo, gerando, gerado"
     assert "página Aplicar" in received[-1][0]
 
@@ -119,7 +122,7 @@ def test_glass_range_and_preview(bridge: EditorBridge) -> None:
 def test_read_only_file_is_reported_and_edits_fail(tmp_path: Path) -> None:
     broken = tmp_path / "overrides.toml"
     broken.write_text("[geometry\n", encoding="utf-8")
-    bridge = EditorBridge(Session(DEFAULTS, broken), REPO_ROOT / "src", tmp_path / "build", REPO_ROOT)
+    bridge = EditorBridge(Session(THEMES, "obsidiana", broken), REPO_ROOT / "src", tmp_path / "build", REPO_ROOT)
     received = messages(bridge)
     assert bridge.readOnly and str(broken) in bridge.readOnlyReason
     bridge.setValue("geometry.radius_large", 14, False)
@@ -130,13 +133,15 @@ def test_read_only_file_is_reported_and_edits_fail(tmp_path: Path) -> None:
 def test_default_paths_follow_xdg(tmp_path: Path) -> None:
     """As personalizações ficam no perfil (decisão de 2026-12-15); o tema gerado, no cache."""
     home = {"HOME": str(tmp_path)}
-    assert default_overrides(home) == tmp_path / ".config/matiz/overrides.toml"
+    assert default_overrides(home, "brasa") == tmp_path / ".config/matiz/themes/brasa/overrides.toml"
     assert default_build(home) == tmp_path / ".cache/matiz/build"
     xdg = {**home, "XDG_CONFIG_HOME": str(tmp_path / "cfg"), "XDG_CACHE_HOME": str(tmp_path / "cache")}
-    assert default_overrides(xdg) == tmp_path / "cfg/matiz/overrides.toml"
+    assert default_overrides(xdg, "brasa") == tmp_path / "cfg/matiz/themes/brasa/overrides.toml"
     assert default_build(xdg) == tmp_path / "cache/matiz/build"
     relative = {**home, "XDG_CONFIG_HOME": "relativo", "XDG_CACHE_HOME": "relativo"}
-    assert default_overrides(relative).is_relative_to(tmp_path / ".config"), "o XDG manda ignorar caminho relativo"
+    assert default_overrides(relative, "brasa").is_relative_to(tmp_path / ".config"), (
+        "o XDG manda ignorar caminho relativo"
+    )
     assert default_build(relative).is_relative_to(tmp_path / ".cache")
 
 
@@ -184,3 +189,57 @@ def test_contrast_failures_come_first(bridge: EditorBridge) -> None:
     failing = [check for check in checks if not check["passed"]]
     assert failing and checks[: len(failing)] == failing
     assert failing[0]["grade"] == "falha" and failing[0]["foreground"] == "#5A5C66"
+
+
+def test_another_theme_opens_with_its_own_overrides(tmp_path: Path) -> None:
+    def overrides_for(theme: str) -> Path:
+        return tmp_path / theme / "overrides.toml"
+
+    session = Session(THEMES, "obsidiana", overrides_for("obsidiana"))
+    bridge = EditorBridge(session, REPO_ROOT / "src", tmp_path / "build", REPO_ROOT, overrides_for=overrides_for)
+    received = messages(bridge)
+    switched: list[bool] = []
+    bridge.themeSwitched.connect(lambda: switched.append(True))
+    assert [t["slug"] for t in bridge.themes] == ["brasa", "obsidiana"]
+    assert {t["name"] for t in bridge.themes} == {"Brasa", "Obsidiana"}
+    assert bridge.canSwitchTheme and bridge.themeName == "Obsidiana"
+
+    bridge.setValue("geometry.radius_large", 14, False)
+    assert not bridge.selectTheme("brasa"), "alterações não salvas se perderiam"
+    assert "Salve ou desfaça" in received[-1][0] and bridge.theme == "obsidiana"
+    bridge.undo()
+
+    assert bridge.selectTheme("brasa")
+    assert bridge.theme == "brasa" and bridge.themeName == "Brasa" and switched == [True]
+    assert bridge.field("palette.amber")["value"] == "#FFB454", "a paleta do tema derivado aparece inteira"
+    assert bridge.field("color.accent.base")["resolved"] == "#FFB454"
+    bridge.setValue("geometry.radius_large", 14, False)
+    assert bridge.save()
+    assert overrides_for("brasa").is_file() and not overrides_for("obsidiana").exists()
+
+    assert bridge.selectTheme("obsidiana")
+    assert bridge.field("geometry.radius_large")["changed"] is False, "a sobreposição do Brasa é só dele"
+
+
+def test_a_hand_picked_overrides_file_keeps_its_theme(bridge: EditorBridge) -> None:
+    received = messages(bridge)
+    assert not bridge.canSwitchTheme
+    assert not bridge.selectTheme("brasa")
+    assert "--overrides" in received[-1][0] and bridge.theme == "obsidiana"
+
+
+def test_an_invalid_theme_is_listed_and_refused_with_its_error(tmp_path: Path) -> None:
+    import shutil
+
+    themes_dir = tmp_path / "themes"
+    shutil.copytree(THEMES, themes_dir)
+    (themes_dir / "ruim").mkdir()
+    (themes_dir / "ruim" / "tokens.toml").write_text('[meta]\nextends = "sumido"\n', encoding="utf-8")
+    session = Session(themes_dir, "obsidiana", tmp_path / "obsidiana.toml")
+    bridge = EditorBridge(
+        session, REPO_ROOT / "src", tmp_path / "build", REPO_ROOT, overrides_for=lambda t: tmp_path / f"{t}.toml"
+    )
+    received = messages(bridge)
+    assert {"slug": "ruim", "name": "ruim (inválido)"} in bridge.themes
+    assert not bridge.selectTheme("ruim")
+    assert received[-1][1] is True and "sumido" in received[-1][0] and bridge.theme == "obsidiana"

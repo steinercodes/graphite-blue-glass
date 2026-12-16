@@ -33,7 +33,7 @@ def plan(tokens: Tokens) -> build.Plan:
 
 
 def _theme(mode: str) -> str:
-    return f"{mode}/plasma/desktoptheme/GraphiteBlue{mode.capitalize()}"
+    return f"{mode}/plasma/desktoptheme/Obsidiana{mode.capitalize()}"
 
 
 def _opacities(svg: bytes) -> set[float]:
@@ -80,12 +80,12 @@ def test_frame_opacity_follows_glass_level(tokens: Tokens) -> None:
 def test_metadata_id_matches_theme_directory(plan: build.Plan) -> None:
     for mode in ("glass", "solid"):
         data = json.loads(plan.files[f"{_theme(mode)}/metadata.json"])
-        assert data["KPlugin"]["Id"] == f"GraphiteBlue{mode.capitalize()}"
+        assert data["KPlugin"]["Id"] == f"Obsidiana{mode.capitalize()}"
         assert data["X-Plasma-API"] == "5.0"
 
 
 def test_theme_colors_match_color_scheme(plan: build.Plan) -> None:
-    assert plan.files[f"{_theme('glass')}/colors"] == plan.files["glass/color-schemes/GraphiteBlueGlass.colors"]
+    assert plan.files[f"{_theme('glass')}/colors"] == plan.files["glass/color-schemes/ObsidianaGlass.colors"]
 
 
 @pytest.mark.parametrize("radius", [0, 1, 20])

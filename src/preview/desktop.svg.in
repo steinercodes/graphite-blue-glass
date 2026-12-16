@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Graphite Blue: prévia do layout da área de trabalho, modo {{ mode.title | text }}. Gerado por matiz a partir de palette/tokens.toml. Não edite. -->
+<!-- {{ meta.name | text }}: prévia do layout da área de trabalho, modo {{ mode.title | text }}. Gerado pelo Matiz a partir dos tokens do tema. Não edite. -->
 <!-- Ilustração da etapa 2 no monitor de referência (2560x1080). Três cenas lado a lado:
      1) área de trabalho com dock embaixo, widgets e janelas; 2) lançador aberto pela tecla Meta;
      3) dock na lateral, com o menu de posição.
@@ -451,7 +451,7 @@
     <circle cx="2176" cy="492" r="7" fill="{{ color.window_button.maximize | hex }}"/>
     <circle cx="2198" cy="492" r="7" fill="{{ color.window_button.close | hex }}"/>
     <g font-family="{{ typography.mono_family | text }}, monospace" font-size="{{ typography.mono_size_pt | int }}pt" xml:space="preserve">
-      <text x="1520" y="544" fill="{{ ansi.normal.magenta | hex }}">Graphite Blue — zsh. Digite "matiz-install --help" para ver os comandos.</text>
+      <text x="1520" y="544" fill="{{ ansi.normal.magenta | hex }}">{{ meta.name | text }} — zsh. Digite "matiz-install --help" para ver os comandos.</text>
       <text x="1520" y="576"><tspan fill="{{ ansi.normal.green | hex }}">user@plasma</tspan><tspan fill="{{ terminal.foreground | hex }}"> : </tspan><tspan fill="{{ ansi.normal.blue | hex }}">~</tspan><tspan fill="{{ terminal.foreground | hex }}"> $ </tspan><tspan fill="{{ terminal.foreground_intense | hex }}">matiz-install status</tspan></text>
       <text x="1520" y="600" fill="{{ terminal.foreground | hex }}">modo ativo        <tspan fill="{{ ansi.normal.cyan | hex }}">{{ mode.title | text }}</tspan></text>
       <text x="1520" y="620" fill="{{ terminal.foreground | hex }}">esquema de cores  <tspan fill="{{ ansi.normal.green | hex }}">ok</tspan></text>
@@ -612,7 +612,7 @@
     <use xlink:href="#tile" x="1605" y="640" width="48" height="48" color="{{ color.state.neutral | hex }}"/><use xlink:href="#g-globe" x="1617" y="652" width="24" height="24" color="{{ color.state.neutral | hex }}"/>
     <g text-anchor="middle" fill="{{ color.text.primary | hex }}">
       <text x="921" y="510">Calendário</text><text x="1039" y="510">E-mail</text><text x="1157" y="510">Imagens</text><text x="1275" y="510">Vídeos</text><text x="1393" y="510">Loja</text><text x="1511" y="510">Downloads</text><text x="1629" y="510">Lixeira</text>
-      <text x="921" y="610">Konsole</text><text x="1039" y="610">Notas</text><text x="1157" y="610">Graphite Blue</text><text x="1275" y="610">Discos</text><text x="1393" y="610">Rede</text><text x="1511" y="610">Clima</text><text x="1629" y="610">Telas</text>
+      <text x="921" y="610">Konsole</text><text x="1039" y="610">Notas</text><text x="1157" y="610">{{ meta.name | text }}</text><text x="1275" y="610">Discos</text><text x="1393" y="610">Rede</text><text x="1511" y="610">Clima</text><text x="1629" y="610">Telas</text>
       <text x="921" y="710">Senhas</text><text x="1039" y="710">Sistema</text><text x="1157" y="710">Dolphin</text><text x="1275" y="710">Elisa</text><text x="1393" y="710">Kate</text><text x="1511" y="710">Ajustes</text><text x="1629" y="710">Firefox</text>
     </g>
     <rect x="1712" y="440" width="4" height="260" rx="2" fill="{{ color.border.strong | hex }}"/>
@@ -721,7 +721,7 @@
         <text x="466" y="317" fill="{{ color.text.primary | hex }}">5</text><text x="466" y="344">6</text><text x="466" y="368">7</text><text x="466" y="392">8</text>
         <text x="466" y="416">9</text><text x="466" y="440">10</text><text x="466" y="464">11</text>
       </g>
-      <text x="500" y="216" fill="{{ ansi.bright.black | hex }}"># Graphite Blue — layout da área de trabalho</text>
+      <text x="500" y="216" fill="{{ ansi.bright.black | hex }}"># {{ meta.name | text }} — layout da área de trabalho</text>
       <text x="500" y="240" fill="{{ ansi.normal.magenta | hex }}">[layout.topbar]</text>
       <text x="500" y="264"><tspan fill="{{ ansi.normal.blue | hex }}">menus</tspan><tspan fill="{{ terminal.foreground | hex }}"> = [</tspan><tspan fill="{{ ansi.normal.green | hex }}">"aplicativos"</tspan><tspan fill="{{ terminal.foreground | hex }}">, </tspan><tspan fill="{{ ansi.normal.green | hex }}">"locais"</tspan><tspan fill="{{ terminal.foreground | hex }}">, </tspan><tspan fill="{{ ansi.normal.green | hex }}">"sistema"</tspan><tspan fill="{{ terminal.foreground | hex }}">]</tspan></text>
       <text x="500" y="288" fill="{{ ansi.normal.magenta | hex }}">[layout.dock]</text>

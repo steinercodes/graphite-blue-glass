@@ -13,7 +13,8 @@ from matiz_editor.session import HEADER, EditorError, Session
 from matiz_editor.toml_writer import dumps
 from tests.conftest import REPO_ROOT
 
-DEFAULTS = REPO_ROOT / "palette" / "tokens.toml"
+THEMES = REPO_ROOT / "themes"
+DEFAULTS = THEMES / "obsidiana" / "tokens.toml"
 
 
 @pytest.fixture
@@ -23,7 +24,7 @@ def overrides(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def session(overrides: Path) -> Session:
-    return Session(DEFAULTS, overrides)
+    return Session(THEMES, "obsidiana", overrides)
 
 
 def test_toml_writer_round_trips_every_supported_type() -> None:
@@ -149,7 +150,7 @@ def test_save_writes_only_changes_atomically_and_keeps_the_previous_version(sess
 def test_reopening_restores_saved_overrides(session: Session, overrides: Path) -> None:
     session.set("layout.dock.icon_size", 56)
     session.save()
-    again = Session(DEFAULTS, overrides)
+    again = Session(THEMES, "obsidiana", overrides)
     assert again.value("layout.dock.icon_size") == 56 and not again.dirty and not again.read_only
 
 
@@ -160,7 +161,7 @@ def test_reopening_restores_saved_overrides(session: Session, overrides: Path) -
 def test_corrupted_or_incompatible_file_opens_read_only(overrides: Path, content: str) -> None:
     overrides.parent.mkdir(parents=True)
     overrides.write_text(content, encoding="utf-8")
-    session = Session(DEFAULTS, overrides)
+    session = Session(THEMES, "obsidiana", overrides)
     assert session.read_only and str(overrides) in (session.read_only_reason or "")
     with pytest.raises(EditorError, match="somente leitura"):
         session.set("geometry.radius_large", 14)
@@ -174,7 +175,7 @@ def test_build_uses_the_generator_library(session: Session, tmp_path: Path) -> N
     out = tmp_path / "build"
     changed = session.build(REPO_ROOT / "src", out, REPO_ROOT)
     assert changed
-    generated = (out / "glass" / "installer" / "decoration.kconfig").read_text(encoding="utf-8")
+    generated = (out / "obsidiana" / "glass" / "installer" / "decoration.kconfig").read_text(encoding="utf-8")
     assert "TitleAlignment=AlignCenter" in generated
     assert session.build(REPO_ROOT / "src", out, REPO_ROOT) == [], "idempotente"
 

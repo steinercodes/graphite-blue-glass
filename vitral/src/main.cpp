@@ -73,7 +73,7 @@ int main(int argc, char **argv)
 
     const QString themePath = parser.isSet(themeOption) ? parser.value(themeOption) : Theme::defaultPath();
     if (themePath.isEmpty()) {
-        qCritical("Erro: tema do Vitral não encontrado (vitral/theme.json). Instale o tema ou use --theme build/glass/vitral/theme.json.");
+        qCritical("Erro: tema do Vitral não encontrado (vitral/theme.json). Instale o tema ou use --theme build/obsidiana/glass/vitral/theme.json.");
         return 1;
     }
     Theme theme(themePath);

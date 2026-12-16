@@ -3,7 +3,7 @@
     "X-Plasma-API-Minimum-Version": "6.0",
     "KPlugin": {
         "Id": "org.graphiteblue.network",
-        "Name": "Graphite Blue: Rede",
+        "Name": "Matiz: Rede",
         "Description": "Download, upload e gráfico do tráfego",
         "Icon": "network-wired",
         "Category": "System Information",

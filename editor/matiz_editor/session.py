@@ -16,6 +16,7 @@ from typing import Any
 from matiz import build, cursors, svgraster
 from matiz.errors import Issue, MatizError, ValidationError
 from matiz.fsutil import atomic_write
+from matiz.themes import theme_data
 from matiz.tokens import (
     OVERRIDE_FORBIDDEN,
     Choice,
@@ -33,7 +34,7 @@ from matiz_editor.toml_writer import dumps
 
 GLASS_LEVEL = "modes.glass.level"
 HEADER = (
-    "# Sobreposição do tema Graphite Blue (Matiz): só os tokens alterados em relação a palette/tokens.toml.\n"
+    "# Sobreposição de um tema do Matiz: só os tokens alterados em relação a themes/<tema>/tokens.toml.\n"
     "# Gravado pelo editor; o gerador combina os dois arquivos e valida o resultado completo.\n"
 )
 # Limite do controle de inteiros sem faixa no esquema (a validação continua valendo).
@@ -175,13 +176,15 @@ def _same_type(default: Any, value: Any) -> bool:
 
 
 class Session:
-    """Edição dos tokens. `overrides` é o arquivo de sobreposição, indicado explicitamente."""
+    """Edição dos tokens de um tema de `themes_dir` (ADR 0018). `overrides` é o arquivo de sobreposição."""
 
-    def __init__(self, defaults: Path, overrides: Path) -> None:
-        self.defaults_path = defaults
+    def __init__(self, themes_dir: Path, theme: str, overrides: Path) -> None:
+        self.themes_dir = themes_dir
+        self.theme = theme
         self.overrides_path = overrides
-        self._defaults = read_toml(defaults)
-        parse_tokens(self._defaults)  # padrões inválidos são erro do projeto, não do usuário
+        self._defaults = theme_data(themes_dir, theme)
+        # Padrões inválidos são erro do projeto, não do usuário.
+        self.theme_name = parse_tokens(self._defaults).name
         self._default_values = {
             path: value
             for path, value in _flatten(self._defaults).items()
@@ -365,11 +368,12 @@ class Session:
 
     def build(self, src_dir: Path, out: Path, repo_root: Path) -> list[build.Difference]:
         """Gera os artefatos da edição atual em `out` (normalmente build/), como `matiz build`."""
-        return write_build(self.build_tokens(), src_dir, out, repo_root)
+        return write_build(self.theme, self.build_tokens(), src_dir, out, repo_root)
 
 
-def write_build(tokens: Tokens, src_dir: Path, out: Path, repo_root: Path) -> list[build.Difference]:
-    """Planeja e grava o build. Leva segundos (cursores e papel de parede): o editor a roda fora da
-    thread da interface, com tokens próprios, que não mudam se a edição continuar."""
-    result = build.plan(tokens, src_dir, xcursor=cursors.render_xcursors, raster=svgraster.render_pngs)
+def write_build(theme: str, tokens: Tokens, src_dir: Path, out: Path, repo_root: Path) -> list[build.Difference]:
+    """Planeja e grava o build do tema, em `out/<tema>/`. Leva segundos (cursores e papel de parede): o
+    editor a roda fora da thread da interface, com tokens próprios, que não mudam se a edição continuar."""
+    themes = {theme: tokens}
+    result = build.plan_themes(themes, src_dir, xcursor=cursors.render_xcursors, raster=svgraster.render_pngs)
     return build.write(result, out, repo_root)

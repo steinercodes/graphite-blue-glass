@@ -1,0 +1,28 @@
+# Brasa — segundo tema do Matiz (ADR 0018): os grafites da Obsidiana com um acento âmbar e
+# textos secundários mornos, em vez do violeta e do fio de azul.
+#
+# Tema derivado: só o que muda em relação à Obsidiana. As regras de contraste, os modos e a
+# geometria vêm de lá; `make validate` confere o contraste deste tema também.
+
+[meta]
+schema = 1
+name = "Brasa"
+id = "Brasa"
+extends = "obsidiana"
+
+[palette]
+amber = "#FFB454"        # acento: foco, progresso, item ativo
+muted = "#ABA39A"        # rótulos e contagens, mornos
+haze = "#D3CCC3"         # texto secundário, morno
+
+[color.accent]
+base = "{palette.amber}"
+text = "{palette.amber}"
+deep = "mix({palette.amber}, {palette.night}, 0.6)"
+hover = "mix({palette.amber}, {palette.pearl}, 0.25)"
+
+[color.selection]
+background = "mix({palette.iron}, {palette.amber}, 0.15)"
+
+[color.state]
+focus = "{palette.amber}"

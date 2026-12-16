@@ -101,6 +101,18 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.leftMargin: Kirigami.Units.largeSpacing
         Layout.rightMargin: Kirigami.Units.largeSpacing
+        // Outro tema instalado: as partes da pasta pessoal vêm dele; Instalar troca de tema.
+        visible: page.editor.installedTheme !== "" && page.editor.installedTheme !== page.editor.theme
+        type: Kirigami.MessageType.Information
+        text: (page.editor.installedTheme === "?" ? "O tema instalado é o Graphite Blue, de antes dos temas do Matiz."
+                : "O tema instalado é outro (" + page.editor.installedTheme + ").")
+            + " Instalar troca pelo " + page.editor.themeName
+            + ", reaplica o que estiver aplicado e mantém os pontos de volta; as outras partes ficam disponíveis depois."
+    }
+    Kirigami.InlineMessage {
+        Layout.fillWidth: true
+        Layout.leftMargin: Kirigami.Units.largeSpacing
+        Layout.rightMargin: Kirigami.Units.largeSpacing
         visible: page.editor.statusError.length > 0
         type: Kirigami.MessageType.Warning
         text: page.editor.statusError

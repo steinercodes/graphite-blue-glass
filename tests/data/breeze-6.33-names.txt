@@ -1,5 +1,5 @@
 # Nomes do breeze-icons 6.33.0 (breeze e breeze-dark, sem -symbolic) cujo encurtamento
-# por hífen passa por um nome do tema GraphiteBlue. Gerado com tests/data/README.md.
+# por hífen passa por um nome do tema Obsidiana. Gerado com tests/data/README.md.
 desktop
 document-open-recent
 drive-harddisk

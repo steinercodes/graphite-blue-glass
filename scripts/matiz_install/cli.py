@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import TextIO
 
 from matiz.errors import MatizError
+from matiz.themes import DEFAULT_THEME, SLUG
 from matiz_install.artifacts import COMPONENT_IDS
 from matiz_install.errors import InstallError
 from matiz_install.installer import DOCK_POSITIONS, Installer
@@ -23,6 +24,12 @@ from matiz_install.paths import Roots
 from matiz_install.state import MODES
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _theme(value: str) -> str:
+    if SLUG.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError(f"nome de tema inválido: {value!r}")
+    return value
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -40,7 +47,12 @@ def _parser() -> argparse.ArgumentParser:
     backup = commands.add_parser("backup", help="backup das configurações de aparência e layout")
     backup.add_argument("--list", action="store_true", help="só lista os backups existentes")
 
-    install = commands.add_parser("install", help="instala ou atualiza o tema e o aplica na sessão")
+    install = commands.add_parser("install", help="instala, atualiza ou troca o tema e o aplica na sessão")
+    install.add_argument(
+        "--theme",
+        type=_theme,
+        help=f"tema do build (padrão: o instalado; na primeira vez, {DEFAULT_THEME}); outro troca de tema",
+    )
     install.add_argument("--mode", choices=MODES, default="glass", help="modo aplicado (padrão: glass)")
     install.add_argument(
         "--component",
@@ -188,6 +200,7 @@ def main(
             out=out,
             confirm=_confirmer(getattr(args, "yes", False), stdin, out),
             env=env,
+            theme=getattr(args, "theme", None),
         )
         command = args.command
         if command == "doctor":

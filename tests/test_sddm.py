@@ -19,7 +19,7 @@ from matiz.tokens import parse_tokens
 from matiz_install.artifacts import component_of
 from tests.conftest import REPO_ROOT, SRC_DIR, fake_raster, solid_png
 
-THEME = "sddm/GraphiteBlue"
+THEME = "sddm/Obsidiana"
 QML = next((path for path in (shutil.which("qml6"), "/usr/lib/qt6/bin/qml") if path and Path(path).exists()), None)
 QMLLINT_CANDIDATES = (shutil.which("qmllint6"), shutil.which("qmllint"), "/usr/lib/qt6/bin/qmllint")
 QMLLINT = next((path for path in QMLLINT_CANDIDATES if path and Path(path).exists()), None)
@@ -56,7 +56,7 @@ def test_theme_has_what_sddm_needs(token_data: dict[str, Any]) -> None:
     meta = parser["SddmGreeterTheme"]
     assert meta["MainScript"] == "Main.qml" and meta["ConfigFile"] == "theme.conf"
     assert meta["Theme-API"] == "2.0" and meta["QtVersion"] == "6", "o sddm-greeter-qt6 só carrega temas QtVersion=6"
-    assert meta["Theme-Id"] == "GraphiteBlue"
+    assert meta["Theme-Id"] == "Obsidiana"
 
 
 def test_theme_carries_the_wallpaper_and_the_font(token_data: dict[str, Any]) -> None:
@@ -65,7 +65,7 @@ def test_theme_carries_the_wallpaper_and_the_font(token_data: dict[str, Any]) ->
     files = theme_files(token_data)
     # Em PNG pronto, nos tamanhos do pacote de papel de parede: abrir leva ms, desenhar o SVG, segundos.
     for size in ("2560x1080", "5120x2160"):
-        assert files[f"background-{size}.png"] == plan[f"glass/wallpapers/GraphiteBlue/contents/images/{size}.png"]
+        assert files[f"background-{size}.png"] == plan[f"glass/wallpapers/Obsidiana/contents/images/{size}.png"]
     assert not [name for name in files if name.endswith(".svg")], "nada de SVG para desenhar no login"
     vendored = (REPO_ROOT / "vendor/fonts/InterVariable.ttf").read_bytes()
     assert hashlib.sha256(files["fonts/InterVariable.ttf"]).digest() == hashlib.sha256(vendored).digest()
@@ -90,7 +90,7 @@ def test_style_comes_from_the_tokens_and_the_mode(token_data: dict[str, Any]) ->
 
 @pytest.fixture
 def theme_dir(token_data: dict[str, Any], tmp_path: Path) -> Path:
-    target = tmp_path / "GraphiteBlue"
+    target = tmp_path / "Obsidiana"
     for relative, data in theme_files(token_data).items():
         path = target / relative
         path.parent.mkdir(parents=True, exist_ok=True)

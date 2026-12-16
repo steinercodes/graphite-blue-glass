@@ -3,7 +3,7 @@
 - Status: Aceito (2026-12-16), a pedido do usuário.
 - Contexto:
   - O projeto tinha o nome do seu primeiro tema, "Graphite Blue Glass". O usuário quer que a ferramenta seja um gerenciador de temas, capaz de receber outros temas.
-  - Gerador, instalador, editor, `matiz-system` e Vitral já não dependem do tema: o nome e o id do tema vêm do `[meta]` de `palette/tokens.toml`.
+  - Gerador, instalador, editor, `matiz-system` e Vitral já não dependem do tema: o nome e o id do tema vêm do `[meta]` de `palette/tokens.toml` (hoje `themes/<tema>/tokens.toml`, ADR 0018).
   - A máquina de referência já tem o tema instalado no usuário e no sistema, com SDDM, Meta+E no Vitral e registros de desfazer. A troca não pode quebrar nada disso.
 - Nome:
   - **Matiz**: em português, uma variação de uma cor. Combina com vários temas e com o Vitral.
@@ -14,7 +14,7 @@
     - Comandos: `scripts/matiz-install`, `scripts/matiz-system`, `scripts/matiz-editor`; gerador: `python -m matiz`.
     - Pacotes Python: `matiz` (`generator/matiz`), `matiz_install`, `matiz_editor`; erro base `MatizError`.
     - Os comandos antigos (`scripts/gbg-install`, `gbg-system`, `gbg-editor`) continuam como atalhos que avisam do nome novo e chamam o novo.
-  - **O tema continua Graphite Blue**, com os modos Glass e Solid. "Graphite Blue Glass" passa a ser só o nome do modo Glass, como já era no esquema de cores.
+  - **O tema continua Graphite Blue**, com os modos Glass e Solid (depois renomeado para Obsidiana, de forma reversível, pelo ADR 0018). "Graphite Blue Glass" passa a ser só o nome do modo Glass, como já era no esquema de cores.
   - **Ficam como estão** os identificadores já gravados na máquina, porque mudá-los quebraria algo ou moveria pontos de retorno:
     - ids do tema (`GraphiteBlue`, `GraphiteBlueGlass`, `GraphiteBlue-cursors`...), usados pelo Plasma, pelo SDDM e pela configuração do usuário;
     - o id do Vitral, `org.graphiteblue.vitral`, usado pelo atalho Meta+E, pela associação de pastas (`mimeapps.list`) e pelos lançadores do painel;

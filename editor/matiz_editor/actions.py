@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from matiz.errors import MatizError
+from matiz.themes import SLUG
 
 INSTALLER = "install"  # scripts/matiz-install: só a pasta pessoal
 SYSTEM = "system"  # scripts/matiz-system: root, pelo pkexec
@@ -44,7 +45,7 @@ class Item:
     tool: str
     title: str
     summary: str
-    apply: tuple[str, ...]  # "{mode}" vira o modo escolhido
+    apply: tuple[str, ...]  # "{mode}" vira o modo escolhido; "{theme}", o tema editado
     revert: tuple[str, ...] | None
     apply_label: str = "Aplicar"
     revert_label: str = "Desfazer"
@@ -56,8 +57,9 @@ ITEMS: tuple[Item, ...] = (
         INSTALLER,
         "Tema",
         "Esquema de cores, tema do Plasma, perfil do Konsole, ícones, cursores, papel de parede, Kvantum, "
-        "Vitral, tema global e fontes, na sua pasta pessoal; aplica cores, tema do Plasma e Konsole.",
-        ("install", "--mode", "{mode}"),
+        "Vitral, tema global e fontes, na sua pasta pessoal; aplica cores, tema do Plasma e Konsole. "
+        "Com outro tema instalado, troca de tema e reaplica o que estiver aplicado.",
+        ("install", "--theme", "{theme}", "--mode", "{mode}"),
         ("uninstall",),
         apply_label="Instalar",
         revert_label="Desinstalar",
@@ -125,7 +127,7 @@ ITEMS: tuple[Item, ...] = (
         SYSTEM,
         "Tela de login: tema",
         "Copia o tema do SDDM e os cursores para o sistema e os escolhe; não troca o gerenciador de login.",
-        ("install", "--mode", "{mode}"),
+        ("install", "--theme", "{theme}", "--mode", "{mode}"),
         None,
         apply_label="Instalar",
     ),
@@ -157,19 +159,27 @@ class Command:
         return self.tool == SYSTEM
 
 
-def command_for(key: str, action: str, mode: str) -> Command:
+def follows_installed_theme(item: Item) -> bool:
+    """As partes da pasta pessoal que vêm do tema instalado: só valem quando ele é o editado."""
+    return item.tool == INSTALLER and item.key != "theme"
+
+
+def command_for(key: str, action: str, mode: str, theme: str) -> Command:
     item = ITEMS_BY_KEY.get(key)
     if item is None:
         raise ActionError(f"ação desconhecida: {key}")
     if mode not in MODES:
         raise ActionError(f"modo desconhecido: {mode}")
+    if SLUG.fullmatch(theme) is None:
+        raise ActionError(f"tema inválido: {theme!r}")
     if action == APPLY:
         args, label = item.apply, item.apply_label
     elif action == REVERT and item.revert is not None:
         args, label = item.revert, item.revert_label
     else:
         raise ActionError(f"{item.title}: não há como {action}")
-    return Command(item.tool, tuple(mode if a == "{mode}" else a for a in args), f"{label}: {item.title}")
+    values = {"{mode}": mode, "{theme}": theme}
+    return Command(item.tool, tuple(values.get(a, a) for a in args), f"{label}: {item.title}")
 
 
 def _script(repo_root: Path, tool: str) -> Path:
@@ -215,6 +225,7 @@ def parse_install_status(text: str) -> dict[str, Any]:
     if (
         not isinstance(data.get("installed"), bool)
         or data.get("mode") not in (*MODES, None)
+        or not isinstance(data.get("theme"), (str, type(None)))
         or not isinstance(applied, dict)
         or any(not isinstance(applied.get(key), bool) for key in INSTALL_APPLIED)
     ):

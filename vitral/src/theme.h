@@ -1,4 +1,4 @@
-// Tema do Vitral: o JSON gerado pelo matiz (`[[apptheme]]`, build/<modo>/vitral/theme.json).
+// Tema do Vitral: o JSON gerado pelo matiz (`[[apptheme]]`, build/<tema>/<modo>/vitral/theme.json).
 // Recarrega sozinho quando o arquivo muda (o instalador troca o arquivo ao mudar de modo).
 #pragma once
 

@@ -3,7 +3,7 @@
     "X-Plasma-API-Minimum-Version": "6.0",
     "KPlugin": {
         "Id": "org.graphiteblue.dock",
-        "Name": "Graphite Blue: Dock",
+        "Name": "Matiz: Dock",
         "Description": "Apps fixos e abertos em cartões tingidos, com indicadores de janela aberta e ativa",
         "Icon": "preferences-system-windows",
         "Category": "Windows and Tasks",

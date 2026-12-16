@@ -1,5 +1,5 @@
 // Vitral (ADR 0014): janela sem moldura do sistema, como na referência 2.
-// Cores, raios, fontes e símbolos vêm de `theme.data` (build/<modo>/vitral/theme.json).
+// Cores, raios, fontes e símbolos vêm de `theme.data` (build/<tema>/<modo>/vitral/theme.json).
 // Abas e painel dividido vêm do TabModel; barra de ferramentas, detalhes, barra lateral e
 // atalhos agem sobre o painel ativo (`folder`).
 import QtQuick

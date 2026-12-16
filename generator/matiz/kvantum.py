@@ -443,8 +443,8 @@ def render_svg(spec: KvantumSpec, tokens: Tokens, mode: str) -> str:
     width = max(width, 6 * 5 * (BOX + 4), 12 * len(spec.lines) + 8, 6 * len(spec.blanks) + 8, 64)
     header = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        f"<!-- Graphite Blue: tema Kvantum, modo {tokens.modes[mode].title}. "
-        "Gerado por matiz a partir de palette/tokens.toml e src/kvantum/. Não edite. -->\n"
+        f"<!-- {tokens.name}: tema Kvantum, modo {tokens.modes[mode].title}. "
+        "Gerado pelo Matiz a partir dos tokens do tema e de src/kvantum/. Não edite. -->\n"
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{_n(width)}" height="{_n(y)}" '
         f'viewBox="0 0 {_n(width)} {_n(y)}">\n'
     )

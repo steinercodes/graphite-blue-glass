@@ -1,11 +1,11 @@
 # {{ meta.name | text }} — tema Kvantum dos aplicativos Qt, modo {{ mode.title | text }} (ADR 0012).
-# Gerado por matiz a partir de palette/tokens.toml. Não edite: altere os tokens ou
+# Gerado pelo Matiz a partir dos tokens do tema. Não edite: altere os tokens ou
 # src/kvantum/. O SVG ao lado vem de src/kvantum/theme.toml; o build confere que
 # todo elemento citado aqui existe nele. Chaves: Theme-Config do Kvantum 1.1.9.
 
 [%General]
 author={{ meta.name | text }}
-comment=Graphite Blue, modo {{ mode.title | text }}
+comment={{ meta.name | text }}, modo {{ mode.title | text }}
 respect_DE=true
 x11drag=menubar_and_primary_toolbar
 alt_mnemonic=true

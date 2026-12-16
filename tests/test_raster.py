@@ -129,7 +129,7 @@ def test_real_renderer_refuses_svg_warnings() -> None:
 @needs_pyside
 def test_real_wallpaper_is_reproducible(built: Path) -> None:
     """Regra 6 do projeto: o mesmo SVG gera os mesmos bytes (sem data nem metadados variáveis)."""
-    svg = (built / "glass/preview/wallpaper.svg").read_text(encoding="utf-8")
+    svg = (built / "obsidiana/glass/preview/wallpaper.svg").read_text(encoding="utf-8")
     first = REAL_RENDER(svg, [(2560, 1080)], "papel de parede")
     second = REAL_RENDER(svg, [(2560, 1080)], "papel de parede")
     assert first == second

@@ -1,4 +1,4 @@
-# Tema de cursores GraphiteBlue (matiz/cursors.py, etapa 7).
+# Tema de cursores de cada tema, {id}-cursors (matiz/cursors.py, etapa 7).
 #
 # Quadro de 32 x 32 com tamanho nominal 24, como o Breeze: o KWin (Wayland) desenha os SVGs
 # de cursors_scalable/; os arquivos XCursor de cursors/ (aplicativos X11 e GTK3) são gerados a

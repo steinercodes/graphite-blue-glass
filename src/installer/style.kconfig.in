@@ -1,5 +1,5 @@
 # {{ meta.name | text }} — estilo dos aplicativos Qt e ícones, modo {{ mode.title | text }}.
-# Gerado por matiz a partir de palette/tokens.toml. Não edite: altere os tokens.
+# Gerado pelo Matiz a partir dos tokens do tema. Não edite: altere os tokens.
 # Não é instalado: `matiz-install style apply` grava estas chaves (com
 # kwriteconfig6 --notify), depois de registrar os valores atuais para
 # `style revert` e `uninstall`. Cada seção é "arquivo:grupo".

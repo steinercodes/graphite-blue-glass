@@ -7,7 +7,7 @@ from matiz.fsutil import atomic_write, check_output_dir, join_inside, safe_relat
 from tests.conftest import REPO_ROOT
 
 
-@pytest.mark.parametrize("name", ["palette", "src", "generator", "docs", "tests", ".git"])
+@pytest.mark.parametrize("name", ["themes", "src", "generator", "docs", "tests", ".git"])
 def test_refuses_repository_source_dirs(name: str, fake_home: Path) -> None:
     with pytest.raises(UnsafePathError):
         check_output_dir(REPO_ROOT / name / "out", REPO_ROOT)
