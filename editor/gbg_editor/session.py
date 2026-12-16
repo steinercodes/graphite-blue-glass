@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from gbg import build, cursors
+from gbg import build, cursors, svgraster
 from gbg.errors import GbgError, Issue, ValidationError
 from gbg.fsutil import atomic_write
 from gbg.tokens import (
@@ -355,11 +355,21 @@ class Session:
         self._saved = dict(self._overrides)
         return backup
 
-    def build(self, src_dir: Path, out: Path, repo_root: Path) -> list[build.Difference]:
-        """Gera os artefatos da edição atual em `out` (normalmente build/), como `gbg build`."""
+    def build_tokens(self) -> Tokens:
+        """Os tokens da edição atual, validados: o ponto de partida de um build."""
         report = self.report()
         if not report.valid:
             raise ValidationError(report.issues)
         assert report.tokens is not None
-        result = build.plan(report.tokens, src_dir, xcursor=cursors.render_xcursors)
-        return build.write(result, out, repo_root)
+        return report.tokens
+
+    def build(self, src_dir: Path, out: Path, repo_root: Path) -> list[build.Difference]:
+        """Gera os artefatos da edição atual em `out` (normalmente build/), como `gbg build`."""
+        return write_build(self.build_tokens(), src_dir, out, repo_root)
+
+
+def write_build(tokens: Tokens, src_dir: Path, out: Path, repo_root: Path) -> list[build.Difference]:
+    """Planeja e grava o build. Leva segundos (cursores e papel de parede): o editor a roda fora da
+    thread da interface, com tokens próprios, que não mudam se a edição continuar."""
+    result = build.plan(tokens, src_dir, xcursor=cursors.render_xcursors, raster=svgraster.render_pngs)
+    return build.write(result, out, repo_root)

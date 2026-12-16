@@ -114,6 +114,11 @@ def _parser() -> argparse.ArgumentParser:
     cursors_apply = cursor_commands.add_parser("apply", help="usa os cursores do tema (registra os atuais)")
     cursors_revert = cursor_commands.add_parser("revert", help="volta aos cursores de antes do `cursors apply`")
 
+    splash = commands.add_parser("splash", help="tela de abertura do tema (no login)")
+    splash_commands = splash.add_subparsers(dest="splash_command", required=True)
+    splash_apply = splash_commands.add_parser("apply", help="usa a tela de abertura do tema (registra a atual)")
+    splash_revert = splash_commands.add_parser("revert", help="volta à tela de abertura de antes do `splash apply`")
+
     restore = commands.add_parser("restore", help="restaura um backup (padrão: o mais recente)")
     restore.add_argument("backup_id", nargs="?", metavar="ID")
 
@@ -140,6 +145,8 @@ def _parser() -> argparse.ArgumentParser:
         wallpaper_revert,
         cursors_apply,
         cursors_revert,
+        splash_apply,
+        splash_revert,
         restore,
         uninstall,
     ):
@@ -208,7 +215,7 @@ def main(
             if args.fonts_command == "apply":
                 return installer.fonts_apply(dry_run=args.dry_run)
             return installer.fonts_revert(dry_run=args.dry_run)
-        if command in {"decoration", "dolphin", "style", "vitral"}:
+        if command in {"decoration", "dolphin", "style", "vitral", "splash"}:
             if getattr(args, f"{command}_command") == "apply":
                 return installer.settings_apply(command, dry_run=args.dry_run)
             return installer.settings_revert(command, dry_run=args.dry_run)

@@ -120,6 +120,14 @@ STYLE_KEYS = (
     ("Kvantum/kvantum.kvconfig", "General", "theme"),
 )
 STYLE_MODE_KEYS = (("Kvantum/kvantum.kvconfig", "General", "theme"),)
+SPLASH_SETTINGS = "installer/splash.kconfig"
+# Chaves que `splash apply` pode gravar. O tema é o tema global do modo: a troca de modo o regrava.
+SPLASH_KEYS = (
+    ("ksplashrc", "KSplash", "Engine"),
+    ("ksplashrc", "KSplash", "Theme"),
+)
+SPLASH_MODE_KEYS = (("ksplashrc", "KSplash", "Theme"),)
+SPLASH_TOOL = "ksplashqml"
 # O pacote kvantum traz o plugin de estilo e este programa; o plugin não tem comando próprio.
 KVANTUM_TOOL = "kvantummanager"
 VITRAL_SETTINGS = "installer/vitral.kconfig"
@@ -185,6 +193,10 @@ class SettingsSet:
     shortcut_from: str = ""
     shortcut_to: str = ""
     shortcut_name: str = ""  # nome do aplicativo de destino na página de atalhos
+    # Arquivo instalado (relativo a $XDG_DATA_HOME) de que a configuração depende, conferido pelo
+    # sha256; `{value}` vira o valor que `required_key` vai receber (o pacote escolhido).
+    required_file: str = ""
+    required_key: tuple[str, str, str] | None = None
 
     @property
     def shortcut_entries(self) -> tuple[str, ...]:
@@ -252,7 +264,25 @@ VITRAL = SettingsSet(
     shortcut_to=VITRAL_DESKTOP,
     shortcut_name="Vitral",
 )
-SETTINGS_SETS = {s.name: s for s in (DECORATION, DOLPHIN, STYLE, VITRAL)}
+SPLASH = SettingsSet(
+    name="splash",
+    build_file=SPLASH_SETTINGS,
+    keys=SPLASH_KEYS,
+    label="Tela de abertura",
+    applying="Usar a tela de abertura do tema (aparece no próximo login):",
+    applied="Concluído: tela de abertura aplicada; aparece no próximo login.",
+    reverted="Concluído: tela de abertura anterior restaurada.",
+    status="Tela de abertura: a do tema; `splash revert` volta à anterior.",
+    reconfigure_kwin=False,
+    components=("global-theme",),
+    tools=(SPLASH_TOOL,),
+    tools_source="pacote plasma-workspace",
+    tools_fix="instale o plasma-workspace pelo gerenciador de pacotes e tente de novo",
+    mode_keys=SPLASH_MODE_KEYS,
+    required_file="plasma/look-and-feel/{value}/contents/splash/Splash.qml",
+    required_key=("ksplashrc", "KSplash", "Theme"),
+)
+SETTINGS_SETS = {s.name: s for s in (DECORATION, DOLPHIN, STYLE, VITRAL, SPLASH)}
 
 
 @dataclass(frozen=True)
@@ -583,6 +613,9 @@ class Installer:
             steps = self._activation(mode, selected, artifacts, active, written) if apply else []
             if apply and state is not None:
                 steps += self._mode_settings_steps(state, mode)
+            # --no-apply não grava na sessão; mas as chaves que apontam para o pacote do modo antigo
+            # (removido na troca) precisam ser lembradas, ou o Plasma volta ao padrão sem aviso.
+            stale = self._mode_settings_steps(state, mode) if not apply and state is not None else []
             to_backup = [location_of(c.path) for c in changes if c.backup]
             if state is None:
                 to_backup += config_locations()
@@ -604,6 +637,20 @@ class Installer:
                     self._say(f"  - {step.description}")
             elif not apply:
                 self._say("Na sessão do Plasma: nada (--no-apply).")
+            if (
+                state is not None
+                and state.wallpaper is not None
+                and any(c.action != UNCHANGED and c.path.startswith("wallpapers/") for c in changes)
+            ):
+                # O Plasma guarda a imagem escolhida na pasta do pacote; o endereço não muda.
+                self._say("O papel de parede atualizado aparece no próximo login.")
+            if stale:
+                self._say(
+                    f"Atenção: estas chaves continuam no modo anterior e apontam para arquivos que saem; "
+                    f"repita `install --mode {mode}` sem --no-apply para acertá-las:"
+                )
+                for step in stale:
+                    self._say(f"  - {step.description}")
             if (code := self._gate(dry_run)) is not None:
                 return code
 
@@ -642,6 +689,7 @@ class Installer:
                 dolphin=state.dolphin if state else None,
                 style=state.style if state else None,
                 vitral=state.vitral if state else None,
+                splash=state.splash if state else None,
             )
             save_state(self.roots, journal)
             for change in changes:
@@ -1090,6 +1138,18 @@ class Installer:
                 f"`{settings.name} apply` precisa dos componentes {', '.join(missing)}, que não estão instalados; "
                 f"use `install --mode {state.mode} {listed}`. Nada foi alterado."
             )
+        if settings.required_file:
+            # Um registro de antes do arquivo existir (atualizou o repositório sem repetir `install`)
+            # aplicaria a configuração sem o arquivo, e o Plasma usaria o padrão.
+            value = self._settings_values(state.mode, settings)[settings.required_key] if settings.required_key else ""
+            path = settings.required_file.format(value=value)
+            digest = state.files.get(path)
+            if digest is None or not self._data(path).is_file() or sha256(self._data(path).read_bytes()) != digest:
+                listed = " ".join(f"--component {c}" for c in state.components)
+                raise InstallError(
+                    f"`{settings.name} apply`: {self._show(path)} não está instalado ou foi editado; "
+                    f"repita `install --mode {state.mode} {listed}`. Nada foi alterado."
+                )
         absent = self.kde.missing_tools(settings.tools)
         if absent:
             raise InstallError(

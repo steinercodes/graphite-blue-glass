@@ -1,0 +1,13 @@
+# {{ meta.name | text }}: tela de login do SDDM, modo {{ mode.title | text }}. Gerado por gbg. Não edite.
+[SddmGreeterTheme]
+Name={{ meta.name | text }}
+Description=Tela de login do {{ meta.name | text }}: papel de parede Noite na serra, relógio e cartão de vidro
+Author=Graphite Blue Glass
+License=LGPL-2.1-or-later
+Type=sddm-theme
+Version=0.1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id={{ meta.id | text }}
+Theme-API=2.0
+QtVersion=6

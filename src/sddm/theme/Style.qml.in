@@ -1,0 +1,39 @@
+// {{ meta.name | text }}: estilo da tela de login (SDDM), modo {{ mode.title | text }}.
+// Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+pragma ComponentBehavior: Bound
+
+import QtQuick
+
+QtObject {
+    readonly property color ink: "{{ palette.ink | hex }}"
+    readonly property color night: "{{ palette.night | hex }}"
+    readonly property color glow: "{{ palette.violet_deep | hex }}"
+    readonly property color shadow: "{{ color.shadow.base | hex }}"
+
+    // Cartão, menus e botões: a superfície dos menus do Plasma, com a opacidade do modo.
+    readonly property color surface: "{{ color.surface.panel | hex }}"
+    readonly property real surfaceOpacity: {{ mode.opacity.popup | num }}
+    readonly property color input: "{{ color.surface.input | hex }}"
+    readonly property color active: "{{ color.surface.active | hex }}"
+    readonly property color borderSubtle: "{{ color.border.subtle | hex }}"
+    readonly property color borderStrong: "{{ color.border.strong | hex }}"
+    // Glass desfoca o papel de parede atrás do cartão; Solid usa a superfície opaca.
+    readonly property bool blur: {{ mode.blur | bool }}
+
+    readonly property color text: "{{ color.text.primary | hex }}"
+    readonly property color textSecondary: "{{ color.text.secondary | hex }}"
+    readonly property color textMuted: "{{ color.text.muted | hex }}"
+    readonly property color textOnAccent: "{{ color.text.on_accent | hex }}"
+    readonly property color accent: "{{ color.accent.base | hex }}"
+    readonly property color accentHover: "{{ color.accent.hover | hex }}"
+    readonly property color focus: "{{ color.state.focus | hex }}"
+    readonly property color negative: "{{ color.state.negative | hex }}"
+    readonly property color neutral: "{{ color.state.neutral | hex }}"
+
+    readonly property int radiusSmall: {{ geometry.radius_small | int }}
+    readonly property int radiusMedium: {{ geometry.radius_medium | int }}
+    readonly property int radiusLarge: {{ geometry.radius_large | int }}
+
+    // Fonte levada no próprio tema (fonts/): o usuário do SDDM não lê as fontes da pasta pessoal.
+    readonly property string uiFamily: {{ typography.ui_family | json }}
+}

@@ -1,0 +1,6 @@
+# {{ meta.name | text }}: configuração do tema do SDDM, modo {{ mode.title | text }}. Gerado por gbg. Não edite.
+# O tema não lê opções daqui (cores e medidas vêm dos tokens, em Style.qml); o SDDM
+# exige o arquivo citado em ConfigFile.
+[General]
+type=image
+background=background-2560x1080.png

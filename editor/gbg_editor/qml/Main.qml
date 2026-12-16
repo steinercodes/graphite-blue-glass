@@ -69,9 +69,9 @@ Kirigami.ApplicationWindow {
                 onTriggered: resetDialog.open()
             },
             Kirigami.Action {
-                text: "Gerar em build/"
+                text: root.editor.building ? "Gerando…" : "Gerar em build/"
                 icon.name: "run-build"
-                enabled: root.editor.valid
+                enabled: root.editor.valid && !root.editor.building
                 onTriggered: root.editor.build()
             },
             Kirigami.Action {

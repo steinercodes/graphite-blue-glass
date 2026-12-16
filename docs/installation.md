@@ -36,10 +36,12 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `wallpaper revert` | Volta ao papel de parede registrado de cada área de trabalho e da tela de bloqueio |
 | `cursors apply` | Usa os cursores do tema, com o `plasma-apply-cursortheme`. Precisa do componente `cursors`. Na primeira vez, registra o tema de cursores atual |
 | `cursors revert` | Volta ao tema de cursores registrado antes do primeiro `cursors apply` |
+| `splash apply` | Usa a tela de abertura do tema do modo (aparece no próximo login). Precisa do componente `global-theme` e do `ksplashqml`. Na primeira vez, registra a tela de abertura atual, inclusive "nenhuma" |
+| `splash revert` | Volta à tela de abertura registrada antes do primeiro `splash apply` |
 | `restore [ID]` | Restaura um backup (padrão: o mais recente) |
 | `uninstall` | Volta ao que estava aplicado antes da instalação e remove os arquivos instalados |
 
-`install`, `mode`, `layout apply|dock|revert`, `fonts apply|revert`, `decoration apply|revert`, `dolphin apply|revert`, `style apply|revert`, `vitral apply|revert`, `wallpaper apply|revert`, `cursors apply|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
+`install`, `mode`, `layout apply|dock|revert`, `fonts apply|revert`, `decoration apply|revert`, `dolphin apply|revert`, `style apply|revert`, `vitral apply|revert`, `wallpaper apply|revert`, `cursors apply|revert`, `splash apply|revert`, `restore` e `uninstall` aceitam `--dry-run` (mostra o plano e para) e `--yes` (não pergunta). Fora de um terminal, sem `--yes`, a operação é recusada. Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou; 2 uso incorreto.
 
 ## Componentes
 | Id | Arquivos em `$XDG_DATA_HOME` (exceto `cursors`) | Aplicação na sessão |
@@ -49,7 +51,7 @@ scripts/gbg-install install           # mostra o plano e pede confirmação
 | `konsole` | `konsole/GraphiteBlue{Glass,Solid}.colorscheme` e `konsole/GraphiteBlue.profile` | `DefaultProfile` em `konsolerc`, via `kwriteconfig6`; vale para janelas novas |
 | `fonts` | `fonts/GraphiteBlue/`: Inter e JetBrains Mono (fontes variáveis) e suas licenças | `fc-cache -f` na pasta, se existir; o fontconfig também detecta sozinho. Não troca a fonte global do KDE (ADR 0010) |
 | `cursors` | `~/.icons/GraphiteBlue-cursors/` (no `$HOME`, ver abaixo): SVGs (`cursors_scalable/`, para o KWin no Wayland) e arquivos XCursor (`cursors/`, para aplicativos X11 e GTK 3), com cópias no lugar de links | Nenhuma no `install`; `cursors apply` |
-| `wallpaper` | `wallpapers/GraphiteBlue/`: pacote de imagens do Plasma com o SVG de 2560×1080 | Nenhuma no `install`; `wallpaper apply`. Também aparece em Configurações do Sistema > Papel de parede |
+| `wallpaper` | `wallpapers/GraphiteBlue/`: pacote de imagens do Plasma com PNG de 2560×1080 e 5120×2160 | Nenhuma no `install`; `wallpaper apply`. Também aparece em Configurações do Sistema > Papel de parede |
 | `global-theme` | `plasma/look-and-feel/GraphiteBlue{Glass,Solid}/`, os widgets `plasma/plasmoids/org.graphiteblue.*/` e `icons/hicolor/scalable/apps/graphite-blue.svg` | Nenhuma no `install`. O layout só é aplicado por `layout apply`. O tema global também aparece em Configurações do Sistema > Tema global |
 
 Os dois modos são instalados juntos, então trocar de modo não copia temas inteiros. O perfil do Konsole, os widgets e o tema do Vitral (`$XDG_DATA_HOME/vitral/theme.json`, componente `vitral`, ADR 0014) têm o mesmo nome nos dois modos e recebem o conteúdo do modo ativo. Componentes podem ser acrescentados com `install --component`, listando também os que já estão instalados. Por exemplo, numa instalação anterior ao layout: `install --component color-scheme --component plasma-theme --component konsole --component global-theme`. Numa instalação anterior à etapa 7, acrescente `--component cursors --component wallpaper` aos componentes já instalados (o `status` os lista). Para retirar um, use `uninstall` e instale de novo.
@@ -120,6 +122,33 @@ O plugin de imagem escolhe, na pasta `contents/images/` do pacote, a imagem mais
 
 O `plasma-apply-cursortheme` só reconhece temas que tenham arquivos XCursor (`cursors/left_ptr`), por isso o tema traz os dois formatos. Do usuário, ele só procura em `~/.icons` (ou no `XCURSOR_PATH`, se definido), não em `$XDG_DATA_HOME/icons`: verificado no 6.8.4 com um HOME temporário, em que o mesmo tema aparecia em `~/.icons` e sumia em `~/.local/share/icons`. As Configurações usam a mesma lista, e o KDE instala lá os temas de cursor baixados. Por isso o componente `cursors` é o único fora de `$XDG_DATA_HOME`; se o instalador criar a pasta `~/.icons`, o `uninstall` a remove quando ela ficar vazia. O tema herda o Breeze (`Inherits=breeze_cursors`): os dois nomes que não desenhamos (`pirate` e `wayland-cursor`) vêm de lá.
 
+## Tela de abertura
+A tela de abertura fica no pacote do tema global de cada modo (`contents/splash/Splash.qml`), instalado pelo componente `global-theme`, mas só é usada depois de `splash apply`. O comando grava `[KSplash] Engine=KSplashQML` e `Theme=GraphiteBlue<Modo>` no `ksplashrc`. A troca de modo regrava o `Theme`, e `splash revert` e `uninstall` voltam aos valores registrados, inclusive a tela de abertura desligada (`Engine=none`). Se o QML falhar, o `ksplashqml` termina e o login segue sem ela (ADR 0016).
+
+## Tela de login
+O desktop de referência vinha com o Plasma Login Manager 6.8.4, que não aceita temas (ADR 0016). A tela de login do tema é um tema do SDDM (`build/<modo>/sddm/GraphiteBlue/`), instalado no sistema por um script separado, `scripts/gbg-system`, que precisa de root. O `gbg-install` não mexe no sistema.
+
+| Comando | O que faz |
+|---|---|
+| `gbg-system install --mode glass\|solid` | Copia o tema para `/usr/share/sddm/themes/GraphiteBlue/` e os cursores para `/usr/share/icons/GraphiteBlue-cursors/`, e escolhe os dois em `/etc/sddm.conf.d/zz-graphite-blue.conf` (o `zz` faz ele ser lido por último entre os `.conf.d`; um `Current=` em `/etc/sddm.conf` ainda vence, e o `install` avisa). Não troca o gerenciador de login |
+| `gbg-system enable` | Troca o gerenciador de login atual pelo SDDM, no próximo boot, e registra o anterior em `/var/lib/graphite-blue-glass/display-manager` |
+| `gbg-system revert` | Volta ao gerenciador registrado e remove o tema, os cursores e o arquivo de configuração |
+| `gbg-system status` | Mostra o gerenciador ativo e o que está instalado |
+
+`install`, `enable` e `revert` aceitam `--dry-run` (sem root) e `--yes`. Uso: `pkexec scripts/gbg-system install --mode glass`, depois `pkexec scripts/gbg-system enable`. Pré-requisito: o pacote `sddm` (0.21). A configuração do pacote do CachyOS, em `/usr/lib/sddm/sddm.conf.d`, fica como está: o SDDM roda em Wayland, com o KWin.
+
+Para ver o tema antes de trocar, numa janela da sessão atual, sem mexer no login: `sddm-greeter-qt6 --test-mode --theme build/glass/sddm/GraphiteBlue`. No modo de teste não há o serviço do SDDM: a senha não é conferida (o cartão avisa na hora) e os botões de energia não aparecem. Feche a janela para sair.
+
+Antes de trocar o gerenciador, o `enable` abre o tema instalado no greeter, sem tela, como o usuário `sddm`, e recusa a troca se houver qualquer erro.
+
+Se o login gráfico não aparecer depois da troca: Ctrl+Alt+F3, entre com seu usuário e rode `sudo systemctl enable --force plasmalogin.service` e `sudo reboot` (o `--force` troca o `display-manager.service` de uma vez). O `enable` mostra o comando antes de trocar.
+
+O que o tema faz no login (ADR 0016): o cartão aparece em todas as telas, e a que fica ativa recebe o foco; em Wayland o SDDM 0.21 não informa o Caps Lock, e o tema o deduz das letras digitadas; uma senha errada mostra "Senha incorreta" (o texto genérico do PAM é trocado pelo do tema, e um motivo específico, como conta bloqueada, aparece no lugar); a recusa repetida que o SDDM manda não apaga o que já se digita de novo; sem nenhuma sessão instalada, o cartão diz isso em vez de esperar; sem a lista de usuários, o campo de nome já vem com o último que entrou.
+
+Segurança do `gbg-system`: ele roda como root o código deste repositório (`scripts/gbg_install/system.py`); rode-o só de uma cópia sua, que você confere. Ele lê o build sem seguir links simbólicos, recusa arquivos que não são comuns, com mais de um link ou de outro dono, copia tudo para a memória antes de pedir confirmação e grava com permissões fixas (0755/0644), sem depender do umask de quem chama.
+
+Trocar de modo no `gbg-install` não muda a tela de login; repita `gbg-system install --mode` para isso.
+
 ## Garantias
 - **Plano antes de agir.** Toda operação que altera algo monta o plano inteiro, recusa conflitos antes de qualquer escrita, mostra o plano e pede confirmação.
 - **Backup verificável.** A primeira instalação copia as configurações de aparência e layout (`kdeglobals`, `plasmarc`, `plasmashellrc`, `plasma-org.kde.plasma.desktop-appletsrc`, `kwinrc`, `kwinrulesrc`, `kglobalshortcutsrc`, `kcminputrc`, `ksplashrc`, `kscreenlockerrc`, `breezerc`, `konsolerc`, `dolphinrc`). Ficam em `$XDG_STATE_HOME/graphite-blue-glass/backups/<id>/`, com sha256, permissões e a ausência dos arquivos que não existiam. O backup é montado numa pasta temporária e só recebe o nome final completo; um backup corrompido é recusado inteiro.
@@ -131,7 +160,7 @@ O `plasma-apply-cursortheme` só reconhece temas que tenham arquivos XCursor (`c
 
 ## Desinstalar e restaurar
 - `uninstall` é cirúrgico. Reaplica o esquema de cores e o tema do Plasma que estavam ativos antes da instalação, devolve o perfil anterior do Konsole (ou apaga a chave, se não havia) e remove os arquivos instalados. Outras mudanças feitas depois em `kdeglobals` ou `konsolerc` são preservadas. Se a reaplicação falhar, nenhum arquivo é removido.
-- `uninstall` também volta os painéis ao backup de antes do layout, as fontes às de antes do `fonts apply`, a decoração à de antes do `decoration apply`, o Dolphin aos ajustes de antes do `dolphin apply`, o estilo e os ícones aos de antes do `style apply`, o gerenciador de arquivos ao de antes do `vitral apply`, o papel de parede ao de antes do `wallpaper apply` e os cursores aos de antes do `cursors apply`, quando foram aplicados.
+- `uninstall` também volta os painéis ao backup de antes do layout, as fontes às de antes do `fonts apply`, a decoração à de antes do `decoration apply`, o Dolphin aos ajustes de antes do `dolphin apply`, o estilo e os ícones aos de antes do `style apply`, o gerenciador de arquivos ao de antes do `vitral apply`, o papel de parede ao de antes do `wallpaper apply`, os cursores aos de antes do `cursors apply` e a tela de abertura à de antes do `splash apply`, quando foram aplicados.
 - `restore` devolve arquivos inteiros. Antes, guarda o estado atual num novo backup, então todo restore pode ser desfeito. Também reaplica o esquema de cores e o tema do Plasma registrados no backup. Se o backup inclui os painéis, o Plasma é parado e iniciado de novo. Atalhos e efeitos do KWin podem exigir sair e entrar na sessão.
 - `restore` não mexe no registro do instalador: os conjuntos aplicados (`fonts`, `decoration`, `dolphin`, `style`, `vitral`, `wallpaper`, `cursors`) continuam registrados com os valores de antes do primeiro `apply`. Os atalhos globais (Meta+E) ficam no kglobalaccel, fora dos arquivos do backup, e o serviço D-Bus do Vitral não está no backup. Para voltar ao estado de antes, prefira `<conjunto> revert` ou `uninstall`.
 - O instalador nunca apaga backups.
@@ -143,4 +172,4 @@ O `plasma-apply-cursortheme` só reconhece temas que tenham arquivos XCursor (`c
 - Não há rollback perfeito para configurações que o KDE ou os aplicativos reescrevem por conta própria.
 
 ## Dependências
-Obrigatórias: Python 3.11 ou superior, `kreadconfig6`, `kwriteconfig6`, `plasma-apply-colorscheme` e `plasma-apply-desktoptheme`. Para o layout: `qdbus6` e `systemctl`, com o plasmashell rodando como `plasma-plasmashell.service` (padrão do Plasma 6). O `doctor` também usa o `qdbus6` para consultar o blur. Opcional: `fc-cache`, para atualizar o cache de fontes na hora. Para `style apply`: o pacote `kvantum` (ADR 0012). Para `wallpaper apply`: o `qdbus6`. Para `cursors apply`: o `plasma-apply-cursortheme` (pacote `plasma-workspace`). Para gerar os cursores XCursor no `make build`: o `kcursorgen` (pacote `breeze`) e o `xcursorgen` (pacote `xorg-xcursorgen`), ADR 0015.
+Obrigatórias: Python 3.11 ou superior, `kreadconfig6`, `kwriteconfig6`, `plasma-apply-colorscheme` e `plasma-apply-desktoptheme`. Para o layout: `qdbus6` e `systemctl`, com o plasmashell rodando como `plasma-plasmashell.service` (padrão do Plasma 6). O `doctor` também usa o `qdbus6` para consultar o blur. Opcional: `fc-cache`, para atualizar o cache de fontes na hora. Para `style apply`: o pacote `kvantum` (ADR 0012). Para `wallpaper apply`: o `qdbus6`. Para `cursors apply`: o `plasma-apply-cursortheme` (pacote `plasma-workspace`). Para `splash apply`: o `ksplashqml` (pacote `plasma-workspace`). Para gerar os cursores XCursor no `make build`: o `kcursorgen` (pacote `breeze`) e o `xcursorgen` (pacote `xorg-xcursorgen`), ADR 0015.

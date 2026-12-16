@@ -3,13 +3,14 @@ from __future__ import annotations
 import copy
 import shutil
 import tomllib
+import zlib
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from gbg import cursors
+from gbg import cursors, svgraster
 from gbg.tokens import Tokens, parse_tokens
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -71,10 +72,30 @@ def fake_xcursors(theme: cursors.CursorTheme, tokens: Tokens, scalable: dict[str
     return files
 
 
+def solid_png(width: int, height: int, rgb: tuple[int, int, int] = (17, 16, 31)) -> bytes:
+    """PNG de uma cor só, montado à mão (zlib): pequeno e rápido em qualquer tamanho."""
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        body = kind + data
+        return len(data).to_bytes(4, "big") + body + zlib.crc32(body).to_bytes(4, "big")
+
+    header = width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes([8, 2, 0, 0, 0])
+    rows = (b"\x00" + bytes(rgb) * width) * height
+    return (
+        svgraster.PNG_SIGNATURE + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b"")
+    )
+
+
+def fake_raster(svg: str, sizes: list[tuple[int, int]], where: str) -> dict[tuple[int, int], bytes]:
+    """Desenhista falso para os testes: um PNG liso por tamanho; tests/test_raster.py testa o real."""
+    return {size: solid_png(*size) for size in sizes}
+
+
 @pytest.fixture(autouse=True)
 def _no_real_xcursor(monkeypatch: pytest.MonkeyPatch) -> None:
-    """`gbg build` e o editor convertem cursores com ferramentas externas; nos testes, o conversor falso."""
+    """`gbg build` e o editor convertem cursores e desenham PNG com ferramentas externas; nos testes, falsos."""
     monkeypatch.setattr(cursors, "render_xcursors", fake_xcursors)
+    monkeypatch.setattr(svgraster, "render_pngs", fake_raster)
 
 
 def write_toml_text(path: Path, text: str) -> Path:
@@ -95,7 +116,9 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
     from gbg.tokens import load_tokens
 
     out = tmp_path_factory.mktemp("repo") / "build"
-    build.write(build.plan(load_tokens(TOKENS_FILE), SRC_DIR, xcursor=fake_xcursors), out, REPO_ROOT)
+    build.write(
+        build.plan(load_tokens(TOKENS_FILE), SRC_DIR, xcursor=fake_xcursors, raster=fake_raster), out, REPO_ROOT
+    )
     return out
 
 

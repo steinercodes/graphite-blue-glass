@@ -12,8 +12,10 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-# ADR 0004: só o editor depende de PySide6. Não instalar durante o desenvolvimento (ADR 0002).
+# PySide6: o editor (ADR 0004) e o `gbg build`, que desenha os PNG do papel de parede com o
+# QtSvg num processo à parte (ADR 0015). A validação e os testes da lógica não dependem dele.
 editor = ["PySide6"]
+build = ["PySide6"]
 
 [project.scripts]
 gbg = "gbg.cli:main"

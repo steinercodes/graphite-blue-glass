@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from gbg.errors import GbgError
-from gbg_editor.session import GLASS_LEVEL, Field, Report, Session
+from gbg_editor.session import GLASS_LEVEL, Field, Report, Session, write_build
 
 # Seções na ordem da barra lateral. `modes` aparece só como o controle do Glass.
 SECTIONS = (
@@ -35,12 +36,17 @@ def _plain(value: Any) -> Any:
 class EditorBridge(QObject):
     changed = Signal()
     message = Signal(str, bool)  # texto, é erro?
+    buildingChanged = Signal()
+    # Resultado do build em segundo plano, entregue na thread da interface: (mensagem, é erro?).
+    _buildDone = Signal(str, bool)
 
     def __init__(self, session: Session, src_dir: Path, build_dir: Path, repo_root: Path) -> None:
         super().__init__()
         self._session = session
         self._src_dir, self._build_dir, self._repo_root = src_dir, build_dir, repo_root
         self._report: Report = session.report()
+        self._building = False
+        self._buildDone.connect(self._finish_build)
 
     # --- Estado -------------------------------------------------------------------
 
@@ -219,14 +225,48 @@ class EditorBridge(QObject):
 
         return self._run(action)
 
+    @Property(bool, notify=buildingChanged)
+    def building(self) -> bool:
+        return self._building
+
     @Slot(result=bool)
     def build(self) -> bool:
-        def action() -> None:
-            changed = self._session.build(self._src_dir, self._build_dir, self._repo_root)
-            self.message.emit(
+        """Começa a gerar em build/, em segundo plano (leva alguns segundos); devolve se começou.
+
+        A interface segue respondendo; o resultado chega por `message` e `building` volta a falso.
+        """
+        if self._building:
+            return False
+        try:
+            tokens = self._session.build_tokens()
+        except GbgError as exc:
+            self.message.emit(str(exc), True)
+            return False
+        self._building = True
+        self.buildingChanged.emit()
+        self.message.emit("Gerando em build/ (cursores e papel de parede levam alguns segundos)…", False)
+
+        def work() -> None:
+            try:
+                changed = write_build(tokens, self._src_dir, self._build_dir, self._repo_root)
+            except GbgError as exc:
+                self._buildDone.emit(str(exc), True)
+                return
+            except BaseException as exc:
+                # Erro inesperado: vai para a tela com o tipo, em vez de sumir na thread.
+                self._buildDone.emit(f"Erro inesperado ao gerar: {type(exc).__name__}: {exc}", True)
+                raise
+            self._buildDone.emit(
                 f"{len(changed)} arquivo(s) atualizado(s) em {self._build_dir}. "
                 "Para aplicar no desktop, use o instalador.",
                 False,
             )
 
-        return self._run(action)
+        threading.Thread(target=work, name="gbg-build", daemon=True).start()
+        return True
+
+    @Slot(str, bool)
+    def _finish_build(self, text: str, error: bool) -> None:
+        self._building = False
+        self.buildingChanged.emit()
+        self.message.emit(text, error)

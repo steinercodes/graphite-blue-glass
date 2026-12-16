@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from gbg import __version__, apptheme, cursors, frames, icons, kvantum
+from gbg import __version__, apptheme, cursors, frames, icons, kvantum, svgraster
 from gbg.errors import GbgError, Issue, UnsafePathError, ValidationError
 from gbg.fsutil import atomic_write, check_output_dir, join_inside, safe_relative
 from gbg.render import render
@@ -30,12 +30,14 @@ from gbg.validators import contrast
 
 MANIFEST = "manifest.json"
 MANIFEST_GENERATOR = "graphite-blue-glass/gbg"
-FORMATS = ("kconfig", "svg", "json", "js")
+FORMATS = ("kconfig", "svg", "json", "js", "qml")
 _SVG_NS = "{http://www.w3.org/2000/svg}"
 _XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
 _OUTPUT_FIELDS = re.compile(r"\{(\w+)\}")
 # Converte os SVGs de um tema de cursores nos arquivos XCursor (cursors.render_xcursors).
 XcursorRenderer = Callable[[cursors.CursorTheme, Tokens, dict[str, str]], dict[str, bytes]]
+# Desenha um SVG em PNG em cada tamanho (svgraster.render_pngs): svg, tamanhos, origem p/ erros.
+RasterRenderer = Callable[[str, list[tuple[int, int]], str], dict[tuple[int, int], bytes]]
 
 
 @dataclass(frozen=True)
@@ -77,7 +79,7 @@ def _sha256(data: bytes) -> str:
 
 def load_components(src_dir: Path) -> list[Component]:
     data = read_toml(src_dir / "components.toml")
-    known = {"component", "frameset", "asset", "bundle", "kvantum", "icontheme", "apptheme", "cursortheme"}
+    known = {"component", "frameset", "asset", "bundle", "raster", "kvantum", "icontheme", "apptheme", "cursortheme"}
     unknown_tables = sorted(set(data) - known)
     if unknown_tables:
         raise ValidationError([Issue("components.toml", f"tabelas desconhecidas: {unknown_tables}")])
@@ -159,6 +161,74 @@ def load_assets(src_dir: Path, vendor_dir: Path) -> tuple[list[Asset], dict[str,
         assets.append(Asset(item["id"], source, output, item["sha256"]))
         contents[item["id"]] = data
     return assets, contents, issues
+
+
+@dataclass(frozen=True)
+class Raster:
+    """Um SVG de src/ desenhado em PNG nos tamanhos pedidos (`{size}` no output vira LxA)."""
+
+    id: str
+    template: PurePosixPath
+    output: str
+    sizes: tuple[tuple[int, int], ...]
+
+
+def load_rasters(src_dir: Path) -> tuple[list[Raster], list[Issue]]:
+    items = read_toml(src_dir / "components.toml").get("raster", [])
+    if not isinstance(items, list):
+        return [], [Issue("components.toml", "raster deve ser uma lista de [[raster]]")]
+    rasters: list[Raster] = []
+    issues: list[Issue] = []
+    seen: set[str] = set()
+    for index, item in enumerate(items):
+        where = f"components.toml raster[{index}]"
+        if not isinstance(item, dict) or set(item) != {"id", "template", "output", "sizes"}:
+            issues.append(Issue(where, "precisa exatamente de id, template, output e sizes"))
+            continue
+        if not all(isinstance(item[key], str) for key in ("id", "template", "output")):
+            issues.append(Issue(where, "id, template e output devem ser texto"))
+            continue
+        sizes = item["sizes"]
+        pattern = r"([1-9][0-9]{1,4})x([1-9][0-9]{1,4})"
+        listed = sizes if isinstance(sizes, list) else []
+        parsed = [re.fullmatch(pattern, s) if isinstance(s, str) else None for s in listed]
+        if not parsed or None in parsed:
+            issues.append(Issue(where, 'sizes deve ser uma lista como ["2560x1080"]'))
+            continue
+        if item["id"] in seen:
+            issues.append(Issue(where, f"id duplicado {item['id']!r}"))
+        seen.add(item["id"])
+        unknown = set(_OUTPUT_FIELDS.findall(item["output"])) - {"id", "size"}
+        if unknown or "{size}" not in item["output"] or not item["output"].endswith(".png"):
+            issues.append(Issue(where, "output precisa de {size}, terminar em .png e só usar {id} e {size}"))
+            continue
+        try:
+            template = safe_relative(item["template"])
+            safe_relative(_OUTPUT_FIELDS.sub("x", item["output"]))
+        except UnsafePathError as exc:
+            issues.append(Issue(where, str(exc)))
+            continue
+        if not (src_dir / template).is_file():
+            issues.append(Issue(where, f"template inexistente src/{template}"))
+            continue
+        size_list = tuple((int(m.group(1)), int(m.group(2))) for m in parsed if m is not None)
+        rasters.append(Raster(item["id"], template, item["output"], size_list))
+    return rasters, issues
+
+
+def validate_raster(svg: str, sizes: tuple[tuple[int, int], ...], where: str) -> list[Issue]:
+    """O SVG tem de ter viewBox, e cada tamanho, a proporção dele (o desenho não é recortado)."""
+    issues = validate_svg(svg, where)
+    if issues:
+        return issues
+    box = (ET.fromstring(svg).get("viewBox") or "").split()
+    if len(box) != 4:
+        return [Issue(where, "o SVG desenhado em PNG precisa de viewBox")]
+    ratio = float(box[2]) / float(box[3])
+    for width, height in sizes:
+        if abs(width / height - ratio) > 0.005:
+            issues.append(Issue(where, f"{width}x{height} não tem a proporção do desenho ({box[2]}x{box[3]})"))
+    return issues
 
 
 # Extensão -> formato dos arquivos de um bundle (depois de tirar o `.in`).
@@ -366,13 +436,20 @@ def validate_frame(text: str, where: str, variant: str) -> list[Issue]:
 
 
 def plan(
-    tokens: Tokens, src_dir: Path, vendor_dir: Path | None = None, *, xcursor: XcursorRenderer | None = None
+    tokens: Tokens,
+    src_dir: Path,
+    vendor_dir: Path | None = None,
+    *,
+    xcursor: XcursorRenderer | None = None,
+    raster: RasterRenderer | None = None,
 ) -> Plan:
     """Renderiza e valida todos os artefatos em memória. `vendor_dir` padrão: `vendor/` ao lado de `src/`.
 
     Os temas de cursores saem sempre em SVG (o que o KWin usa no Wayland). Os arquivos XCursor,
     para aplicativos X11 e GTK3, só saem com `xcursor`: a conversão chama ferramentas externas
     (`cursors.render_xcursors`), então `gbg build` e o editor a pedem e `gbg validate`, não.
+    Do mesmo jeito, os PNG de `[[raster]]` só saem com `raster` (`svgraster.render_pngs`); o mesmo
+    SVG no mesmo tamanho é desenhado uma vez só, para todos os modos e saídas.
     """
     issues = contrast.check(tokens)
     components = load_components(src_dir)
@@ -380,6 +457,9 @@ def plan(
     issues.extend(asset_issues)
     bundles, bundle_issues = load_bundles(src_dir)
     issues.extend(bundle_issues)
+    rasters, raster_issues = load_rasters(src_dir)
+    issues.extend(raster_issues)
+    drawn: dict[tuple[str, tuple[int, int]], bytes] = {}
     bundle_files: list[tuple[Bundle, dict[str, Path]]] = []
     for bundle in bundles:
         files, file_issues = _bundle_files(src_dir, bundle)
@@ -478,7 +558,7 @@ def plan(
                 issues.extend(validate_kconfig(text, relative))
             elif component.format == "svg":
                 issues.extend(validate_svg(text, relative))
-            elif component.format == "js":
+            elif component.format in ("js", "qml"):
                 issues.extend(validate_js(text, relative))
             elif component.format == "json":
                 issues.extend(validate_json(text, relative))
@@ -509,6 +589,30 @@ def plan(
                 if relative in result.files:
                     issues.append(Issue(source, f"saída duplicada {relative}"))
                 result.files[relative] = text.encode("utf-8")
+        for drawing in rasters:
+            source = f"src/{drawing.template}"
+            try:
+                svg = render((src_dir / drawing.template).read_text(encoding="utf-8"), namespace, source)
+            except ValidationError as exc:
+                issues.extend(exc.issues)
+                continue
+            found = validate_raster(svg, drawing.sizes, f"{source} ({drawing.id})")
+            issues.extend(found)
+            if found or raster is None:
+                continue
+            key = _sha256(svg.encode("utf-8"))
+            missing = [size for size in drawing.sizes if (key, size) not in drawn]
+            if missing and not issues:
+                for size, data in raster(svg, missing, source).items():
+                    drawn[(key, size)] = data
+            for width, height in drawing.sizes:
+                data = drawn.get((key, (width, height)), b"")
+                relative = f"{mode}/{safe_relative(drawing.output.format(id=tokens.id, size=f'{width}x{height}'))}"
+                if not issues and svgraster.png_size(data) != (width, height):
+                    issues.append(Issue(relative, f"o desenho não gerou um PNG de {width}x{height}"))
+                if relative in result.files:
+                    issues.append(Issue(source, f"saída duplicada {relative}"))
+                result.files[relative] = data
         # O .kvconfig ao lado de cada SVG do Kvantum só pode citar elementos que o SVG tem.
         for relative, svg_text in kvantum_svgs.items():
             config_path = relative.removesuffix(".svg") + ".kvconfig"

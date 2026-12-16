@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -13,13 +14,13 @@ from typing import Any
 
 import pytest
 
-from gbg import build
+from gbg import build, svgraster
 from gbg.tokens import parse_tokens
 from gbg_install import identity
 from gbg_install.artifacts import component_of
 from gbg_install.errors import InstallError
 from gbg_install.state import load_state, save_state
-from tests.conftest import SRC_DIR
+from tests.conftest import SRC_DIR, fake_raster
 from tests.test_installer import Harness
 
 PACKAGE = "wallpapers/GraphiteBlue"
@@ -43,22 +44,36 @@ def image_uri(h: Harness) -> str:
 
 
 def test_wallpaper_package_is_a_plasma_image_package(token_data: dict[str, Any]) -> None:
-    files = build.plan(parse_tokens(token_data), SRC_DIR).files
+    files = build.plan(parse_tokens(token_data), SRC_DIR, raster=fake_raster).files
     metadata = json.loads(files[f"glass/{PACKAGE}/metadata.json"])
     assert metadata["KPackageStructure"] == "Wallpaper/Images"
     assert metadata["KPlugin"]["Id"] == "GraphiteBlue"
-    images = [p for p in files if p.startswith(f"glass/{PACKAGE}/contents/images/")]
-    assert images == [f"glass/{PACKAGE}/contents/images/2560x1080.svg"]
-    svg = files[images[0]]
-    # O Plasma escolhe a imagem pelo tamanho no nome: ele precisa ser o do desenho.
-    root = ET.fromstring(svg)
+    images = sorted(p for p in files if p.startswith(f"glass/{PACKAGE}/contents/images/"))
+    # Só PNG prontos: um SVG no pacote faria o Plasma desenhá-lo (1,5 s) a cada login.
+    assert images == [f"glass/{PACKAGE}/contents/images/{size}.png" for size in ("2560x1080", "5120x2160")]
+    for path in images:
+        # O Plasma escolhe a imagem pelo tamanho no nome: ele precisa ser o da imagem.
+        size = path.rsplit("/", 1)[1].removesuffix(".png")
+        assert svgraster.png_size(files[path]) == tuple(int(n) for n in size.split("x"))
+        assert files[path] == files[path.replace("glass/", "solid/", 1)], "igual nos dois modos"
+    root = ET.fromstring(files["glass/preview/wallpaper.svg"])
     assert root.get("viewBox") == "0 0 2560 1080"
-    assert (root.get("width"), root.get("height")) == ("2560", "1080")
-    assert svg == files[f"solid/{PACKAGE}/contents/images/2560x1080.svg"], "igual nos dois modos"
+
+
+def test_wallpaper_is_drawn_once_per_size(token_data: dict[str, Any]) -> None:
+    """Desenhar custa segundos: o mesmo SVG no mesmo tamanho sai uma vez para os dois modos e o SDDM."""
+    calls: list[tuple[int, int]] = []
+
+    def counting(svg: str, sizes: list[tuple[int, int]], where: str) -> dict[tuple[int, int], bytes]:
+        calls.extend(sizes)
+        return fake_raster(svg, sizes, where)
+
+    build.plan(parse_tokens(token_data), SRC_DIR, raster=counting)
+    assert sorted(calls) == [(2560, 1080), (5120, 2160)]
 
 
 def test_wallpaper_colors_come_from_the_palette(token_data: dict[str, Any]) -> None:
-    path = f"glass/{PACKAGE}/contents/images/2560x1080.svg"
+    path = "glass/preview/wallpaper.svg"
     svg = build.plan(parse_tokens(token_data), SRC_DIR).files[path].decode()
     palette = {value.upper() for value in token_data["palette"].values()}
     used = {match.upper() for match in re.findall(r"#[0-9A-Fa-f]{6}\b", svg)}
@@ -70,8 +85,48 @@ def test_wallpaper_colors_come_from_the_palette(token_data: dict[str, Any]) -> N
     assert "#FF8800" in changed.upper() and changed != svg
 
 
+# Desenha o SVG gerado no tamanho pedido e encerra; o QtSvg avisa quando ignora um filtro.
+RENDER_HARNESS = """
+import QtQuick
+import QtQuick.Window
+
+Window {
+    width: __W__; height: __H__; visible: true
+    Image {
+        anchors.fill: parent
+        source: "__SVG__"
+        sourceSize: Qt.size(__W__, __H__)
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: false
+    }
+    Timer { interval: 100; running: true; onTriggered: Qt.quit() }
+}
+"""
+
+
+@pytest.mark.skipif(QML is None, reason="qml6 (Qt 6) não encontrado")
+@pytest.mark.parametrize("size", [(2560, 1080), (3840, 2160)])
+def test_wallpaper_renders_every_filter(built: Path, tmp_path: Path, size: tuple[int, int]) -> None:
+    """Uma região de filtro grande demais faz o QtSvg 6.12 pular o desfoque, em silêncio no Plasma.
+
+    Aconteceu com o brilho das estrelas (região de 500%) a 2560x1080 e com vários filtros em 4K:
+    as regiões agora são justas (ADR 0015).
+    """
+    assert QML is not None
+    width, height = size
+    svg = built / "glass/preview/wallpaper.svg"
+    harness = tmp_path / "render.qml"
+    text = RENDER_HARNESS.replace("__SVG__", svg.as_uri()).replace("__W__", str(width)).replace("__H__", str(height))
+    harness.write_text(text, encoding="utf-8")
+    env = {**os.environ, "QT_FORCE_STDERR_LOGGING": "1", "QT_QPA_PLATFORM": "offscreen", "LC_ALL": "C.UTF-8"}
+    done = subprocess.run([QML, str(harness)], capture_output=True, text=True, timeout=120, env=env, check=False)
+    output = done.stdout + done.stderr
+    assert done.returncode == 0, output
+    assert "qt.svg" not in output and "imageio" not in output, output
+
+
 def test_paths_belong_to_their_components() -> None:
-    found = component_of(f"{PACKAGE}/contents/images/2560x1080.svg")
+    found = component_of(f"{PACKAGE}/contents/images/2560x1080.png")
     assert found is not None and found.id == "wallpaper"
     found = component_of(f"{CURSORS}/cursors_scalable/default/default.svg")
     assert found is not None and found.id == "cursors"
@@ -108,6 +163,29 @@ def test_wallpaper_apply_and_revert_return_every_desktop(h: Harness) -> None:
     assert state is not None and state.wallpaper is None
 
 
+def test_upgrade_from_the_svg_wallpaper_removes_it_and_keeps_the_desktop(h: Harness) -> None:
+    """Instalações da etapa 7 tinham um SVG no pacote; a atualização o troca pelos PNG sem mexer no fundo."""
+    assert h.installer.wallpaper_apply() == 0
+    old = f"{PACKAGE}/contents/images/2560x1080.svg"
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1080"/>'
+    h.data(old).write_bytes(svg)
+    state = load_state(h.roots)
+    assert state is not None
+    state.files[old] = hashlib.sha256(svg).hexdigest()
+    save_state(h.roots, state)
+    desktops = dict(h.runner.desktops)
+    h.out.truncate(0)
+    h.out.seek(0)
+    assert h.installer.install("glass", None) == 0
+    assert not h.data(old).exists()
+    images = sorted(p.name for p in h.data(f"{PACKAGE}/contents/images").iterdir())
+    assert images == ["2560x1080.png", "5120x2160.png"]
+    assert h.runner.desktops == desktops, "o endereço do pacote não muda: nada a regravar"
+    assert "papel de parede atualizado aparece no próximo login" in h.out.getvalue()
+    state = load_state(h.roots)
+    assert state is not None and old not in state.files
+
+
 def test_second_apply_keeps_the_first_return_point_and_adds_new_desktops(h: Harness) -> None:
     h.runner._set(*identity.LOCKSCREEN_KEY, "file:///minha/foto.png")
     assert h.installer.wallpaper_apply() == 0
@@ -131,7 +209,7 @@ def test_wallpaper_dry_run_and_cancel_change_nothing(h: Harness) -> None:
 
 
 def test_wallpaper_needs_the_component_intact(h: Harness) -> None:
-    h.data(f"{PACKAGE}/contents/images/2560x1080.svg").write_text("<svg/>", encoding="utf-8")
+    h.data(f"{PACKAGE}/contents/images/2560x1080.png").write_bytes(b"editado")
     with pytest.raises(InstallError, match="ausente ou editado"):
         h.installer.wallpaper_apply()
     state = load_state(h.roots)

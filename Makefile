@@ -13,11 +13,11 @@ test:
 
 lint:
 	ruff check generator scripts editor tests
-	shellcheck scripts/gbg-install
+	shellcheck scripts/gbg-install scripts/gbg-system
 
 format-check:
 	ruff format --check generator scripts editor tests
-	shfmt -d scripts/gbg-install
+	shfmt -d scripts/gbg-install scripts/gbg-system
 
 typecheck:
 	mypy

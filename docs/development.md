@@ -13,7 +13,7 @@ O `Makefile` define `PYTHONPATH=generator:scripts:editor`, então nada precisa s
 |---|---|
 | `make check` | `lint`, `format-check`, `typecheck`, `test` e `validate` |
 | `make validate` | Valida tokens, contraste e templates; não escreve nada |
-| `make build` | Gera `build/glass/` e `build/solid/` com `manifest.json`. Os cursores XCursor saem do `kcursorgen` (pacote `breeze`) e do `xcursorgen` (pacote `xorg-xcursorgen`); sem eles, o build falha e diz o que falta (ADR 0015). `make validate` e `make check` não precisam deles |
+| `make build` | Gera `build/glass/` e `build/solid/` com `manifest.json`. Os cursores XCursor saem do `kcursorgen` (pacote `breeze`) e do `xcursorgen` (pacote `xorg-xcursorgen`); sem eles, o build falha e diz o que falta (ADR 0015). O papel de parede é desenhado em PNG pelo PySide6 (pacote `pyside6`), cerca de 8 s. `make validate` não precisa de nenhum deles; `make check` usa o PySide6 só nos testes do desenho real, pulados sem ele |
 | `make build-check` | Compara `build/` com o que seria gerado; não escreve nada |
 | `make contrast` | Tabela de contraste por modo |
 | `make doctor` | Diagnóstico do instalador; só leitura |

@@ -50,9 +50,10 @@ COMPONENTS = (
     Component("fonts", "Fontes Inter e JetBrains Mono", ("fonts/",)),
 )
 COMPONENT_IDS = tuple(component.id for component in COMPONENTS)
-# Gerados, mas não instalados. `installer/` traz dados que o próprio instalador lê.
+# Gerados, mas não instalados. `installer/` traz dados que o próprio instalador lê;
+# `sddm/` é do sistema (/usr/share/sddm/themes), instalado pelo script de sistema (ADR 0016).
 INSTALLER_DATA = "installer/"
-NOT_INSTALLED = ("preview/", INSTALLER_DATA)
+NOT_INSTALLED = ("preview/", "sddm/", INSTALLER_DATA)
 
 
 @dataclass(frozen=True)

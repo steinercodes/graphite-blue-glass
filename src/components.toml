@@ -76,6 +76,13 @@ template = "plasma/look-and-feel/defaults.in"
 output = "plasma/look-and-feel/{id}{mode}/contents/defaults"
 format = "kconfig"
 
+# Tela de abertura (etapa 8, ADR 0016): usada só depois de `gbg-install splash apply`.
+[[component]]
+id = "lookandfeel-splash"
+template = "plasma/look-and-feel/Splash.qml.in"
+output = "plasma/look-and-feel/{id}{mode}/contents/splash/Splash.qml"
+format = "qml"
+
 [[component]]
 id = "lookandfeel-layout"
 template = "plasma/look-and-feel/layout.js.in"
@@ -90,19 +97,27 @@ output = "icons/hicolor/scalable/apps/graphite-blue.svg"
 format = "svg"
 
 # --- Identidade (etapa 7) ---
-# Papel de parede: pacote de imagens do Plasma com um SVG desenhado só com cores da paleta,
-# que o plugin de imagem desenha (com o QtSvg) na resolução de cada tela. Igual nos dois
-# modos; `gbg-install wallpaper apply` (ADR 0015).
+# Papel de parede: pacote de imagens do Plasma com um SVG desenhado só com cores da paleta.
+# O SVG vira PNG no build (QtSvg, `gbg/svgraster.py`): desenhá-lo no login levava 1,5 s; abrir
+# o PNG leva ~20 ms. 2560x1080 é o monitor de referência; 5120x2160 cobre telas 4K (o Plasma
+# corta as laterais em 16:9). Igual nos dois modos; `gbg-install wallpaper apply` (ADR 0015).
 [[component]]
 id = "wallpaper-metadata"
 template = "wallpaper/metadata.json.in"
 output = "wallpapers/{id}/metadata.json"
 format = "json"
 
-[[component]]
-id = "wallpaper-image"
+[[raster]]
+id = "wallpaper-images"
 template = "wallpaper/wallpaper.svg.in"
-output = "wallpapers/{id}/contents/images/2560x1080.svg"
+output = "wallpapers/{id}/contents/images/{size}.png"
+sizes = ["2560x1080", "5120x2160"]
+
+# O SVG que deu origem às imagens, para conferência e testes; não é instalado (preview/).
+[[component]]
+id = "wallpaper-source"
+template = "wallpaper/wallpaper.svg.in"
+output = "preview/wallpaper.svg"
 format = "svg"
 
 # Fontes globais do KDE: lidas pelo instalador (`fonts apply`), não instaladas.
@@ -131,6 +146,13 @@ format = "kconfig"
 id = "style-settings"
 template = "installer/style.kconfig.in"
 output = "installer/style.kconfig"
+format = "kconfig"
+
+# Tela de abertura do tema: lida pelo instalador (`splash apply`), não instalada.
+[[component]]
+id = "splash-settings"
+template = "installer/splash.kconfig.in"
+output = "installer/splash.kconfig"
 format = "kconfig"
 
 # Vitral como gerenciador de arquivos padrão: lido pelo instalador (`vitral apply`), não instalado.
@@ -233,6 +255,47 @@ output = "plasma/plasmoids/org.graphiteblue.weather"
 id = "plasmoid-dock"
 sources = ["plasma/plasmoids/dock", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.dock"
+
+# --- Tela de login do SDDM (etapa 8, ADR 0016) ---
+# Tema completo em build/<modo>/sddm/GraphiteBlue/. Não é instalado pelo gbg-install, que
+# só escreve na pasta pessoal: vai para /usr/share/sddm/themes/ pelo script de sistema.
+# Leva o papel de parede e a fonte Inter, porque o usuário do SDDM não lê a pasta pessoal.
+
+[[bundle]]
+id = "sddm-theme"
+sources = ["sddm/theme"]
+output = "sddm/GraphiteBlue"
+
+[[component]]
+id = "sddm-metadata"
+template = "sddm/metadata.desktop.in"
+output = "sddm/{id}/metadata.desktop"
+format = "kconfig"
+
+[[component]]
+id = "sddm-config"
+template = "sddm/theme.conf.in"
+output = "sddm/{id}/theme.conf"
+format = "kconfig"
+
+# O papel de parede pronto, nos mesmos tamanhos: o tema escolhe o mais próximo da tela.
+[[raster]]
+id = "sddm-background"
+template = "wallpaper/wallpaper.svg.in"
+output = "sddm/{id}/background-{size}.png"
+sizes = ["2560x1080", "5120x2160"]
+
+[[asset]]
+id = "sddm-font-inter"
+source = "fonts/InterVariable.ttf"
+output = "sddm/GraphiteBlue/fonts/InterVariable.ttf"
+sha256 = "4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf"
+
+[[asset]]
+id = "sddm-font-inter-license"
+source = "fonts/Inter-OFL.txt"
+output = "sddm/GraphiteBlue/fonts/Inter-OFL.txt"
+sha256 = "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
 
 # --- Estilo Kvantum dos aplicativos Qt (ADR 0012) ---
 # SVG gerado de src/kvantum/theme.toml e .kvconfig do template, lado a lado em

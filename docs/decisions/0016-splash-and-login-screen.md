@@ -1,0 +1,58 @@
+# ADR 0016 — Tela de abertura e tela de login
+
+- Status: Proposto (2026-12-16). Tela de abertura e tema do SDDM gerados e testados; falta o uso no desktop e a troca do gerenciador de login, que depende da aprovação do visual pelo usuário.
+- Contexto:
+  - A etapa 8 completa a identidade, depois do papel de parede e dos cursores (ADR 0015).
+  - O plano era um tema de tela de abertura (splash) e um tema do SDDM, com um script separado, rodado com `pkexec`, para o SDDM.
+  - No desktop de referência não há SDDM. O gerenciador de login é o Plasma Login Manager (`plasma-login-manager` 6.8.4, serviço `plasmalogin.service`).
+    - Verificado em 2026-12-16 pelo `display-manager.service` e pela lista de arquivos do pacote.
+    - Conferido no código-fonte do KDE, ramo `Plasma/6.8` (`src/frontend/greeter`, `src/frontend/kcm`, `src/frontend/settings`).
+  - O greeter do Plasma Login Manager não tem temas:
+    - a interface é um módulo QML compilado no próprio programa (`org.kde.plasma.login`, `Main.qml`);
+    - não há pasta de temas nem chave de tema;
+    - a configuração (`/etc/plasmalogin.conf`, mais as pastas `.conf.d`) só tem usuário e sessão pré-escolhidos, login automático, o relógio e o plugin de papel de parede com as opções dele.
+  - Quem ajusta a tela de login é o módulo "Tela de login" das Configurações do Sistema (`kcm_plasmalogin`). Ele age por um auxiliar KAuth que pede a senha de administrador:
+    - "save" grava `/etc/plasmalogin.conf` e copia a imagem do papel de parede para a pasta do usuário `plasmalogin`;
+    - "sync" copia arquivos de configuração do usuário para a pasta do `plasmalogin`: `kdeglobals` (com as cores do esquema), `plasmarc`, `kcminputrc`, `fonts.conf`, `kxkbrc` e outros;
+    - "reset" apaga o que foi copiado.
+  - O greeter usa o grupo de cores `Complementary` do `kdeglobals`, que o esquema do tema define. O `plasmarc` e o `kcminputrc` citam o tema do Plasma e os cursores pelo nome, mas eles estão instalados só na pasta do usuário (`~/.local/share`, `~/.icons`), que o usuário `plasmalogin` não lê. Nesses itens o greeter usa o padrão. O mesmo vale para as fontes Inter e JetBrains Mono.
+  - A tela de abertura é o `contents/splash/Splash.qml` de um pacote de tema global, carregado pelo `ksplashqml` quando o `ksplashrc` tem `Engine=KSplashQML` e `Theme=<pacote>`. No desktop de referência ela estava desligada (`Engine=none`, `Theme=None`), escolha do usuário que precisa ser preservada até um `splash apply`.
+- Decisão:
+  - **Tela de abertura** no pacote do tema global de cada modo, gerada dos tokens (`src/plasma/look-and-feel/Splash.qml.in`):
+    - o céu noturno do papel de parede (degradê de `ink` a `night`, com o brilho violeta discreto embaixo), o nome do tema e uma linha de progresso pelas etapas do login (`stage`, de 1 a 6);
+    - só QtQuick, sem imagens. O SVG do papel de parede levaria cerca de 2,3 s para desenhar, quase todo o tempo da tela de abertura;
+    - `gbg-install splash apply|revert` grava e desfaz o `ksplashrc`, registrando os valores anteriores, como os demais conjuntos de configurações (ADR 0007). A troca de modo regrava o `Theme`;
+    - o `defaults` do tema global continua sem tela de abertura: escolher o tema global nas Configurações não liga a tela de abertura sem o registro.
+  - **Tela de login: SDDM com um tema próprio**, pedido do usuário depois de saber que o Plasma Login Manager não aceita temas ("pode recriar uma do zero?"):
+    - modificar o Plasma Login Manager foi descartado: exigiria recompilar e substituir um pacote do sistema que cuida de senhas, desfeito a cada atualização. Trocar o greeter dele (`PLASMALOGIN_GREETER_EXEC`) exigiria falar um protocolo interno sem documentação;
+    - o SDDM 0.21 (pacote `sddm`, nos repositórios, sem conflito com o `plasma-login-manager`) aceita temas QML completos (Theme-API 2.0, `QtVersion=6`). O tema `GraphiteBlue` é gerado dos tokens (`src/sddm/`): o papel de parede "Noite na serra", um relógio grande com a data por extenso, um cartão de vidro com foto, nome e senha, e embaixo a escolha de sessão, o layout do teclado e os botões de energia;
+    - o cartão desfoca o papel de parede atrás dele (MultiEffect) com a superfície e a opacidade dos menus do tema por cima, a mesma validada para contraste sobre o pior fundo. No Solid, ou sem aceleração gráfica, a superfície é opaca;
+    - o tema leva o papel de parede e a fonte Inter, porque o usuário do SDDM não lê a pasta pessoal; os cursores vão para `/usr/share/icons`;
+    - a instalação no sistema é de um script separado, `scripts/gbg-system` (`install`, `enable`, `revert`, `status`), rodado com `pkexec`. O `gbg-install` continua só na pasta pessoal. O script escolhe o tema num arquivo próprio em `/etc/sddm.conf.d` (a configuração do CachyOS, em `/usr/lib/sddm/sddm.conf.d`, fica como está, inclusive o SDDM em Wayland com o KWin), só substitui pastas com o seu marcador e recusa links simbólicos do build;
+    - `enable` troca o gerenciador no próximo boot e registra o anterior; se ligar o SDDM falhar, volta o anterior na hora. O caminho de volta manual (Ctrl+Alt+F3 e `systemctl`) aparece antes da troca.
+  - **Tela de bloqueio**: só o papel de parede (ADR 0015) e as cores do esquema. Um desenho próprio com defeito pode deixar a sessão bloqueada sem saída pela interface, o que a regra de não quebrar o ambiente não aceita.
+- Consequências:
+  - A tela de abertura não precisa de permissão de sistema. Se o QML falhar, o `ksplashqml` termina com erro (verificado: código 1 com um QML inválido) e o login segue sem ela.
+  - Os testes carregam o QML gerado no `ksplashqml` real, sem tela, achando o tema pelo nome, como no login. Um tema inexistente cai no Breeze com código 0, por isso o teste confere no rastreamento das importações (`QML_IMPORT_TRACE`) que o arquivo carregado é o nosso.
+  - O `ksplashqml` não mostra avisos de binding, e o QtQuick 6.12 aceita calado uma propriedade com nome errado (a cor vira branco). Por isso o QML também passa pelo `qmllint` sem avisos e por um teste no `qml` do Qt que confere a linha de progresso em cada etapa.
+  - O tema do SDDM é testado sem o SDDM, com os objetos de contexto simulados no `qml` do Qt (login, senha errada, Caps Lock, mensagens, sessão, energia, vários usuários e nenhum), pelo `qmllint` e pelo greeter real (`sddm-greeter-qt6 --test-mode`, sem tela), que precisa carregá-lo e seguir aberto sem erros de QML. O teste sem tela usa a renderização por software, sem o desfoque; a prévia com a GPU foi feita num KWin virtual isolado.
+  - A troca do gerenciador de login é a única parte com risco de deixar o computador sem login gráfico. Por isso fica para depois da aprovação do visual, e o `revert` e o caminho manual pelo terminal ficam documentados.
+  - Trocar de modo no `gbg-install` não muda a tela de login: ela é do sistema, e o modo é escolhido no `gbg-system install --mode`.
+  - O Plasma Login Manager continua instalado; `revert` volta a ele.
+- Revisão de 2026-12-16, depois de o usuário abrir o tema no modo de teste, digitar a senha e o cartão ficar preso:
+  - no modo de teste (`--test-mode`) o greeter não tem o serviço do SDDM: o pedido de login vai para uma conexão fechada (`QIODevice::write (QLocalSocket): device not open`) e nunca volta resposta. A senha não sai do processo nem vai ao log. O cartão esperava para sempre. Agora, sem resposta em 15 s, ele destrava e avisa "O sistema de login não respondeu". No modo de teste também não há botões de energia (`canSuspend` etc. são falsos) nem nome do computador. Como o usuário achou os 15 s de espera iguais a travar, o tema reconhece o modo de teste por isso (o serviço do SDDM manda nome e permissões assim que o greeter conecta) e avisa na hora que a senha não é conferida. O pedido de login vai mesmo assim: se um SDDM de verdade responder, vale a resposta, e o login real nunca é bloqueado por essa detecção;
+  - fundo em PNG aberto de forma síncrona (ADR 0015): o primeiro quadro já sai completo, em 70 a 130 ms do carregamento do tema (medido sem tela, por software, a 2560×1080), contra cerca de 2 s mais 0,9 s de transição antes. A entrada animada do cartão (0,7 s) saiu; a saída depois do login caiu para 0,2 s;
+  - se o sistema explica a recusa (PAM: conta bloqueada, senha expirada), a explicação aparece no lugar de "Senha incorreta";
+  - como no Breeze: se a lista não tem todos os usuários (`containsAllUsers`) ou tem mais que o limite de fotos, o nome é digitado; com a lista, "Outro usuário" leva ao campo de nome;
+  - trocar de usuário limpa a senha digitada; Enter repetido enquanto espera não manda a senha duas vezes; a foto genérica do SDDM (`FacesDir/.face.icon`) vira as iniciais; o layout do teclado se troca também pelo teclado; botão de hibernar quando o sistema permite; clicar fora devolve o foco à senha e fecha o menu de sessões;
+  - `gbg-system enable` só troca o gerenciador se o tema instalado abrir no greeter real (`sddm-greeter-qt6 --test-mode`, sem tela, como o usuário `sddm`, o que prova também as permissões de leitura) sem erros de QML. O SDDM 0.21, quando o tema falha, volta ao tema embutido ("Fallback to embedded theme") em vez de deixar a tela vazia; a verificação recusa esse caso também;
+  - o teclado do login é o do sistema: o SDDM roda no KWin com `--locale1`, que lê o layout do `localectl` (`br`, verificado em 2026-12-16).
+- Reanálise de 2026-12-16 (código do SDDM 0.21 conferido):
+  - o SDDM grava `primaryScreen` uma vez, ao criar a janela de cada tela, e não o atualiza quando a tela principal muda ou some. Esconder o cartão fora da principal podia deixar o login sem cartão nenhum; agora todas as telas mostram o cartão, como o Breeze, e a janela que fica ativa dá o foco à senha;
+  - em Wayland, `keyboard.capsLock` é sempre falso e `keyboard.layouts` vem vazio. O tema deduz o Caps Lock das teclas: letra maiúscula sem Shift (ou minúscula com Shift) liga o aviso, e a tecla Caps Lock o inverte depois da primeira pista. O valor do SDDM continua valendo onde existe (X11);
+  - numa senha errada o SDDM manda a mensagem crua do PAM (`informationMessage`, "Authentication failure" ou "Falha de autenticação") e depois `loginFailed` duas vezes. A mensagem genérica é trocada por "Senha incorreta"; um motivo específico continua aparecendo. Só a primeira recusa conta: a segunda não sacode o cartão de novo nem apaga a senha que já se digita;
+  - um segundo pedido enquanto o primeiro não terminou é descartado pelo SDDM em silêncio ("Existing authentication ongoing"). O cartão não reenvia enquanto espera; uma resposta que chega depois do limite de 15 s mostra o aviso sem apagar a nova digitação;
+  - sem nenhuma sessão instalada (`sessions.count` 0), o índice de sessão seria inválido e o SDDM não responderia: o cartão avisa e não envia;
+  - sem a lista de usuários, o campo de nome vem com `userModel.lastUser`;
+  - `gbg-system`: o arquivo passou a `/etc/sddm.conf.d/zz-graphite-blue.conf`, lido por último entre os `.conf.d`, e o `install` avisa se `/etc/sddm.conf` escolhe outro tema. A troca usa `systemctl enable --force`, que substitui o `display-manager.service` de uma vez, sem um momento sem gerenciador; só depois desativa o anterior (uma falha aí vira aviso). O `revert` recusa voltar a um serviço que não existe mais. Ele roda como root o código do repositório: isso fica explícito na documentação;
+  - limite conhecido: a verificação do `enable` abre o tema no greeter sem tela, por software. Ela não cobre o KWin do login com o driver da NVIDIA; por isso o caminho de volta pelo terminal continua documentado e mostrado antes da troca.

@@ -1,0 +1,84 @@
+// {{ meta.name | text }}: tela de abertura (KSplashQML), modo {{ mode.title | text }}.
+// Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+// O céu noturno do papel de parede, o nome do tema e uma linha de progresso pelas
+// etapas do login (`stage`, de 1 a 6, informado pelo ksplashqml). Só QtQuick: sem
+// imagens, nada para carregar além deste arquivo. O fundo está no primeiro quadro; o nome e
+// a barra entram em 200 ms, e a barra anda em 250 ms por etapa.
+import QtQuick
+
+Rectangle {
+    id: root
+
+    property int stage
+
+    readonly property color ink: "{{ palette.ink | hex }}"
+    readonly property color night: "{{ palette.night | hex }}"
+    readonly property color glow: "{{ palette.violet_deep | hex }}"
+    readonly property color accent: "{{ color.accent.base | hex }}"
+    readonly property color track: "{{ color.border.subtle | hex }}"
+    readonly property color text: "{{ color.text.primary | hex }}"
+    // Medidas proporcionais à altura da tela (referência: 1080 px).
+    readonly property real unit: height / 1080
+    readonly property int lastStage: 6
+
+    color: ink
+    gradient: Gradient {
+        GradientStop { position: 0.0; color: root.ink }
+        GradientStop { position: 0.58; color: root.night }
+        // O brilho violeta discreto do horizonte do papel de parede.
+        GradientStop { position: 1.0; color: Qt.tint(root.night, Qt.rgba(root.glow.r, root.glow.g, root.glow.b, 0.22)) }
+    }
+
+    Column {
+        id: content
+
+        anchors.centerIn: parent
+        spacing: Math.round(28 * root.unit)
+        opacity: 0
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "{{ meta.name | text }}"
+            color: root.text
+            font.family: {{ typography.ui_family | json }}
+            font.pixelSize: Math.round(40 * root.unit)
+            font.weight: Font.Light
+            font.letterSpacing: Math.round(2 * root.unit)
+            textFormat: Text.PlainText
+            Accessible.role: Accessible.StaticText
+            Accessible.name: text
+        }
+
+        Rectangle {
+            id: bar
+
+            objectName: "bar"
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.round(240 * root.unit)
+            height: Math.max(2, Math.round(3 * root.unit))
+            radius: height / 2
+            color: root.track
+
+            Rectangle {
+                objectName: "progress"
+                height: parent.height
+                radius: parent.radius
+                color: root.accent
+                width: parent.width * Math.min(Math.max(root.stage, 0), root.lastStage) / root.lastStage
+
+                Behavior on width {
+                    NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+                }
+            }
+        }
+    }
+
+    OpacityAnimator {
+        target: content
+        from: 0
+        to: 1
+        duration: 200
+        easing.type: Easing.OutQuad
+        running: true
+    }
+}

@@ -1,0 +1,10 @@
+# {{ meta.name | text }} — tela de abertura, modo {{ mode.title | text }}.
+# Gerado por gbg a partir de palette/tokens.toml. Não edite: altere os tokens.
+# Não é instalado: `gbg-install splash apply` grava estas chaves (com
+# kwriteconfig6 --notify), depois de registrar os valores atuais para
+# `splash revert` e `uninstall`. Cada seção é "arquivo:grupo".
+
+# O ksplashqml carrega contents/splash/Splash.qml do tema global indicado.
+[ksplashrc:KSplash]
+Engine=KSplashQML
+Theme={{ meta.id | text }}{{ mode.title | text }}

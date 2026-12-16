@@ -9,12 +9,15 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time
 import tomllib
 from pathlib import Path
 
 import pytest
 
 pytest.importorskip("PySide6")
+
+from PySide6.QtCore import QCoreApplication, QEventLoop
 
 from gbg_editor.app import main
 from gbg_editor.bridge import SECTIONS, EditorBridge
@@ -77,6 +80,16 @@ def test_invalid_value_is_shown_on_its_field_and_blocks_saving(bridge: EditorBri
     assert not (tmp_path / "overrides.toml").exists()
 
 
+def wait_for_build(bridge: EditorBridge, seconds: float = 120) -> None:
+    """O build roda numa thread; o resultado chega pela fila de eventos do Qt."""
+    assert QCoreApplication.instance() or QCoreApplication([])
+    deadline = time.monotonic() + seconds
+    while bridge.building:
+        assert time.monotonic() < deadline, "o build não terminou"
+        QCoreApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 50)
+        time.sleep(0.01)
+
+
 def test_save_and_build_report_what_they_did(bridge: EditorBridge, tmp_path: Path) -> None:
     received = messages(bridge)
     bridge.setValue("decoration.title_alignment", "AlignCenter", False)
@@ -87,8 +100,10 @@ def test_save_and_build_report_what_they_did(bridge: EditorBridge, tmp_path: Pat
     }
     assert not bridge.dirty
     assert bridge.build()
+    assert bridge.building and not bridge.build(), "um build por vez"
+    wait_for_build(bridge)
     assert "TitleAlignment=AlignCenter" in (tmp_path / "build/glass/installer/decoration.kconfig").read_text("utf-8")
-    assert [error for _, error in received] == [False, False]
+    assert [error for _, error in received] == [False, False, False], "salvo, gerando, gerado"
     assert "instalador" in received[-1][0]
 
 

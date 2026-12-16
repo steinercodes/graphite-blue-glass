@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TextIO
 
-from gbg import build, cursors
+from gbg import build, cursors, svgraster
 from gbg.errors import GbgError, ValidationError
 from gbg.tokens import MODES, Tokens, load_tokens
 from gbg.validators import contrast
@@ -77,7 +77,7 @@ def _glass_summary(tokens: Tokens) -> str:
 
 def _cmd_build(args: argparse.Namespace, out: TextIO) -> int:
     tokens = _load(args)
-    result = build.plan(tokens, args.src, xcursor=cursors.render_xcursors)
+    result = build.plan(tokens, args.src, xcursor=cursors.render_xcursors, raster=svgraster.render_pngs)
     if args.check:
         target = args.out.expanduser().resolve()
         differences = build.diff(result, target)
