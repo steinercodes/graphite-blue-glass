@@ -22,6 +22,7 @@ BEFORE = (
     "[Default Applications]\ninode/directory=org.kde.dolphin.desktop\ntext/plain=org.kde.kate.desktop\n"
 )
 REPO_DESKTOP = Path(__file__).resolve().parents[1] / "vitral" / VITRAL_DESKTOP
+RELOAD = ["--dest=org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus.ReloadConfig"]
 
 
 def mimeapps(h: Harness) -> dict[str, dict[str, str]]:
@@ -188,3 +189,23 @@ def test_cli_vitral_commands(installed: Harness) -> None:
     assert "Gerenciador de arquivos: Vitral" in out.getvalue()
     assert run("vitral", "revert", "--yes") == 0, err.getvalue()
     assert mimeapps(h)[DEFAULTS]["inode/directory"] == "org.kde.dolphin.desktop"
+
+
+def test_apply_and_revert_make_the_session_bus_reread_the_services(installed: Harness) -> None:
+    """Uma pasta de serviços criada depois do início da sessão não é observada pelo dbus-broker."""
+    h = installed
+    h.installer.settings_apply("vitral")
+    assert h.runner.signals.count(RELOAD) == 1
+    write = next(i for i, c in enumerate(h.runner.calls) if c[0] == "kwriteconfig6")
+    reload = next(i for i, c in enumerate(h.runner.calls) if c[0] == "dbus-send")
+    assert write < reload
+    h.installer.settings_revert("vitral")
+    assert h.runner.signals.count(RELOAD) == 2
+
+
+def test_without_dbus_send_the_service_waits_for_the_next_session(installed: Harness) -> None:
+    h = installed
+    h.runner.tools.discard("dbus-send")
+    assert h.installer.settings_apply("vitral") == 0
+    assert (h.roots.data / VITRAL_SERVICE).is_file()
+    assert "vale a partir da próxima sessão" in h.out.getvalue()

@@ -147,6 +147,23 @@ class Kde:
             ]
         )
 
+    def reload_dbus(self) -> None:
+        """Faz o barramento da sessão reler os arquivos de serviço.
+
+        O dbus-broker 37 relê sozinho as pastas que já existiam, mas não uma pasta de
+        serviços criada depois do início da sessão (verificado no Plasma 6.8.4).
+        """
+        self._run(
+            [
+                "dbus-send",
+                "--session",
+                "--print-reply",
+                "--dest=org.freedesktop.DBus",
+                "/org/freedesktop/DBus",
+                "org.freedesktop.DBus.ReloadConfig",
+            ]
+        )
+
     def reconfigure_kwin(self) -> None:
         """Faz o KWin reler a configuração (fonte da barra de título)."""
         self._run(["qdbus6", "org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure"])

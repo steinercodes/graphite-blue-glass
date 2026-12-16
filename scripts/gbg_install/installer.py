@@ -831,9 +831,15 @@ class Installer:
         return values
 
     def _after_settings(self, settings: SettingsSet) -> None:
-        """O KWin relê a decoração; sem o qdbus6, as janelas mudam ao entrar de novo na sessão."""
+        """O KWin relê a decoração (sem o qdbus6, as janelas mudam ao entrar de novo na sessão) e o
+        barramento relê os serviços D-Bus."""
         if settings.reconfigure_kwin and self.kde.runner.which("qdbus6"):
             self.kde.reconfigure_kwin()
+        if settings.dbus_service:
+            if self.kde.runner.which("dbus-send"):
+                self.kde.reload_dbus()
+            else:
+                self._say("Sem o dbus-send, a troca do serviço D-Bus vale a partir da próxima sessão.")
 
     def _check_settings(self, state: State, settings: SettingsSet) -> None:
         missing = [c for c in settings.components if c not in state.components]
