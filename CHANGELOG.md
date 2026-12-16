@@ -7,6 +7,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 ### Adicionado
 - Textos no idioma do sistema (ADR 0019): português, inglês, espanhol, italiano e alemão, e inglês em qualquer outro idioma. Valem para widgets, tela de login, Vitral, editor, instalador, script de sistema e gerador. Os catálogos ficam em `i18n/*.po`, conferidos por `make i18n-check`, que faz parte do `make check`. Os metadados dos widgets, do tema global, do papel de parede e da tela de login saem com o nome e a descrição em cada idioma. O rótulo do lançador segue o idioma do Plasma ao aplicar o layout.
 
+### Corrigido
+- `restore` do backup que `layout revert` faz traz o layout de volta e também devolve ao registro o ponto de volta de antes do layout; antes, o registro ficava sem ele, e `layout revert` e `uninstall` não voltavam mais aos painéis originais.
+
 ### Alterado
 - O tema passa a se chamar **Obsidiana** (`themes/obsidiana/`, id `Obsidiana`): a cor de destaque é lilás, não azul. Os tokens saem de `palette/tokens.toml` para `themes/<tema>/tokens.toml`, e o build passa a `build/<tema>/<modo>/`, com todos os temas; o primeiro `make build` remove o formato antigo. Na máquina, a troca é um `install --mode <modo>`, que reaplica o que estiver aplicado e só então remove os arquivos do Graphite Blue; até lá, `status`, `revert` e `uninstall` continuam funcionando com o registro antigo (ADR 0018).
 - O editor guarda uma sobreposição por tema, em `~/.config/matiz/themes/<tema>/overrides.toml`.

@@ -203,6 +203,35 @@ class TestRevert:
         assert h.installer.restore(state.backups[-1]) == 0
         assert "graphite-blue-topbar" in (h.runner.panels() or "")
 
+    def test_restoring_the_reverted_layout_brings_back_its_return_point(self, installed: Harness) -> None:
+        """Depois de `layout revert` e `restore` do backup que ele fez, `layout revert` e `uninstall` ainda
+        voltam aos painéis de antes do layout (o registro aponta de novo para o mesmo ponto de volta)."""
+        h = installed
+        h.installer.layout_apply()
+        state = load_state(h.roots)
+        assert state is not None and state.layout is not None
+        original = state.layout
+        h.installer.layout_revert()
+        undone = load_state(h.roots)
+        assert undone is not None and undone.layout is None
+        h.installer.restore(undone.backups[-1])
+        relinked = load_state(h.roots)
+        assert relinked is not None and relinked.layout == original
+        assert f"`layout revert` volta ao backup {original}" in h.out.getvalue()
+        assert h.installer.layout_revert() == 0
+        assert h.runner.panels() == ORIGINAL_PANELS
+        h.installer.restore(load_state(h.roots).backups[-1])  # type: ignore[union-attr]
+        assert h.installer.uninstall() == 0
+        assert h.runner.panels() == ORIGINAL_PANELS
+
+    def test_restoring_other_backups_does_not_touch_the_layout_record(self, installed: Harness) -> None:
+        h = installed
+        state = load_state(h.roots)
+        assert state is not None and state.layout is None
+        h.installer.restore(state.backups[0])
+        after = load_state(h.roots)
+        assert after is not None and after.layout is None
+
     def test_requires_an_applied_layout(self, installed: Harness) -> None:
         with pytest.raises(InstallError, match="nada a desfazer"):
             installed.installer.layout_revert()

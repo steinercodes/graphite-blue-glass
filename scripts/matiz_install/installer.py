@@ -174,6 +174,10 @@ SAFE_EXEC = re.compile(r"/[A-Za-z0-9._/+-]+")
 META_E: KeySequence = (0x10000000 | 0x45, 0, 0, 0)  # Qt::META | Qt::Key_E
 SHORTCUT_TOOL = "busctl"
 # As chaves são as opções de `layout dock`; os valores, texto (traduzido onde é exibido).
+# Motivo do backup que `layout revert` faz do layout desfeito. Fica gravado no backup, sem tradução:
+# `restore` desse backup o reconhece e devolve ao registro o ponto de volta do layout.
+LAYOUT_UNDONE_REASON = "antes de desfazer o layout ({id})"
+LAYOUT_UNDONE = re.compile(r"antes de desfazer o layout \((?P<id>[^()]+)\)")
 DOCK_POSITIONS = {"bottom": N_("embaixo"), "left": N_("à esquerda"), "right": N_("à direita")}
 # Níveis do `doctor`: o valor (comparado) e o rótulo exibido.
 DOCTOR_LEVELS = {"ok": N_("ok"), "info": N_("info"), "aviso": N_("aviso"), "erro": N_("erro")}
@@ -1893,7 +1897,7 @@ class Installer:
             self._say(_("O layout atual vai antes para um novo backup."))
             if (code := self._gate(dry_run)) is not None:
                 return code
-            before = create_backup(self.roots, list(LAYOUT_FILES), f"antes de desfazer o layout ({backup.id})")
+            before = create_backup(self.roots, list(LAYOUT_FILES), LAYOUT_UNDONE_REASON.format(id=backup.id))
             self._say(_("Backup do layout atual: {id}").format(id=before.id))
             self._restore_shell_files(backup, entries)
             state.layout = None
@@ -2223,11 +2227,24 @@ class Installer:
                     restore_entry(self.roots, backup, entry)
             if shell_files:
                 self._restore_shell_files(backup, shell_files)
+            self._relink_undone_layout(backup, shell_files)
             for warning in warnings:
                 self._say(_("Aviso: {warning}").format(warning=warning))
             self._say(_("Concluído. Para desfazer: restore {id}").format(id=before.id))
             self._say(_("Atalhos e efeitos do KWin podem exigir sair e entrar na sessão."))
             return 0
+
+    def _relink_undone_layout(self, backup: Backup, shell_files: list[Entry]) -> None:
+        """Restaurar o backup que `layout revert` fez traz o layout de volta; o registro volta a apontar
+        para o ponto de volta de antes do layout, para que `layout revert` e `uninstall` o desfaçam."""
+        match = LAYOUT_UNDONE.fullmatch(backup.reason)
+        state = load_state(self.roots)
+        if match is None or not shell_files or state is None or state.layout is not None:
+            return
+        original = load_backup(self.roots, match.group("id"))
+        state.layout = original.id
+        save_state(self.roots, state)
+        self._say(_("Layout: aplicado de novo; `layout revert` volta ao backup {id}.").format(id=original.id))
 
     # --- leitura -----------------------------------------------------------
 

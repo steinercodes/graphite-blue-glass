@@ -96,7 +96,7 @@ def test_po_text_round_trips() -> None:
     entries = {"Olá, {name}": "Hello, {name}", 'Aspas "e" barra \\': 'Quotes "and" backslash \\', "Ç\n": "C\n"}
     text = i18n.po_text(entries, "en", {"Olá, {name}": ["a.py:1"]})
     assert i18n.parse_po(text, "en.po") == entries
-    assert "#: a.py:1" in text
+    assert "#: a.py\n" in text and "a.py:1" not in text
 
 
 @pytest.mark.parametrize(

@@ -162,7 +162,9 @@ def po_text(entries: Mapping[str, str], language_code: str, sources: Mapping[str
         "",
     ]
     for msgid in sorted(entries):
-        lines.extend(f"#: {where}" for where in sorted(sources.get(msgid, []))[:3])
+        # Só o arquivo, sem a linha: editar um arquivo não muda o catálogo (`todo` mostra a linha).
+        files = sorted({re.sub(r":\d+$", "", where) for where in sources.get(msgid, [])})
+        lines.extend(f"#: {where}" for where in files[:3])
         lines.append(f"msgid {_quote(msgid)}")
         lines.append(f"msgstr {_quote(entries[msgid])}")
         lines.append("")
