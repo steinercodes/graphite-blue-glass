@@ -48,6 +48,9 @@ public:
     // Itens soltos numa pasta (arrastar e soltar): Shift move, Ctrl copia, Ctrl+Shift vincula;
     // sem modificador, pergunta num menu, como o Dolphin. Na lixeira, manda para a lixeira.
     Q_INVOKABLE void drop(const QList<QUrl> &urls, const QUrl &folder);
+    // O que pode ir para `folder`: sem a própria pasta nem as que a contêm (uma pasta não vai
+    // para dentro de si mesma).
+    static QList<QUrl> dropSources(const QList<QUrl> &urls, const QUrl &folder);
     Q_INVOKABLE void trash(const QList<QUrl> &urls);
     Q_INVOKABLE void deletePermanently(const QList<QUrl> &urls);
     Q_INVOKABLE void restore(const QList<QUrl> &urls);

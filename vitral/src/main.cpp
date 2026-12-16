@@ -150,7 +150,7 @@ int main(int argc, char **argv)
         operations.updateSpace(url.isLocalFile() ? url : QUrl::fromLocalFile(QDir::homePath()));
     });
     for (const QUrl &url : std::as_const(starts)) {
-        tabs.openTab(url, true); // cada uma entra depois da anterior
+        FileManagerService::openArgument(&tabs, url); // cada uma entra depois da anterior
     }
     tabs.setCurrent(0);
     if (parser.isSet(splitOption)) {
@@ -176,6 +176,15 @@ int main(int argc, char **argv)
     }
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     operations.setWindow(window);
+    if (daemon) {
+        // Depois que a janela aparece, fechar encerra como sempre, também se um job ainda estiver
+        // rodando: o Qt espera o job, mas só sai no fim dele com a trava de saída ligada.
+        QObject::connect(window, &QWindow::visibleChanged, &app, [&app](bool visible) {
+            if (visible) {
+                app.setQuitLockEnabled(true);
+            }
+        });
+    }
     QObject::connect(&tabs, &TabModel::lastTabClosed, window, &QWindow::close);
 
     // Mostra e ativa a janela. No Wayland, a ativação precisa do token de quem pediu: vem no
@@ -191,19 +200,46 @@ int main(int argc, char **argv)
     };
     FileManagerService fileManager(&tabs, &operations, raise);
     fileManager.setPlaceholder(daemon);
+    // Atende org.freedesktop.FileManager1 (uma vez por processo; sem dono, nada muda).
+    bool claimed = false;
+    auto claimFileManager = [&fileManager, &claimed] {
+        if (claimed) {
+            return;
+        }
+        QDBusConnection bus = QDBusConnection::sessionBus();
+        if (!bus.registerObject(QStringLiteral("/org/freedesktop/FileManager1"), &fileManager, QDBusConnection::ExportScriptableSlots)) {
+            qWarning("Vitral: não deu para exportar /org/freedesktop/FileManager1: %s", qPrintable(bus.lastError().message()));
+            return;
+        }
+        claimed = true;
+        if (bus.interface()->registerService(QStringLiteral("org.freedesktop.FileManager1"),
+                                             QDBusConnectionInterface::DontQueueService,
+                                             QDBusConnectionInterface::DontAllowReplacement)
+            != QDBusConnectionInterface::ServiceRegistered) {
+            qInfo("Vitral: org.freedesktop.FileManager1 já tem dono (outro gerenciador de arquivos aberto); os pedidos seguem para ele.");
+        }
+    };
     if (unique) {
         QObject::connect(unique.get(), &KDBusService::activateRequested, &fileManager,
-                         [&fileManager, &parser](const QStringList &arguments, const QString &workingDirectory) {
-                             QList<QUrl> folders;
-                             if (parser.parse(arguments)) {
-                                 for (const QString &arg : parser.positionalArguments()) {
-                                     folders.append(FileManagerService::urlFromArgument(arg, workingDirectory));
-                                 }
+                         [&fileManager, &parser, &daemonOption, &claimFileManager](const QStringList &arguments, const QString &workingDirectory) {
+                             if (!parser.parse(arguments)) {
+                                 qWarning("Vitral: argumentos de outra execução ignorados: %s", qPrintable(parser.errorText()));
+                                 return;
                              }
-                             if (folders.isEmpty()) {
-                                 folders.append(QUrl::fromLocalFile(QDir::homePath()));
+                             if (parser.isSet(daemonOption)) {
+                                 // O D-Bus iniciou um "vitral --daemon" para um pedido, e ele
+                                 // encontrou esta janela: esta passa a atender os próximos.
+                                 claimFileManager();
+                                 return;
                              }
-                             fileManager.openFolders(folders, QString());
+                             QList<QUrl> urls;
+                             for (const QString &arg : parser.positionalArguments()) {
+                                 urls.append(FileManagerService::urlFromArgument(arg, workingDirectory));
+                             }
+                             if (urls.isEmpty()) {
+                                 urls.append(QUrl::fromLocalFile(QDir::homePath()));
+                             }
+                             fileManager.openArguments(urls, QString());
                          });
         // org.freedesktop.FileManager1 é do gerenciador de arquivos padrão: o Vitral só atende se
         // for ele (ou se o D-Bus o iniciou para isso, com --daemon). Com o Dolphin como padrão,
@@ -211,15 +247,7 @@ int main(int argc, char **argv)
         const KService::Ptr preferred = KApplicationTrader::preferredService(QStringLiteral("inode/directory"));
         const bool isDefault = preferred && preferred->desktopEntryName() == QLatin1String("org.graphiteblue.vitral");
         if (daemon || isDefault) {
-            QDBusConnection bus = QDBusConnection::sessionBus();
-            if (!bus.registerObject(QStringLiteral("/org/freedesktop/FileManager1"), &fileManager, QDBusConnection::ExportScriptableSlots)) {
-                qWarning("Vitral: não deu para exportar /org/freedesktop/FileManager1: %s", qPrintable(bus.lastError().message()));
-            } else if (bus.interface()->registerService(QStringLiteral("org.freedesktop.FileManager1"),
-                                                        QDBusConnectionInterface::DontQueueService,
-                                                        QDBusConnectionInterface::DontAllowReplacement)
-                       != QDBusConnectionInterface::ServiceRegistered) {
-                qInfo("Vitral: org.freedesktop.FileManager1 já tem dono (outro gerenciador de arquivos aberto); os pedidos seguem para ele.");
-            }
+            claimFileManager();
         }
     }
 

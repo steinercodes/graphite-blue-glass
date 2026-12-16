@@ -7,6 +7,7 @@
 #include <KFileItem>
 
 #include <QItemSelectionModel>
+#include <QPersistentModelIndex>
 #include <QUrl>
 
 #include <functional>
@@ -190,7 +191,8 @@ private:
     QString m_query;
     QString m_error;
     bool m_loading = false;
-    int m_anchor = -1;
+    // Âncora do Shift+clique: segue o item quando a lista muda (arquivo novo, nova ordem).
+    QPersistentModelIndex m_anchor;
     QList<QUrl> m_restoreSelection; // seleção a restaurar quando a listagem terminar
     QUrl m_pendingUrl; // selectWhenListed
     bool m_pendingRename = false;

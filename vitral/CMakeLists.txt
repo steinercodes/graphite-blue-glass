@@ -46,7 +46,15 @@ install(TARGETS vitral ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 install(FILES org.graphiteblue.vitral.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 
 if(BUILD_TESTING)
-    ecm_add_test(tests/test_vitral.cpp LINK_LIBRARIES vitralcore Qt6::Test TEST_NAME test_vitral)
-    # Os testes rodam fora da tela; o HOME temporário é criado pelo próprio teste.
+    # Os testes rodam fora da tela, com o HOME temporário que o próprio teste cria, e por
+    # tests/isolated.sh: barramento D-Bus próprio, que só ativa os serviços do KIO, e HOME
+    # temporário também para eles. No barramento da sessão do usuário, as cópias e exclusões de
+    # teste apareceriam nas notificações do Plasma, e os plugins do menu de contexto ativariam
+    # o KDE Connect e as Atividades com o perfil real.
+    find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
+    find_program(SETSID setsid REQUIRED)
+    add_executable(test_vitral tests/test_vitral.cpp)
+    target_link_libraries(test_vitral PRIVATE vitralcore Qt6::Test)
+    add_test(NAME test_vitral COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/isolated.sh $<TARGET_FILE:test_vitral>)
     set_tests_properties(test_vitral PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

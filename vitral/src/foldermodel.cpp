@@ -159,7 +159,7 @@ FolderModel::FolderModel(QObject *parent)
         });
     }
     connect(this, &QAbstractItemModel::modelReset, this, [this] {
-        m_anchor = -1;
+        m_anchor = QPersistentModelIndex();
         Q_EMIT countChanged();
         Q_EMIT selectionChanged();
     });
@@ -359,7 +359,7 @@ void FolderModel::go(const QUrl &target, bool remember)
     m_pendingUrl.clear();
     m_query.clear();
     m_error.clear();
-    m_anchor = -1;
+    m_anchor = QPersistentModelIndex();
     m_selection.clear();
     m_counter->clear();
     beginFilterChange();
@@ -535,7 +535,10 @@ void FolderModel::search(const QString &text, bool content)
     if (content) {
         query.addQueryItem(QStringLiteral("checkContent"), QStringLiteral("yes"));
     }
-    query.addQueryItem(QStringLiteral("url"), QString::fromLatin1(root.toEncoded()));
+    // O worker filenamesearch (e searchRoot) lê o valor com FullyDecoded. Codificado uma vez
+    // só, um "%23" de uma pasta "x#y" viraria "#" e a pasta passaria a ser "x" (o resto, um
+    // fragmento): a busca correria na pasta vizinha. Codificado duas vezes, volta a URL exata.
+    query.addQueryItem(QStringLiteral("url"), QString::fromLatin1(QUrl::toPercentEncoding(root.toString(QUrl::FullyEncoded))));
     QUrl url(QStringLiteral("filenamesearch:"));
     url.setQuery(query);
     // Refinar uma busca não enche o histórico: só a entrada nela conta.
@@ -637,16 +640,16 @@ void FolderModel::select(int row, const QString &how)
     const QModelIndex target = index(row, 0);
     if (how == QLatin1String("toggle")) {
         m_selection.select(target, QItemSelectionModel::Toggle);
-        m_anchor = row;
-    } else if ((how == QLatin1String("range") || how == QLatin1String("extend")) && m_anchor >= 0) {
-        const int low = qMin(m_anchor, row);
-        const int high = qMax(m_anchor, row);
+        m_anchor = target;
+    } else if ((how == QLatin1String("range") || how == QLatin1String("extend")) && m_anchor.isValid()) {
+        const int low = qMin(m_anchor.row(), row);
+        const int high = qMax(m_anchor.row(), row);
         const QItemSelection range(index(low, 0), index(high, 0));
         // Shift+clique soma ao que já estava; Shift+setas define o intervalo a partir da âncora.
         m_selection.select(range, how == QLatin1String("range") ? QItemSelectionModel::Select : QItemSelectionModel::ClearAndSelect);
     } else {
         m_selection.select(target, QItemSelectionModel::ClearAndSelect);
-        m_anchor = row;
+        m_anchor = target;
     }
     m_selection.setCurrentIndex(target, QItemSelectionModel::NoUpdate);
 }
@@ -664,7 +667,7 @@ void FolderModel::selectUrls(const QList<QUrl> &urls)
     }
     m_selection.select(selection, QItemSelectionModel::ClearAndSelect);
     if (first >= 0) {
-        m_anchor = first;
+        m_anchor = index(first, 0);
         m_selection.setCurrentIndex(index(first, 0), QItemSelectionModel::NoUpdate);
         Q_EMIT revealRequested(first);
     }
@@ -712,7 +715,7 @@ void FolderModel::selectAll()
 void FolderModel::clearSelection()
 {
     m_selection.clearSelection();
-    m_anchor = -1;
+    m_anchor = QPersistentModelIndex();
 }
 
 void FolderModel::invertSelection()

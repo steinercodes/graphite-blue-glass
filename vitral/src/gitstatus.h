@@ -9,6 +9,8 @@
 #include <QPointer>
 #include <QTimer>
 
+#include <functional>
+
 class QProcess;
 
 class GitStatus : public QObject
@@ -43,7 +45,10 @@ Q_SIGNALS:
 
 private:
     void start();
+    void checkConfig(const QString &prefix);
     void finishStatus(const QString &prefix);
+    // Roda o git só para leitura; `done` recebe o processo terminado da pasta atual.
+    void spawn(const QStringList &arguments, const std::function<void(QProcess *)> &done);
     void clear();
 
     QString m_folder;

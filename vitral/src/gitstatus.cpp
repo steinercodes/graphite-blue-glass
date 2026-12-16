@@ -140,6 +140,41 @@ void GitStatus::clear()
     }
 }
 
+void GitStatus::spawn(const QStringList &arguments, const std::function<void(QProcess *)> &done)
+{
+    auto *process = new QProcess(this);
+    m_process = process;
+    process->setProgram(m_git);
+    process->setArguments(arguments);
+    // Sem prompts de credenciais nem editores: só leitura.
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
+    env.insert(QStringLiteral("GIT_OPTIONAL_LOCKS"), QStringLiteral("0")); // não grava o índice
+    process->setProcessEnvironment(env);
+    const quint64 generation = m_generation;
+    connect(process, &QProcess::finished, this, [this, process, generation, done] {
+        process->deleteLater();
+        if (generation != m_generation) {
+            return;
+        }
+        m_process = nullptr;
+        done(process);
+    });
+    // Sem o git (removido depois de aberto, por exemplo), o finished não vem: sem isto, a
+    // leitura ficaria "em andamento" para sempre.
+    connect(process, &QProcess::errorOccurred, this, [this, process, generation](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart) {
+            return;
+        }
+        process->deleteLater();
+        if (generation == m_generation) {
+            m_process = nullptr;
+            clear();
+        }
+    });
+    process->start();
+}
+
 void GitStatus::start()
 {
     if (m_folder.isEmpty() || m_git.isEmpty() || m_process) {
@@ -148,60 +183,59 @@ void GitStatus::start()
         }
         return;
     }
-    auto *process = new QProcess(this);
-    m_process = process;
-    process->setProgram(m_git);
-    process->setArguments({QStringLiteral("-C"), m_folder, QStringLiteral("rev-parse"), QStringLiteral("--show-prefix")});
-    // Sem prompts de credenciais nem editores: só leitura.
-    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    env.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
-    env.insert(QStringLiteral("GIT_OPTIONAL_LOCKS"), QStringLiteral("0")); // não grava o índice
-    process->setProcessEnvironment(env);
-    const quint64 generation = m_generation;
-    connect(process, &QProcess::finished, this, [this, process, generation] {
-        process->deleteLater();
-        if (generation != m_generation) {
-            return;
-        }
-        m_process = nullptr;
+    spawn({QStringLiteral("-C"), m_folder, QStringLiteral("rev-parse"), QStringLiteral("--show-prefix")}, [this](QProcess *process) {
         if (process->exitStatus() != QProcess::NormalExit || process->exitCode() != 0) {
             clear(); // fora de um repositório
             return;
         }
-        finishStatus(QString::fromUtf8(process->readAllStandardOutput()).trimmed());
+        checkConfig(QString::fromUtf8(process->readAllStandardOutput()).trimmed());
     });
-    process->start();
+}
+
+void GitStatus::checkConfig(const QString &prefix)
+{
+    // O `git status` executa comandos que a configuração do próprio repositório manda:
+    // core.fsmonitor e filtros (filter.*.clean/process). Um .git vindo de fora (um zip
+    // baixado, por exemplo) rodaria código só por a pasta ser aberta. O fsmonitor é desligado
+    // na linha de comando; um repositório que declara filtros ou fsmonitor na configuração
+    // local fica sem o estado do Git. O `git config` só lê; os da configuração global são do
+    // próprio usuário.
+    spawn({QStringLiteral("-C"), m_folder, QStringLiteral("config"), QStringLiteral("--local"), QStringLiteral("--includes"),
+           QStringLiteral("--name-only"), QStringLiteral("--get-regexp"), QStringLiteral("^(core\\.fsmonitor|filter\\..*)$")},
+          [this, prefix](QProcess *process) {
+              if (process->exitStatus() != QProcess::NormalExit) {
+                  clear();
+                  return;
+              }
+              if (process->exitCode() == 0) {
+                  qInfo("Vitral: %s declara filtros ou fsmonitor na configuração local; estado do Git desligado nesta pasta",
+                        qPrintable(m_folder));
+                  clear();
+                  return;
+              }
+              if (process->exitCode() != 1) { // 1: nenhuma chave encontrada
+                  clear();
+                  return;
+              }
+              finishStatus(prefix);
+          });
 }
 
 void GitStatus::finishStatus(const QString &prefix)
 {
-    auto *process = new QProcess(this);
-    m_process = process;
-    process->setProgram(m_git);
-    process->setArguments({QStringLiteral("-C"), m_folder, QStringLiteral("status"), QStringLiteral("--porcelain=v1"), QStringLiteral("-z"),
-                           QStringLiteral("--branch"), QStringLiteral("--ignored=matching"), QStringLiteral("--untracked-files=normal"),
-                           QStringLiteral("--"), QStringLiteral(".")});
-    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    env.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
-    env.insert(QStringLiteral("GIT_OPTIONAL_LOCKS"), QStringLiteral("0"));
-    process->setProcessEnvironment(env);
-    const quint64 generation = m_generation;
-    connect(process, &QProcess::finished, this, [this, process, generation, prefix] {
-        process->deleteLater();
-        if (generation != m_generation) {
-            return;
-        }
-        m_process = nullptr;
-        if (process->exitStatus() != QProcess::NormalExit || process->exitCode() != 0) {
-            qWarning("Vitral: git status falhou em %s: %s", qPrintable(m_folder), process->readAllStandardError().constData());
-            clear();
-            return;
-        }
-        const Result result = parse(process->readAllStandardOutput(), prefix);
-        m_states = result.states;
-        m_branch = result.branch;
-        m_inRepository = true;
-        Q_EMIT changed();
-    });
-    process->start();
+    spawn({QStringLiteral("-c"), QStringLiteral("core.fsmonitor=false"), QStringLiteral("-C"), m_folder, QStringLiteral("status"),
+           QStringLiteral("--porcelain=v1"), QStringLiteral("-z"), QStringLiteral("--branch"), QStringLiteral("--ignored=matching"),
+           QStringLiteral("--untracked-files=normal"), QStringLiteral("--"), QStringLiteral(".")},
+          [this, prefix](QProcess *process) {
+              if (process->exitStatus() != QProcess::NormalExit || process->exitCode() != 0) {
+                  qWarning("Vitral: git status falhou em %s: %s", qPrintable(m_folder), process->readAllStandardError().constData());
+                  clear();
+                  return;
+              }
+              const Result result = parse(process->readAllStandardOutput(), prefix);
+              m_states = result.states;
+              m_branch = result.branch;
+              m_inRepository = true;
+              Q_EMIT changed();
+          });
 }

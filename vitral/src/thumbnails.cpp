@@ -14,6 +14,10 @@ class ThumbnailResponse : public QQuickImageResponse
 public:
     ThumbnailResponse(const QUrl &url, const QSize &size)
     {
+        // A QML cria a resposta numa thread de carga e a apaga com deleteLater(), na thread do
+        // objeto. Movida para a thread principal, onde rodam o job e os callbacks abaixo, ela
+        // nunca é apagada no meio de um callback (o QPointer só protege na mesma thread).
+        moveToThread(qApp->thread());
         // Jobs do KIO só rodam na thread principal; a QML pede a imagem de outra thread.
         QMetaObject::invokeMethod(qApp, [self = QPointer<ThumbnailResponse>(this), url, size] {
             if (!self) {
