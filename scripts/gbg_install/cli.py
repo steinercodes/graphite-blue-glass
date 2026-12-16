@@ -7,6 +7,7 @@ Códigos de saída: 0 sucesso ou simulação; 1 recusado, cancelado ou falhou;
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from collections.abc import Callable, Mapping, Sequence
@@ -33,7 +34,8 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("doctor", help="diagnóstico somente leitura")
-    commands.add_parser("status", help="o que está instalado e aplicado")
+    status = commands.add_parser("status", help="o que está instalado e aplicado")
+    status.add_argument("--json", action="store_true", help="em JSON, para programas (o editor)")
 
     backup = commands.add_parser("backup", help="backup das configurações de aparência e layout")
     backup.add_argument("--list", action="store_true", help="só lista os backups existentes")
@@ -191,6 +193,9 @@ def main(
         if command == "doctor":
             return installer.doctor()
         if command == "status":
+            if args.json:
+                out.write(json.dumps(installer.status_data(), ensure_ascii=False, sort_keys=True) + "\n")
+                return 0
             return installer.status()
         if command == "backup":
             return installer.show_backups() if args.list else installer.backup()

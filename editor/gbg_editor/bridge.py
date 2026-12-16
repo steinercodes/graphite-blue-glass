@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from gbg.errors import GbgError
+from gbg_editor import actions
 from gbg_editor.session import GLASS_LEVEL, Field, Report, Session, write_build
 
 # Seções na ordem da barra lateral. `modes` aparece só como o controle do Glass.
@@ -33,20 +36,45 @@ def _plain(value: Any) -> Any:
     return "\n".join(value) if isinstance(value, list) else value
 
 
+def _apply_label(item: actions.Item, applied: bool) -> str:
+    if not applied:
+        return item.apply_label
+    return "Atualizar" if item.key in {"theme", "login-theme"} else "Reaplicar"
+
+
 class EditorBridge(QObject):
     changed = Signal()
     message = Signal(str, bool)  # texto, é erro?
-    buildingChanged = Signal()
-    # Resultado do build em segundo plano, entregue na thread da interface: (mensagem, é erro?).
-    _buildDone = Signal(str, bool)
+    busyChanged = Signal()
+    statusChanged = Signal()
+    logChanged = Signal()
+    # Plano de uma ação, para a janela de confirmação: (título, plano, vai pedir a senha?).
+    planReady = Signal(str, str, bool)
+    # Trabalho em segundo plano terminado: a função roda na thread da interface.
+    _finished = Signal(object)
 
-    def __init__(self, session: Session, src_dir: Path, build_dir: Path, repo_root: Path) -> None:
+    def __init__(
+        self,
+        session: Session,
+        src_dir: Path,
+        build_dir: Path,
+        repo_root: Path,
+        runner: actions.Runner = actions.run_process,
+    ) -> None:
         super().__init__()
         self._session = session
         self._src_dir, self._build_dir, self._repo_root = src_dir, build_dir, repo_root
+        self._runner = runner
         self._report: Report = session.report()
-        self._building = False
-        self._buildDone.connect(self._finish_build)
+        self._busy = False
+        self._finished.connect(self._deliver)
+        # Sobreposição de que o build atual foi gerado; None = nenhum build desta sessão.
+        self._built_for: str | None = None
+        self._pending: tuple[actions.Command, str] | None = None
+        self._install_status: dict[str, Any] | None = None
+        self._system_status: dict[str, Any] | None = None
+        self._status_error = ""
+        self._log = ""
 
     # --- Estado -------------------------------------------------------------------
 
@@ -225,48 +253,264 @@ class EditorBridge(QObject):
 
         return self._run(action)
 
-    @Property(bool, notify=buildingChanged)
-    def building(self) -> bool:
-        return self._building
+    # --- Trabalho em segundo plano ------------------------------------------------
+
+    @Property(bool, notify=busyChanged)
+    def busy(self) -> bool:
+        """Gerando ou aplicando: os botões que começam outro trabalho ficam desligados."""
+        return self._busy
+
+    def _start(self, note: str, work: Callable[[], Callable[[], None]]) -> bool:
+        """Roda `work` numa thread; a função que ela devolve roda na thread da interface.
+
+        Um erro esperado (GbgError) vira mensagem; um inesperado também vai para a tela, com o tipo,
+        e segue para o log do Python em vez de sumir na thread.
+        """
+        if self._busy:
+            return False
+        self._busy = True
+        self.busyChanged.emit()
+        self.message.emit(note, False)
+
+        def run() -> None:
+            try:
+                then = work()
+            except GbgError as exc:
+                text = str(exc)
+                self._finished.emit(lambda: self.message.emit(text, True))
+                return
+            except BaseException as exc:
+                text = f"Erro inesperado: {type(exc).__name__}: {exc}"
+                self._finished.emit(lambda: self.message.emit(text, True))
+                raise
+            self._finished.emit(then)
+
+        threading.Thread(target=run, name="gbg-editor", daemon=True).start()
+        return True
+
+    @Slot(object)
+    def _deliver(self, then: Callable[[], None]) -> None:
+        self._busy = False
+        self.busyChanged.emit()
+        then()
+
+    def _snapshot(self) -> str:
+        return json.dumps(self._session.overrides(), sort_keys=True)
+
+    def _build_job(self) -> Callable[[], tuple[str, int]]:
+        """Prepara (na thread da interface) o build da edição atual; a função devolvida o grava."""
+        tokens = self._session.build_tokens()
+        snapshot = self._snapshot()
+
+        def write() -> tuple[str, int]:
+            return snapshot, len(write_build(tokens, self._src_dir, self._build_dir, self._repo_root))
+
+        return write
 
     @Slot(result=bool)
     def build(self) -> bool:
-        """Começa a gerar em build/, em segundo plano (leva alguns segundos); devolve se começou.
-
-        A interface segue respondendo; o resultado chega por `message` e `building` volta a falso.
-        """
-        if self._building:
-            return False
+        """Gera o tema da edição atual em `--build`, em segundo plano; devolve se começou."""
         try:
-            tokens = self._session.build_tokens()
+            write = self._build_job()
         except GbgError as exc:
             self.message.emit(str(exc), True)
             return False
-        self._building = True
-        self.buildingChanged.emit()
-        self.message.emit("Gerando em build/ (cursores e papel de parede levam alguns segundos)…", False)
 
-        def work() -> None:
-            try:
-                changed = write_build(tokens, self._src_dir, self._build_dir, self._repo_root)
-            except GbgError as exc:
-                self._buildDone.emit(str(exc), True)
-                return
-            except BaseException as exc:
-                # Erro inesperado: vai para a tela com o tipo, em vez de sumir na thread.
-                self._buildDone.emit(f"Erro inesperado ao gerar: {type(exc).__name__}: {exc}", True)
-                raise
-            self._buildDone.emit(
-                f"{len(changed)} arquivo(s) atualizado(s) em {self._build_dir}. "
-                "Para aplicar no desktop, use o instalador.",
-                False,
+        def work() -> Callable[[], None]:
+            snapshot, count = write()
+
+            def then() -> None:
+                self._built_for = snapshot
+                self.message.emit(
+                    f"{count} arquivo(s) atualizado(s) em {self._build_dir}. Para usar no desktop: página Aplicar.",
+                    False,
+                )
+
+            return then
+
+        return self._start("Gerando o tema (cursores e papel de parede levam alguns segundos)…", work)
+
+    # --- Aplicar no desktop -----------------------------------------------------------
+
+    @Property(str, constant=True)
+    def buildDir(self) -> str:
+        return str(self._build_dir)
+
+    @Property(list, notify=statusChanged)
+    def items(self) -> list[dict[str, Any]]:
+        """As partes do tema na página Aplicar, com o estado lido dos dois instaladores."""
+        installed = bool(self._install_status and self._install_status["installed"])
+        result = []
+        for item in actions.ITEMS:
+            state = actions.applied(item, self._install_status, self._system_status)
+            needs_theme = item.tool == actions.INSTALLER and item.key != "theme"
+            result.append(
+                {
+                    "key": item.key,
+                    "title": item.title,
+                    "summary": item.summary,
+                    "system": item.tool == actions.SYSTEM,
+                    "applied": state is True,
+                    "known": state is not None,
+                    "applyLabel": _apply_label(item, state is True),
+                    "revertLabel": item.revert_label,
+                    # Trocar para o SDDM de novo não faz nada; as outras partes podem ser reaplicadas.
+                    "canApply": (not needs_theme or installed) and not (item.key == "login-manager" and state),
+                    "canRevert": item.revert is not None and state is True,
+                }
             )
+        return result
 
-        threading.Thread(target=work, name="gbg-build", daemon=True).start()
-        return True
+    @Property(str, notify=statusChanged)
+    def installedMode(self) -> str:
+        mode = self._install_status["mode"] if self._install_status else None
+        return mode if isinstance(mode, str) else ""
 
-    @Slot(str, bool)
-    def _finish_build(self, text: str, error: bool) -> None:
-        self._building = False
-        self.buildingChanged.emit()
-        self.message.emit(text, error)
+    @Property(str, notify=statusChanged)
+    def loginStatus(self) -> str:
+        """Uma linha sobre a tela de login do sistema."""
+        data = self._system_status
+        if data is None:
+            return ""
+        manager = data["display_manager"] or "nenhum"
+        parts = [f"Gerenciador de login: {manager}"]
+        if data["previous"]:
+            parts.append(f"anterior registrado: {data['previous']}")
+        if data["overridden"]:
+            parts.append("/etc/sddm.conf escolhe outro tema e vence")
+        if data["problem"]:
+            parts.append(str(data["problem"]))
+        return "; ".join(parts)
+
+    @Property(str, notify=statusChanged)
+    def statusError(self) -> str:
+        return self._status_error
+
+    @Property(str, notify=logChanged)
+    def log(self) -> str:
+        """Saída completa do último comando, para quem quiser ver os detalhes."""
+        return self._log
+
+    def _set_log(self, text: str) -> None:
+        self._log = text
+        self.logChanged.emit()
+
+    def _read_status(self) -> tuple[dict[str, Any], dict[str, Any] | None, str]:
+        """Os dois `status --json` (só leitura, sem root). O do sistema pode faltar sem impedir o resto."""
+        code, out = self._runner(actions.status_argv(actions.INSTALLER, self._repo_root, self._build_dir), 60)
+        if code != 0:
+            raise actions.ActionError(f"gbg-install status falhou ({code}): {out.strip()}")
+        install = actions.parse_install_status(out)
+        code, out = self._runner(actions.status_argv(actions.SYSTEM, self._repo_root, self._build_dir), 60)
+        try:
+            system = actions.parse_system_status(out)
+        except actions.ActionError as exc:
+            return install, None, f"Tela de login: estado não lido ({exc})"
+        return install, system, ""
+
+    def _show_status(self, found: tuple[dict[str, Any], dict[str, Any] | None, str]) -> None:
+        self._install_status, self._system_status, self._status_error = found
+        self.statusChanged.emit()
+
+    @Slot(result=bool)
+    def refreshStatus(self) -> bool:
+        def work() -> Callable[[], None]:
+            found = self._read_status()
+
+            def then() -> None:
+                self._show_status(found)
+                self.message.emit("Estado atualizado.", False)
+
+            return then
+
+        return self._start("Lendo o estado da instalação…", work)
+
+    def _can_act(self) -> str:
+        """Motivo para não aplicar agora; vazio quando pode."""
+        if self._session.read_only:
+            return "O arquivo de sobreposição está somente leitura; nada pode ser aplicado."
+        if not self._report.valid:
+            return "A edição atual tem problemas; corrija-os antes de aplicar."
+        if self._session.dirty:
+            return "Salve as alterações antes de aplicar: o que vai para o desktop é o que está gravado."
+        return ""
+
+    @Slot(str, str, str, result=bool)
+    def prepare(self, key: str, action: str, mode: str) -> bool:
+        """Gera o tema, se preciso, e roda a ação em simulação; o plano chega por `planReady`."""
+        self._pending = None
+        reason = self._can_act()
+        if reason:
+            self.message.emit(reason, True)
+            return False
+        try:
+            command = actions.command_for(key, action, mode)
+            write = None if self._built_for == self._snapshot() and self._build_dir.is_dir() else self._build_job()
+        except GbgError as exc:
+            self.message.emit(str(exc), True)
+            return False
+        snapshot = self._snapshot()
+
+        def work() -> Callable[[], None]:
+            if write is not None:
+                write()
+            code, out = self._runner(actions.argv(command, self._repo_root, self._build_dir, dry_run=True), 120)
+            text, error = actions.outcome(command, code, out, dry_run=True)
+
+            def then() -> None:
+                self._built_for = snapshot
+                self._set_log(out)
+                if error:
+                    self.message.emit(text, True)
+                    return
+                self._pending = (command, snapshot)
+                self.message.emit(f"{command.title}: confira o plano.", False)
+                self.planReady.emit(command.title, text, command.needs_password)
+
+            return then
+
+        note = "Gerando o tema e montando o plano…" if write is not None else "Montando o plano…"
+        return self._start(note, work)
+
+    @Slot(result=bool)
+    def confirm(self) -> bool:
+        """Roda a ação do último plano. Se a edição mudou desde o plano, recusa: o plano seria outro."""
+        pending, self._pending = self._pending, None
+        if pending is None:
+            self.message.emit("Não há plano para confirmar.", True)
+            return False
+        command, snapshot = pending
+        reason = self._can_act()
+        if not reason and snapshot != self._snapshot():
+            reason = "A edição mudou desde o plano; peça o plano de novo."
+        if reason:
+            self.message.emit(reason, True)
+            return False
+        timeout = None if command.needs_password else actions.TIMEOUT
+
+        def work() -> Callable[[], None]:
+            code, out = self._runner(actions.argv(command, self._repo_root, self._build_dir, dry_run=False), timeout)
+            text, error = actions.outcome(command, code, out, dry_run=False)
+            try:
+                found: tuple[dict[str, Any], dict[str, Any] | None, str] | None = self._read_status()
+            except GbgError as exc:
+                found, problem = None, str(exc)
+            else:
+                problem = ""
+
+            def then() -> None:
+                self._set_log(out)
+                if found is not None:
+                    self._show_status(found)
+                self.message.emit(text + (f" ({problem})" if problem else ""), error or bool(problem))
+
+            return then
+
+        note = "Aguardando a senha de administrador…" if command.needs_password else f"{command.title}…"
+        return self._start(note, work)
+
+    @Slot()
+    def cancelPlan(self) -> None:
+        if self._pending is not None:
+            self._pending = None
+            self.message.emit("Cancelado: nada foi alterado.", False)

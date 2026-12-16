@@ -5,6 +5,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 ## [Não publicado]
 
 ### Adicionado
+- Editor: página Aplicar no desktop. Instala, atualiza, troca de modo e desinstala o tema, e aplica ou desfaz layout, fontes, decoração, Dolphin, estilo, Vitral, papel de parede, cursores e tela de abertura; no sistema, instala o tema da tela de login e troca o gerenciador de login. Cada ação gera o tema da sobreposição gravada, mostra o plano do instalador e só roda com a confirmação; o que é do sistema pede a senha pelo `pkexec` e continua depois dela. A sobreposição fica em `~/.config/graphite-blue-glass/overrides.toml` e o tema gerado em `~/.cache/graphite-blue-glass/build` (docs/editor.md).
+- `scripts/gbg-editor`, que abre o editor; `status --json` no `gbg-install` e no `gbg-system`.
 - Documentação inicial integrada na raiz: `README.md`, `AGENTS.md`, `DEFINITION_OF_DONE.md`, `docs/` e ADRs 0001 e 0002.
 - `docs/implementation-status.md`: requisitos especificados e ainda não implementados, mais as questões resolvidas e em aberto.
 - Verificação somente leitura das versões do ambiente de referência em `docs/compatibility.md`.
@@ -97,6 +99,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
   - gerador: formato `qml` em `[[component]]`.
 
 ### Corrigido
+- Instalador: o `revert` e o `uninstall` paravam no meio quando o esquema de cores, o tema do Plasma ou os cursores de antes tinham sido removidos da máquina (as ferramentas do Plasma recusam o nome), e devolviam ao Plasma imagens de papel de parede que não existiam mais. Agora conferem o que ainda existe e, para o que sumiu, voltam ao padrão do Plasma, com aviso no plano (`gbg_install/available.py`).
+- Instalador: reinstalar ou trocar de modo apagava o registro do `wallpaper apply` e do `cursors apply`, e o `revert`/`uninstall` deles perdia o valor anterior. O `install` agora copia todos os registros dos outros comandos, inclusive os que vierem a existir.
 - Tela de login: no modo de teste do SDDM, depois de digitar a senha, o cartão ficava preso esperando uma resposta que nunca vem. Agora o tema reconhece o modo de teste e avisa na hora que a senha não é conferida; no login real, sem resposta em 15 s, destrava com um aviso. Revisão completa do tema: fundo no primeiro quadro (PNG síncrono, sem a transição de 0,9 s nem a entrada de 0,7 s do cartão), motivo do sistema na senha recusada, "Outro usuário" e usuários ocultos, senha limpa ao trocar de usuário, sem envio duplo, foto genérica do SDDM trocada pelas iniciais, layout do teclado pelo teclado, hibernar, clique fora devolve o foco (ADR 0016).
 - Papel de parede: o Plasma, a tela de bloqueio e o SDDM desenhavam o SVG a cada login (1,5 a 2 s). Agora o `gbg build` gera PNG de 2560×1080 e 5120×2160 (`[[raster]]`, `gbg/svgraster.py`, com o PySide6), que abrem em cerca de 20 ms; um aviso do QtSvg reprova o build (ADR 0015).
 - `gbg-system enable` só troca o gerenciador de login se o tema instalado abrir sem erros no greeter real, como o usuário `sddm`.

@@ -122,6 +122,23 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return out
 
 
+# O que o Plasma traz de fábrica, na pasta de sistema falsa do `user_env` (gbg_install.available).
+SYSTEM_FILES = (
+    "color-schemes/BreezeDark.colors",
+    "color-schemes/BreezeLight.colors",
+    "plasma/desktoptheme/default/metadata.json",
+    "plasma/desktoptheme/breeze-dark/metadata.json",
+    "icons/breeze_cursors/cursors/left_ptr",
+    "icons/Breeze_Light/cursors/left_ptr",
+    "Kvantum/KvArcDark/KvArcDark.kvconfig",
+    "icons/breeze/index.theme",
+    "icons/breeze-dark/index.theme",
+    "plasma/wallpapers/org.kde.image/metadata.json",
+    "plasma/wallpapers/org.kde.color/metadata.json",
+    "plasma/wallpapers/org.kde.potd/metadata.json",
+    "wallpapers/Next/metadata.json",
+    "plasma/look-and-feel/org.kde.breeze.desktop/contents/splash/Splash.qml",
+)
 ORIGINAL_KDEGLOBALS = "[General]\nColorScheme=BreezeDark\n\n[Colors:Window]\nBackgroundNormal=1,2,3\n"
 USER_SCHEME = "[General]\nName=Meu esquema\n"
 
@@ -136,7 +153,22 @@ def user_env(tmp_path: Path) -> dict[str, str]:
     schemes = home / ".local" / "share" / "color-schemes"
     schemes.mkdir(parents=True)
     (schemes / "Meu.colors").write_text(USER_SCHEME, encoding="utf-8")
-    return {"HOME": str(home), "XDG_CURRENT_DESKTOP": "KDE", "XDG_SESSION_TYPE": "wayland"}
+    system = tmp_path / "sistema"
+    for name in SYSTEM_FILES:
+        (system / name).parent.mkdir(parents=True, exist_ok=True)
+        (system / name).write_text("", encoding="utf-8")
+    return {
+        "HOME": str(home),
+        "XDG_CURRENT_DESKTOP": "KDE",
+        "XDG_SESSION_TYPE": "wayland",
+        # As pastas do sistema também são do teste: o que "existe na máquina" não depende de onde roda.
+        "XDG_DATA_DIRS": str(system),
+    }
+
+
+def next_wallpaper(env: dict[str, str]) -> str:
+    """O papel de parede padrão do Plasma na pasta de sistema do teste (como /usr/share/wallpapers/Next/)."""
+    return (Path(env["XDG_DATA_DIRS"]) / "wallpapers" / "Next").as_uri() + "/"
 
 
 def snapshot(root: Path) -> dict[str, bytes | None]:

@@ -19,7 +19,7 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtCore import QCoreApplication, QEventLoop
 
-from gbg_editor.app import main
+from gbg_editor.app import default_build, default_overrides
 from gbg_editor.bridge import SECTIONS, EditorBridge
 from gbg_editor.session import Session
 from tests.conftest import REPO_ROOT
@@ -84,7 +84,7 @@ def wait_for_build(bridge: EditorBridge, seconds: float = 120) -> None:
     """O build roda numa thread; o resultado chega pela fila de eventos do Qt."""
     assert QCoreApplication.instance() or QCoreApplication([])
     deadline = time.monotonic() + seconds
-    while bridge.building:
+    while bridge.busy:
         assert time.monotonic() < deadline, "o build não terminou"
         QCoreApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 50)
         time.sleep(0.01)
@@ -100,11 +100,11 @@ def test_save_and_build_report_what_they_did(bridge: EditorBridge, tmp_path: Pat
     }
     assert not bridge.dirty
     assert bridge.build()
-    assert bridge.building and not bridge.build(), "um build por vez"
+    assert bridge.busy and not bridge.build(), "um trabalho por vez"
     wait_for_build(bridge)
     assert "TitleAlignment=AlignCenter" in (tmp_path / "build/glass/installer/decoration.kconfig").read_text("utf-8")
     assert [error for _, error in received] == [False, False, False], "salvo, gerando, gerado"
-    assert "instalador" in received[-1][0]
+    assert "página Aplicar" in received[-1][0]
 
 
 def test_glass_range_and_preview(bridge: EditorBridge) -> None:
@@ -127,17 +127,21 @@ def test_read_only_file_is_reported_and_edits_fail(tmp_path: Path) -> None:
     assert broken.read_text(encoding="utf-8") == "[geometry\n"
 
 
-def test_app_refuses_overrides_inside_the_user_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
-    monkeypatch.delenv("XDG_DATA_HOME", raising=False)
-    target = tmp_path / ".config" / "graphite-blue-glass" / "overrides.toml"
-    assert main(["--overrides", str(target)]) == 1
-    assert not target.exists()
+def test_default_paths_follow_xdg(tmp_path: Path) -> None:
+    """As personalizações ficam no perfil (decisão de 2026-12-15); o tema gerado, no cache."""
+    home = {"HOME": str(tmp_path)}
+    assert default_overrides(home) == tmp_path / ".config/graphite-blue-glass/overrides.toml"
+    assert default_build(home) == tmp_path / ".cache/graphite-blue-glass/build"
+    xdg = {**home, "XDG_CONFIG_HOME": str(tmp_path / "cfg"), "XDG_CACHE_HOME": str(tmp_path / "cache")}
+    assert default_overrides(xdg) == tmp_path / "cfg/graphite-blue-glass/overrides.toml"
+    assert default_build(xdg) == tmp_path / "cache/graphite-blue-glass/build"
+    relative = {**home, "XDG_CONFIG_HOME": "relativo", "XDG_CACHE_HOME": "relativo"}
+    assert default_overrides(relative).is_relative_to(tmp_path / ".config"), "o XDG manda ignorar caminho relativo"
+    assert default_build(relative).is_relative_to(tmp_path / ".cache")
 
 
 @pytest.mark.skipif(not KIRIGAMI.is_dir(), reason="Kirigami não instalado")
-@pytest.mark.parametrize("page", ["palette", "decoration", "dolphin", "layout", "glass", "contrast"])
+@pytest.mark.parametrize("page", ["palette", "decoration", "dolphin", "layout", "glass", "contrast", "apply"])
 def test_app_opens_every_page_without_qml_warnings(tmp_path: Path, page: str) -> None:
     shot = tmp_path / f"{page}.png"
     env = {

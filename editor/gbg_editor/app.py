@@ -1,4 +1,4 @@
-"""Aplicativo editor: `python -m gbg_editor --overrides ARQUIVO` (ADR 0004, docs/editor.md)."""
+"""Aplicativo editor: `python -m gbg_editor` (ADR 0004, docs/editor.md)."""
 
 from __future__ import annotations
 
@@ -15,40 +15,43 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 QML_DIR = Path(__file__).resolve().parent / "qml"
 
 
-def _parser() -> argparse.ArgumentParser:
+def _user_dir(env: dict[str, str], variable: str, fallback: str) -> Path:
+    home = Path(env.get("HOME") or Path.home())
+    value = env.get(variable, "")
+    # A especificação do XDG manda ignorar caminhos relativos.
+    return Path(value) if value and Path(value).is_absolute() else home / fallback
+
+
+def default_overrides(env: dict[str, str]) -> Path:
+    """Onde ficam as personalizações (decisão de 2026-12-15, docs/editor.md)."""
+    return _user_dir(env, "XDG_CONFIG_HOME", ".config") / "graphite-blue-glass" / "overrides.toml"
+
+
+def default_build(env: dict[str, str]) -> Path:
+    """O tema gerado com as personalizações: é dele que a página Aplicar instala."""
+    return _user_dir(env, "XDG_CACHE_HOME", ".cache") / "graphite-blue-glass" / "build"
+
+
+def _parser(env: dict[str, str]) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="gbg-editor", description="Editor do Graphite Blue Glass.")
     parser.add_argument(
         "--overrides",
         type=Path,
-        required=True,
-        help="arquivo de sobreposição a editar (criado ao salvar); na fase de desenvolvimento, fora do perfil",
+        default=default_overrides(env),
+        help="arquivo de sobreposição a editar, criado ao salvar (padrão: %(default)s)",
     )
     parser.add_argument("--tokens", type=Path, default=REPO_ROOT / "palette" / "tokens.toml")
     parser.add_argument("--src", type=Path, default=REPO_ROOT / "src")
-    parser.add_argument("--build", type=Path, default=REPO_ROOT / "build", help="destino de `Gerar` (padrão: build/)")
-    parser.add_argument("--page", default="palette", help="página inicial (seção dos tokens, glass ou contrast)")
+    parser.add_argument(
+        "--build", type=Path, default=default_build(env), help="tema gerado e aplicado (padrão: %(default)s)"
+    )
+    parser.add_argument("--page", default="palette", help="página inicial (seção dos tokens, glass, contrast ou apply)")
     parser.add_argument("--screenshot", type=Path, help="salva uma captura da janela e sai (verificação)")
     return parser
 
 
-def _in_user_profile(path: Path, env: dict[str, str]) -> bool:
-    """Fase de desenvolvimento (ADR 0002): o editor não grava no perfil do usuário."""
-    home = Path(env.get("HOME", str(Path.home())))
-    protected = [home / ".config", home / ".local"]
-    protected += [Path(env[var]) for var in ("XDG_CONFIG_HOME", "XDG_DATA_HOME") if env.get(var)]
-    target = path.expanduser().resolve()
-    return any(target.is_relative_to(p.resolve()) for p in protected)
-
-
 def main(argv: Sequence[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
-    if _in_user_profile(args.overrides, dict(os.environ)):
-        print(
-            f"Erro: {args.overrides} fica no perfil do usuário; durante o desenvolvimento (ADR 0002) "
-            "use um arquivo fora de ~/.config e ~/.local.",
-            file=sys.stderr,
-        )
-        return 1
+    args = _parser(dict(os.environ)).parse_args(argv)
     try:
         session = Session(args.tokens, args.overrides)
     except GbgError as exc:

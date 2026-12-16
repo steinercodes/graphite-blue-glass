@@ -10,18 +10,38 @@
 
 ## Uso
 ```sh
-make editor OVERRIDES=/caminho/overrides.toml
-# ou: PYTHONPATH=generator:scripts:editor python3 -m gbg_editor --overrides /caminho/overrides.toml
+scripts/gbg-editor            # ou: make editor
+scripts/gbg-editor --overrides /outro/overrides.toml --build /outra/pasta
 ```
 
-- **Arquivo de sobreposição:** `--overrides` é obrigatório. O arquivo é criado ao salvar. Na fase de desenvolvimento (ADR 0002), o editor recusa caminhos em `~/.config`, `~/.local` e nas pastas `XDG_CONFIG_HOME` e `XDG_DATA_HOME`.
-- **Gerar:** grava os artefatos em `build/` (ou em `--build`), como o `gbg build`. Para aplicar o resultado no desktop, use o instalador.
+- **Arquivo de sobreposição:** por padrão, `$XDG_CONFIG_HOME/graphite-blue-glass/overrides.toml` (`~/.config/...`), a decisão de 2026-12-15 abaixo; `--overrides` escolhe outro. O arquivo é criado ao salvar. A restrição da fase de desenvolvimento (ADR 0002), que recusava o perfil, saiu em 2026-12-16, a pedido do usuário, para o editor aplicar o tema.
+- **Gerar:** grava o tema da edição atual em `$XDG_CACHE_HOME/graphite-blue-glass/build` (ou em `--build`), como o `gbg build`. O `build/` do repositório fica com os padrões do projeto, para o desenvolvimento e o `make build-check`.
+- **Aplicar no desktop:** página própria, descrita abaixo.
 - **Layout da janela:**
   - à esquerda, as seções dos tokens, com o número de tokens alterados em cada uma, mais as páginas Glass e Contraste;
   - no centro, um controle por token, escolhido pelo esquema de validação: cor, lista de opções, inteiro com limites, número de 0 a 1, liga/desliga, lista ou texto;
   - à direita, a prévia Glass ou Solid sobre um gradiente com áreas claras (o pior caso do Glass) ou sobre uma imagem escolhida.
 - **Prévia:** reflete as regras do tema. A barra, os cartões, o dock e as dicas usam a opacidade do modo, com blur. As janelas de aplicativos ficam opacas, como no Breeze (ADR 0006). O blur só aparece com o renderizador por GPU; offscreen, a prévia fica sem ele.
 - **Atalhos:** Ctrl+Z desfaz, Ctrl+Shift+Z refaz e Ctrl+S salva, depois de mostrar a diferença.
+
+## Aplicar no desktop
+Pedido de 2026-12-16: aplicar e desfazer o tema pelo editor; o que precisa de permissão pede a senha e continua depois dela.
+
+- A página lista as partes do tema, cada uma com o estado e os botões de aplicar e desfazer:
+  - na sessão: o tema (Instalar/Atualizar no modo escolhido, Desinstalar), layout, fontes, decoração, Dolphin, estilo, Vitral, papel de parede, cursores e tela de abertura;
+  - no sistema: o tema da tela de login (`gbg-system install`) e o gerenciador de login (`gbg-system enable` e `revert`).
+- O editor não reimplementa o instalador: roda `scripts/gbg-install` e `scripts/gbg-system` com `--build` apontando para o tema gerado (`gbg_editor/actions.py`). O estado vem de `status --json` dos dois, só leitura e sem root.
+- Toda ação segue o mesmo caminho:
+  1. o editor gera o tema da sobreposição gravada (só quando ela mudou desde o último build da sessão);
+  2. roda a ação com `--dry-run` e mostra o plano numa janela;
+  3. só com a confirmação roda com `--yes`, e relê o estado.
+- O que é do sistema roda pelo `pkexec`: o Plasma abre a janela de senha e o editor espera. Senha cancelada (código 126) não muda nada e é dito assim; sem agente de autenticação (127), o editor mostra o erro do pkexec. Depois da senha, o processo é do root e o editor não o encerra; o `gbg-system` limita as próprias etapas.
+- Proteções:
+  - nada é aplicado com alterações não salvas: o que vai para o desktop é o que está gravado;
+  - um plano vale uma vez, e é recusado se a sobreposição mudou depois dele;
+  - um trabalho por vez (gerar, ler o estado ou aplicar); a janela segue respondendo;
+  - a saída completa do último comando fica na página.
+- Mistura com a linha de comando: o `scripts/gbg-install` sem `--build` usa o `build/` do repositório, com os padrões. Quem personalizou pelo editor deve aplicar pelo editor (ou passar `--build ~/.cache/graphite-blue-glass/build`), ou as personalizações saem.
 
 ## Objetivo
 Permitir ajustar o tema sem editar arquivos à mão, com prévia imediata e sem nunca produzir um tema ilegível ou corrompido.
@@ -43,12 +63,12 @@ Permitir ajustar o tema sem editar arquivos à mão, com prévia imediata e sem 
 - Restaurar os valores padrão do projeto, um token por vez ou todos.
 
 ## Segurança e tolerância a falhas
-- O editor não aplica o tema ao desktop. A aplicação é sempre delegada ao instalador (`docs/installation.md`), que faz backup e oferece restauração.
+- O editor não aplica nada por conta própria: a página Aplicar chama o instalador (`docs/installation.md`), que faz backup e oferece restauração, e o `gbg-system`, pelo `pkexec`. Cada ação mostra o plano antes.
 - Os tokens passam pela validação completa antes de salvar. Um arquivo inválido nunca é gravado.
 - Pares de contraste que falham bloqueiam o salvamento, a menos que o usuário confirme uma exceção explícita, registrada no arquivo de tokens.
 - A gravação é atômica (arquivo temporário no mesmo diretório e depois renomeação) e preserva uma cópia da versão anterior.
 - Se o arquivo de tokens estiver corrompido ou com esquema incompatível, o editor abre em modo somente leitura e explica o erro, sem tentar "consertar" o arquivo silenciosamente.
-- O editor só escreve no arquivo de tokens aberto e em `build/`.
+- O editor só escreve no arquivo de sobreposição aberto e na pasta do build; o resto é do instalador, depois da confirmação.
 
 ## Arquitetura
 - A lógica (modelo de tokens, validação, contraste, desfazer/refazer, diff) fica na biblioteca de `generator/` ou em módulos de `editor/` que não importam a camada de interface, e é testada sem interface gráfica.
@@ -59,4 +79,4 @@ Decisão de 2026-12-15:
 - `palette/tokens.toml` contém os padrões do projeto e o editor nunca o altera em uma instalação.
 - As personalizações ficam em um arquivo de sobreposição, `$XDG_CONFIG_HOME/graphite-blue-glass/overrides.toml` (por padrão `~/.config/graphite-blue-glass/overrides.toml`), que contém só os tokens alterados.
 - A geração combina padrões e sobreposição e valida o resultado completo. Uma sobreposição que torne o conjunto inválido é recusada inteira.
-- Durante a fase de desenvolvimento (ADR 0002), o editor só abre arquivos indicados explicitamente e não escreve no perfil do usuário.
+- Até 2026-12-16 (fase de desenvolvimento, ADR 0002), o editor só abria arquivos indicados explicitamente e não escrevia no perfil do usuário. Com a página Aplicar, o padrão passou a ser o arquivo acima.

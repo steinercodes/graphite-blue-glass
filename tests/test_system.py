@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import json
 import os
 import shutil
 import stat
@@ -63,6 +64,11 @@ def snapshot(root: Path) -> dict[str, str]:
 
 @pytest.fixture
 def root(tmp_path: Path) -> Path:
+    return fake_root(tmp_path)
+
+
+def fake_root(tmp_path: Path) -> Path:
+    """Raiz falsa com systemd, os dois gerenciadores de login, o usuário sddm e o KWin."""
     base = tmp_path / "raiz"
     units = base / "usr/lib/systemd/system"
     units.mkdir(parents=True)
@@ -425,6 +431,37 @@ def test_config_comes_last_and_older_versions_are_removed(make, root: Path) -> N
     assert sut.status() == 0 and "vence" in out.getvalue(), "avisa quando /etc/sddm.conf manda mais"
     assert sut.revert() == 0
     assert not (root / CONFIG).exists()
+
+
+def test_status_json_for_the_editor(root: Path, built: Path) -> None:
+    fake = FakeSystemctl(root)
+    args = ["--build", str(built), "--root", str(root)]
+
+    def status() -> tuple[int, dict[str, object]]:
+        out = io.StringIO()
+        code = system.main([*args, "status", "--json"], out=out, run=fake)
+        return code, json.loads(out.getvalue())
+
+    assert status() == (
+        0,
+        {
+            "display_manager": "plasmalogin.service",
+            "theme": False,
+            "cursors": False,
+            "config": False,
+            "overridden": False,
+            "previous": None,
+            "problem": "",
+        },
+    )
+    assert system.main([*args, "install", "--mode", "glass", "--yes"], out=io.StringIO(), run=fake) == 0
+    assert system.main([*args, "enable", "--yes"], out=io.StringIO(), run=fake, check=fake.check_theme) == 0
+    code, data = status()
+    assert code == 0 and data["display_manager"] == "sddm.service" and data["previous"] == "plasmalogin.service"
+    assert data["theme"] and data["cursors"] and data["config"]
+    (root / STATE).write_text("null\n", encoding="utf-8")
+    code, data = status()
+    assert code == 1 and "registro inválido" in str(data["problem"]) and data["previous"] is None
 
 
 def test_status_survives_an_invalid_record(make, root: Path) -> None:  # type: ignore[no-untyped-def]

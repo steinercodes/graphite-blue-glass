@@ -35,11 +35,18 @@ Kirigami.ApplicationWindow {
             root.notice = text;
             root.noticeIsError = isError;
         }
+        function onPlanReady(title, plan, needsPassword) {
+            planDialog.title = title;
+            planDialog.plan = plan;
+            planDialog.needsPassword = needsPassword;
+            planDialog.open();
+        }
     }
 
     readonly property var specialPages: [
         { key: "glass", title: "Intensidade do Glass" },
-        { key: "contrast", title: "Contraste" }
+        { key: "contrast", title: "Contraste" },
+        { key: "apply", title: "Aplicar no desktop" }
     ]
 
     pageStack.initialPage: Kirigami.Page {
@@ -69,9 +76,10 @@ Kirigami.ApplicationWindow {
                 onTriggered: resetDialog.open()
             },
             Kirigami.Action {
-                text: root.editor.building ? "Gerando…" : "Gerar em build/"
+                text: root.editor.busy ? "Trabalhando…" : "Gerar"
                 icon.name: "run-build"
-                enabled: root.editor.valid && !root.editor.building
+                tooltip: "Gera o tema da edição atual em " + root.editor.buildDir
+                enabled: root.editor.valid && !root.editor.busy
                 onTriggered: root.editor.build()
             },
             Kirigami.Action {
@@ -161,7 +169,9 @@ Kirigami.ApplicationWindow {
 
                     Loader {
                         width: editorScroll.availableWidth
-                        sourceComponent: root.page === "glass" ? glassPage : root.page === "contrast" ? contrastPage : tokensPage
+                        sourceComponent: root.page === "glass" ? glassPage
+                            : root.page === "contrast" ? contrastPage
+                            : root.page === "apply" ? applyPage : tokensPage
                     }
                 }
                 Kirigami.Separator {
@@ -266,6 +276,14 @@ Kirigami.ApplicationWindow {
             Item {
                 Layout.preferredHeight: Kirigami.Units.largeSpacing
             }
+        }
+    }
+
+    Component {
+        id: applyPage
+
+        ApplyPage {
+            editor: root.editor
         }
     }
 
@@ -428,6 +446,38 @@ Kirigami.ApplicationWindow {
                     elide: Text.ElideRight
                     Layout.maximumWidth: Kirigami.Units.gridUnit * 40
                 }
+            }
+        }
+    }
+
+    // O plano do instalador (--dry-run) de uma ação da página Aplicar: nada muda sem esta confirmação.
+    Kirigami.PromptDialog {
+        id: planDialog
+
+        property string plan
+        property bool needsPassword
+
+        objectName: "planDialog"
+        subtitle: needsPassword
+            ? "Depois de Aplicar, o sistema pede a senha de administrador; nada muda se ela for cancelada."
+            : "O instalador faz backup do que troca."
+        standardButtons: Kirigami.Dialog.Apply | Kirigami.Dialog.Cancel
+        preferredWidth: Kirigami.Units.gridUnit * 44
+        onApplied: {
+            close();
+            root.editor.confirm();
+        }
+        onRejected: root.editor.cancelPlan()
+
+        QQC2.ScrollView {
+            implicitHeight: Math.min(planText.implicitHeight, Kirigami.Units.gridUnit * 22)
+
+            QQC2.Label {
+                id: planText
+                text: planDialog.plan
+                font.family: "monospace"
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
             }
         }
     }

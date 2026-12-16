@@ -19,7 +19,7 @@ from gbg_install.installer import Installer
 from gbg_install.kde import Kde
 from gbg_install.paths import Location, Roots
 from gbg_install.state import IN_PROGRESS, INSTALLED, load_state
-from tests.conftest import ORIGINAL_KDEGLOBALS, SRC_DIR, TOKENS_FILE, USER_SCHEME, snapshot
+from tests.conftest import ORIGINAL_KDEGLOBALS, SRC_DIR, TOKENS_FILE, USER_SCHEME, next_wallpaper, snapshot
 from tests.fakes import FakeRunner, read_ini
 
 GLASS_SCHEME = "color-schemes/GraphiteBlueGlass.colors"
@@ -32,6 +32,8 @@ class Harness:
         self.env = env
         self.roots = Roots.from_env(env)
         self.runner = FakeRunner(self.roots)
+        if "XDG_DATA_DIRS" in env:
+            self.runner.desktops[1]["image"] = next_wallpaper(env)
         self.out = io.StringIO()
         self.build_dir = build_dir
         self.answers: list[bool] = []
@@ -282,6 +284,9 @@ class TestUninstall:
                 "Meu.profile",
             ]
         )
+        profile = h.roots.data / "konsole" / "Meu.profile"
+        profile.parent.mkdir(parents=True)
+        profile.write_text("[General]\nName=Meu\n", encoding="utf-8")
         h.installer.install("glass")
         h.installer.uninstall()
         assert h.active()[2] == "Meu.profile"
@@ -366,6 +371,25 @@ class TestCli:
         code, out, _ = run_cli(h, "install", stdin=Tty("n\n"))
         assert code == 1 and "Cancelado" in out
         assert load_state(h.roots) is None
+
+    def test_status_json_for_the_editor(self, h: Harness) -> None:
+        code, out, _ = run_cli(h, "status", "--json")
+        assert code == 0
+        assert json.loads(out) == {
+            "installed": False,
+            "status": None,
+            "mode": None,
+            "components": [],
+            "applied": dict.fromkeys(
+                ["layout", "fonts", "wallpaper", "cursors", "decoration", "dolphin", "style", "vitral", "splash"], False
+            ),
+            "backups": 0,
+        }
+        assert run_cli(h, "install", "--mode", "solid", "--yes")[0] == 0
+        data = json.loads(run_cli(h, "status", "--json")[1])
+        assert data["installed"] and data["mode"] == "solid" and data["status"] == "instalado"
+        assert data["backups"] == 1 and "color-scheme" in data["components"]
+        assert not any(data["applied"].values())
 
     def test_full_cycle(self, h: Harness) -> None:
         assert run_cli(h, "install", "--yes")[0] == 0

@@ -13,11 +13,11 @@ test:
 
 lint:
 	ruff check generator scripts editor tests
-	shellcheck scripts/gbg-install scripts/gbg-system
+	shellcheck scripts/gbg-install scripts/gbg-system scripts/gbg-editor
 
 format-check:
 	ruff format --check generator scripts editor tests
-	shfmt -d scripts/gbg-install scripts/gbg-system
+	shfmt -d scripts/gbg-install scripts/gbg-system scripts/gbg-editor
 
 typecheck:
 	mypy
@@ -34,11 +34,10 @@ build-check:
 contrast:
 	$(PYTHON) -m gbg contrast
 
-# Abre o editor (exige PySide6). OVERRIDES é o arquivo de sobreposição a editar; durante o
-# desenvolvimento (ADR 0002) ele precisa ficar fora de ~/.config e ~/.local.
+# Abre o editor (exige PySide6). Sem OVERRIDES, edita ~/.config/graphite-blue-glass/overrides.toml
+# e aplica pelo build em ~/.cache/graphite-blue-glass/build (docs/editor.md).
 editor:
-	@test -n "$(OVERRIDES)" || { echo 'uso: make editor OVERRIDES=caminho/overrides.toml' >&2; exit 2; }
-	$(PYTHON) -m gbg_editor --overrides "$(OVERRIDES)"
+	$(PYTHON) -m gbg_editor $(if $(OVERRIDES),--overrides "$(OVERRIDES)")
 
 # Vitral (ADR 0014), em C++ com CMake e extra-cmake-modules, como os apps do KDE. Compila em
 # build-vitral/ (fora de build/, que é do gerador). `make vitral-run` abre com o tema gerado

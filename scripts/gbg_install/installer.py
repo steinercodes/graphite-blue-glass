@@ -8,6 +8,7 @@ confirmação, fazer backup e só então alterar arquivos e aplicar na sessão.
 from __future__ import annotations
 
 import configparser
+import dataclasses
 import json
 import re
 from collections.abc import Callable, Mapping, Sequence
@@ -31,6 +32,7 @@ from gbg_install.artifacts import (
     other_mode,
     package_of,
 )
+from gbg_install.available import Available
 from gbg_install.backup import (
     CONFIG_FILES,
     Backup,
@@ -69,6 +71,10 @@ from gbg_install.state import (
 )
 
 VERIFIED_PLASMA = "6.8.4"
+# Esquema de cores de fábrica do Plasma: o destino quando o esquema anterior não existe mais.
+DEFAULT_COLOR_SCHEME = "BreezeLight"
+# Campos do registro que o `install` define; os demais são de outros comandos e passam como estão.
+INSTALL_FIELDS = frozenset({"status", "mode", "components", "previous", "files", "created_dirs", "replaced", "backups"})
 
 # Configuração dos painéis e widgets: o plasmashell a mantém em memória e a grava ao sair.
 LAYOUT_FILES = (
@@ -197,6 +203,9 @@ class SettingsSet:
     # sha256; `{value}` vira o valor que `required_key` vai receber (o pacote escolhido).
     required_file: str = ""
     required_key: tuple[str, str, str] | None = None
+    # Chaves cujo valor anterior é um tema que pode ter sumido da máquina (`Available.check`): no
+    # revert, um tema que não existe mais vira "remover a chave", o padrão do Plasma.
+    availability: tuple[tuple[tuple[str, str, str], str], ...] = ()
 
     @property
     def shortcut_entries(self) -> tuple[str, ...]:
@@ -240,6 +249,10 @@ STYLE = SettingsSet(
     reconfigure_kwin=False,
     components=("icons", "kvantum"),
     tools=(KVANTUM_TOOL,),
+    availability=(
+        (("kdeglobals", "Icons", "Theme"), "icon-theme"),
+        (("Kvantum/kvantum.kvconfig", "General", "theme"), "kvantum-theme"),
+    ),
     tools_source="pacote kvantum",
     tools_fix="instale-o pelo gerenciador de pacotes e tente de novo",
     mode_keys=STYLE_MODE_KEYS,
@@ -281,6 +294,7 @@ SPLASH = SettingsSet(
     mode_keys=SPLASH_MODE_KEYS,
     required_file="plasma/look-and-feel/{value}/contents/splash/Splash.qml",
     required_key=("ksplashrc", "KSplash", "Theme"),
+    availability=((("ksplashrc", "KSplash", "Theme"), "splash-theme"),),
 )
 SETTINGS_SETS = {s.name: s for s in (DECORATION, DOLPHIN, STYLE, VITRAL, SPLASH)}
 
@@ -291,6 +305,10 @@ class RevertPlan:
 
     shortcuts: dict[str, list[KeySequence]]
     foreign_service: bool  # o serviço D-Bus foi trocado por outro arquivo: fica como está
+    # Valores a gravar ("arquivo/grupo/chave" -> valor; None = remover a chave): os do registro, com
+    # os temas que sumiram da máquina trocados pelo padrão.
+    values: dict[str, str | None]
+    missing: list[str]  # avisos do plano: o que sumiu e para onde volta
 
 
 @dataclass(frozen=True)
@@ -386,6 +404,7 @@ class Installer:
         self.out = out
         self.confirm = confirm
         self.env = env or {}
+        self.available = Available.from_env(roots, self.env)
 
     # --- utilitários -------------------------------------------------------
 
@@ -682,15 +701,15 @@ class Installer:
                 created_dirs=created,
                 replaced=replaced,
                 backups=backups,
-                # Registros de outros comandos: perdê-los apagaria o ponto de retorno do layout e as fontes anteriores.
-                layout=state.layout if state else None,
-                fonts=state.fonts if state else None,
-                decoration=state.decoration if state else None,
-                dolphin=state.dolphin if state else None,
-                style=state.style if state else None,
-                vitral=state.vitral if state else None,
-                splash=state.splash if state else None,
             )
+            # Os registros dos outros comandos (layout, fontes, papel de parede, cursores, `<nome> apply`)
+            # passam inteiros: perdê-los apagaria o ponto de retorno deles. Todos os campos que não
+            # foram definidos acima são copiados, inclusive os que vierem depois; uma lista à mão já
+            # esqueceu o papel de parede e os cursores.
+            if state is not None:
+                for field in dataclasses.fields(State):
+                    if field.name not in INSTALL_FIELDS:
+                        setattr(journal, field.name, getattr(state, field.name))
             save_state(self.roots, journal)
             for change in changes:
                 if change.writes:
@@ -1011,6 +1030,26 @@ class Installer:
             self._say("Concluído: papel de parede aplicado.")
             return 0
 
+    def _reachable_wallpaper(self, saved: identity.WallpaperRecord) -> tuple[identity.WallpaperRecord, list[str]]:
+        """O registro com o que sumiu da máquina trocado pelo padrão: plugin de imagem e a imagem padrão."""
+        notes: list[str] = []
+        desktops = []
+        for w in saved.desktops:
+            if not self.available.wallpaper_plugin(w.plugin):
+                notes.append(
+                    f"área de trabalho {w.desktop}: o plugin {w.plugin} não existe mais; volta à imagem padrão"
+                )
+                w = identity.Wallpaper(w.desktop, identity.WALLPAPER_PLUGIN, "")
+            elif w.plugin == identity.WALLPAPER_PLUGIN and w.image and not self.available.image(w.image):
+                notes.append(f"área de trabalho {w.desktop}: {w.image} não existe mais; volta à imagem padrão")
+                w = identity.Wallpaper(w.desktop, w.plugin, "")
+            desktops.append(w)
+        lockscreen = saved.lockscreen
+        if lockscreen is not None and not self.available.image(lockscreen):
+            notes.append(f"tela de bloqueio: {lockscreen} não existe mais; volta à imagem padrão")
+            lockscreen = None
+        return identity.WallpaperRecord(desktops, lockscreen), notes
+
     def _revert_wallpaper(self, saved: identity.WallpaperRecord) -> None:
         self._set_wallpapers(saved.desktops)
         if saved.lockscreen is None:
@@ -1018,7 +1057,9 @@ class Installer:
         else:
             self.kde.write(*identity.LOCKSCREEN_KEY, saved.lockscreen)
 
-    def _say_wallpaper_record(self, saved: identity.WallpaperRecord) -> None:
+    def _say_wallpaper_record(self, saved: identity.WallpaperRecord, notes: Sequence[str] = ()) -> None:
+        for note in notes:
+            self._say(f"  - aviso: {note}")
         for w in saved.desktops:
             image = w.image or "a padrão do Plasma"
             self._say(f"  - área de trabalho {w.desktop}: plugin {w.plugin}, imagem {image}")
@@ -1029,10 +1070,10 @@ class Installer:
             state = self._require_state()
             if state.wallpaper is None:
                 raise InstallError("`wallpaper apply` não foi usado; nada a desfazer")
-            saved = identity.parse_record(state.wallpaper)
+            saved, notes = self._reachable_wallpaper(identity.parse_record(state.wallpaper))
             self._require_tools(("qdbus6", "kwriteconfig6"))
             self._say("Voltar ao papel de parede de antes do `wallpaper apply`:")
-            self._say_wallpaper_record(saved)
+            self._say_wallpaper_record(saved, notes)
             if (code := self._gate(dry_run)) is not None:
                 return code
             self._revert_wallpaper(saved)
@@ -1081,9 +1122,17 @@ class Installer:
             raise InstallError(f"registro: chaves inesperadas em `cursors`: {sorted(record)}; nada foi alterado")
         return record[identity.CURSOR_ENTRY]
 
+    def _cursor_target(self, previous: str | None) -> tuple[str | None, str]:
+        """O tema a que o revert volta e um aviso; um tema que sumiu da máquina vira o padrão."""
+        if previous is None or self.available.cursor_theme(previous):
+            return previous, ""
+        return None, f"{previous} não existe mais nesta máquina; volta ao padrão do Plasma"
+
     def _revert_cursors(self, previous: str | None) -> None:
-        self._switch_cursor(previous or identity.CURSOR_DEFAULT)
-        if previous is None:
+        target, _ = self._cursor_target(previous)
+        if target is not None or self.available.cursor_theme(identity.CURSOR_DEFAULT):
+            self._switch_cursor(target or identity.CURSOR_DEFAULT)
+        if target is None:
             # Sem a chave, como antes; o padrão do Plasma é o mesmo tema que acabou de ser aplicado.
             self.kde.delete(*identity.CURSOR_KEY)
 
@@ -1094,7 +1143,10 @@ class Installer:
                 raise InstallError("`cursors apply` não foi usado; nada a desfazer")
             previous = self._cursor_record(state.cursors)
             self._require_tools((identity.CURSOR_TOOL, "kreadconfig6", "kwriteconfig6"))
-            self._say(f"Voltar aos cursores {previous or f'{identity.CURSOR_DEFAULT} (padrão, remover a chave)'}.")
+            target, gone = self._cursor_target(previous)
+            self._say(f"Voltar aos cursores {target or f'{identity.CURSOR_DEFAULT} (padrão, remover a chave)'}.")
+            if gone:
+                self._say(f"  - aviso: {gone}")
             if (code := self._gate(dry_run)) is not None:
                 return code
             self._revert_cursors(previous)
@@ -1328,9 +1380,19 @@ class Installer:
         if settings.dbus_service:
             target = self._data(settings.dbus_service)
             foreign = target.exists() and not target.read_text(encoding="utf-8").startswith(SERVICE_HEADER)
-        return RevertPlan(shortcuts, foreign)
+        values = {name: value for name, value in previous.items() if name not in settings.shortcut_entries}
+        missing = []
+        for entry, kind in settings.availability:
+            name = "/".join(entry)
+            value = values.get(name)
+            if value is not None and not self.available.check(kind, value):
+                values[name] = None
+                missing.append(f"{value} não existe mais nesta máquina; {name} volta ao padrão do Plasma")
+        return RevertPlan(shortcuts, foreign, values, missing)
 
     def _say_revert_plan(self, settings: SettingsSet, plan: RevertPlan) -> None:
+        for note in plan.missing:
+            self._say(f"  - aviso: {note}")
         if not settings.dbus_service:
             return
         if plan.foreign_service:
@@ -1343,9 +1405,7 @@ class Installer:
 
     def _revert_settings(self, settings: SettingsSet, previous: dict[str, str | None], plan: RevertPlan) -> None:
         known = {"/".join(entry): entry for entry in settings.keys}
-        for name, value in previous.items():
-            if name in settings.shortcut_entries:
-                continue
+        for name, value in plan.values.items():
             file, group, key = known[name]
             if value is None:
                 self.kde.delete(file, group, key)
@@ -1369,6 +1429,7 @@ class Installer:
                 if key in settings.shortcut_entries:
                     self._say(f"  - {key}: {_describe_keys(value)}")
                 else:
+                    value = plan.values[key]
                     self._say(f"  - {key}: {value if value is not None else 'padrão do sistema (remover a chave)'}")
             self._say_revert_plan(settings, plan)
             if (code := self._gate(dry_run)) is not None:
@@ -1429,6 +1490,11 @@ class Installer:
         steps: list[Step] = []
         if active.color_scheme in ours.color_schemes:
             target = previous.color_scheme
+            gone = ""
+            if target is not None and target not in ours.color_schemes and not self.available.color_scheme(target):
+                # Sumiu da máquina: o de fábrica do Plasma, se existir; senão, como sem anterior.
+                gone = f" ({target} não existe mais nesta máquina)"
+                target = DEFAULT_COLOR_SCHEME if self.available.color_scheme(DEFAULT_COLOR_SCHEME) else None
             if target is None or target in ours.color_schemes:
                 if not force:
                     raise InstallError(
@@ -1436,14 +1502,34 @@ class Installer:
                         "use `restore`, ou repita com --force para remover sem trocar o esquema. Nada foi alterado."
                     )
             else:
-                steps.append(Step(f"aplicar esquema de cores {target}", partial(self.kde.apply_color_scheme, target)))
+                steps.append(
+                    Step(f"aplicar esquema de cores {target}{gone}", partial(self.kde.apply_color_scheme, target))
+                )
         if active.desktop_theme in ours.desktop_themes:
             theme = previous.desktop_theme
-            theme = DEFAULT_DESKTOP_THEME if theme in ours.desktop_themes else theme
-            steps.append(Step(f"aplicar tema do Plasma {theme}", partial(self.kde.apply_desktop_theme, theme)))
+            gone = ""
+            if theme not in ours.desktop_themes and not self.available.desktop_theme(theme):
+                gone = f" ({theme} não existe mais nesta máquina)"
+            theme = DEFAULT_DESKTOP_THEME if theme in ours.desktop_themes or gone else theme
+            if self.available.desktop_theme(theme):
+                steps.append(
+                    Step(f"aplicar tema do Plasma {theme}{gone}", partial(self.kde.apply_desktop_theme, theme))
+                )
+            else:
+                # Nem o padrão existe: o Plasma usa o próprio, embutido, quando o tema some.
+                steps.append(
+                    Step(f"tema do Plasma: nenhum disponível para aplicar{gone}; o Plasma usa o embutido", _nothing)
+                )
         if active.konsole_profile in ours.konsole_profiles:
             profile = previous.konsole_profile
-            if profile:
+            if profile and not self.available.konsole_profile(profile):
+                steps.append(
+                    Step(
+                        f"voltar o Konsole ao perfil padrão de fábrica ({profile} não existe mais nesta máquina)",
+                        partial(self.kde.delete, "konsolerc", "Desktop Entry", "DefaultProfile"),
+                    )
+                )
+            elif profile:
                 steps.append(
                     Step(
                         f"voltar o perfil padrão do Konsole para {profile}",
@@ -1476,7 +1562,11 @@ class Installer:
                 for settings in SETTINGS_SETS.values()
                 if (previous := getattr(state, settings.name)) is not None
             }
-            wallpaper = identity.parse_record(state.wallpaper) if state.wallpaper is not None else None
+            wallpaper, wallpaper_notes = (
+                self._reachable_wallpaper(identity.parse_record(state.wallpaper))
+                if state.wallpaper is not None
+                else (None, [])
+            )
             if wallpaper is not None:
                 self._require_tools(("qdbus6",))
             cursor = self._cursor_record(state.cursors) if state.cursors is not None else None
@@ -1501,9 +1591,12 @@ class Installer:
                 self._say("Fontes: voltar às de antes do `fonts apply`")
             if wallpaper is not None:
                 self._say("Papel de parede: voltar ao de antes do `wallpaper apply`")
-                self._say_wallpaper_record(wallpaper)
+                self._say_wallpaper_record(wallpaper, wallpaper_notes)
             if state.cursors is not None:
-                self._say(f"Cursores: voltar a {cursor or identity.CURSOR_DEFAULT}")
+                cursor_to, gone = self._cursor_target(cursor)
+                self._say(f"Cursores: voltar a {cursor_to or identity.CURSOR_DEFAULT}")
+                if gone:
+                    self._say(f"  - aviso: {gone}")
             for settings in SETTINGS_SETS.values():
                 if settings.name in plans:
                     self._say(f"{settings.label}: voltar ao que havia antes do `{settings.name} apply`")
@@ -1663,6 +1756,27 @@ class Installer:
 
     # --- leitura -----------------------------------------------------------
 
+    def status_data(self) -> dict[str, object]:
+        """O mesmo que `status`, para programas (o editor): só leitura, nada da sessão do Plasma."""
+        state = load_state(self.roots)
+        applied = {
+            "layout": bool(state and state.layout),
+            "fonts": state is not None and state.fonts is not None,
+            "wallpaper": state is not None and state.wallpaper is not None,
+            "cursors": state is not None and state.cursors is not None,
+        }
+        for settings in SETTINGS_SETS.values():
+            applied[settings.name] = state is not None and getattr(state, settings.name) is not None
+        valid = [item for _, item in list_backups(self.roots) if isinstance(item, Backup)]
+        return {
+            "installed": state is not None,
+            "status": state.status if state else None,
+            "mode": state.mode if state else None,
+            "components": list(state.components) if state else [],
+            "applied": applied,
+            "backups": len(valid),
+        }
+
     def status(self) -> int:
         state = load_state(self.roots)
         if state is None:
@@ -1759,3 +1873,7 @@ class Installer:
         for level, text in results:
             self._say(f"[{level}] {text}")
         return 1 if any(level == "erro" for level, _ in results) else 0
+
+
+def _nothing() -> None:
+    """Passo só de aviso: não há o que aplicar."""

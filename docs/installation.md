@@ -125,6 +125,9 @@ O `plasma-apply-cursortheme` só reconhece temas que tenham arquivos XCursor (`c
 ## Tela de abertura
 A tela de abertura fica no pacote do tema global de cada modo (`contents/splash/Splash.qml`), instalado pelo componente `global-theme`, mas só é usada depois de `splash apply`. O comando grava `[KSplash] Engine=KSplashQML` e `Theme=GraphiteBlue<Modo>` no `ksplashrc`. A troca de modo regrava o `Theme`, e `splash revert` e `uninstall` voltam aos valores registrados, inclusive a tela de abertura desligada (`Engine=none`). Se o QML falhar, o `ksplashqml` termina e o login segue sem ela (ADR 0016).
 
+## Pelo editor
+O editor (`scripts/gbg-editor`, docs/editor.md) tem a página Aplicar no desktop: os mesmos comandos desta página, com o plano numa janela antes de cada um e a senha de administrador pedida pelo `pkexec` no que é do sistema. Ele instala o tema gerado com as personalizações, em `~/.cache/graphite-blue-glass/build`. `scripts/gbg-install status --json` e `scripts/gbg-system status --json` dão o estado para programas, sem mudar nada.
+
 ## Tela de login
 O desktop de referência vinha com o Plasma Login Manager 6.8.4, que não aceita temas (ADR 0016). A tela de login do tema é um tema do SDDM (`build/<modo>/sddm/GraphiteBlue/`), instalado no sistema por um script separado, `scripts/gbg-system`, que precisa de root. O `gbg-install` não mexe no sistema.
 
@@ -150,6 +153,12 @@ Segurança do `gbg-system`: ele roda como root o código deste repositório (`sc
 Trocar de modo no `gbg-install` não muda a tela de login; repita `gbg-system install --mode` para isso.
 
 ## Garantias
+- **Desfazer mesmo quando o anterior sumiu.** Antes de voltar a um valor registrado, o `revert` e o `uninstall` conferem se ele ainda existe na máquina, nas mesmas pastas em que o KDE procura (`$XDG_DATA_HOME`, `$XDG_DATA_DIRS`, `~/.icons`, `~/.config/Kvantum`). O que sumiu (pacote desinstalado, arquivo apagado) volta ao padrão do Plasma, e o plano avisa:
+  - esquema de cores: BreezeLight; se nem ele existir, o `uninstall` pede `--force`, como quando não há esquema anterior;
+  - tema do Plasma: `default`; perfil do Konsole: o de fábrica;
+  - cursores: `breeze_cursors`, com a mesma regra do `plasma-apply-cursortheme` 6.8.4 (tema com `cursors/left_ptr`; do usuário, só em `~/.icons`); sem ele, só a chave é removida;
+  - papel de parede: a imagem padrão do plugin de imagem, quando a imagem ou o plugin sumiram; na tela de bloqueio, a chave é removida;
+  - ícones, tema do Kvantum e tela de abertura: a chave é removida, e vale o padrão.
 - **Plano antes de agir.** Toda operação que altera algo monta o plano inteiro, recusa conflitos antes de qualquer escrita, mostra o plano e pede confirmação.
 - **Backup verificável.** A primeira instalação copia as configurações de aparência e layout (`kdeglobals`, `plasmarc`, `plasmashellrc`, `plasma-org.kde.plasma.desktop-appletsrc`, `kwinrc`, `kwinrulesrc`, `kglobalshortcutsrc`, `kcminputrc`, `ksplashrc`, `kscreenlockerrc`, `breezerc`, `konsolerc`, `dolphinrc`). Ficam em `$XDG_STATE_HOME/graphite-blue-glass/backups/<id>/`, com sha256, permissões e a ausência dos arquivos que não existiam. O backup é montado numa pasta temporária e só recebe o nome final completo; um backup corrompido é recusado inteiro.
 - **Nada alheio é sobrescrito sem consentimento.** Um arquivo que já existe e não foi instalado pelo projeto exige `--replace-existing`; o original vai para o backup e volta no `uninstall`. Um arquivo instalado e depois editado exige `--force`, e a versão editada vai para o backup.

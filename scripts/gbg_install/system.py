@@ -26,6 +26,7 @@ adiados durante a troca. Só pastas com o marcador do projeto são substituídas
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -485,6 +486,22 @@ class System:
         self._say("Concluído: tela de login anterior restaurada.")
         return 0
 
+    def status_data(self) -> dict[str, object]:
+        """O mesmo que `status`, para programas (o editor): só leitura, sem root."""
+        try:
+            previous, problem = self.recorded(), ""
+        except InstallError as exc:
+            previous, problem = None, str(exc)
+        return {
+            "display_manager": self.display_manager(),
+            "theme": self.ours(THEME_DIR),
+            "cursors": self.ours(CURSOR_DIR),
+            "config": self.our_config(),
+            "overridden": self._overridden(),
+            "previous": previous,
+            "problem": problem,
+        }
+
     def status(self) -> int:
         self._say(f"Gerenciador de login: {self.display_manager() or 'nenhum'}")
         self._say(f"Tema /{THEME_DIR}: {'instalado' if self.ours(THEME_DIR) else 'não instalado'}")
@@ -514,7 +531,8 @@ def parser() -> argparse.ArgumentParser:
     install.add_argument("--mode", choices=MODES, required=True)
     enable = commands.add_parser("enable", help="troca o gerenciador de login pelo SDDM no próximo boot")
     revert = commands.add_parser("revert", help="volta ao gerenciador anterior e remove o tema")
-    commands.add_parser("status", help="mostra o que está instalado")
+    status = commands.add_parser("status", help="mostra o que está instalado")
+    status.add_argument("--json", action="store_true", help="em JSON, para programas")
     for sub in (install, enable, revert):
         sub.add_argument("--dry-run", action="store_true", help="mostra o plano e não altera nada")
         sub.add_argument("--yes", "-y", action="store_true", help="não pede confirmação")
@@ -550,6 +568,10 @@ def main(
             return system.enable(dry_run=args.dry_run)
         if args.command == "revert":
             return system.revert(dry_run=args.dry_run)
+        if args.json:
+            data = system.status_data()
+            out.write(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n")
+            return 1 if data["problem"] else 0
         return system.status()
     except InstallError as exc:
         print(f"Erro: {exc}", file=sys.stderr)

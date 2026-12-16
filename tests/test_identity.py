@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import os
@@ -19,8 +20,9 @@ from gbg.tokens import parse_tokens
 from gbg_install import identity
 from gbg_install.artifacts import component_of
 from gbg_install.errors import InstallError
-from gbg_install.state import load_state, save_state
-from tests.conftest import SRC_DIR, fake_raster
+from gbg_install.installer import INSTALL_FIELDS
+from gbg_install.state import State, load_state, save_state
+from tests.conftest import SRC_DIR, fake_raster, next_wallpaper
 from tests.test_installer import Harness
 
 PACKAGE = "wallpapers/GraphiteBlue"
@@ -148,14 +150,14 @@ def test_wallpaper_apply_and_revert_return_every_desktop(h: Harness) -> None:
     state = load_state(h.roots)
     assert state is not None and state.wallpaper == {
         "desktop/1/plugin": "org.kde.image",
-        "desktop/1/image": NEXT,
+        "desktop/1/image": next_wallpaper(h.env),
         "desktop/7/plugin": "org.kde.color",
         "desktop/7/image": None,
         identity.LOCKSCREEN_ENTRY: None,
     }
     assert h.installer.wallpaper_revert() == 0
     assert h.runner.desktops == {
-        1: {"plugin": "org.kde.image", "image": NEXT},
+        1: {"plugin": "org.kde.image", "image": next_wallpaper(h.env)},
         7: {"plugin": "org.kde.color", "image": ""},
     }
     assert h.runner.value(*lock) is None, "a chave que não existia volta a não existir"
@@ -186,18 +188,36 @@ def test_upgrade_from_the_svg_wallpaper_removes_it_and_keeps_the_desktop(h: Harn
     assert state is not None and old not in state.files
 
 
+@pytest.mark.parametrize("apply", [True, False])
+def test_install_keeps_every_return_point(h: Harness, apply: bool) -> None:
+    """Reinstalar ou trocar de modo não pode apagar o registro de nenhum comando (papel de parede e
+    cursores já se perderam assim). Vale para todo campo do registro que o `install` não define."""
+    assert h.installer.wallpaper_apply() == 0
+    assert h.installer.cursors_apply() == 0
+    before = load_state(h.roots)
+    assert before is not None and before.wallpaper and before.cursors is not None
+    others = [f.name for f in dataclasses.fields(State) if f.name not in INSTALL_FIELDS]
+    assert {"wallpaper", "cursors", "layout", "fonts", "splash"} <= set(others)
+    assert h.installer.install("solid", None, apply=apply) == 0
+    after = load_state(h.roots)
+    assert after is not None and after.mode == "solid"
+    assert {name: getattr(after, name) for name in others} == {name: getattr(before, name) for name in others}
+
+
 def test_second_apply_keeps_the_first_return_point_and_adds_new_desktops(h: Harness) -> None:
-    h.runner._set(*identity.LOCKSCREEN_KEY, "file:///minha/foto.png")
+    photo = h.roots.home / "foto.png"
+    photo.write_bytes(b"png")
+    h.runner._set(*identity.LOCKSCREEN_KEY, photo.as_uri())
     assert h.installer.wallpaper_apply() == 0
     h.runner.desktops[9] = {"plugin": "org.kde.potd", "image": ""}  # uma tela nova
     assert h.installer.wallpaper_apply() == 0
     state = load_state(h.roots)
     assert state is not None and state.wallpaper is not None
-    assert state.wallpaper["desktop/1/image"] == NEXT, "o segundo apply não troca o ponto de retorno"
+    assert state.wallpaper["desktop/1/image"] == next_wallpaper(h.env), "o segundo apply não troca o ponto de retorno"
     assert state.wallpaper["desktop/9/plugin"] == "org.kde.potd"
     assert h.installer.wallpaper_revert() == 0
     assert h.runner.desktops[9] == {"plugin": "org.kde.potd", "image": ""}
-    assert h.runner.value(*identity.LOCKSCREEN_KEY) == "file:///minha/foto.png"
+    assert h.runner.value(*identity.LOCKSCREEN_KEY) == photo.as_uri()
 
 
 def test_wallpaper_dry_run_and_cancel_change_nothing(h: Harness) -> None:
