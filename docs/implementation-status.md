@@ -75,9 +75,9 @@ O esquema de cores e o tema do Plasma foram aplicados à mão em testes autoriza
   - `make vitral-install`/`vitral-uninstall`, e `gbg-install vitral apply`/`revert` (`mimeapps.list` e serviço D-Bus), testados com o KDE simulado;
   - ativação pelo D-Bus verificada num barramento isolado; medição contra o Dolphin (`compatibility.md`).
   
-  - Testes: 48 em QtTest (com HOME temporário), 10 em Python do tema e 13 do `vitral apply`. Compilado com um build manual (moc, rcc e g++), porque o CMake não está instalado: o `CMakeLists.txt` e o `make vitral-install` ainda não foram verificados. Aberto no Wayland real.
-  - Falta: compilar com o CMake, instalar e aplicar no desktop (exige autorização); atalho Meta+E |
-| Componentes | Dolphin: área de arquivos legível, transparência só na periferia, conforme suporte real | `design-system.md` | Ajustes por `dolphin apply` aplicados no desktop em 2026-12-15. Estilo Kvantum gerado e ícones de pastas (ADR 0012), com `style apply`/`revert` testados com o KDE simulado e o Dolphin real capturado com o plugin compilado localmente (`compatibility.md`). Falta: instalar o pacote `kvantum` e aplicar no desktop (exige autorização) |
+  - Testes: 48 em QtTest (com HOME temporário), 10 em Python do tema e 13 do `vitral apply`. Build oficial com CMake verificado em 2026-12-16 (`make vitral`, `vitral-test`, `vitral-install`); instalado em `~/.local` com autorização. Aberto no Wayland real.
+  - Falta: `vitral apply` no desktop (exige autorização); atalho Meta+E |
+| Componentes | Dolphin: área de arquivos legível, transparência só na periferia, conforme suporte real | `design-system.md` | Ajustes por `dolphin apply` aplicados no desktop em 2026-12-15. Estilo Kvantum gerado e ícones de pastas (ADR 0012), com `style apply`/`revert` testados com o KDE simulado e o Dolphin real capturado com o plugin compilado localmente (`compatibility.md`). Pacote `kvantum` instalado e `style apply` aplicado no desktop em 2026-12-16, com autorização |
 | Componentes | Esquema de cores do KDE | `components.md` | Gerado, com alfa no cabeçalho em Glass; não validado no Plasma |
 | Glass | Nível ajustável com mínimo e máximo, padrão discreto, faixa inteira legível | pedido de 2026-12-15 | Implementado nos tokens e no gerador; falta o controle no editor |
 | Componentes | Esquema e perfil do Konsole | `components.md` | Gerados e instaláveis; não validados no Konsole |

@@ -330,7 +330,7 @@ private Q_SLOTS:
         QVERIFY(one.size() >= 3);
         QCOMPARE(one[1].toList(), (QVariantList{QStringLiteral("Tamanho"), QStringLiteral("5 B")}));
         // A pasta do item, com ~ no lugar da pasta pessoal.
-        const QVariantList local{QStringLiteral("Local"), QLatin1Char('~') + m_dir.mid(m_home.size())};
+        const QVariantList local{QStringLiteral("Local"), QString(QLatin1Char('~') + m_dir.mid(m_home.size()))};
         QVERIFY(one.contains(QVariant(local)));
         QVERIFY(std::all_of(one.cbegin(), one.cend(), [](const QVariant &row) {
             return row.toList().size() == 2;

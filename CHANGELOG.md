@@ -78,6 +78,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Token `geometry.card_padding` (16 px), recuo do conteúdo dos cartões, e a escala de espaçamento dos widgets (4, 8, 12 e 16 px) em `design-system.md`.
 
 ### Corrigido
+- Vitral: o build oficial (CMake com ECM, que liga `QT_USE_QSTRINGBUILDER`) não compilava; uma soma de textos devolvida como `QVariant` agora vira `QString` explicitamente.
 - Vitral: com vários itens selecionados, ou nas linhas depois de "Tipo" de um item, o painel de detalhes mostrava letras soltas: `QVariantList::append` com outra lista juntava os elementos, em vez de acrescentar a linha.
 - Vitral: contagens com separador de milhar ("20.200 itens") e o campo "Local" dos detalhes com `~`.
 - O validador de KConfig recusava chaves de tipos MIME (`inode/directory`, `image/svg+xml`).

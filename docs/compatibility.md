@@ -22,7 +22,7 @@ Versões lidas na máquina de referência com comandos somente leitura. Isso con
 | PySide6 | `import PySide6` | 6.12.1 (shiboken6 6.12.1), instalado pelo usuário |
 | Dolphin | `dolphin --version` | 26.12.0 |
 | Konsole | `konsole --version` | 26.12.0 |
-| Kvantum | `pacman -Q kvantum` | não instalado; o repositório extra tem o 1.1.9 (`pacman -Si kvantum`). Testes com o plugin compilado da fonte 1.1.9, fora do sistema (abaixo) |
+| Kvantum | `pacman -Q kvantum` | 1.1.9-1.1, instalado em 2026-12-16 com autorização. Os testes anteriores usaram o plugin compilado da fonte 1.1.9, fora do sistema (abaixo) |
 
 Ainda não verificados: GPU e monitor de referência citados em `AGENTS.md`.
 
@@ -156,7 +156,9 @@ Kvantum 1.1.9: fonte da tag `V1.1.9` (sha256 `1104eec6…`), só o plugin de est
 | Ícones das pastas do usuário | Vêm do `user-dirs.dirs`: sem ele, o KIO mostra a pasta genérica em Documentos, Imagens etc. |
 
 ### Vitral, 2026-12-15
-Compilado sem instalar nada: cabeçalhos do Qt 6.12.1 e do KF 6.33 (vêm nos próprios pacotes do CachyOS), g++ 16.2.1, `moc` e `rcc` do Qt, num build manual fora do repositório, porque `cmake` e `extra-cmake-modules` não estão instalados. O `vitral/CMakeLists.txt` só poderá ser verificado depois que esses pacotes forem instalados. Aberto com um HOME de teste numa pasta temporária.
+Compilado sem instalar nada: cabeçalhos do Qt 6.12.1 e do KF 6.33 (vêm nos próprios pacotes do CachyOS), g++ 16.2.1, `moc` e `rcc` do Qt, num build manual fora do repositório, porque `cmake` e `extra-cmake-modules` não estão instalados. Aberto com um HOME de teste numa pasta temporária.
+
+Build oficial verificado em 2026-12-16, depois da instalação autorizada de `cmake` 4.5.1, `extra-cmake-modules` 6.33.0 e `ninja` 1.13.2: `make vitral` compila sem avisos, `make vitral-test` passa (`ctest`: `test_vitral` e o `appstreamtest` do ECM) e `make vitral-install` instala `~/.local/bin/vitral` e o `.desktop`, que passa no `desktop-file-validate`. O ECM liga `QT_USE_QSTRINGBUILDER`, que o build manual não ligava: uma soma de textos devolvida como `QVariant` não compilava e passou a ser convertida para `QString` explicitamente.
 
 | Verificação | Resultado |
 |---|---|

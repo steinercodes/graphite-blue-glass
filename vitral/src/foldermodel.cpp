@@ -262,8 +262,10 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const
     case PreviewKeyRole:
         // "<mtime>/<url codificada>": a fonte "image://thumb/" + previewKey muda quando o
         // arquivo muda, e a QML refaz a miniatura em vez de usar a do cache dela.
-        return QString::number(item.time(KFileItem::ModificationTime).toSecsSinceEpoch()) + QLatin1Char('/')
-            + QString::fromLatin1(QUrl::toPercentEncoding(item.url().toString()));
+        // QString(...) explícito: com QT_USE_QSTRINGBUILDER (ligado pelo ECM), a soma é um
+        // QStringBuilder, que não vira QVariant sozinho.
+        return QString(QString::number(item.time(KFileItem::ModificationTime).toSecsSinceEpoch())
+                       + QLatin1Char('/') + QString::fromLatin1(QUrl::toPercentEncoding(item.url().toString())));
     case VcsRole:
         return isSearch() ? QString() : m_git->stateOf(item.name());
     }
