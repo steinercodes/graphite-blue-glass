@@ -170,7 +170,7 @@ COLOR_ROLES: dict[str, tuple[str, ...]] = {
     "border": ("subtle", "strong"),
     "window_button": ("close", "minimize", "maximize"),
     "shadow": ("base",),
-    "tint": ("violet", "cyan", "blue", "green", "orange", "pink", "yellow", "red"),
+    "tint": ("violet", "cyan", "blue", "green", "orange", "pink", "yellow", "red", "brown"),
 }
 ANSI_NAMES = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
 TERMINAL_KEYS = (

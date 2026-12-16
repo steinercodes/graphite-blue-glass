@@ -113,6 +113,7 @@ orange = "{palette.orange}"
 pink = "{palette.pink}"
 yellow = "{palette.yellow}"
 red = "{palette.red}"
+brown = "mix({palette.orange}, {palette.ink}, 0.4)"  # pastas marrons (cor de pasta do Dolphin)
 
 # --- Terminal -------------------------------------------------------------------
 [terminal]

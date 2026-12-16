@@ -89,6 +89,24 @@ path = "M8.5,8 L4.5,12 L8.5,16 M15.5,8 L19.5,12 L15.5,16 M13.5,6 L10.5,18"
 id = "terminal"
 path = "M4,5 H20 V19 H4 Z M7.5,10 L10,12.5 L7.5,15 M12,15 H16"
 
+# Variantes de pasta e disco que o Breeze também tem: sem elas, o KIconLoader encurta
+# "folder-locked" para "folder" neste tema antes de olhar o Breeze (ADR 0012).
+[[glyph]]
+id = "folder-plus"
+path = "M3.5,7 a1.5,1.5 0 0 1 1.5,-1.5 h4 l2,2 h8 a1.5,1.5 0 0 1 1.5,1.5 v9 a1.5,1.5 0 0 1 -1.5,1.5 h-14 a1.5,1.5 0 0 1 -1.5,-1.5 z M12,10.5 V15.5 M9.5,13 H14.5"
+
+[[glyph]]
+id = "folder-lock"
+path = "M3.5,7 a1.5,1.5 0 0 1 1.5,-1.5 h4 l2,2 h8 a1.5,1.5 0 0 1 1.5,1.5 v9 a1.5,1.5 0 0 1 -1.5,1.5 h-14 a1.5,1.5 0 0 1 -1.5,-1.5 z M9.5,12.5 H14.5 V16.5 H9.5 Z M10.5,12.5 V11.5 a1.5,1.5 0 0 1 3,0 V12.5"
+
+[[glyph]]
+id = "folder-unlock"
+path = "M3.5,7 a1.5,1.5 0 0 1 1.5,-1.5 h4 l2,2 h8 a1.5,1.5 0 0 1 1.5,1.5 v9 a1.5,1.5 0 0 1 -1.5,1.5 h-14 a1.5,1.5 0 0 1 -1.5,-1.5 z M9.5,12.5 H14.5 V16.5 H9.5 Z M10.5,12.5 V10.5 a1.5,1.5 0 0 1 3,0"
+
+[[glyph]]
+id = "drive-lock"
+path = "M4,13.5 L6.5,6 H17.5 L20,13.5 V18.5 H4 Z M4,13.5 H20 M15.5,16 H16.5 M10.5,9.5 H13.5 V12 H10.5 Z M11,9.5 V8.75 a1,1 0 0 1 2,0 V9.5"
+
 # Ícones: nomes do padrão freedesktop e do Breeze que levam o mesmo desenho.
 [[icon]]
 names = ["folder", "folder-open", "inode-directory"]
@@ -185,3 +203,98 @@ names = ["user-trash-full"]
 kind = "symbol"
 glyph = "trash-full"
 tint = "color.tint.orange"
+
+# Cores de pasta ("Cor da pasta" no menu do Dolphin grava Icon=folder-<cor> na pasta).
+# Em todos os tamanhos, o contorno de pasta na cor escolhida. O preto vira o tom mais
+# escuro de texto: preto de verdade sumiria no fundo escuro.
+
+[[icon]]
+names = ["folder-red"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.tint.red"
+
+[[icon]]
+names = ["folder-orange"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.tint.orange"
+
+[[icon]]
+names = ["folder-yellow"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.tint.yellow"
+
+[[icon]]
+names = ["folder-green"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.tint.green"
+
+[[icon]]
+names = ["folder-cyan"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.tint.cyan"
+
+[[icon]]
+names = ["folder-blue"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.tint.blue"
+
+[[icon]]
+names = ["folder-violet"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.tint.violet"
+
+[[icon]]
+names = ["folder-magenta"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.tint.pink"
+
+[[icon]]
+names = ["folder-brown"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.tint.brown"
+
+[[icon]]
+names = ["folder-grey"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.text.secondary"
+
+[[icon]]
+names = ["folder-black"]
+kind = "symbol"
+glyph = "folder"
+tint = "color.text.muted"
+
+# Pastas com estado (cofres do Plasma Vault, criptografia) e a ação "nova pasta".
+[[icon]]
+names = ["folder-new", "folder-add"]
+kind = "symbol"
+glyph = "folder-plus"
+tint = "color.tint.cyan"
+
+[[icon]]
+names = ["folder-locked", "folder-encrypted"]
+kind = "symbol"
+glyph = "folder-lock"
+tint = "color.tint.cyan"
+
+[[icon]]
+names = ["folder-unlocked", "folder-decrypted"]
+kind = "symbol"
+glyph = "folder-unlock"
+tint = "color.tint.cyan"
+
+[[icon]]
+names = ["drive-harddisk-encrypted"]
+kind = "symbol"
+glyph = "drive-lock"
+tint = "color.text.secondary"

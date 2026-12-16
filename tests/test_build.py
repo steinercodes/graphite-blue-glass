@@ -234,6 +234,8 @@ def test_svg_validator_rejects(svg: str, message: str) -> None:
         ("f(a, [1, 2);\n", "sem abertura"),
         ("var x = { a: 1;\n", "não fechado"),
         ('print("aberto);\n', "texto não fechado"),
+        ("f(); /* sem fim\n", "comentário /* não fechado"),
+        ("var t = `aberto\n", "texto não fechado no fim"),
     ],
 )
 def test_js_validator_reports_unbalanced_scripts(text: str, message: str) -> None:
@@ -244,6 +246,12 @@ def test_js_validator_reports_unbalanced_scripts(text: str, message: str) -> Non
 def test_js_validator_ignores_brackets_in_strings_and_comments() -> None:
     text = "var s = \"}) ]\";  // (\nvar t = '{';\nf({ a: [s, t] });\n"
     assert build.validate_js(text, "x.js") == []
+    # Apóstrofo em comentário de bloco e chaves numa template string de várias linhas.
+    text = "/* o widget d'água ( */\nvar u = `{\n  ${a}`;\nf(u);\n"
+    assert build.validate_js(text, "x.js") == []
+    # A linha de um erro depois de um comentário de bloco de várias linhas continua certa.
+    issues = build.validate_js("/*\n\n*/\nf(];\n", "x.js")
+    assert issues and issues[0].where == "x.js:4"
 
 
 def _add_bundle(src: Path, files: dict[str, str], sources: str = '["extra/a", "extra/b"]') -> None:

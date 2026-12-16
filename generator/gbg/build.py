@@ -304,13 +304,20 @@ def validate_js(text: str, where: str) -> list[Issue]:
                 index += 1
             elif char == quote:
                 quote = None
-            elif char == "\n":
+            elif char == "\n" and quote != "`":  # só a crase (template) atravessa linhas
                 return [Issue(f"{where}:{line - 1}", "texto não fechado")]
         elif text.startswith("//", index):
             end = text.find("\n", index)
             index = len(text) if end == -1 else end
             continue
-        elif char in "\"'":
+        elif text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            if end == -1:
+                return [Issue(f"{where}:{line}", "comentário /* não fechado")]
+            line += text.count("\n", index, end)
+            index = end + 2
+            continue
+        elif char in "\"'`":
             quote = char
         elif char in "([{":
             stack.append((char, line))

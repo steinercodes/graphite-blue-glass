@@ -134,3 +134,131 @@ def test_invalid_specs_are_refused(tokens: Tokens, src_copy: Path, old: str, new
     spec.write_text(text.replace(old, new, 1), encoding="utf-8")
     with pytest.raises(ValidationError, match=re.escape(message)):
         icons.load_icon_themes(src_copy, [ENTRY], tokens)
+
+
+BREEZE_NAMES = Path(__file__).parent / "data" / "breeze-6.33-names.txt"
+# Pastas de aplicativos e de assuntos: no Breeze, a pasta com um emblema; aqui, como as pastas
+# grandes do usuário, o contorno de pasta. Escolha de desenho (ADR 0012), não perda de sentido.
+PLAIN_FOLDER_BY_DESIGN = frozenset(
+    "folder-" + name
+    for name in [
+        "activities",
+        "android",
+        "appimage",
+        "blender",
+        "book",
+        "bookmark",
+        "build",
+        "calculate",
+        "chart",
+        "cloud",
+        "comic",
+        "crash",
+        "database",
+        "deb",
+        "design",
+        "development",
+        "docker",
+        "drawing",
+        "dropbox",
+        "extension",
+        "favorites",
+        "flatpak",
+        "games",
+        "gdrive",
+        "git",
+        "godot",
+        "html",
+        "important",
+        "java",
+        "language",
+        "library",
+        "log",
+        "mac",
+        "mail",
+        "notes",
+        "onedrive",
+        "owncloud",
+        "paint",
+        "podcast",
+        "presentation",
+        "print",
+        "root",
+        "rpm",
+        "script",
+        "sign",
+        "snap",
+        "stash",
+        "sync",
+        "table",
+        "tar",
+        "temp",
+        "trash",
+        "txt",
+        "windows",
+        "edit-sign-decrypted",
+        "edit-sign-encrypt",
+    ]
+)
+# Variantes que caem num nome nosso de mesmo sentido.
+SAME_MEANING = {"folder-image-people": "folder-image"}
+# Nomes cujo desenho do Breeze traz uma informação que o contorno de pasta perderia: a cor
+# que o usuário escolheu no Dolphin, o estado de um cofre, a ação "nova pasta".
+FOLDER_COLORS = [
+    "folder-" + color
+    for color in ["red", "orange", "yellow", "green", "cyan", "blue", "violet", "magenta", "brown", "grey", "black"]
+]
+MEANINGFUL = [
+    *FOLDER_COLORS,
+    *["folder-new", "folder-add", "folder-locked", "folder-unlocked", "folder-encrypted", "folder-decrypted"],
+    "drive-harddisk-encrypted",
+]
+
+
+def resolve(name: str, ours: set[str]) -> str | None:
+    """O nome que o KIconLoader acha neste tema: tira partes depois de hífen, ainda neste tema."""
+    parts = name.split("-")
+    for end in range(len(parts), 0, -1):
+        candidate = "-".join(parts[:end])
+        if candidate in ours:
+            return candidate
+    return None
+
+
+def test_breeze_names_are_not_silently_replaced_by_a_generic_one(tokens: Tokens) -> None:
+    """Todo nome do Breeze que este tema encobre está numa das listas acima, com motivo."""
+    ours = {Path(p).stem for p in theme_files(tokens) if p.endswith(".svg")}
+    lines = BREEZE_NAMES.read_text(encoding="utf-8").splitlines()
+    breeze = [line for line in lines if line and not line.startswith("#")]
+    assert len(breeze) > 100
+    replaced = {name: found for name in breeze if (found := resolve(name, ours)) not in (None, name)}
+    unexplained = {
+        name: found
+        for name, found in replaced.items()
+        if name not in PLAIN_FOLDER_BY_DESIGN and SAME_MEANING.get(name) != found
+    }
+    assert unexplained == {}
+    assert all(resolve(name, ours) == "folder" for name in PLAIN_FOLDER_BY_DESIGN)
+    assert set(MEANINGFUL) <= set(breeze)
+    assert set(MEANINGFUL) <= ours
+
+
+def test_folder_colors_and_states_are_drawn_apart(tokens: Tokens) -> None:
+    """Cada cor de pasta tem a sua cor; cofre fechado, aberto e "nova pasta" diferem da pasta."""
+    files = theme_files(tokens)
+
+    def strokes(name: str, size: str = "scalable") -> set[str]:
+        return set(re.findall(r'stroke="([^"]+)"', files[f"{BASE}/places/{size}/{name}.svg"]))
+
+    assert len({frozenset(strokes(name)) for name in FOLDER_COLORS}) == len(FOLDER_COLORS)
+    assert strokes("folder-cyan") == strokes("folder")
+    plain = files[f"{BASE}/places/scalable/folder.svg"]
+    drawings = {
+        files[f"{BASE}/places/{size}/{name}.svg"]
+        for name in ("folder-new", "folder-locked", "folder-unlocked")
+        for size in ("16", "scalable")
+    }
+    assert plain not in drawings
+    assert len(drawings) == 6
+    assert files[f"{BASE}/places/22/folder-locked.svg"] == files[f"{BASE}/places/22/folder-encrypted.svg"]
+    assert files[f"{BASE}/places/22/drive-harddisk-encrypted.svg"] != files[f"{BASE}/places/22/drive-harddisk.svg"]

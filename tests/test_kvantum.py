@@ -68,6 +68,16 @@ def test_cross_check_reports_a_missing_element() -> None:
     ]
 
 
+def test_build_fails_on_a_key_kvantum_does_not_read(token_data: dict[str, Any], src_copy: Path) -> None:
+    """O Kvantum ignora uma chave desconhecida sem aviso: um erro de digitação reprova o build."""
+    template = src_copy / "kvantum/theme.kvconfig.in"
+    text = template.read_text(encoding="utf-8")
+    assert text.count("popup_blurring=") == 1
+    template.write_text(text.replace("popup_blurring=", "popup_bluring=", 1), encoding="utf-8")
+    with pytest.raises(ValidationError, match=r"chaves que o Kvantum 1\.1\.9 não lê: popup_bluring"):
+        files(token_data, src_copy)
+
+
 def test_build_fails_when_the_template_cites_an_undrawn_element(token_data: dict[str, Any], src_copy: Path) -> None:
     template = src_copy / "kvantum/theme.kvconfig.in"
     text = template.read_text(encoding="utf-8")

@@ -27,6 +27,7 @@ from pathlib import Path
 from gbg.errors import Issue, ValidationError
 from gbg.frames import PIECES, SIDES, TILE, Svg, corner_piece, edge_piece
 from gbg.fsutil import safe_relative
+from gbg.kvantum_keys import KVANTUM_KEYS
 from gbg.tokens import OPACITY_KEYS, Tokens, read_toml
 
 STATES = ("normal", "focused", "pressed", "toggled", "disabled")
@@ -474,7 +475,7 @@ def render_kvantum(spec: KvantumSpec, tokens: Tokens, mode: str) -> dict[str, st
 
 
 def validate_theme(kvconfig: str, svg: str, where: str) -> list[Issue]:
-    """Confere que cada elemento citado no `.kvconfig` existe no SVG gerado.
+    """Confere as chaves do `.kvconfig` e que cada elemento citado existe no SVG gerado.
 
     Um elemento ausente não quebra o Kvantum: ele cai no tema padrão e mistura
     identidades sem aviso. Por isso a ausência é erro aqui.
@@ -486,6 +487,9 @@ def validate_theme(kvconfig: str, svg: str, where: str) -> list[Issue]:
     parser.read_string(kvconfig, source=where)
     for section in parser.sections():
         values = parser[section]
+        unknown = sorted(set(values) - KVANTUM_KEYS)
+        if unknown:
+            issues.append(Issue(where, f"[{section}] chaves que o Kvantum 1.1.9 não lê: {', '.join(unknown)}"))
         frame_name = values.get("frame.element")
         drawn = frame_name is not None and ({f"{frame_name}-normal-top", f"{frame_name}-top"} & ids)
         if frame_name and values.get("frame", "true") == "true" and not drawn:  # "-top": sem estado (foco)
