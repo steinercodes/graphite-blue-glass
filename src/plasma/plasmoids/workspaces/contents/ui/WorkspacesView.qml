@@ -18,6 +18,19 @@ Rectangle {
         return (view.current + direction + view.count) % view.count;
     }
 
+    // Rolagem acumulada: um "clique" de roda (120) troca uma área; o touchpad manda muitos
+    // pedaços pequenos, que só trocam quando somam um clique.
+    property real wheelRest: 0
+    function scroll(delta) {
+        view.wheelRest += delta;
+        if (Math.abs(view.wheelRest) < 120) {
+            return;
+        }
+        const direction = view.wheelRest < 0 ? 1 : -1;
+        view.wheelRest = 0;
+        view.activate(view.neighbour(direction));
+    }
+
     implicitWidth: row.implicitWidth + 2 * style.gapTight
     implicitHeight: 26
     radius: style.radiusSmall
@@ -76,7 +89,7 @@ Rectangle {
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: function (event) {
-            view.activate(view.neighbour(event.angleDelta.y < 0 ? 1 : -1));
+            view.scroll(event.angleDelta.y);
         }
     }
 }

@@ -17,7 +17,14 @@ PlasmoidItem {
         interval: 1000
         running: true
         repeat: true
-        onTriggered: root.now = new Date()
+        // O tique de 1 s acerta a hora logo depois de suspender, mas a hora mostrada só muda por
+        // minuto: trocar `now` a cada segundo redesenharia o widget 86 400 vezes por dia.
+        onTriggered: {
+            const time = new Date();
+            if (Math.floor(time.getTime() / 60000) !== Math.floor(root.now.getTime() / 60000)) {
+                root.now = time;
+            }
+        }
     }
 
     compactRepresentation: TopClockView {

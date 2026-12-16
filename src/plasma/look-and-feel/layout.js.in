@@ -218,7 +218,11 @@ function main() {
         print(CLEARED);
         return;
     }
-    panels().forEach(function (panel) {
+    // Só os painéis da primeira tela, onde entram a barra superior e o dock: os das outras
+    // telas ficam (seriam apagados sem nada no lugar).
+    panels().filter(function (panel) {
+        return panel.screen === 0;
+    }).forEach(function (panel) {
         panel.remove();
     });
     addTopbar();

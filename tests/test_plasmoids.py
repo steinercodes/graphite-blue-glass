@@ -114,6 +114,7 @@ import "__ROOT__/org.graphiteblue.workspaces/contents/ui" as Ws
 import "__ROOT__/org.graphiteblue.topclock/contents/ui" as Top
 import "__ROOT__/org.graphiteblue.weather/contents/ui" as Weather
 import "__ROOT__/org.graphiteblue.dock/contents/ui" as Dock
+import "__ROOT__/org.graphiteblue.player/contents/ui" as Player
 
 Item {
     Clock.ClockView { id: noon; now: new Date(2026, 11, 15, 12, 0, 0) }
@@ -123,9 +124,26 @@ Item {
     Net.Sparkline { id: spark; width: 100; height: 40; lineWidth: 2; values: [0, 5, 10] }
     Ws.WorkspacesView { id: last; count: 4; current: 3 }
     Ws.WorkspacesView { id: first; count: 4; current: 0 }
+    Ws.WorkspacesView {
+        id: wheel; count: 4; current: 1
+        property var asked: []
+        onActivate: function (index) { asked.push(index); }
+    }
     Top.TopClockView { id: top }
     Weather.WeatherData { id: weather }
     Dock.Tile { id: bottomTile; edge: "bottom"; glyph: "trash" }
+    Player.PlayerView { id: player; width: 300; hasPlayer: true; canNext: true }
+    // Os botões do player (os delegates têm `action`).
+    function buttons(item, found) {
+        for (var i = 0; i < item.children.length; ++i) {
+            var child = item.children[i];
+            if (child.action !== undefined && child.usable !== undefined) {
+                found.push(child);
+            }
+            buttons(child, found);
+        }
+        return found;
+    }
     Dock.Tile { id: leftTile; edge: "left"; glyph: "trash" }
     // Resposta real do motor de clima (bbcukmet, Plasma 6.8.4), reduzida.
     property var report: ({
@@ -142,7 +160,16 @@ Item {
     })
 
     Component.onCompleted: {
+        var before = buttons(player, []);
+        var paused = before.map(function (b) { return [b.glyph, b.usable]; });
+        player.playing = true;
+        var after = buttons(player, []);
+        // Touchpad: quatro pedaços de 30 somam um clique; um clique de roda troca na hora.
+        [-30, -30, -30, -30, 120, 60, -60].forEach(wheel.scroll);
         var result = {
+            wheel: wheel.asked,
+            player: [paused, after.map(function (b) { return b.glyph; }),
+                     before.length === after.length && before.every(function (b, i) { return b === after[i]; })],
             progress: [noon.dayProgress, midnight.dayProgress],
             titleCase: noon.titleCase("terça-feira, 15 de dezembro de 2026"),
             percent: [system.percent(NaN), system.percent(23.4), system.percent(99.6)],
@@ -192,6 +219,13 @@ def test_view_logic(token_data: dict[str, Any], tmp_path: Path) -> None:
     assert result["rate"] == [EMPTY, "2.0 KiB/s", "1.5 MiB/s"]
     assert result["spark"] == [[0, 38], [50, 20], [100, 2]]
     assert result["neighbour"] == [0, 2, 3, 1]
+    assert result["wheel"] == [2, 0]
+    # Play/pause troca o símbolo nos mesmos botões, sem recriá-los.
+    assert result["player"] == [
+        [["shuffle", True], ["prev", False], ["play", True], ["next", True], ["repeat", True]],
+        ["shuffle", "prev", "pause", "next", "repeat"],
+        True,
+    ]
     assert result["tidy"] == ["Ter, 15 de Dez", "Seg, 1 de Jan"]
     assert result["glyphs"] == ["sun", "moon", "cloud-sun", "cloud", "rain", "storm", "snow", "fog", ""]
     assert result["convert"][:3] == [20, 68, 0]

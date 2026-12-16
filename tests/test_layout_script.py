@@ -47,6 +47,7 @@ QtObject {
         function Panel() {
             this.location = "floating"; this.height = 0; this.floating = false; this.lengthMode = "fill";
             this.alignment = "left"; this.hiding = "normal"; this.items = []; this.removed = false;
+            this.screen = 0; // o Plasma põe o painel novo na primeira tela
             panelsList.push(this);
         }
         Panel.prototype.addWidget = function (type) { var w = new Widget(type); this.items.push(w); return w; };
@@ -61,8 +62,12 @@ QtObject {
         Desktop.prototype.addWidget = function (type, x, y, w, h) {
             var widget = new Widget(type); widget.geometry = [x, y, w, h]; this.items.push(widget); return widget;
         };
-        setup.panels.forEach(function (types) {
-            var p = new Panel(); types.forEach(function (t) { p.addWidget(t); });
+        // Um painel é a lista de widgets (primeira tela) ou {screen, widgets}.
+        setup.panels.forEach(function (entry) {
+            var p = new Panel();
+            var types = Array.isArray(entry) ? entry : entry.widgets;
+            p.screen = Array.isArray(entry) ? 0 : entry.screen;
+            types.forEach(function (t) { p.addWidget(t); });
         });
         var desktopsList = setup.desktops.map(function (d) { return new Desktop(d.screen, d.widgets); });
         var api = {
@@ -96,7 +101,8 @@ QtObject {
             panels: panelsList.map(function (p) {
                 return {
                     location: p.location, height: p.height, floating: p.floating, lengthMode: p.lengthMode,
-                    alignment: p.alignment, hiding: p.hiding, removed: p.removed, widgets: p.items.map(widgetData)
+                    alignment: p.alignment, hiding: p.hiding, removed: p.removed, screen: p.screen,
+                    widgets: p.items.map(widgetData)
                 };
             }),
             desktops: desktopsList.map(function (d) { return { screen: d.screen, widgets: d.items.map(widgetData) }; })
@@ -381,3 +387,11 @@ def test_dock_command_moves_panels_with_either_dock(tmp_path: Path) -> None:
     result = run(dock_script("left"), tmp_path, setup)
     assert result["prints"] == ["graphite-blue: dock 2"]
     assert [panel["location"] for panel in result["panels"]] == ["floating", "left", "left"]
+
+
+def test_panels_on_other_screens_stay(token_data: dict[str, Any], tmp_path: Path) -> None:
+    """A barra e o dock entram na primeira tela: só os painéis dela são trocados."""
+    other = {"screen": 1, "widgets": ["org.kde.plasma.icontasks"]}
+    result = run(layout_script(token_data), tmp_path, {**DEFAULT_SETUP, "panels": [*DEFAULT_SETUP["panels"], other]})
+    assert [(panel["screen"], panel["removed"]) for panel in result["panels"][:2]] == [(0, True), (1, False)]
+    assert [panel["screen"] for panel in live_panels(result)] == [1, 0, 0]

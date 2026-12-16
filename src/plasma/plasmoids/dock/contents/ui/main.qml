@@ -78,7 +78,12 @@ PlasmoidItem {
         property int row: -1
         property var task: null
         readonly property url launcher: task ? task.LauncherUrlWithoutIcon : ""
-        readonly property bool pinned: row >= 0 && tasks.launcherPosition(launcher) !== -1
+        // launcherPosition() é uma função: sem ler launcherList aqui, o rótulo não acompanharia
+        // um "Fixar" feito com o menu aberto para o mesmo item.
+        readonly property bool pinned: {
+            void tasks.launcherList; // qmllint disable missing-property
+            return row >= 0 && tasks.launcherPosition(launcher) !== -1;
+        }
 
         placement: PlasmaExtras.Menu.TopPosedLeftAlignedPopup
 

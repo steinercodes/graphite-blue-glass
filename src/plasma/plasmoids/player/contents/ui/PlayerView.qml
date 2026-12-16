@@ -130,18 +130,18 @@ Card {
         Layout.preferredHeight: size
 
         Repeater {
-            model: [
-                { glyph: "shuffle", action: "shuffle", enabled: view.hasPlayer, on: view.shuffle },
-                { glyph: "prev", action: "previous", enabled: view.canPrevious, on: false },
-                { glyph: view.playing ? "pause" : "play", action: "play", enabled: view.hasPlayer, on: false },
-                { glyph: "next", action: "next", enabled: view.canNext, on: false },
-                { glyph: "repeat", action: "repeat", enabled: view.hasPlayer, on: view.repeat }
-            ]
+            // Modelo fixo: com os estados no modelo, cada play/pause recriaria os cinco botões
+            // (inclusive o que acabou de ser clicado).
+            model: ["shuffle", "previous", "play", "next", "repeat"]
             delegate: Item {
                 id: button
-                required property var modelData
+                required property string modelData
                 required property int index
-                readonly property bool main: modelData.action === "play"
+                readonly property string action: modelData
+                readonly property bool main: action === "play"
+                readonly property string glyph: main ? (view.playing ? "pause" : "play") : action === "previous" ? "prev" : action
+                readonly property bool usable: action === "previous" ? view.canPrevious : action === "next" ? view.canNext : view.hasPlayer
+                readonly property bool on: action === "shuffle" ? view.shuffle : action === "repeat" ? view.repeat : false
 
                 x: index * (controls.width - controls.size) / 4
                 width: controls.size
@@ -150,24 +150,24 @@ Card {
                 Rectangle {
                     anchors.fill: parent
                     radius: width / 2
-                    color: button.main ? view.style.active : (mouse.containsMouse && button.modelData.enabled ? view.style.cardRaised : "transparent")
+                    color: button.main ? view.style.active : (mouse.containsMouse && button.usable ? view.style.cardRaised : "transparent")
                 }
                 Glyph {
                     anchors.centerIn: parent
                     width: button.main ? 16 : 18
                     height: width
-                    name: button.modelData.glyph
-                    color: !button.modelData.enabled ? view.style.textDisabled
-                        : button.modelData.on ? view.style.accent : view.style.textSecondary
+                    name: button.glyph
+                    color: !button.usable ? view.style.textDisabled
+                        : button.on ? view.style.accent : view.style.textSecondary
                 }
                 MouseArea {
                     id: mouse
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: button.modelData.enabled
+                    enabled: button.usable
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        switch (button.modelData.action) {
+                        switch (button.action) {
                         case "shuffle": view.toggleShuffle(); break;
                         case "previous": view.previous(); break;
                         case "play": view.playPause(); break;
