@@ -26,6 +26,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ### Alterado
 
+- README refeito como guia completo, com imagens em `docs/images/`: prévias dos temas geradas dos tokens e capturas das Configurações do Matiz, do editor e do Vitral, feitas numa sessão isolada (KWin aninhado, HOME temporário), sem dados pessoais.
 - `layout tray` tira da barra a bandeja do Plasma, com os itens dela (tela, energia, previsão do tempo, discos e dispositivos), e põe a bandeja do Matiz no lugar, com a pílula das configurações rápidas e o sino depois do relógio; antes, deixava a bandeja do Plasma reduzida a uma seta. Toda bandeja do Plasma do painel sai, e um painel só com o relógio ganha o que falta. Os avisos na tela ficam com um sino só, e só quando nenhum applet de notificações do Plasma sobra (numa bandeja de outro painel, por exemplo): assim nenhum aviso aparece duas vezes. `layout apply` segue a mesma regra com os painéis das outras telas e as áreas de trabalho. O comando lista só o que vai mudar e diz quando, com o Plasma parado, não havia mais nada a mudar.
 
 ### Corrigido
