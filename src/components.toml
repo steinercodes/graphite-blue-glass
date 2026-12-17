@@ -248,6 +248,11 @@ sources = ["plasma/plasmoids/topclock", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.topclock"
 
 [[bundle]]
+id = "plasmoid-notifications"
+sources = ["plasma/plasmoids/notifications", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.notifications"
+
+[[bundle]]
 id = "plasmoid-weather"
 sources = ["plasma/plasmoids/weather", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.weather"
@@ -261,6 +266,26 @@ output = "plasma/plasmoids/org.graphiteblue.launcher"
 id = "plasmoid-dock"
 sources = ["plasma/plasmoids/dock", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.dock"
+
+[[bundle]]
+id = "plasmoid-sound"
+sources = ["plasma/plasmoids/sound", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.sound"
+
+[[bundle]]
+id = "plasmoid-connection"
+sources = ["plasma/plasmoids/connection", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.connection"
+
+[[bundle]]
+id = "plasmoid-controlcenter"
+sources = ["plasma/plasmoids/controlcenter", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.controlcenter"
+
+[[bundle]]
+id = "plasmoid-appicons"
+sources = ["plasma/plasmoids/appicons", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.appicons"
 
 # --- Tela de login do SDDM (etapa 8, ADR 0016) ---
 # Tema completo em build/<tema>/<modo>/sddm/{id}/. Não é instalado pelo matiz-install, que

@@ -43,6 +43,11 @@ QtObject {
         Widget.prototype.writeConfig = function (key, value) {
             this.config[this.currentConfigGroup.concat([key]).join("/")] = value;
         };
+        Widget.prototype.readConfig = function (key, fallback) {
+            var path = this.currentConfigGroup.concat([key]).join("/");
+            return path in this.config ? this.config[path] : fallback;
+        };
+        Widget.prototype.reloadConfig = function () { this.reloaded = true; };
         Widget.prototype.remove = function () { this.removed = true; };
         function Panel() {
             this.location = "floating"; this.height = 0; this.floating = false; this.lengthMode = "fill";
@@ -50,7 +55,16 @@ QtObject {
             this.screen = 0; // o Plasma põe o painel novo na primeira tela
             panelsList.push(this);
         }
-        Panel.prototype.addWidget = function (type) { var w = new Widget(type); this.items.push(w); return w; };
+        Panel.prototype.addWidget = function (type) {
+            var w = new Widget(type);
+            // Uma bandeja nova vem com os itens padrão do Plasma já gravados (como uma lista).
+            if (type === "org.kde.plasma.systemtray") {
+                w.config["General/extraItems"] = setup.trayDefaults.slice();
+                w.config["General/knownItems"] = setup.trayDefaults.slice();
+            }
+            this.items.push(w);
+            return w;
+        };
         Panel.prototype.remove = function () { this.removed = true; };
         Panel.prototype.widgets = function (type) {
             return this.items.filter(function (w) { return !w.removed && (!type || w.type === type); });
@@ -58,7 +72,8 @@ QtObject {
         function Desktop(screen, types) {
             this.screen = screen; this.items = types.map(function (t) { return new Widget(t); });
         }
-        Desktop.prototype.widgets = function () { return this.items.slice(); };
+        // Como no Plasma, um widget tirado não aparece mais.
+        Desktop.prototype.widgets = function () { return this.items.filter(function (w) { return !w.removed; }); };
         Desktop.prototype.addWidget = function (type, x, y, w, h) {
             var widget = new Widget(type); widget.geometry = [x, y, w, h]; this.items.push(widget); return widget;
         };
@@ -67,13 +82,26 @@ QtObject {
             var p = new Panel();
             var types = Array.isArray(entry) ? entry : entry.widgets;
             p.screen = Array.isArray(entry) ? 0 : entry.screen;
-            types.forEach(function (t) { p.addWidget(t); });
+            // Um widget é o tipo ou {type, config}, com a configuração gravada antes do script.
+            types.forEach(function (t) {
+                var w = p.addWidget(typeof t === "string" ? t : t.type);
+                if (typeof t !== "string") {
+                    Object.keys(t.config).forEach(function (key) { w.config[key] = t.config[key]; });
+                }
+            });
         });
-        var desktopsList = setup.desktops.map(function (d) { return new Desktop(d.screen, d.widgets); });
+        var desktopsList = setup.desktops.map(function (d) {
+            var desktop = new Desktop(d.screen, d.widgets);
+            desktop.otherActivity = d.otherActivity === true;
+            return desktop;
+        });
         var api = {
             Panel: Panel,
             panels: function () { return panelsList.filter(function (p) { return !p.removed; }); },
-            desktopsForActivity: function (id) { return id === "atividade" ? desktopsList : []; },
+            desktopsForActivity: function (id) {
+                return id === "atividade" ? desktopsList.filter(function (d) { return !d.otherActivity; }) : [];
+            },
+            desktops: function () { return desktopsList; },
             currentActivity: function () { return "atividade"; },
             screenGeometry: function (screen) { return { x: 0, y: 0, width: 2560, height: 1080 }; },
             applicationExists: function (name) { return setup.installed.indexOf(name) !== -1; },
@@ -93,7 +121,7 @@ QtObject {
         function widgetData(w) {
             return {
                 type: w.type, config: w.config, shortcut: w.globalShortcut,
-                removed: w.removed, geometry: w.geometry
+                removed: w.removed, geometry: w.geometry, reloaded: w.reloaded === true
             };
         }
         var result = {
@@ -137,10 +165,24 @@ DEFAULT_SETUP: dict[str, Any] = {
                 "network",
                 "weather",
                 "dock",
+                "connection",
+                "sound",
+                "controlcenter",
+                "appicons",
+                "notifications",
             )
         ),
     ],
     "locked": False,
+    # Itens que uma bandeja nova grava sozinha no Plasma 6.8.4 (os da barra de referência).
+    "trayDefaults": [
+        "org.kde.plasma.clipboard",
+        "org.kde.plasma.notifications",
+        "org.kde.plasma.networkmanagement",
+        "org.kde.plasma.volume",
+        "org.kde.plasma.brightness",
+        "org.kde.plasma.battery",
+    ],
     # A API de scripts do Plasma 6.8.4 dá o idioma em `locale` (QLocale::system().name()).
     "locale": "pt_BR",
 }
@@ -188,8 +230,10 @@ def test_replaces_panels_with_topbar_and_dock(token_data: dict[str, Any], tmp_pa
         "org.kde.plasma.panelspacer",
         "org.graphiteblue.workspaces",
         "org.kde.plasma.panelspacer",
-        "org.kde.plasma.systemtray",
+        "org.graphiteblue.appicons",
+        "org.graphiteblue.controlcenter",
         "org.graphiteblue.topclock",
+        "org.graphiteblue.notifications",
     ]
     launcher = topbar["widgets"][0]
     assert launcher["shortcut"] == "Alt+F1"
@@ -204,6 +248,77 @@ def test_replaces_panels_with_topbar_and_dock(token_data: dict[str, Any], tmp_pa
         "dodgewindows",
     )
     assert types(dock["widgets"]) == ["org.graphiteblue.dock"]
+
+
+def test_the_matiz_tray_and_bell_take_over_from_the_plasma_tray(token_data: dict[str, Any], tmp_path: Path) -> None:
+    """Sem a bandeja do Plasma, os avisos de notificação são os do sino do Matiz (ADR 0011)."""
+    result = run(layout_script(token_data), tmp_path)
+    topbar = live_panels(result)[0]
+    assert all(w["type"] != "org.kde.plasma.systemtray" for w in topbar["widgets"])
+    clock = next(w for w in topbar["widgets"] if w["type"] == "org.graphiteblue.topclock")
+    bell = next(w for w in topbar["widgets"] if w["type"] == "org.graphiteblue.notifications")
+    assert clock["config"] == {}
+    assert bell["config"] == {"General/notificationPopups": True}
+
+
+def test_the_bell_leaves_the_popups_to_a_plasma_tray_on_another_screen(
+    token_data: dict[str, Any], tmp_path: Path
+) -> None:
+    """Uma bandeja do Plasma que fica (num painel de outra tela) mostra os avisos: o sino não os liga."""
+    setup = {
+        **DEFAULT_SETUP,
+        "panels": [*DEFAULT_SETUP["panels"], {"screen": 1, "widgets": ["org.kde.plasma.systemtray"]}],
+    }
+    result = run(layout_script(token_data), tmp_path, setup)
+    bell = next(w for p in live_panels(result) for w in p["widgets"] if w["type"] == "org.graphiteblue.notifications")
+    assert bell["config"] == {}
+
+
+def test_the_bell_leaves_the_popups_to_a_plasma_applet_on_the_desktop(
+    token_data: dict[str, Any], tmp_path: Path
+) -> None:
+    desktops = [*DEFAULT_SETUP["desktops"], {"screen": 1, "widgets": ["org.kde.plasma.notifications"]}]
+    result = run(layout_script(token_data), tmp_path, {**DEFAULT_SETUP, "desktops": desktops})
+    bell = next(w for p in live_panels(result) for w in p["widgets"] if w["type"] == "org.graphiteblue.notifications")
+    assert bell["config"] == {}
+
+
+def topbar_bell(result: dict[str, Any]) -> dict[str, Any]:
+    """O sino da barra nova (a de cima, criada pelo script)."""
+    topbar = next(p for p in live_panels(result) if p["location"] == "top")
+    return next(w for w in topbar["widgets"] if w["type"] == "org.graphiteblue.notifications")
+
+
+def test_a_plasma_tray_without_notifications_leaves_the_popups_to_the_bell(
+    token_data: dict[str, Any], tmp_path: Path
+) -> None:
+    """Uma bandeja que já conhece o applet de notificações e não o liga não mostra avisos."""
+    tray = {
+        "type": "org.kde.plasma.systemtray",
+        "config": {
+            "General/extraItems": ["org.kde.plasma.volume"],
+            "General/knownItems": ["org.kde.plasma.notifications", "org.kde.plasma.volume"],
+        },
+    }
+    setup = {**DEFAULT_SETUP, "panels": [*DEFAULT_SETUP["panels"], {"screen": 1, "widgets": [tray]}]}
+    assert topbar_bell(run(layout_script(token_data), tmp_path, setup))["config"] == {
+        "General/notificationPopups": True
+    }
+
+
+def test_another_bell_with_popups_keeps_them(token_data: dict[str, Any], tmp_path: Path) -> None:
+    bell = {"type": "org.graphiteblue.notifications", "config": {"General/notificationPopups": "true"}}
+    setup = {**DEFAULT_SETUP, "panels": [*DEFAULT_SETUP["panels"], {"screen": 1, "widgets": [bell]}]}
+    assert topbar_bell(run(layout_script(token_data), tmp_path, setup))["config"] == {}
+
+
+def test_counts_plasma_notifications_on_other_activities(token_data: dict[str, Any], tmp_path: Path) -> None:
+    desktops = [
+        *DEFAULT_SETUP["desktops"],
+        {"screen": 0, "widgets": ["org.kde.plasma.notifications"], "otherActivity": True},
+    ]
+    result = run(layout_script(token_data), tmp_path, {**DEFAULT_SETUP, "desktops": desktops})
+    assert topbar_bell(result)["config"] == {}
 
 
 def test_only_the_topbar_launcher_answers_meta(token_data: dict[str, Any], tmp_path: Path) -> None:

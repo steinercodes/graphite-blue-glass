@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.graphiteblue.sound",
+        "Name": "Matiz: Som",
+        "Description": "Volume, saída de áudio e microfone na barra superior",
+        "Icon": "audio-volume-high",
+        "Category": "System Information",
+        "Authors": [
+            {
+                "Name": "Matiz"
+            }
+        ],
+        "License": "LGPL-2.1-or-later",
+        "Version": "0.1.0"
+    }
+}

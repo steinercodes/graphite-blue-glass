@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.graphiteblue.notifications",
+        "Name": "Matiz: Notificações",
+        "Description": "Sino da barra superior com o histórico de notificações, o Não perturbe e os avisos na tela",
+        "Icon": "notifications",
+        "Category": "System Information",
+        "Authors": [
+            {
+                "Name": "Matiz"
+            }
+        ],
+        "License": "LGPL-2.1-or-later",
+        "Version": "0.1.0"
+    }
+}

@@ -20,6 +20,9 @@ Rectangle {
     radius: style.radiusSmall
     color: mouse.containsMouse || activeFocus ? style.active : "transparent"
     activeFocusOnTab: true
+    Accessible.role: Accessible.MenuItem
+    Accessible.name: row.label
+    Accessible.onPressAction: row.activated()
 
     Keys.onReturnPressed: row.activated()
     Keys.onEnterPressed: row.activated()

@@ -4,7 +4,7 @@
     "KPlugin": {
         "Id": "org.graphiteblue.topclock",
         "Name": "Matiz: Data e hora",
-        "Description": "Data e hora da barra superior, com calendário",
+        "Description": "Data e hora da barra superior, com o calendário, os lembretes do dia e o clima",
         "Icon": "clock",
         "Category": "Date and Time",
         "Authors": [

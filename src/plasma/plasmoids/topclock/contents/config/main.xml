@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- Lembretes da agenda: "aaaa-mm-ddThh:mm|título", um por item. -->
+    <entry name="reminders" type="StringList">
+      <default></default>
+    </entry>
+    <!-- Até quando os lembretes já tocaram (ISO 8601): os que vencerem com o Plasma fechado tocam
+         quando ele voltar. Gravada só quando um lembrete toca. -->
+    <entry name="remindersChecked" type="String">
+      <default></default>
+    </entry>
+    <!-- Fonte do motor de clima do rodapé, no formato do widget de Clima (provedor|weather|lugar|id).
+         Vazia: o rodapé mostra só a cidade do fuso horário. `layout tray` copia a do widget de Clima,
+         se ele já tiver uma cidade (num layout novo, ainda não tem). -->
+    <entry name="weatherSource" type="String">
+      <default></default>
+    </entry>
+  </group>
+</kcfg>

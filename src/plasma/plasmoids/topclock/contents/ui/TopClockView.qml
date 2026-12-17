@@ -4,7 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import "Strings.js" as S
 
-// Data e hora da barra superior: "Ter, 15 de Dez" em texto secundário e a hora em negrito.
+// Data e hora da barra superior: "Ter, 15 de Dez" e a hora em negrito, numa pílula quando o
+// popup está aberto ou com o mouse em cima.
 Item {
     id: view
 
@@ -39,12 +40,14 @@ Item {
         spacing: view.style.gap
 
         Text {
+            objectName: "date"
             text: view.tidy(view.now.toLocaleDateString(view.locale, view.dateFormat))
-            color: view.style.textSecondary
+            color: view.style.text
             font.family: view.style.uiFamily
             font.pointSize: view.style.uiSize
         }
         Text {
+            objectName: "time"
             text: view.now.toLocaleTimeString(view.locale, "HH:mm")
             color: view.style.text
             font.family: view.style.uiFamily

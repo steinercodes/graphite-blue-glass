@@ -21,6 +21,10 @@ msgstr "  - {path} ({count} file da {source})"
 msgid "  - {path}: tema {theme} e cursores {cursors}"
 msgstr "  - {path}: tema {theme} e cursori {cursors}"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "%1 aparelhos"
+msgstr "%1 dispositivi"
+
 #: vitral/src/text.h
 msgid "%1 item"
 msgstr "%1 elemento"
@@ -97,6 +101,11 @@ msgstr "%1 elementi visibili"
 msgid "%1 livres"
 msgstr "%1 liberi"
 
+#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
+#: src/plasma/plasmoids/notifications/contents/ui/main.qml
+msgid "%1 novas"
+msgstr "%1 nuove"
+
 #: vitral/src/text.h
 msgid "%1 pasta"
 msgstr "%1 cartella"
@@ -121,6 +130,10 @@ msgstr "%1 — Notte in montagna"
 msgid "%1 — Vitral"
 msgstr "%1 — Vitral"
 
+#: src/plasma/plasmoids/notifications/contents/ui/ToastsView.qml
+msgid "%1%"
+msgstr "%1%"
+
 #: editor/matiz_editor/qml/Main.qml
 msgid "%1% de opacidade"
 msgstr "%1% di opacità"
@@ -133,9 +146,18 @@ msgstr "%1:1 (min. %2)"
 msgid "(padrão)"
 msgstr "(predefinito)"
 
+#: src/plasma/plasmoids/topclock/contents/ui/AgendaView.qml
+msgid "+ Lembrete"
+msgstr "+ Promemoria"
+
 #: generator/matiz/cli.py
 msgid "--overrides vale para um tema só: indique-o com --theme"
 msgstr "--overrides vale per un solo tema: indicalo con --theme"
+
+#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
+#: src/plasma/plasmoids/notifications/contents/ui/main.qml
+msgid "1 nova"
+msgstr "1 nuova"
 
 #: generator/matiz/tokens.py
 msgid "<raiz>"
@@ -161,6 +183,10 @@ msgstr "Il cestino è vuoto"
 msgid "A senha de administrador não foi confirmada. Nada foi alterado."
 msgstr "La password di amministratore non è stata confermata. Non è stato modificato nulla."
 
+#: src/plasma/plasmoids/appicons/contents/ui/ClipboardView.qml
+msgid "A área de transferência está vazia"
+msgstr "Gli appunti sono vuoti"
+
 #: scripts/matiz_install/installer.py
 msgid "A última operação foi interrompida: repita `install` para concluir ou use `uninstall`."
 msgstr "L'ultima operazione è stata interrotta: ripeti `install` per completarla o usa `uninstall`."
@@ -180,10 +206,26 @@ msgstr "Apri"
 msgid "Abrir em nova aba"
 msgstr "Apri in una nuova scheda"
 
+#: src/plasma/plasmoids/appicons/contents/ui/main.qml
+msgid "Abrir o KDE Connect"
+msgstr "Apri KDE Connect"
+
+#: src/plasma/plasmoids/appicons/contents/ui/main.qml
+msgid "Abrir o histórico"
+msgstr "Apri la cronologia"
+
 #: vitral/qml/Sidebar.qml
 #: vitral/src/operations.cpp
 msgid "Abrir terminal aqui"
 msgstr "Apri terminale qui"
+
+#: src/plasma/plasmoids/topclock/contents/ui/AgendaView.qml
+msgid "Agenda · %1"
+msgstr "Agenda · %1"
+
+#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
+msgid "Agora"
+msgstr "Adesso"
 
 #: editor/matiz_editor/bridge.py
 msgid "Aguardando a senha de administrador…"
@@ -296,6 +338,14 @@ msgstr "File — Home"
 msgid "Arquivos: {removed} a remover, {restored} original(is) a devolver"
 msgstr "File: {removed} da rimuovere, {restored} originale/i da ripristinare"
 
+#: src/plasma/plasmoids/appicons/contents/ui/OverflowView.qml
+msgid "Arraste ícones da barra para cá"
+msgstr "Trascina qui le icone dalla barra"
+
+#: scripts/matiz_install/installer.py
+msgid "Arrumar o lado direito da barra:"
+msgstr "Sistemare il lato destro della barra:"
+
 #: scripts/matiz_install/installer.py
 msgid "As chaves novas desde o primeiro `{name} apply` também ficam registradas."
 msgstr "Anche le chiavi nuove dal primo `{name} apply` vengono registrate."
@@ -384,6 +434,10 @@ msgstr "Backup: {count}"
 msgid "Backups: {count} (mais recente: {id})"
 msgstr "Backup: {count} (più recente: {id})"
 
+#: src/plasma/plasmoids/appicons/metadata.json
+msgid "Bandeja da barra superior: apps em segundo plano, área de transferência e KDE Connect, arrastáveis entre a barra e o painel da seta"
+msgstr "Area di notifica della barra superiore: app in background, appunti e KDE Connect, trascinabili tra la barra e il pannello della freccia"
+
 #: src/plasma/look-and-feel/metadata.json.in
 msgid "Barra superior, dock e widgets do %1, modo %2"
 msgstr "Barra superiore, dock e oggetti di %1, modalità %2"
@@ -400,13 +454,25 @@ msgstr "Barra, schede, dock e suggerimenti con l'opacità di Glass e sfocatura. 
 msgid "Barra, dock e widgets"
 msgstr "Barra, dock e oggetti"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Bloquear"
+msgstr "Blocca"
+
 #: src/plasma/plasmoids/session/contents/ui/SessionView.qml
 msgid "Bloquear a tela"
 msgstr "Blocca lo schermo"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
 #: editor/matiz_editor/actions.py
 msgid "Breeze com as cores e os botões do tema."
 msgstr "Breeze con i colori e i pulsanti del tema."
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Brilho"
+msgstr "Luminosità"
 
 #: src/plasma/plasmoids/launcher/metadata.json
 msgid "Busca e grade de aplicativos por categoria; abre com a tecla Meta"
@@ -441,12 +507,17 @@ msgid "Buscar..."
 msgstr "Cerca..."
 
 #: editor/matiz_editor/qml/Preview.qml
+#: src/plasma/plasmoids/appicons/contents/ui/ClipboardView.qml
 msgid "Buscar…"
 msgstr "Cerca…"
 
 #: src/plasma/plasmoids/system/contents/ui/SystemView.qml
 msgid "CPU"
 msgstr "CPU"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Cabeada"
+msgstr "Cablata"
 
 #: vitral/qml/BatchRenameDialog.qml
 msgid "Cada Palavra"
@@ -476,9 +547,17 @@ msgstr "Annulla"
 msgid "Caps Lock ativado"
 msgstr "Bloc Maiusc attivo"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Captura de tela"
+msgstr "Schermata"
+
 #: vitral/qml/Main.qml
 msgid "Carregando..."
 msgstr "Caricamento..."
+
+#: src/plasma/plasmoids/appicons/contents/ui/MenuView.qml
+msgid "Carregando…"
+msgstr "Caricamento…"
 
 #: scripts/matiz_install/installer.py
 msgid "Chaves novas desde o `apply` ficam registradas antes de gravadas: {names}."
@@ -553,6 +632,10 @@ msgid "Concluído: fontes aplicadas."
 msgstr "Completato: caratteri applicati."
 
 #: scripts/matiz_install/installer.py
+msgid "Concluído: lado direito da barra arrumado. Para voltar à barra anterior: restore {id}"
+msgstr "Fatto: lato destro della barra sistemato. Per tornare alla barra precedente: restore {id}"
+
+#: scripts/matiz_install/installer.py
 msgid "Concluído: lançador do Matiz na barra. Para voltar ao menu anterior: restore {id}"
 msgstr "Fatto: lanciatore di Matiz nella barra. Per tornare al menu precedente: restore {id}"
 
@@ -608,17 +691,68 @@ msgstr "Completato: tema rimosso. Backup in {folder}."
 msgid "Concluído: {theme} {mode} instalado."
 msgstr "Completato: {theme} {mode} installato."
 
+#: src/plasma/plasmoids/connection/contents/ui/main.qml
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Conectado"
+msgstr "Connesso"
+
+#: src/plasma/plasmoids/connection/contents/ui/ConnectionView.qml
+#: src/plasma/plasmoids/connection/contents/ui/main.qml
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Conectando…"
+msgstr "Connessione in corso…"
+
+#: src/plasma/plasmoids/connection/contents/ui/ConnectionView.qml
+msgid "Conexões"
+msgstr "Connessioni"
+
 #: src/plasma/plasmoids/weather/contents/ui/WeatherView.qml
 msgid "Configurar"
 msgstr "Configura"
+
+#: src/plasma/plasmoids/appicons/contents/ui/ClipboardView.qml
+#: src/plasma/plasmoids/appicons/contents/ui/main.qml
+msgid "Configurar a área de transferência…"
+msgstr "Configura gli appunti…"
+
+#: src/plasma/plasmoids/appicons/contents/ui/main.qml
+msgid "Configurar o KDE Connect…"
+msgstr "Configura KDE Connect…"
 
 #: scripts/matiz_install/system.py
 msgid "Configuração {path}: {state}"
 msgstr "Configurazione {path}: {state}"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Configurações de Bluetooth…"
+msgstr "Impostazioni Bluetooth…"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Configurações de energia…"
+msgstr "Impostazioni di alimentazione…"
+
+#: src/plasma/plasmoids/notifications/contents/ui/main.qml
+msgid "Configurações de notificações…"
+msgstr "Impostazioni notifiche…"
+
+#: src/plasma/plasmoids/connection/contents/ui/ConnectionView.qml
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Configurações de rede…"
+msgstr "Impostazioni di rete…"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+#: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
+msgid "Configurações de som…"
+msgstr "Impostazioni audio…"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/session/contents/ui/SessionView.qml
 msgid "Configurações do Sistema"
 msgstr "Impostazioni di sistema"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/main.qml
+msgid "Configurações rápidas"
+msgstr "Impostazioni rapide"
 
 #: editor/matiz_editor/qml/Preview.qml
 msgid "Confirmar"
@@ -692,8 +826,8 @@ msgid "Código-fonte"
 msgstr "Codice sorgente"
 
 #: src/plasma/plasmoids/topclock/metadata.json
-msgid "Data e hora da barra superior, com calendário"
-msgstr "Data e ora della barra superiore, con calendario"
+msgid "Data e hora da barra superior, com o calendário, os lembretes do dia e o clima"
+msgstr "Data e ora della barra superiore, con il calendario, i promemoria del giorno e il meteo"
 
 #: vitral/src/foldermodel.cpp
 msgid "De: %1"
@@ -724,6 +858,15 @@ msgstr "Disabilitato"
 msgid "Desatualizado: {count} diferença(s) em {target}."
 msgstr "Non aggiornato: {count} differenza/e in {target}."
 
+#: src/plasma/plasmoids/connection/contents/ui/main.qml
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Desconectado"
+msgstr "Disconnesso"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Desempenho"
+msgstr "Prestazioni"
+
 #: editor/matiz_editor/actions.py
 #: editor/matiz_editor/qml/Main.qml
 msgid "Desfazer"
@@ -741,10 +884,24 @@ msgstr "Annullato"
 msgid "Desinstalar"
 msgstr "Disinstalla"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Desligada"
+msgstr "Spenta"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Desligado"
+msgstr "Spento"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/sddm/theme/Main.qml
 msgid "Desligar"
 msgstr "Spegni"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Desligar ou sair"
+msgstr "Spegni o esci"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/session/contents/ui/SessionView.qml
 msgid "Desligar…"
 msgstr "Spegni…"
@@ -813,6 +970,10 @@ msgstr "Scaricamento, caricamento e grafico del traffico"
 msgid "Downloads"
 msgstr "Scaricati"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Economia"
+msgstr "Risparmio"
+
 #: editor/matiz_editor/app.py
 msgid "Editor de temas do Matiz."
 msgstr "Editor dei temi di Matiz."
@@ -833,6 +994,10 @@ msgstr "Sulle superfici traslucide conta lo sfondo peggiore: la superficie sul n
 msgid "Em: %1"
 msgstr "In: %1"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Energia"
+msgstr "Energia"
+
 #: src/plasma/plasmoids/launcher/contents/ui/LauncherView.qml
 msgid "Enter para abrir"
 msgstr "Invio per aprire"
@@ -841,10 +1006,18 @@ msgstr "Invio per aprire"
 msgid "Enter: buscar também nas subpastas"
 msgstr "Invio: cerca anche nelle sottocartelle"
 
+#: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
+msgid "Entrada"
+msgstr "Ingresso"
+
 #: src/sddm/theme/LoginCard.qml
 #: src/sddm/theme/PasswordField.qml
 msgid "Entrar"
 msgstr "Accedi"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Equilibrado"
+msgstr "Bilanciato"
 
 #: scripts/matiz_install/cli.py
 msgid "Erro de sistema: {error}\nO que já foi feito está registrado; rode `status` e repita a operação."
@@ -921,6 +1094,10 @@ msgstr "Schema di colori, tema di Plasma, profilo di Konsole, icone, cursori, sf
 msgid "Estado atualizado."
 msgstr "Stato aggiornato."
 
+#: src/plasma/plasmoids/connection/metadata.json
+msgid "Estado da rede e conexões, com cabo e Wi-Fi, na barra superior"
+msgstr "Stato della rete e connessioni, via cavo e Wi-Fi, nella barra superiore"
+
 #: scripts/matiz_install/installer.py
 msgid "Estilo"
 msgstr "Stile"
@@ -967,7 +1144,12 @@ msgstr "Eliminare definitivamente?"
 msgid "FALHA"
 msgstr "ERRORE"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Faixa anterior"
+msgstr "Traccia precedente"
+
 #: src/plasma/plasmoids/dock/contents/ui/main.qml
+#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
 #: vitral/qml/Main.qml
 msgid "Fechar"
 msgstr "Chiudi"
@@ -1080,6 +1262,11 @@ msgstr "HOME non valida: {value!r}"
 msgid "Hibernar"
 msgstr "Iberna"
 
+#: src/plasma/plasmoids/topclock/contents/ui/CalendarView.qml
+msgid "Hoje"
+msgstr "Oggi"
+
+#: src/plasma/plasmoids/topclock/contents/ui/main.qml
 #: vitral/src/text.cpp
 msgid "Hoje, %1"
 msgstr "Oggi, %1"
@@ -1087,6 +1274,10 @@ msgstr "Oggi, %1"
 #: src/plasma/plasmoids/clock/metadata.json
 msgid "Hora grande, data por extenso e o progresso do dia"
 msgstr "Ora grande, data per esteso e avanzamento della giornata"
+
+#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
+msgid "Há %1 min"
+msgstr "%1 min fa"
 
 #: editor/matiz_editor/qml/ApplyPage.qml
 msgid "Há alterações não salvas. Salve antes de aplicar: o que vai para o desktop é o que está gravado."
@@ -1108,6 +1299,10 @@ msgstr "Immagini"
 #: editor/matiz_editor/qml/Main.qml
 msgid "Imagens (*.png *.jpg *.jpeg *.webp)"
 msgstr "Immagini (*.png *.jpg *.jpeg *.webp)"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Indisponível"
+msgstr "Non disponibile"
 
 #: scripts/matiz_install/installer.py
 msgid "Iniciando o Plasma..."
@@ -1170,6 +1365,10 @@ msgstr "Esiste già un elemento chiamato “%1”."
 msgid "KConfig inválido: {error}"
 msgstr "KConfig non valido: {error}"
 
+#: src/plasma/plasmoids/appicons/contents/ui/main.qml
+msgid "KDE Connect"
+msgstr "KDE Connect"
+
 #: scripts/matiz_install/artifacts.py
 msgid "Konsole (esquema e perfil)"
 msgstr "Konsole (schema e profilo)"
@@ -1203,9 +1402,30 @@ msgstr "Disposizione: non applicata da questo installatore."
 msgid "Layout: os painéis ficam como estão, e os widgets passam a usar as cores do tema novo (`layout apply` aplica o arranjo do tema novo)."
 msgstr "Disposizione: i pannelli restano come sono, e gli oggetti usano i colori del nuovo tema (`layout apply` applica la disposizione del nuovo tema)."
 
+#: src/plasma/plasmoids/topclock/contents/ui/main.qml
+msgid "Lembrete"
+msgstr "Promemoria"
+
 #: editor/matiz_editor/bridge.py
 msgid "Lendo o estado da instalação…"
 msgstr "Lettura dello stato dell'installazione…"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Ligada"
+msgstr "Accesa"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Ligado"
+msgstr "Acceso"
+
+#: src/plasma/plasmoids/appicons/contents/ui/ClipboardView.qml
+#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
+msgid "Limpar"
+msgstr "Cancella"
+
+#: src/plasma/plasmoids/appicons/contents/ui/main.qml
+msgid "Limpar o histórico"
+msgstr "Cancella la cronologia"
 
 #: editor/matiz_editor/qml/Preview.qml
 msgid "Link"
@@ -1248,17 +1468,41 @@ msgstr "Posizione originale"
 msgid "Localizar"
 msgstr "Trova"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Luz noturna"
+msgstr "Luce notturna"
+
 #: vitral/qml/BatchRenameDialog.qml
 msgid "MAIÚSCULAS"
 msgstr "MAIUSCOLE"
+
+#: src/plasma/plasmoids/topclock/contents/ui/CalendarView.qml
+msgid "MMMM yyyy"
+msgstr "MMMM yyyy"
 
 #: vitral/qml/BatchRenameDialog.qml
 msgid "Maiúsculas"
 msgstr "Maiuscole/minuscole"
 
+#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
+msgid "Marcar todas como lidas"
+msgstr "Segna tutte come lette"
+
+#: src/plasma/plasmoids/appicons/metadata.json
+msgid "Matiz: Bandeja"
+msgstr "Matiz: Area di notifica"
+
 #: src/plasma/plasmoids/weather/metadata.json
 msgid "Matiz: Clima"
 msgstr "Matiz: Meteo"
+
+#: src/plasma/plasmoids/connection/metadata.json
+msgid "Matiz: Conexão"
+msgstr "Matiz: Connessione"
+
+#: src/plasma/plasmoids/controlcenter/metadata.json
+msgid "Matiz: Configurações rápidas"
+msgstr "Matiz: Impostazioni rapide"
 
 #: src/plasma/plasmoids/topclock/metadata.json
 msgid "Matiz: Data e hora"
@@ -1275,6 +1519,10 @@ msgstr "Matiz: Lanciatore"
 #: src/plasma/plasmoids/places/metadata.json
 msgid "Matiz: Locais"
 msgstr "Matiz: Risorse"
+
+#: src/plasma/plasmoids/notifications/metadata.json
+msgid "Matiz: Notificações"
+msgstr "Matiz: Notifiche"
 
 #: src/plasma/plasmoids/player/metadata.json
 msgid "Matiz: Player"
@@ -1295,6 +1543,10 @@ msgstr "Matiz: Sistema"
 #: src/plasma/plasmoids/session/metadata.json
 msgid "Matiz: Sistema (menu)"
 msgstr "Matiz: Sistema (menu)"
+
+#: src/plasma/plasmoids/sound/metadata.json
+msgid "Matiz: Som"
+msgstr "Matiz: Audio"
 
 #: src/plasma/plasmoids/workspaces/metadata.json
 msgid "Matiz: Áreas de trabalho"
@@ -1317,9 +1569,18 @@ msgstr "Menu della barra superiore con le cartelle dell'utente"
 msgid "Menu da barra superior: configurações, monitor, terminal e sessão"
 msgstr "Menu della barra superiore: impostazioni, monitor, terminale e sessione"
 
+#: src/plasma/plasmoids/appicons/contents/ui/MenuView.qml
+msgid "Menu vazio"
+msgstr "Menu vuoto"
+
 #: editor/matiz_editor/qml/Main.qml
 msgid "Menus e popups"
 msgstr "Menu e finestre a comparsa"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+#: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
+msgid "Microfone"
+msgstr "Microfono"
 
 #: vitral/qml/Main.qml
 msgid "Minimizar"
@@ -1338,6 +1599,14 @@ msgstr "Modificato"
 #: editor/matiz_editor/qml/ApplyPage.qml
 msgid "Modo ao instalar:"
 msgstr "Modalità di installazione:"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Modo avião"
+msgstr "Modalità aereo"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Modo de energia"
+msgstr "Modalità di alimentazione"
 
 #: src/sddm/theme/LoginCard.qml
 msgid "Modo de teste: sem o serviço do SDDM, a senha não é conferida."
@@ -1423,14 +1692,30 @@ msgstr "Niente da ripristinare: i file sono già come nel backup {id}."
 msgid "Nada a trocar: nenhum painel usa o menu de aplicativos padrão."
 msgstr "Niente da sostituire: nessun pannello usa il menu delle applicazioni predefinito."
 
+#: scripts/matiz_install/installer.py
+msgid "Nada a trocar: o lado direito da barra já está como o Matiz o quer."
+msgstr "Niente da cambiare: il lato destro della barra è già come lo vuole Matiz."
+
+#: src/plasma/plasmoids/appicons/contents/ui/ClipboardView.qml
+msgid "Nada encontrado"
+msgstr "Nessun risultato"
+
 #: src/plasma/plasmoids/launcher/contents/ui/LauncherView.qml
 #: vitral/qml/FolderPane.qml
 msgid "Nada encontrado para “%1”"
 msgstr "Nessun risultato per “%1”"
 
+#: scripts/matiz_install/installer.py
+msgid "Nada mudou: o Plasma já tinha deixado a barra como o Matiz a quer. Backup: {id}"
+msgstr "Non è cambiato nulla: Plasma aveva già lasciato la barra come la vuole Matiz. Backup: {id}"
+
 #: src/plasma/plasmoids/player/contents/ui/PlayerView.qml
 msgid "Nada tocando"
 msgstr "Nessuna riproduzione"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Nenhum aparelho pareado"
+msgstr "Nessun dispositivo associato"
 
 #: scripts/matiz_install/installer.py
 msgid "Nenhum arquivo foi removido."
@@ -1439,6 +1724,10 @@ msgstr "Nessun file è stato rimosso."
 #: scripts/matiz_install/installer.py
 msgid "Nenhum backup em {folder}."
 msgstr "Nessun backup in {folder}."
+
+#: src/plasma/plasmoids/topclock/contents/ui/AgendaView.qml
+msgid "Nenhum lembrete neste dia"
+msgstr "Nessun promemoria in questo giorno"
 
 #: vitral/qml/FolderPane.qml
 msgid "Nenhum resultado para “%1”"
@@ -1451,6 +1740,21 @@ msgstr "Nessun risultato. Prova un altro nome."
 #: scripts/matiz_install/installer.py
 msgid "Nenhum tema do Matiz instalado."
 msgstr "Nessun tema di Matiz installato."
+
+#: src/plasma/plasmoids/connection/contents/ui/ConnectionView.qml
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Nenhuma conexão disponível"
+msgstr "Nessuna connessione disponibile"
+
+#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
+msgid "Nenhuma notificação"
+msgstr "Nessuna notifica"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/main.qml
+#: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
+#: src/plasma/plasmoids/sound/contents/ui/main.qml
+msgid "Nenhuma saída"
+msgstr "Nessuna uscita"
 
 #: src/sddm/theme/Main.qml
 msgid "Nenhuma sessão de desktop instalada: não há o que abrir."
@@ -1481,6 +1785,11 @@ msgstr "Nome riservato: %1"
 msgid "Nomes"
 msgstr "Nomi"
 
+#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
+#: src/plasma/plasmoids/notifications/contents/ui/main.qml
+msgid "Notificações"
+msgstr "Notifiche"
+
 #: vitral/qml/TabStrip.qml
 msgid "Nova aba (Ctrl+T)"
 msgstr "Nuova scheda (Ctrl+T)"
@@ -1502,6 +1811,10 @@ msgstr "Nuova cartella (Ctrl+Shift+N)"
 msgid "Novo arquivo"
 msgstr "Nuovo file"
 
+#: src/plasma/plasmoids/topclock/contents/ui/AgendaView.qml
+msgid "Novo lembrete"
+msgstr "Nuovo promemoria"
+
 #: vitral/qml/BatchRenameDialog.qml
 msgid "Numerar"
 msgstr "Numera"
@@ -1514,9 +1827,19 @@ msgstr "Impossibile spostare “%1” dentro sé stesso."
 msgid "Não há plano para confirmar."
 msgstr "Non c'è nessun piano da confermare."
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
+#: src/plasma/plasmoids/notifications/contents/ui/main.qml
+msgid "Não perturbe"
+msgstr "Non disturbare"
+
 #: generator/matiz/cli.py
 msgid "Nível Glass: {level} (faixa {low} a {high}; máximo legível: {safe})"
 msgstr "Livello Glass: {level} (intervallo da {low} a {high}; massimo leggibile: {safe})"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "O Bluetooth está desligado"
+msgstr "Il Bluetooth è spento"
 
 #: scripts/matiz_install/installer.py
 msgid "O Clima pede a cidade na primeira vez (botão Configurar no cartão)."
@@ -1730,6 +2053,14 @@ msgstr "Cartelle"
 msgid "Pastas a abrir, uma aba para cada (padrão: a pasta pessoal)."
 msgstr "Cartelle da aprire, una scheda per ciascuna (predefinito: la cartella home)."
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Pausada"
+msgstr "In pausa"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Pausar"
+msgstr "Pausa"
+
 #: vitral/qml/DetailsPanel.qml
 #: vitral/src/foldermodel.cpp
 msgid "Permissões"
@@ -1756,6 +2087,14 @@ msgstr "Proprietà"
 msgid "Prévia"
 msgstr "Anteprima"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Próxima faixa"
+msgstr "Traccia successiva"
+
+#: src/plasma/plasmoids/controlcenter/metadata.json
+msgid "Pílula da barra superior com rede, som e energia, como no GNOME: volume, brilho, rede, Bluetooth, modo de energia, Luz noturna, Não perturbe, mídia e sessão"
+msgstr "Pillola della barra superiore con rete, audio e alimentazione, come in GNOME: volume, luminosità, rete, Bluetooth, modalità di alimentazione, Luce notturna, Non disturbare, media e sessione"
+
 #: vitral/src/foldermodel.cpp
 msgid "Raiz"
 msgstr "Radice"
@@ -1768,8 +2107,9 @@ msgstr "Riapplica"
 msgid "Recortar"
 msgstr "Taglia"
 
-#: src/plasma/plasmoids/network/contents/ui/NetworkView.qml
-#: vitral/src/placesmodel.cpp
+#: src/plasma/plasmoids/connection/contents/ui/ConnectionView.qml
+#: src/plasma/plasmoids/connection/contents/ui/main.qml
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Rede"
 msgstr "Rete"
 
@@ -1785,6 +2125,7 @@ msgstr "Registro precedente ai temi: `install --mode {mode}` sostituisce il tema
 msgid "Reiniciar"
 msgstr "Riavvia"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/session/contents/ui/SessionView.qml
 msgid "Reiniciar…"
 msgstr "Riavvia…"
@@ -1796,6 +2137,10 @@ msgstr "Rimuovi dal dock"
 #: vitral/qml/Sidebar.qml
 msgid "Remover dos locais"
 msgstr "Rimuovi dalle risorse"
+
+#: src/plasma/plasmoids/topclock/contents/ui/AgendaView.qml
+msgid "Remover lembrete"
+msgstr "Rimuovi promemoria"
 
 #: scripts/matiz_install/system.py
 msgid "Remover {path}"
@@ -1861,6 +2206,7 @@ msgstr "SVG malformato: {error}"
 msgid "Sair da busca"
 msgstr "Esci dalla ricerca"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/session/contents/ui/SessionView.qml
 msgid "Sair…"
 msgstr "Esci…"
@@ -1893,9 +2239,21 @@ msgstr "Salvato in {path}."
 msgid "Salvo em {path}; versão anterior em {backup}."
 msgstr "Salvato in {path}; versione precedente in {backup}."
 
+#: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
+msgid "Saída"
+msgstr "Uscita"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Saída de som"
+msgstr "Uscita audio"
+
 #: editor/matiz_editor/qml/ApplyPage.qml
 msgid "Saída do último comando"
 msgstr "Output dell'ultimo comando"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Saídas de som"
+msgstr "Uscite audio"
 
 #: vitral/src/text.cpp
 msgid "Script"
@@ -1937,6 +2295,13 @@ msgstr "Senza {tool}, la scorciatoia Meta+E è rimasta com'era."
 msgid "Sem senha: aperte Enter"
 msgstr "Senza password: premi Invio"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/main.qml
+#: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
+#: src/plasma/plasmoids/sound/contents/ui/main.qml
+msgid "Sem som"
+msgstr "Muto"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/player/contents/ui/PlayerView.qml
 msgid "Sem título"
 msgstr "Senza titolo"
@@ -1963,6 +2328,10 @@ msgstr "Sessione: %1"
 msgid "Simulação: nada foi alterado."
 msgstr "Simulazione: non è stato modificato nulla."
 
+#: src/plasma/plasmoids/notifications/metadata.json
+msgid "Sino da barra superior com o histórico de notificações, o Não perturbe e os avisos na tela"
+msgstr "Campanella della barra superiore con la cronologia delle notifiche, Non disturbare e gli avvisi sullo schermo"
+
 #: editor/matiz_editor/qml/Preview.qml
 #: src/plasma/plasmoids/session/contents/ui/main.qml
 #: src/plasma/plasmoids/system/contents/ui/SystemView.qml
@@ -1976,6 +2345,11 @@ msgstr "Sovrapposizione: %1"
 #: editor/matiz_editor/qml/Main.qml
 msgid "Solid: todas as superfícies opacas."
 msgstr "Solid: tutte le superfici opache."
+
+#: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
+#: src/plasma/plasmoids/sound/contents/ui/main.qml
+msgid "Som"
+msgstr "Audio"
 
 #: editor/matiz_editor/qml/Main.qml
 msgid "Somente leitura: %1"
@@ -1993,6 +2367,7 @@ msgstr "Sostituisci"
 msgid "Substituir por"
 msgstr "Sostituisci con"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/sddm/theme/Main.qml
 msgid "Suspender"
 msgstr "Sospendi"
@@ -2119,6 +2494,10 @@ msgstr "Tipo"
 #: editor/matiz_editor/bridge.py
 msgid "Tipografia"
 msgstr "Tipografia"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Tocar"
+msgstr "Riproduci"
 
 #: src/plasma/plasmoids/launcher/contents/ui/main.qml
 msgid "Todos"
@@ -2312,6 +2691,24 @@ msgstr "Torna all'elenco degli utenti"
 msgid "Voltar às fontes de antes do `fonts apply`:"
 msgstr "Tornare ai caratteri precedenti a `fonts apply`:"
 
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+#: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
+msgid "Volume"
+msgstr "Volume"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Volume acima de 100%"
+msgstr "Volume oltre il 100%"
+
+#: src/plasma/plasmoids/sound/metadata.json
+msgid "Volume, saída de áudio e microfone na barra superior"
+msgstr "Volume, uscita audio e microfono nella barra superiore"
+
+#: src/plasma/plasmoids/controlcenter/contents/ui/main.qml
+#: src/plasma/plasmoids/sound/contents/ui/main.qml
+msgid "Volume: %1%"
+msgstr "Volume: %1%"
+
 #: vitral/src/text.cpp
 msgid "Vídeo"
 msgstr "Video"
@@ -2319,6 +2716,11 @@ msgstr "Video"
 #: src/plasma/plasmoids/places/contents/ui/PlacesView.qml
 msgid "Vídeos"
 msgstr "Video"
+
+#: src/plasma/plasmoids/connection/contents/ui/ConnectionView.qml
+#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
 
 #: generator/matiz/cursors.py
 msgid "XCursor ausente"
@@ -2396,6 +2798,14 @@ msgstr "`{command}`: {path} non è installato o è stato modificato; ripeti `ins
 #: scripts/matiz_install/installer.py
 msgid "`{name} apply` não foi usado; nada a desfazer"
 msgstr "`{name} apply` non è stato usato; niente da annullare"
+
+#: scripts/matiz_install/installer.py
+msgid "a bandeja do Plasma e os itens dela saem da barra"
+msgstr "l'area di notifica di Plasma e i suoi elementi escono dalla barra"
+
+#: scripts/matiz_install/installer.py
+msgid "a configuração dos painéis do Plasma ({path}) não existe; nada foi alterado"
+msgstr "la configurazione dei pannelli di Plasma ({path}) non esiste; non è stato modificato nulla"
 
 #: generator/matiz/cursors.py
 msgid "a forma precisa de fill ou line"
@@ -2530,6 +2940,10 @@ msgid "arquivos instalados, mas a aplicação na sessão falhou: {error}"
 msgstr "file installati, ma l'applicazione nella sessione non è riuscita: {error}"
 
 #: scripts/matiz_install/cli.py
+msgid "arruma o lado direito da barra com a bandeja, o relógio e o sino do Matiz (com backup)"
+msgstr "sistema il lato destro della barra con l'area di notifica, l'orologio e la campanella di Matiz (con backup)"
+
+#: scripts/matiz_install/cli.py
 msgid "artefatos gerados (padrão: build/)"
 msgstr "artefatti generati (predefinito: build/)"
 
@@ -2635,6 +3049,10 @@ msgstr "backup {id}: indice senza voci"
 msgid "backups inválidos: {ids}"
 msgstr "backup non validi: {ids}"
 
+#: scripts/matiz_install/installer.py
+msgid "bandeja do Matiz no lugar: apps em segundo plano, área de transferência, KDE Connect"
+msgstr "area di notifica di Matiz al suo posto: app in background, appunti, KDE Connect"
+
 #: scripts/matiz_install/cli.py
 msgid "barra de ferramentas só com ícones e demais ajustes (registra os atuais)"
 msgstr "barra degli strumenti solo con icone e altre impostazioni (registra quelle attuali)"
@@ -2732,6 +3150,10 @@ msgstr "chiavi sconosciute: {keys}"
 msgid "ciano (pastas, rede) em widgets"
 msgstr "ciano (cartelle, rete) negli oggetti"
 
+#: scripts/matiz_install/installer.py
+msgid "clima do widget de Clima no rodapé do relógio"
+msgstr "meteo del widget Meteo nel piè di pagina dell'orologio"
+
 #: generator/matiz/cursors.py
 msgid "color deve ser um de {options}"
 msgstr "color deve essere uno tra {options}"
@@ -2763,6 +3185,10 @@ msgstr "verifica e aggiorna i cataloghi di traduzione (i18n/)"
 #: generator/matiz/cli.py
 msgid "confere se todo texto marcado tem tradução em todos os idiomas"
 msgstr "verifica che ogni testo marcato abbia la traduzione in tutte le lingue"
+
+#: scripts/matiz_install/installer.py
+msgid "configurações rápidas do Matiz (rede, som e energia) entre a bandeja e o relógio"
+msgstr "impostazioni rapide di Matiz (rete, audio e alimentazione) tra il vassoio e l'orologio"
 
 #: generator/matiz/expr.py
 msgid "conteúdo extra após a expressão: {text!r}"
@@ -2808,6 +3234,14 @@ msgstr "cursori del tema"
 #: generator/matiz/build.py
 msgid "cursortheme deve ser uma lista de [[cursortheme]]"
 msgstr "cursortheme deve essere un elenco di [[cursortheme]]"
+
+#: src/plasma/plasmoids/topclock/contents/ui/AgendaView.qml
+msgid "d 'de' MMM"
+msgstr "d MMM"
+
+#: src/plasma/plasmoids/topclock/contents/ui/ClockPanel.qml
+msgid "d 'de' MMMM 'de' yyyy"
+msgstr "d MMMM yyyy"
 
 #: src/plasma/plasmoids/topclock/contents/ui/TopClockView.qml
 msgid "ddd, d 'de' MMM"
@@ -3661,6 +4095,22 @@ msgstr "ok"
 msgid "opacidade fora de 0..1: {opacity!r}"
 msgstr "opacità fuori da 0..1: {opacity!r}"
 
+#: scripts/matiz_install/installer.py
+msgid "os avisos de notificação na tela passam a ser do sino"
+msgstr "gli avvisi di notifica sullo schermo passano alla campanella"
+
+#: scripts/matiz_install/installer.py
+msgid "os avisos na tela ficam com o applet de notificações do Plasma que sobrou; o sino não os mostra"
+msgstr "gli avvisi sullo schermo restano all'applet delle notifiche di Plasma rimasto; la campanella non li mostra"
+
+#: scripts/matiz_install/installer.py
+msgid "os widgets de status do Matiz não estão instalados; rode `install` antes. Nada foi alterado."
+msgstr "i widget di stato di Matiz non sono installati; esegui prima `install`. Non è stato cambiato nulla."
+
+#: scripts/matiz_install/installer.py
+msgid "os ícones separados de rede e de som saem: a pílula das configurações rápidas os substitui"
+msgstr "le icone separate di rete e audio vengono rimosse: la pillola delle impostazioni rapide le sostituisce"
+
 #: generator/matiz/build.py
 msgid "output precisa de {size}, terminar em .png e só usar {id} e {size}"
 msgstr "output richiede {size}, deve terminare in .png e usare solo {id} e {size}"
@@ -3716,6 +4166,10 @@ msgstr "per generare gli XCursor manca: {tools}"
 #: scripts/matiz_install/installer.py
 msgid "para retirar componentes, use `uninstall` e instale de novo; nada foi alterado"
 msgstr "per togliere componenti, usa `uninstall` e reinstalla; non è stato modificato nulla"
+
+#: scripts/matiz_install/installer.py
+msgid "parar o Plasma, ajustar a barra e iniciá-lo de novo"
+msgstr "fermare Plasma, regolare la barra e riavviarlo"
 
 #: scripts/matiz_install/installer.py
 msgid "parar o Plasma, restaurar a configuração dos painéis e iniciá-lo de novo"
@@ -3994,6 +4448,10 @@ msgstr "sessione: {step}"
 #: generator/matiz/build.py
 msgid "sha256 deve ter 64 dígitos hexadecimais minúsculos"
 msgstr "sha256 deve avere 64 cifre esadecimali minuscole"
+
+#: scripts/matiz_install/installer.py
+msgid "sino de notificações depois do relógio"
+msgstr "campanella delle notifiche dopo l'orologio"
 
 #: generator/matiz/build.py
 msgid "sizes deve ser uma lista como [\"2560x1080\"]"
@@ -4374,6 +4832,10 @@ msgstr "titolo a sinistra, pulsanti e contorno del tema (registra quelli attuali
 #: editor/matiz_editor/qml/FieldRow.qml
 msgid "um item por linha"
 msgstr "un elemento per riga"
+
+#: scripts/matiz_install/installer.py
+msgid "um sino a mais deixa de mostrar os avisos na tela: só um os mostra"
+msgstr "una campanella in più smette di mostrare gli avvisi sullo schermo: solo una li mostra"
 
 #: scripts/matiz_install/installer.py
 msgid "um tema do Matiz já está aplicado, mas não foi instalado por este instalador; o estado anterior não pode ser registrado. Volte ao tema anterior (por exemplo, em Configurações do Sistema) e remova as cópias manuais antes de instalar. Nada foi alterado."
@@ -4961,6 +5423,11 @@ msgstr "{where}: sha256 o permessi non validi per {path}"
 #: src/plasma/plasmoids/places/contents/ui/PlacesView.qml
 msgid "Área de trabalho"
 msgstr "Scrivania"
+
+#: src/plasma/plasmoids/appicons/contents/ui/ClipboardView.qml
+#: src/plasma/plasmoids/appicons/contents/ui/main.qml
+msgid "Área de transferência"
+msgstr "Appunti"
 
 #: vitral/src/text.cpp
 msgid "Áudio"

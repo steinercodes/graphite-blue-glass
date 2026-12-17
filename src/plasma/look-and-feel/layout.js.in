@@ -28,8 +28,17 @@ var OWN = {
     system: "org.graphiteblue.system",
     network: "org.graphiteblue.network",
     weather: "org.graphiteblue.weather",
-    dock: "org.graphiteblue.dock"
+    dock: "org.graphiteblue.dock",
+    controlcenter: "org.graphiteblue.controlcenter",
+    appicons: "org.graphiteblue.appicons",
+    notifications: "org.graphiteblue.notifications"
 };
+
+// Bandeja (ADR 0011): a bandeja do Plasma não entra na barra. A do Matiz (OWN.appicons) mostra os
+// apps em segundo plano, a área de transferência (o Klipper do Plasma passa a viver nela) e o KDE
+// Connect; o sino, depois do relógio, liga os avisos de notificação do Matiz, que só podem existir
+// sem o applet de notificações da bandeja do Plasma. O instalador faz o mesmo nos layouts já aplicados, com
+// `layout tray` (rebuild_tray em scripts/matiz_install/installer.py).
 // Tipos que o layout troca na área de trabalho: os próprios e os padrões que eles substituíram.
 var DESKTOP_WIDGETS = [
     OWN.clock,
@@ -82,7 +91,42 @@ function installedLaunchers(apps) {
     });
 }
 
-function addTopbar() {
+// Os avisos de notificação na tela têm um dono só, pelo mesmo critério do `matiz-install layout
+// tray`: o sino da barra nova só os liga se nada que sobrou (painéis de outras telas, áreas de
+// trabalho) já os mostra. Conta o applet de notificações do Plasma, uma bandeja do Plasma que o
+// carrega (ela carrega sozinha os itens ligados por padrão que não estão em `knownItems`) e
+// outro sino do Matiz com a opção ligada.
+var PLASMA_NOTIFICATIONS = "org.kde.plasma.notifications";
+
+function listOf(value) {
+    if (Array.isArray(value)) {
+        return value.map(String);
+    }
+    return String(value || "").split(",").filter(function (item) {
+        return item.length > 0;
+    });
+}
+
+function showsPopups(widget) {
+    if (widget.type === PLASMA_NOTIFICATIONS) {
+        return true;
+    }
+    widget.currentConfigGroup = ["General"];
+    if (widget.type === "org.kde.plasma.systemtray") {
+        return listOf(widget.readConfig("extraItems", [])).indexOf(PLASMA_NOTIFICATIONS) !== -1
+            || listOf(widget.readConfig("knownItems", [])).indexOf(PLASMA_NOTIFICATIONS) === -1;
+    }
+    return widget.type === OWN.notifications && String(widget.readConfig("notificationPopups", false)) === "true";
+}
+
+// Painéis e áreas de trabalho de todas as atividades (como o `layout tray`, que lê o arquivo todo).
+function popupsShownElsewhere() {
+    return panels().concat(desktops()).some(function (holder) {
+        return holder.widgets().some(showsPopups);
+    });
+}
+
+function addTopbar(popups) {
     var topbar = new Panel();
     topbar.location = "top";
     topbar.height = gbg.topbarHeight;
@@ -99,8 +143,17 @@ function addTopbar() {
     topbar.addWidget("org.kde.plasma.panelspacer");
     topbar.addWidget(OWN.workspaces);
     topbar.addWidget("org.kde.plasma.panelspacer");
-    topbar.addWidget("org.kde.plasma.systemtray");
+    // A bandeja do Matiz: apps em segundo plano, área de transferência e KDE Connect, com a seta.
+    topbar.addWidget(OWN.appicons);
+    // As configurações rápidas, como no GNOME: uma pílula com a rede, o som e a energia. Os ícones
+    // separados de rede e de som continuam instaláveis, mas o layout não os põe.
+    topbar.addWidget(OWN.controlcenter);
     topbar.addWidget(OWN.topclock);
+    // O sino: histórico de notificações, Não perturbe e os avisos na tela.
+    var bell = topbar.addWidget(OWN.notifications);
+    if (popups) {
+        configure(bell, ["General"], { notificationPopups: true });
+    }
 }
 
 function addDock() {
@@ -233,7 +286,8 @@ function main() {
     }).forEach(function (panel) {
         panel.remove();
     });
-    addTopbar();
+    // Antes da barra nova, com os painéis da primeira tela já fora.
+    addTopbar(!popupsShownElsewhere());
     addDock();
     if (gbg.desktopWidgets) {
         desktops.forEach(addDesktopWidgets);

@@ -21,6 +21,7 @@ scripts/matiz-install install           # mostra o plano e pede confirmação
 | `mode glass\|solid` | Troca de modo: reaplica os nomes do outro modo e o perfil do Konsole correspondente |
 | `layout apply` | Troca os painéis pela barra superior e pelo dock e põe os widgets na área de trabalho, sem reiniciar o Plasma. Na primeira vez, guarda os painéis atuais num backup |
 | `layout dock bottom\|left\|right` | Muda o dock de borda na sessão |
+| `layout tray` | Arruma o lado direito da barra num layout aplicado antes: tira a bandeja do Plasma, com os itens dela, e põe no lugar a bandeja do Matiz (apps em segundo plano, área de transferência e KDE Connect) e as configurações rápidas (a pílula com rede, som e energia, no lugar dos ícones separados de rede e de som); põe o sino de notificações depois do relógio, com os avisos na tela, e copia ao relógio a cidade do widget de Clima. Só muda um painel que tenha o relógio do Matiz, e só o que falta. Faz backup antes e reinicia o Plasma; `restore` desse backup traz a barra anterior de volta |
 | `layout launcher` | Troca o menu de aplicativos padrão (Kickoff) da barra pelo lançador do Matiz, no mesmo lugar, para layouts aplicados antes dele existir. Faz backup antes e reinicia o Plasma; `restore` desse backup traz o menu de volta |
 | `layout revert` | Volta aos painéis guardados antes do primeiro `layout apply` (reinicia o Plasma) |
 | `fonts apply` | Usa Inter e JetBrains Mono em todos os aplicativos: grava as chaves de fonte do `kdeglobals` e avisa os apps abertos e o KWin. Na primeira vez, registra os valores atuais |
@@ -73,7 +74,7 @@ Os dois modos são instalados juntos, então trocar de modo não copia temas int
 
 ## Layout
 `layout apply` roda o script do tema global instalado (conferido pelo sha256) no plasmashell, pelo D-Bus. O script:
-- troca todos os painéis pela barra superior (lançador, Locais, Sistema, áreas de trabalho, bandeja, data e hora) e pelo dock próprio;
+- troca todos os painéis pela barra superior (lançador, Locais, Sistema, áreas de trabalho, a bandeja do Matiz, as configurações rápidas, data e hora, e o sino) e pelo dock próprio;
 - troca na área de trabalho só os widgets de relógio, player, Sistema, Rede e Clima, sejam os próprios (ADR 0011) ou os padrões do Plasma usados antes;
 - mantém o wallpaper e os outros widgets.
 

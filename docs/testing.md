@@ -42,19 +42,30 @@
 
 Sem `qmllint` ou `qml6`, os testes correspondentes são pulados, com o motivo indicado.
 
-Os `main.qml` usam módulos do Plasma e são verificados à mão, sem instalar nada. O comando abaixo carrega cada widget no runtime real do Plasma, com dados e configuração isolados numa pasta temporária. Ele não cria janela visível. Os sensores, o MPRIS e o NetworkManager são lidos do barramento da sessão, sem escrita:
+Os `main.qml` usam módulos do Plasma e são verificados à mão, sem instalar nada. O comando abaixo carrega cada widget no runtime real do Plasma, com dados e configuração isolados numa pasta temporária, num barramento D-Bus próprio, sem ativação de serviços, e num KWin aninhado e virtual (`kwin_wayland --virtual`), que não aparece na tela. O barramento próprio é obrigatório: no da sessão, a bandeja do Matiz mandaria à bandeja de verdade o script que esconde os apps dela, e o Klipper registraria atalhos de verdade. O KWin aninhado também: sem tela (`QT_QPA_PLATFORM=offscreen`), o Klipper da bandeja pede o foco ao X11 e derruba o processo.
 
 ```sh
-D=$(mktemp -d); mkdir -p "$D/data/plasma"; cp -r build/obsidiana/glass/plasma/plasmoids "$D/data/plasma/"
-for w in clock player system network weather places session workspaces topclock dock launcher; do
+D=$(mktemp -d); mkdir -p "$D/data/plasma" "$D/bus"; cp -r build/obsidiana/glass/plasma/plasmoids "$D/data/plasma/"
+printf '%s\n' '<busconfig><type>session</type>' "<listen>unix:dir=$D/bus</listen><auth>EXTERNAL</auth>" \
+  '<policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/>' \
+  '<allow own="*"/></policy></busconfig>' >"$D/bus.conf"
+dbus-daemon --config-file="$D/bus.conf" --nofork --print-address=1 >"$D/addr" & bus=$!; sleep 0.5
+export DBUS_SESSION_BUS_ADDRESS=$(head -1 "$D/addr")
+export XDG_DATA_HOME="$D/data" XDG_CONFIG_HOME="$D/config" XDG_CACHE_HOME="$D/cache" XDG_STATE_HOME="$D/state"
+env -u DISPLAY kwin_wayland --virtual --socket "matiz-smoke-$$" --no-lockscreen --no-global-shortcuts \
+  >"$D/kwin.log" 2>&1 & kwin=$!; sleep 3
+for w in clock player system network weather places session workspaces topclock dock launcher sound connection controlcenter appicons notifications; do
   code=0
-  XDG_DATA_HOME="$D/data" XDG_CONFIG_HOME="$D/config" XDG_CACHE_HOME="$D/cache" XDG_STATE_HOME="$D/state" \
-    QT_QPA_PLATFORM=offscreen timeout 60 plasmawindowed --smoke-test "org.graphiteblue.$w" >"$D/$w.log" 2>&1 || code=$?
+  env -u DISPLAY WAYLAND_DISPLAY="matiz-smoke-$$" QT_QPA_PLATFORM=wayland \
+    timeout 60 plasmawindowed --smoke-test "org.graphiteblue.$w" >"$D/$w.log" 2>&1 || code=$?
   echo "$w: saída $code"; grep graphiteblue "$D/$w.log"
 done
+kill "$kwin" "$bus"
 ```
 
-Todos devem sair com código 0 e sem nenhuma linha com `graphiteblue`. Um erro de tipo faz o `plasmawindowed` sair com código 1; uma queda, com 134 ou 139; um travamento, com 124 (o `timeout`). Um erro de execução aparece no log com o caminho do arquivo. O código é guardado antes do `grep`: num pipe, ele seria o do `grep`, e uma queda passaria despercebida. Verificado em 2026-12-16 (Plasma 6.8.4): os dez saem com 0 e sem mensagens. Não use `dbus-run-session` aqui: o barramento privado ativa portais e o gerenciador de atividades, que ficam rodando.
+Todos devem sair com código 0 e sem nenhuma linha com `graphiteblue`. Um erro de tipo faz o `plasmawindowed` sair com código 1; uma queda, com 134 ou 139; um travamento, com 124 (o `timeout`). Um erro de execução aparece no log com o caminho do arquivo. O código é guardado antes do `grep`: num pipe, ele seria o do `grep`, e uma queda passaria despercebida. Verificado em 2026-12-17 (Plasma 6.8.4, KWin 6.8.4): os dezesseis saem com 0 e sem mensagens. Não use `dbus-run-session` aqui: o barramento dele ativa portais e o gerenciador de atividades, que ficam rodando; o arquivo acima não lista pastas de serviços, então nada é ativado.
+
+`tests/test_appicons_dbus.py` sobe um barramento igual, um app falso (`tests/fake_status_item.py`, com menu) e o cliente D-Bus dos ícones de apps, e confere o método e a assinatura de cada pedido que o app recebe e o menu que o widget entende. Os avisos de notificação do Matiz foram conferidos uma vez, em 2026-12-17, da mesma forma, num KWin aninhado: o `plasmawindowed` com o relógio (numa cópia dos widgets com `notificationPopups` ligado) virou o dono de `org.freedesktop.Notifications`, mostrou os avisos de dois `notify-send` (um com ações), tirou-os da tela ao expirar e marcou o ponto de não lida, sem mensagens no log; a posição embaixo do relógio só vale no plasmashell, que pode posicionar janelas. O arrasto entre a barra e o painel da bandeja só é conferido à mão, numa sessão. O histórico de notificações foi conferido uma vez, em 2026-12-16, com o servidor de notificações do Plasma iniciado num barramento isolado por um programa de teste (`NotificationManager::Server::init()`, fora do repositório) e notificações reais do `notify-send`: a mais nova em cima, sem HTML, contadas como não lidas depois de expirar, zeradas ao abrir o popup, e removidas ao fechar e ao limpar.
 
 ## Editor
 `tests/test_editor_session.py` testa o núcleo sem interface gráfica, e `tests/test_editor_app.py` testa a ponte e o aplicativo, com PySide6. Sem o PySide6, esses últimos são pulados, com o motivo indicado.

@@ -396,13 +396,22 @@ _CONTAINMENT = re.compile(r"Containments\]\[\d+")
 _APPLET = re.compile(r"(?P<containment>Containments\]\[\d+)\]\[Applets\]\[\d+")
 
 
+def _lines(text: str) -> list[str]:
+    """As linhas de `text`, com o fim de cada uma, quebradas só em `\\n`.
+
+    `str.splitlines` também quebra em U+2028, U+0085 e outros, que o KConfig grava como estão
+    dentro de um valor (o nome de uma cidade, por exemplo).
+    """
+    return re.findall(r"[^\n]*\n|[^\n]+$", text)
+
+
 def swap_launcher(text: str) -> tuple[str, int]:
     """Troca, no texto do appletsrc, o tipo dos Kickoff dos painéis pelo lançador do Matiz.
 
     Só a linha `plugin=` muda: o id do widget fica, e com ele a posição na barra, o atalho global
     e a configuração (o lançador lê as mesmas chaves). Devolve o texto novo e quantos trocou.
     """
-    lines = text.splitlines(keepends=True)
+    lines = _lines(text)
     panels: set[str] = set()
     group = ""
     for line in lines:
@@ -421,6 +430,300 @@ def swap_launcher(text: str) -> tuple[str, int]:
             lines[number] = f"plugin={LAUNCHER}" + line[len(line.rstrip("\r\n")) :]
             swapped += 1
     return "".join(lines), swapped
+
+
+# O lado direito da barra (ADR 0011): a bandeja do Plasma sai, com os applets dela, e a do Matiz
+# (apps em segundo plano, área de transferência e KDE Connect) entra no lugar dela, com os widgets
+# de status logo depois. Os ícones de rede e de som de antes saem: as configurações rápidas (a
+# pílula, como no GNOME) fazem o que eles faziam. Depois do relógio do Matiz vem o sino. Os avisos
+# de notificação na tela têm um dono só: o sino do Matiz, quando nenhum applet de notificações do
+# Plasma sobra (numa bandeja de outro painel, por exemplo), ou o applet do Plasma, e aí nenhum sino
+# os liga. O relógio recebe a fonte do widget de Clima para o rodapé do popup. Só em painéis com o
+# relógio do Matiz.
+SYSTEMTRAY = "org.kde.plasma.systemtray"
+PLASMA_NOTIFICATIONS = "org.kde.plasma.notifications"
+TOPCLOCK = "org.graphiteblue.topclock"
+NOTIFICATIONS = "org.graphiteblue.notifications"
+WEATHER = "org.graphiteblue.weather"
+QUICK_SETTINGS = "org.graphiteblue.controlcenter"
+STATUS_WIDGETS = (QUICK_SETTINGS,)
+MERGED_WIDGETS = ("org.graphiteblue.connection", "org.graphiteblue.sound")
+LEAD_WIDGETS = ("org.graphiteblue.appicons",)
+POPUPS_KEY = "notificationPopups"
+WEATHER_KEY = "weatherSource"
+TRAY_REASON = "antes de trocar a bandeja do Plasma pela do Matiz"
+_NUMBERED = re.compile(r"(?:Containments|Applets)\]\[(\d+)")
+
+
+@dataclass
+class _Ini:
+    """Um arquivo INI do KDE (o appletsrc) lido em grupos, para editar sem perder o resto do texto."""
+
+    lines: list[str]
+    newline: str
+    # Nome do grupo, linha do cabeçalho e linha onde o próximo começa.
+    groups: list[tuple[str, int, int]]
+
+    @classmethod
+    def parse(cls, text: str) -> _Ini:
+        newline = "\r\n" if "\r\n" in text else "\n"
+        lines = _lines(text)
+        if lines and not lines[-1].endswith(("\n", "\r")):
+            lines[-1] += newline
+        starts = [(m.group(1), number) for number, line in enumerate(lines) if (m := _INI_GROUP.match(line))]
+        ends = [number for _, number in starts[1:]] + ([len(lines)] if starts else [])
+        return cls(lines, newline, [(name, start, end) for (name, start), end in zip(starts, ends, strict=True)])
+
+    def value(self, group: str, key: str) -> str | None:
+        for name, start, end in self.groups:
+            if name == group:
+                for line in self.lines[start + 1 : end]:
+                    if line.split("=", 1)[0] == key:
+                        return line.rstrip("\r\n").partition("=")[2]
+        return None
+
+    def names(self) -> list[str]:
+        return [name for name, _, _ in self.groups]
+
+    def render(self, drop: set[str], updates: Mapping[str, Mapping[str, str | None]], extra: Sequence[str]) -> str:
+        """O texto sem os grupos de `drop`, com as chaves de `updates` trocadas e `extra` no fim.
+
+        Uma chave com valor None sai do grupo.
+        """
+        nl = self.newline
+        out = self.lines[: self.groups[0][1]] if self.groups else list(self.lines)
+        for name, start, end in self.groups:
+            if name in drop:
+                continue
+            block = self.lines[start:end]
+            if name in updates:
+                body = [line for line in block[1:] if line.split("=", 1)[0] not in updates[name]]
+                while body and not body[-1].strip():
+                    body.pop()
+                block = [block[0], *body, *(f"{k}={v}{nl}" for k, v in updates[name].items() if v is not None), nl]
+            out += block
+        appended = [
+            *(
+                line
+                for name, keys in updates.items()
+                if name not in self.names()
+                for line in (f"[{name}]", *(f"{k}={v}" for k, v in keys.items() if v is not None), "")
+            ),
+            *extra,
+        ]
+        while appended and not appended[-1]:
+            appended.pop()
+        if appended and out and out[-1].strip():
+            out.append(nl)
+        out += [line + nl for line in appended]
+        return "".join(out)
+
+
+def _ini_list(value: str | None, separator: str = ",") -> list[str]:
+    return [item for item in (value or "").split(separator) if item]
+
+
+def _weather_source(ini: _Ini, plugin_of: Mapping[str, str | None]) -> str:
+    """A fonte do primeiro widget de Clima do Matiz configurado, ou vazio."""
+    for name, plugin in plugin_of.items():
+        if plugin == WEATHER and _APPLET.fullmatch(name):
+            source = ini.value(f"{name}][Configuration][General", "source")
+            if source:
+                return source
+    return ""
+
+
+def _hosts_plasma_notifications(ini: _Ini, name: str, plugin: str | None) -> bool:
+    """Se o applet `name` mostra os avisos do Plasma: o de notificações, ou uma bandeja que o carrega.
+
+    A bandeja carrega por conta própria os itens ligados por padrão que ainda não conhece
+    (`knownItems`), e o de notificações é um deles (Plasma 6.8.4): uma bandeja sem a lista também conta.
+    """
+    if plugin == PLASMA_NOTIFICATIONS:
+        return True
+    if plugin != SYSTEMTRAY:
+        return False
+    general = f"{name}][General"
+    return PLASMA_NOTIFICATIONS in _ini_list(ini.value(general, "extraItems")) or (
+        PLASMA_NOTIFICATIONS not in _ini_list(ini.value(general, "knownItems"))
+    )
+
+
+# O que `plan_tray` muda, na ordem em que o `layout tray` conta, com o texto de cada mudança.
+TRAY_CHANGE_TEXTS = {
+    "tray": N_("a bandeja do Plasma e os itens dela saem da barra"),
+    "lead": N_("bandeja do Matiz no lugar: apps em segundo plano, área de transferência, KDE Connect"),
+    "pill": N_("configurações rápidas do Matiz (rede, som e energia) entre a bandeja e o relógio"),
+    "merged": N_("os ícones separados de rede e de som saem: a pílula das configurações rápidas os substitui"),
+    "bell": N_("sino de notificações depois do relógio"),
+    "popups-on": N_("os avisos de notificação na tela passam a ser do sino"),
+    "popups-plasma": N_(
+        "os avisos na tela ficam com o applet de notificações do Plasma que sobrou; o sino não os mostra"
+    ),
+    "popups-extra": N_("um sino a mais deixa de mostrar os avisos na tela: só um os mostra"),
+    "weather": N_("clima do widget de Clima no rodapé do relógio"),
+}
+TRAY_CHANGES = tuple(TRAY_CHANGE_TEXTS)
+
+
+@dataclass(frozen=True)
+class TrayPlan:
+    """O appletsrc com o lado direito da barra arrumado: o texto, os painéis e o que mudou."""
+
+    text: str
+    panels: int
+    changes: tuple[str, ...]
+
+
+def plan_tray(text: str) -> TrayPlan:
+    """Arruma, no texto do appletsrc, o lado direito de cada painel com o relógio do Matiz.
+
+    Toda bandeja do Plasma do painel sai com os grupos dela (os applets de dentro e a configuração);
+    a do Matiz e os widgets de status que faltam entram no lugar da primeira (sem bandeja, antes do
+    relógio). Os ícones de rede e de som saem, com a configuração deles; sem a pílula das
+    configurações rápidas, ela entra no lugar do primeiro deles. Sem o sino do Matiz, ele entra
+    depois do relógio. Os avisos na tela ficam com um sino só, e só se nenhum applet de
+    notificações do Plasma sobrar no arquivo. O relógio sem fonte de clima recebe a do widget de
+    Clima, se houver. Idempotente; mantém o fim de linha.
+    """
+    ini = _Ini.parse(text)
+    plugin_of = {name: ini.value(name, "plugin") for name in ini.names()}
+    panels = [name for name, plugin in plugin_of.items() if _CONTAINMENT.fullmatch(name) and plugin == "org.kde.panel"]
+    weather = _weather_source(ini, plugin_of)
+    # Um id novo não repete nem um grupo nem um id que sobrou numa ordem (AppletOrder) sem grupo.
+    ordered = [
+        int(i)
+        for name in plugin_of
+        if name.endswith("][General")
+        for i in _ini_list(ini.value(name, "AppletOrder"), ";")
+        if i.isdigit()
+    ]
+    next_id = max((int(n) for name in plugin_of for n in _NUMBERED.findall(name)), default=0) + 1
+    next_id = max(next_id, max(ordered, default=0) + 1)
+    drop: set[str] = set()
+    updates: dict[str, dict[str, str | None]] = {}
+    added: list[str] = []
+    touched: set[str] = set()
+    changes: set[str] = set()
+    # Os sinos de todo o arquivo (painéis e áreas de trabalho), na ordem dele: (contêiner, grupo de
+    # configuração, se já existia).
+    bells: list[tuple[str, str, bool]] = [
+        (match.group("containment"), f"{name}][Configuration][General", True)
+        for name, plugin in plugin_of.items()
+        if plugin == NOTIFICATIONS
+        and (match := _APPLET.fullmatch(name))
+        # Um sino órfão (sem contêiner) o Plasma não carrega: não conta.
+        and match.group("containment") in plugin_of
+    ]
+
+    clock_panels: set[str] = set()
+
+    def owned(name: str, group: str) -> bool:
+        return name == group or name.startswith(group + "][")
+
+    for panel in panels:
+        pattern = re.compile(re.escape(panel) + r"\]\[Applets\]\[(\d+)")
+        applets = {name: plugin for name, plugin in plugin_of.items() if pattern.fullmatch(name)}
+        clock = next((name for name, plugin in applets.items() if plugin == TOPCLOCK), None)
+        if clock is None:
+            continue
+        trays = [name for name, plugin in applets.items() if plugin == SYSTEMTRAY]
+        merged = [name for name, plugin in applets.items() if plugin in MERGED_WIDGETS]
+        clock_settings = f"{clock}][Configuration][General"
+        present = set(applets.values())
+        missing = [widget for widget in (*LEAD_WIDGETS, *STATUS_WIDGETS) if widget not in present]
+        needs_bell = NOTIFICATIONS not in present
+        needs_weather = bool(weather) and not ini.value(clock_settings, WEATHER_KEY)
+        clock_panels.add(panel)
+        # Os avisos já foram do relógio: a chave dele sai junto com outra mudança (sozinha, o
+        # relógio novo não a lê, e não vale parar o Plasma por ela).
+        stale_popups = ini.value(clock_settings, POPUPS_KEY) is not None
+        if not (trays or merged or missing or needs_bell or needs_weather):
+            continue
+        order = _ini_list(ini.value(f"{panel}][General", "AppletOrder"), ";")
+        if not order:
+            order = sorted((m.group(1) for name in applets if (m := pattern.fullmatch(name))), key=int)
+        clock_id = clock.rsplit("[", 1)[1]
+        if clock_id not in order:
+            order.append(clock_id)
+        new_widgets: list[tuple[str, str]] = []
+        status_ids = [name.rsplit("[", 1)[1] for name, plugin in applets.items() if plugin in STATUS_WIDGETS]
+        if merged:
+            drop.update(name for name in plugin_of for old in merged if owned(name, old))
+            merged_ids = [name.rsplit("[", 1)[1] for name in merged]
+            at = min((order.index(i) for i in merged_ids if i in order), default=order.index(clock_id))
+            order = [i for i in order if i not in merged_ids]
+            changes.add("merged")
+            if QUICK_SETTINGS in missing:
+                missing.remove(QUICK_SETTINGS)
+                status_ids.append(str(next_id))
+                order.insert(at, str(next_id))
+                new_widgets.append((str(next_id), QUICK_SETTINGS))
+                changes.add("pill")
+                next_id += 1
+        tray_ids = [name.rsplit("[", 1)[1] for name in trays]
+        if trays:
+            drop.update(name for name in plugin_of for tray in trays if owned(name, tray))
+            changes.add("tray")
+        # Sem bandeja, os que faltam entram antes da pílula, se houver, ou do relógio.
+        fallback = min(order.index(i) for i in (clock_id, *status_ids) if i in order)
+        at = min((order.index(i) for i in tray_ids if i in order), default=fallback)
+        order = [i for i in order if i not in tray_ids]
+        ids = [str(next_id + i) for i in range(len(missing))]
+        next_id += len(missing)
+        order[at:at] = ids
+        new_widgets += zip(ids, missing, strict=True)
+        changes.update("lead" if widget in LEAD_WIDGETS else "pill" for widget in missing)
+        if needs_bell:
+            bell_id = str(next_id)
+            next_id += 1
+            order.insert(order.index(clock_id) + 1, bell_id)
+            new_widgets.append((bell_id, NOTIFICATIONS))
+            bells.append((panel, f"{panel}][Applets][{bell_id}][Configuration][General", False))
+            changes.add("bell")
+        if needs_weather:
+            updates.setdefault(clock_settings, {})[WEATHER_KEY] = weather
+            changes.add("weather")
+        if stale_popups:
+            updates.setdefault(clock_settings, {})[POPUPS_KEY] = None
+        updates.setdefault(f"{panel}][General", {})["AppletOrder"] = ";".join(order)
+        for widget_id, widget in new_widgets:
+            added += [f"[{panel}][Applets][{widget_id}]", "immutability=1", f"plugin={widget}", ""]
+        touched.add(panel)
+
+    # Um dono só para os avisos: o applet do Plasma que sobrar, ou um sino: o que já os mostrava, senão
+    # o de uma barra com o relógio do Matiz (a mesma escolha do script de layout), senão o primeiro.
+    # Só contam applets de um contêiner que existe: um grupo órfão o Plasma não carrega.
+    plasma_left = any(
+        _hosts_plasma_notifications(ini, name, plugin)
+        for name, plugin in plugin_of.items()
+        if (match := _APPLET.match(name)) and match.group("containment") in plugin_of and name not in drop
+    )
+    showing = [bell for bell in bells if bell[2] and ini.value(bell[1], POPUPS_KEY) == "true"]
+    in_bar = [bell for bell in bells if bell[0] in clock_panels]
+    owner = None if plasma_left or not bells else (showing or in_bar or bells)[0]
+    for panel, settings, existed in bells:
+        current = ini.value(settings, POPUPS_KEY) if existed else None
+        wanted = "true" if (panel, settings, existed) == owner else None
+        if current == wanted or (wanted is None and current in (None, "false")):
+            continue
+        updates.setdefault(settings, {})[POPUPS_KEY] = wanted
+        changes.add("popups-on" if wanted else "popups-plasma" if plasma_left else "popups-extra")
+        touched.add(panel)
+    if not touched:
+        return TrayPlan(text, 0, ())
+    result = ini.render(drop, updates, added)
+    return TrayPlan(
+        result if text.endswith(("\n", "\r")) else result.rstrip("\r\n"),
+        len(touched),
+        tuple(change for change in TRAY_CHANGES if change in changes),
+    )
+
+
+def rebuild_tray(text: str) -> tuple[str, int]:
+    """O texto de `plan_tray` e quantos painéis mudaram."""
+    plan = plan_tray(text)
+    return plan.text, plan.panels
 
 
 def _key_sequence(value: object) -> KeySequence:
@@ -1961,6 +2264,66 @@ class Installer:
                     atomic_write(target, swapped_text.encode("utf-8"), mode=target.stat().st_mode & 0o777)
             self._say(
                 _("Concluído: lançador do Matiz na barra. Para voltar ao menu anterior: restore {id}").format(
+                    id=before.id
+                )
+            )
+            return 0
+
+    def layout_tray(self, *, dry_run: bool = False) -> int:
+        """Arruma o lado direito da barra: bandeja e widgets de status do Matiz, relógio e sino (ADR 0011).
+
+        Para layouts aplicados antes desses widgets existirem: `layout apply` também os traria, mas
+        recriaria a barra e o dock, e com eles a configuração dos widgets (apps fixos, cidade do clima).
+        """
+        with self._lock(dry_run):
+            state = self._require_state()
+            if state.layout is None:
+                raise InstallError(_("o layout do Matiz não foi aplicado; use `layout apply` primeiro"))
+            plasmoids = self.roots.data / "plasma/plasmoids"
+            needed = (*LEAD_WIDGETS, *STATUS_WIDGETS, TOPCLOCK, NOTIFICATIONS)
+            if not all((plasmoids / widget / "metadata.json").is_file() for widget in needed):
+                raise InstallError(
+                    _("os widgets de status do Matiz não estão instalados; rode `install` antes. Nada foi alterado.")
+                )
+            target = self.roots.locate(LAYOUT_FILES[0])
+            if not target.is_file():
+                raise InstallError(
+                    _("a configuração dos painéis do Plasma ({path}) não existe; nada foi alterado").format(
+                        path=self.roots.display(LAYOUT_FILES[0])
+                    )
+                )
+            plan = plan_tray(target.read_text(encoding="utf-8"))
+            if plan.panels == 0:
+                self._say(_("Nada a trocar: o lado direito da barra já está como o Matiz o quer."))
+                return 0
+            self._require_tools(("systemctl",))
+            self._say(_("Arrumar o lado direito da barra:"))
+            self._say("  - " + _("parar o Plasma, ajustar a barra e iniciá-lo de novo"))
+            for change in plan.changes:
+                self._say("  - " + _(TRAY_CHANGE_TEXTS[change]))
+            self._say(_("O layout atual vai antes para um novo backup."))
+            if (code := self._gate(dry_run)) is not None:
+                return code
+            with self._shell_stopped():
+                # Com o Plasma parado, porque ele grava os painéis ao sair: o backup e a troca leem
+                # o arquivo completo.
+                before = create_backup(self.roots, list(LAYOUT_FILES), TRAY_REASON)
+                state.backups.append(before.id)
+                save_state(self.roots, state)
+                self._say(_("Backup do layout atual: {id}").format(id=before.id))
+                # O Plasma grava os painéis ao sair: o que mudar é decidido de novo, no arquivo final.
+                rebuilt, changed = rebuild_tray(target.read_text(encoding="utf-8"))
+                if changed:
+                    atomic_write(target, rebuilt.encode("utf-8"), mode=target.stat().st_mode & 0o777)
+            if not changed:
+                self._say(
+                    _("Nada mudou: o Plasma já tinha deixado a barra como o Matiz a quer. Backup: {id}").format(
+                        id=before.id
+                    )
+                )
+                return 0
+            self._say(
+                _("Concluído: lado direito da barra arrumado. Para voltar à barra anterior: restore {id}").format(
                     id=before.id
                 )
             )

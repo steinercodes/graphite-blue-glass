@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.graphiteblue.controlcenter",
+        "Name": "Matiz: Configurações rápidas",
+        "Description": "Pílula da barra superior com rede, som e energia, como no GNOME: volume, brilho, rede, Bluetooth, modo de energia, Luz noturna, Não perturbe, mídia e sessão",
+        "Icon": "preferences-system",
+        "Category": "System Information",
+        "Authors": [
+            {
+                "Name": "Matiz"
+            }
+        ],
+        "License": "LGPL-2.1-or-later",
+        "Version": "0.1.0"
+    }
+}

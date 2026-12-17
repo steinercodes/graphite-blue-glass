@@ -82,6 +82,9 @@ def _parser() -> argparse.ArgumentParser:
     layout_launcher = layout_commands.add_parser(
         "launcher", help=_("troca o menu de aplicativos da barra pelo lançador do Matiz (com backup)")
     )
+    layout_tray = layout_commands.add_parser(
+        "tray", help=_("arruma o lado direito da barra com a bandeja, o relógio e o sino do Matiz (com backup)")
+    )
     layout_revert = layout_commands.add_parser("revert", help=_("volta aos painéis de antes do layout"))
 
     fonts = commands.add_parser("fonts", help=_("fontes do tema em todos os aplicativos"))
@@ -152,6 +155,7 @@ def _parser() -> argparse.ArgumentParser:
         layout_apply,
         layout_dock,
         layout_launcher,
+        layout_tray,
         layout_revert,
         fonts_apply,
         fonts_revert,
@@ -240,6 +244,8 @@ def main(
                 return installer.layout_dock(args.position, dry_run=args.dry_run)
             if args.layout_command == "launcher":
                 return installer.layout_launcher(dry_run=args.dry_run)
+            if args.layout_command == "tray":
+                return installer.layout_tray(dry_run=args.dry_run)
             return installer.layout_revert(dry_run=args.dry_run)
         if command == "fonts":
             if args.fonts_command == "apply":

@@ -232,6 +232,10 @@ class FakeRunner:
         """Painéis que o shell tem na memória (e grava no arquivo ao parar)."""
         self._remember(text)
 
+    def hold_panels(self, text: str) -> None:
+        """O que o plasmashell guarda na memória e grava ao parar, sem mudar o arquivo agora."""
+        self._memory = text
+
     def _remember(self, text: str) -> None:
         self._memory = text
         self.panels_file.parent.mkdir(parents=True, exist_ok=True)

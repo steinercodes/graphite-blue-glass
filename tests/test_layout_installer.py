@@ -15,7 +15,16 @@ import pytest
 from matiz_install import cli
 from matiz_install.backup import list_backups, load_backup
 from matiz_install.errors import InstallError
-from matiz_install.installer import LAUNCHER_REASON, LAYOUT_CLEAR_ONLY, LAYOUT_FILES, dock_script, swap_launcher
+from matiz_install.installer import (
+    LAUNCHER_REASON,
+    LAYOUT_CLEAR_ONLY,
+    LAYOUT_FILES,
+    TRAY_REASON,
+    dock_script,
+    plan_tray,
+    rebuild_tray,
+    swap_launcher,
+)
 from matiz_install.kde import Kde
 from matiz_install.paths import Location
 from matiz_install.state import STATE_FILE, load_state
@@ -194,6 +203,369 @@ KICKOFF_TOPBAR = (
     "[Containments][3][Applets][5]\nplugin=org.graphiteblue.places\n\n"
     "[Containments][3][General]\nAppletOrder=4;5\n"
 )
+
+
+TRAY_TOPBAR = (
+    "[Containments][1]\nplugin=org.kde.plasma.folder\n\n"
+    "[Containments][1][Applets][2]\nplugin=org.kde.plasma.systemtray\n\n"
+    "[Containments][1][Applets][2][General]\nknownItems=org.kde.plasma.notifications\n\n"
+    "[Containments][3]\nplugin=org.kde.panel\nlocation=top\n\n"
+    "[Containments][3][Applets][4]\nimmutability=1\nplugin=org.graphiteblue.launcher\n\n"
+    "[Containments][3][Applets][5]\nimmutability=1\nplugin=org.kde.plasma.systemtray\n\n"
+    "[Containments][3][Applets][5][Applets][6]\nimmutability=1\nplugin=org.kde.plasma.volume\n\n"
+    "[Containments][3][Applets][5][Applets][6][Configuration][General]\nmigrated=true\n\n"
+    "[Containments][3][Applets][5][Applets][7]\nimmutability=1\nplugin=org.kde.plasma.notifications\n\n"
+    "[Containments][3][Applets][5][General]\n"
+    "extraItems=org.kde.plasma.notifications,org.kde.plasma.volume\n"
+    "knownItems=org.kde.plasma.notifications,org.kde.plasma.volume\n\n"
+    "[Containments][3][Applets][8]\nimmutability=1\nplugin=org.graphiteblue.topclock\n\n"
+    "[Containments][3][General]\nAppletOrder=4;5;8\n"
+)
+# A barra que a etapa anterior do `layout tray` deixava: a bandeja do Plasma reduzida aos serviços,
+# entre os ícones de apps e os widgets de status.
+TRAY_REDUCED = (
+    "[Containments][1]\nplugin=org.kde.plasma.folder\n\n"
+    "[Containments][1][Applets][2]\nplugin=org.kde.plasma.systemtray\n\n"
+    "[Containments][1][Applets][2][General]\nknownItems=org.kde.plasma.notifications\n\n"
+    "[Containments][3]\nplugin=org.kde.panel\nlocation=top\n\n"
+    "[Containments][3][Applets][4]\nimmutability=1\nplugin=org.graphiteblue.launcher\n\n"
+    "[Containments][3][Applets][5]\nimmutability=1\nplugin=org.kde.plasma.systemtray\n\n"
+    "[Containments][3][Applets][5][Applets][7]\nimmutability=1\nplugin=org.kde.plasma.notifications\n\n"
+    "[Containments][3][Applets][5][General]\n"
+    "extraItems=org.kde.plasma.notifications\n"
+    "hiddenItems=org.kde.plasma.clipboard,org.kde.plasma.notifications\n\n"
+    "[Containments][3][Applets][8]\nimmutability=1\nplugin=org.graphiteblue.topclock\n\n"
+    "[Containments][3][General]\nAppletOrder=4;9;5;10;11;12;8\n\n"
+    "[Containments][3][Applets][9]\nimmutability=1\nplugin=org.graphiteblue.appicons\n\n"
+    "[Containments][3][Applets][10]\nimmutability=1\nplugin=org.graphiteblue.connection\n\n"
+    "[Containments][3][Applets][11]\nimmutability=1\nplugin=org.graphiteblue.sound\n\n"
+    "[Containments][3][Applets][12]\nimmutability=1\nplugin=org.graphiteblue.controlcenter\n"
+)
+TRAY_REBUILT = (
+    "[Containments][1]\nplugin=org.kde.plasma.folder\n\n"
+    "[Containments][1][Applets][2]\nplugin=org.kde.plasma.systemtray\n\n"
+    "[Containments][1][Applets][2][General]\nknownItems=org.kde.plasma.notifications\n\n"
+    "[Containments][3]\nplugin=org.kde.panel\nlocation=top\n\n"
+    "[Containments][3][Applets][4]\nimmutability=1\nplugin=org.graphiteblue.launcher\n\n"
+    "[Containments][3][Applets][8]\nimmutability=1\nplugin=org.graphiteblue.topclock\n\n"
+    "[Containments][3][General]\nAppletOrder=4;9;10;8;11\n\n"
+    "[Containments][3][Applets][11][Configuration][General]\nnotificationPopups=true\n\n"
+    "[Containments][3][Applets][9]\nimmutability=1\nplugin=org.graphiteblue.appicons\n\n"
+    "[Containments][3][Applets][10]\nimmutability=1\nplugin=org.graphiteblue.controlcenter\n\n"
+    "[Containments][3][Applets][11]\nimmutability=1\nplugin=org.graphiteblue.notifications\n"
+)
+# A barra que a etapa anterior deixava: ícones de rede e de som separados, antes da pílula.
+SEPARATE_ICONS = (
+    "[Containments][3]\nplugin=org.kde.panel\nlocation=top\n\n"
+    "[Containments][3][Applets][8]\nimmutability=1\nplugin=org.graphiteblue.topclock\n\n"
+    "[Containments][3][Applets][9]\nimmutability=1\nplugin=org.graphiteblue.appicons\n\n"
+    "[Containments][3][Applets][10]\nimmutability=1\nplugin=org.graphiteblue.connection\n\n"
+    "[Containments][3][Applets][10][Configuration][General]\nx=1\n\n"
+    "[Containments][3][Applets][11]\nimmutability=1\nplugin=org.graphiteblue.sound\n\n"
+    "[Containments][3][Applets][12]\nimmutability=1\nplugin=org.graphiteblue.controlcenter\n\n"
+    "[Containments][3][Applets][13]\nimmutability=1\nplugin=org.graphiteblue.notifications\n\n"
+    "[Containments][3][General]\nAppletOrder=9;10;11;12;8;13\n"
+)
+# A barra que a etapa anterior deixava: sem a bandeja do Plasma, com os avisos no relógio e sem sino.
+CLOCK_POPUPS = (
+    "[Containments][3]\nplugin=org.kde.panel\nlocation=top\n\n"
+    "[Containments][3][Applets][8]\nimmutability=1\nplugin=org.graphiteblue.topclock\n\n"
+    "[Containments][3][Applets][8][Configuration][General]\nnotificationPopups=true\n\n"
+    "[Containments][3][Applets][9]\nimmutability=1\nplugin=org.graphiteblue.appicons\n\n"
+    "[Containments][3][General]\nAppletOrder=9;8\n"
+)
+WEATHER_DESKTOP = (
+    "[Containments][1]\nplugin=org.kde.plasma.folder\n\n"
+    "[Containments][1][Applets][20]\nplugin=org.graphiteblue.weather\n\n"
+    "[Containments][1][Applets][20][Configuration][General]\nsource=bbcukmet|weather|Rio de Janeiro, Brazil, BR|1\n\n"
+)
+
+
+class TestRebuildTray:
+    def test_swaps_the_plasma_tray_for_the_matiz_tray_and_bell(self) -> None:
+        assert rebuild_tray(TRAY_TOPBAR) == (TRAY_REBUILT, 1)
+
+    def test_is_idempotent_and_keeps_line_endings(self) -> None:
+        crlf = TRAY_TOPBAR.replace("\n", "\r\n")
+        text, changed = rebuild_tray(crlf)
+        assert changed == 1 and text == TRAY_REBUILT.replace("\n", "\r\n")
+        assert rebuild_tray(text) == (text, 0)
+
+    def test_leaves_panels_without_the_matiz_clock_and_trays_outside_panels(self) -> None:
+        assert rebuild_tray(KICKOFF_TOPBAR) == (KICKOFF_TOPBAR, 0)
+        on_desktop = TRAY_TOPBAR.replace("plugin=org.kde.panel", "plugin=org.kde.plasma.folder")
+        assert rebuild_tray(on_desktop) == (on_desktop, 0)
+
+    def test_keeps_the_plasma_tray_of_a_panel_without_the_matiz_clock(self) -> None:
+        # Sem o relógio do Matiz, o painel não é o da barra do Matiz: a bandeja fica.
+        without_clock = TRAY_TOPBAR.replace("plugin=org.graphiteblue.topclock", "plugin=org.kde.plasma.digitalclock")
+        assert rebuild_tray(without_clock) == (without_clock, 0)
+
+    def test_removes_the_reduced_tray_left_by_an_older_stage(self) -> None:
+        rebuilt, changed = rebuild_tray(TRAY_REDUCED)
+        assert changed == 1
+        assert "AppletOrder=4;9;12;8;13" in rebuilt
+        assert "systemtray" not in rebuilt.split("[Containments][3]", 1)[1]
+        assert "[Containments][3][Applets][13][Configuration][General]\nnotificationPopups=true\n" in rebuilt
+        assert rebuilt.count("plugin=org.graphiteblue.appicons") == 1
+        assert "connection" not in rebuilt and "graphiteblue.sound" not in rebuilt
+        assert rebuild_tray(rebuilt) == (rebuilt, 0)
+
+    def test_moves_the_popups_from_the_clock_to_a_new_bell(self) -> None:
+        rebuilt, changed = rebuild_tray(CLOCK_POPUPS)
+        assert changed == 1
+        # A pílula que faltava entra antes do relógio, e o sino, depois dele.
+        assert "AppletOrder=9;10;8;11\n" in rebuilt
+        assert "[Containments][3][Applets][8][Configuration][General]\n\n" in rebuilt
+        assert rebuilt.count("notificationPopups=true") == 1
+        assert "[Containments][3][Applets][11][Configuration][General]\nnotificationPopups=true\n" in rebuilt
+        assert "[Containments][3][Applets][11]\nimmutability=1\nplugin=org.graphiteblue.notifications\n" in rebuilt
+        assert rebuild_tray(rebuilt) == (rebuilt, 0)
+
+    def test_gives_the_clock_the_weather_source(self) -> None:
+        rebuilt, changed = rebuild_tray(WEATHER_DESKTOP + TRAY_REBUILT.split("\n\n", 2)[2])
+        assert changed == 1
+        assert (
+            "[Containments][3][Applets][8][Configuration][General]\n"
+            "weatherSource=bbcukmet|weather|Rio de Janeiro, Brazil, BR|1\n"
+        ) in rebuilt
+        assert rebuild_tray(rebuilt) == (rebuilt, 0)
+
+    def test_keeps_a_weather_source_already_chosen(self) -> None:
+        chosen = (
+            WEATHER_DESKTOP
+            + TRAY_REBUILT.split("\n\n", 2)[2]
+            + ("\n[Containments][3][Applets][8][Configuration][General]\nweatherSource=noaa|weather|X\n")
+        )
+        assert rebuild_tray(chosen) == (chosen, 0)
+
+    def test_puts_the_pill_where_the_sound_icon_was(self) -> None:
+        partial = TRAY_TOPBAR.replace("AppletOrder=4;5;8", "AppletOrder=4;5;9;8") + (
+            "\n[Containments][3][Applets][9]\nimmutability=1\nplugin=org.graphiteblue.sound\n"
+        )
+        rebuilt, changed = rebuild_tray(partial)
+        assert changed == 1
+        assert "AppletOrder=4;11;10;8;12" in rebuilt
+        assert "graphiteblue.sound" not in rebuilt
+        assert "[Containments][3][Applets][10]\nimmutability=1\nplugin=org.graphiteblue.controlcenter\n" in rebuilt
+        assert rebuild_tray(rebuilt) == (rebuilt, 0)
+
+    def test_merges_the_separate_network_and_sound_icons_into_the_pill(self) -> None:
+        rebuilt, changed = rebuild_tray(SEPARATE_ICONS)
+        assert changed == 1
+        assert "AppletOrder=9;12;8;13\n" in rebuilt
+        assert "[Containments][3][Applets][10]" not in rebuilt and "[Containments][3][Applets][11]" not in rebuilt
+        assert rebuilt.count("plugin=org.graphiteblue.controlcenter") == 1
+        assert rebuild_tray(rebuilt) == (rebuilt, 0)
+
+    def test_empty_file_changes_nothing(self) -> None:
+        assert rebuild_tray("") == ("", 0)
+        assert plan_tray("\n").changes == ()
+
+    def test_completes_a_panel_with_only_the_clock(self) -> None:
+        only_clock = (
+            "[Containments][3]\nplugin=org.kde.panel\nlocation=top\n\n"
+            "[Containments][3][Applets][8]\nimmutability=1\nplugin=org.graphiteblue.topclock\n\n"
+            "[Containments][3][Applets][9]\nimmutability=1\nplugin=org.graphiteblue.controlcenter\n\n"
+            "[Containments][3][General]\nAppletOrder=9;8\n"
+        )
+        plan = plan_tray(only_clock)
+        # A bandeja do Matiz que faltava entra antes da pílula; o sino, com os avisos, depois do relógio.
+        assert "AppletOrder=10;9;8;11\n" in plan.text
+        assert "[Containments][3][Applets][10]\nimmutability=1\nplugin=org.graphiteblue.appicons\n" in plan.text
+        assert plan.changes == ("lead", "bell", "popups-on")
+        assert rebuild_tray(plan.text) == (plan.text, 0)
+
+    def test_removes_every_plasma_tray_of_the_panel(self) -> None:
+        two = TRAY_TOPBAR.replace("AppletOrder=4;5;8", "AppletOrder=4;5;20;8") + (
+            "\n[Containments][3][Applets][20]\nimmutability=1\nplugin=org.kde.plasma.systemtray\n"
+            "\n[Containments][3][Applets][20][Applets][21]\nplugin=org.kde.plasma.notifications\n"
+        )
+        rebuilt, changed = rebuild_tray(two)
+        assert changed == 1
+        assert "systemtray" not in rebuilt.split("[Containments][3]", 1)[1]
+        assert "AppletOrder=4;22;23;8;24\n" in rebuilt
+        assert "[Containments][3][Applets][24][Configuration][General]\nnotificationPopups=true\n" in rebuilt
+
+    def test_no_popups_while_a_plasma_tray_shows_them_elsewhere(self) -> None:
+        # Uma bandeja do Plasma na área de trabalho (sem `knownItems`, ela carrega o applet de notificações):
+        # os avisos ficam com ela, e o sino entra sem eles.
+        other = TRAY_TOPBAR.replace(
+            "[Containments][1][Applets][2][General]\nknownItems=org.kde.plasma.notifications\n\n", ""
+        )
+        plan = plan_tray(other)
+        assert "notificationPopups" not in plan.text
+        assert "popups-on" not in plan.changes
+        # Sem a bandeja de lá, o sino que já existe passa a mostrar os avisos.
+        alone = plan.text.replace("[Containments][1][Applets][2]\nplugin=org.kde.plasma.systemtray\n\n", "")
+        again = plan_tray(alone)
+        assert again.changes == ("popups-on",)
+        assert "[Containments][3][Applets][11][Configuration][General]\nnotificationPopups=true\n" in again.text
+        assert plan_tray(again.text).changes == ()
+
+    def test_turns_the_popups_off_where_the_plasma_applet_shows_them(self) -> None:
+        with_popups = TRAY_REBUILT.replace(
+            "[Containments][1][Applets][2][General]\nknownItems=org.kde.plasma.notifications\n\n", ""
+        )
+        plan = plan_tray(with_popups)
+        assert plan.changes == ("popups-plasma",)
+        assert "notificationPopups" not in plan.text
+
+    def test_keeps_one_owner_of_the_popups(self) -> None:
+        two_bells = TRAY_REBUILT.replace("AppletOrder=4;9;10;8;11", "AppletOrder=4;9;10;8;11;12") + (
+            "\n[Containments][3][Applets][12]\nimmutability=1\nplugin=org.graphiteblue.notifications\n"
+            "\n[Containments][3][Applets][12][Configuration][General]\nnotificationPopups=true\n"
+        )
+        plan = plan_tray(two_bells)
+        assert plan.changes == ("popups-extra",)
+        assert plan.text.count("notificationPopups=true") == 1
+        assert "[Containments][3][Applets][11][Configuration][General]\nnotificationPopups=true\n" in plan.text
+
+    def test_gives_the_popups_to_the_bar_bell_before_a_silent_one_elsewhere(self) -> None:
+        # Um sino na área de trabalho sem os avisos: quem os ganha é o sino novo da barra, como no layout.
+        desktop_bell = TRAY_TOPBAR.replace(
+            "[Containments][1][Applets][2]\nplugin=org.kde.plasma.systemtray\n\n"
+            "[Containments][1][Applets][2][General]\nknownItems=org.kde.plasma.notifications\n\n",
+            "[Containments][1][Applets][2]\nplugin=org.graphiteblue.notifications\n\n",
+        )
+        plan = plan_tray(desktop_bell)
+        assert "[Containments][3][Applets][11][Configuration][General]\nnotificationPopups=true\n" in plan.text
+        assert plan.text.count("notificationPopups=true") == 1
+
+    def test_ignores_orphan_plasma_notifications(self) -> None:
+        # Um grupo sem contêiner o Plasma não carrega: ele não fica com os avisos.
+        orphan = TRAY_TOPBAR + "\n[Containments][99][Applets][100]\nplugin=org.kde.plasma.notifications\n"
+        assert "notificationPopups=true" in plan_tray(orphan).text
+
+    def test_ignores_orphan_bells(self) -> None:
+        # Um sino órfão "com os avisos" não tira os avisos do sino da barra.
+        silent = TRAY_REBUILT.replace("notificationPopups=true\n", "")
+        orphan = "[Containments][50][Applets][51][Configuration][General]\nnotificationPopups=true\n\n"
+        orphan += "[Containments][50][Applets][51]\nplugin=org.graphiteblue.notifications\n\n"
+        plan = plan_tray(orphan + silent)
+        assert plan.changes == ("popups-on",)
+        assert plan.text.count("notificationPopups=true") == 2
+
+    def test_a_stale_clock_key_alone_does_not_stop_plasma(self) -> None:
+        stale = TRAY_REBUILT + "\n[Containments][3][Applets][8][Configuration][General]\nnotificationPopups=false\n"
+        assert plan_tray(stale).panels == 0
+
+    def test_counts_a_bell_outside_the_panels(self) -> None:
+        # Um sino com os avisos na área de trabalho já é o dono: o sino novo da barra entra sem eles.
+        desktop_bell = TRAY_TOPBAR.replace(
+            "[Containments][1][Applets][2]\nplugin=org.kde.plasma.systemtray\n\n"
+            "[Containments][1][Applets][2][General]\nknownItems=org.kde.plasma.notifications\n\n",
+            "[Containments][1][Applets][2]\nplugin=org.graphiteblue.notifications\n\n"
+            "[Containments][1][Applets][2][Configuration][General]\nnotificationPopups=true\n\n",
+        )
+        plan = plan_tray(desktop_bell)
+        assert plan.text.count("notificationPopups=true") == 1
+        assert "popups-on" not in plan.changes
+        assert plan_tray(plan.text).changes == ()
+
+    def test_puts_the_tray_before_a_pill_that_replaces_the_icons(self) -> None:
+        icons = (
+            "[Containments][3]\nplugin=org.kde.panel\nlocation=top\n\n"
+            "[Containments][3][Applets][8]\nimmutability=1\nplugin=org.graphiteblue.topclock\n\n"
+            "[Containments][3][Applets][10]\nimmutability=1\nplugin=org.graphiteblue.connection\n\n"
+            "[Containments][3][Applets][11]\nimmutability=1\nplugin=org.graphiteblue.sound\n\n"
+            "[Containments][3][General]\nAppletOrder=10;11;8\n"
+        )
+        # 12 é a pílula, no lugar dos ícones; 13, a bandeja do Matiz, antes dela; 14, o sino.
+        assert "AppletOrder=13;12;8;14\n" in plan_tray(icons).text
+
+    def test_new_ids_skip_ids_left_in_the_order(self) -> None:
+        stale = TRAY_TOPBAR.replace("AppletOrder=4;5;8", "AppletOrder=4;5;8;9")
+        rebuilt = plan_tray(stale).text
+        # O 9 da ordem não tem grupo, mas não é reusado.
+        assert "AppletOrder=4;10;11;8;12;9\n" in rebuilt
+        assert "[Containments][3][Applets][9]\n" not in rebuilt
+
+    def test_keeps_values_with_unicode_line_separators(self) -> None:
+        weather = WEATHER_DESKTOP.replace("Rio de Janeiro", "Rio\u2028Janeiro")
+        rebuilt = plan_tray(weather + TRAY_REBUILT.split("\n\n", 2)[2]).text
+        assert "weatherSource=bbcukmet|weather|Rio\u2028Janeiro, Brazil, BR|1\n" in rebuilt
+
+    def test_orders_by_id_when_the_panel_has_no_order(self) -> None:
+        text = TRAY_TOPBAR.replace("\n\n[Containments][3][General]\nAppletOrder=4;5;8\n", "\n")
+        rebuilt = rebuild_tray(text)[0]
+        assert "[Containments][3][General]\nAppletOrder=4;9;10;8;11\n" in rebuilt
+
+
+class TestTray:
+    @pytest.fixture
+    def applied(self, installed: Harness) -> Harness:
+        installed.installer.layout_apply()
+        installed.runner.set_panels(TRAY_TOPBAR)
+        installed.runner.calls.clear()
+        installed.out.truncate(0)
+        return installed
+
+    def test_rebuilds_the_bar_with_the_shell_stopped(self, applied: Harness) -> None:
+        h = applied
+        assert h.installer.layout_tray() == 0
+        assert shell_events(h) == ["stop", "start"]
+        assert h.runner.shell is True
+        assert h.runner.panels() == TRAY_REBUILT
+        assert "restore " in h.out.getvalue()
+
+    def test_backs_up_the_panels_first(self, applied: Harness) -> None:
+        h = applied
+        h.installer.layout_tray()
+        state = load_state(h.roots)
+        assert state is not None
+        backup = load_backup(h.roots, state.backups[-1])
+        assert backup.reason == TRAY_REASON
+        assert backup.copy_of(backup.entries[0]).read_text(encoding="utf-8") == TRAY_TOPBAR
+
+    def test_nothing_to_do_changes_nothing(self, applied: Harness) -> None:
+        h = applied
+        h.runner.set_panels(TRAY_REBUILT)
+        backups = list_backups(h.roots)
+        assert h.installer.layout_tray() == 0
+        assert shell_events(h) == [] and list_backups(h.roots) == backups
+        assert "Nada a trocar" in h.out.getvalue()
+
+    def test_lists_only_what_changes(self, applied: Harness) -> None:
+        h = applied
+        h.installer.layout_tray()
+        out = h.out.getvalue()
+        assert "bandeja do Plasma" in out and "sino de notificações" in out and "passam a ser do sino" in out
+        # Sem widget de Clima nem ícones separados, nada sobre eles.
+        assert "Clima" not in out and "ícones separados" not in out
+
+    def test_says_so_when_the_stopped_shell_left_nothing_to_change(self, applied: Harness) -> None:
+        h = applied
+        # O Plasma, ao parar, grava os painéis que tinha na memória: já arrumados.
+        h.runner.hold_panels(TRAY_REBUILT)
+        assert h.installer.layout_tray() == 0
+        assert shell_events(h) == ["stop", "start"]
+        assert h.runner.panels() == TRAY_REBUILT
+        assert "Nada mudou" in h.out.getvalue() and "Concluído" not in h.out.getvalue()
+
+    def test_refuses_a_missing_panels_file(self, applied: Harness) -> None:
+        h = applied
+        h.runner.panels_file.unlink()
+        with pytest.raises(InstallError, match="não existe"):
+            h.installer.layout_tray()
+        assert shell_events(h) == []
+
+    def test_dry_run_changes_nothing(self, applied: Harness) -> None:
+        h = applied
+        assert h.installer.layout_tray(dry_run=True) == 0
+        assert shell_events(h) == []
+        assert h.runner.panels() == TRAY_TOPBAR
+
+    def test_requires_the_layout(self, installed: Harness) -> None:
+        with pytest.raises(InstallError, match="layout apply"):
+            installed.installer.layout_tray()
+
+    def test_requires_the_installed_status_widgets(self, applied: Harness) -> None:
+        h = applied
+        (h.roots.data / "plasma/plasmoids/org.graphiteblue.notifications/metadata.json").unlink()
+        with pytest.raises(InstallError, match="install"):
+            h.installer.layout_tray()
+        assert shell_events(h) == [] and h.runner.panels() == TRAY_TOPBAR
 
 
 class TestSwapLauncher:
