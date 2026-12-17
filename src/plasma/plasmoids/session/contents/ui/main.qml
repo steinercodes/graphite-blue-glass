@@ -4,11 +4,10 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
-import org.kde.plasma.private.sessions as Sessions
 import "Strings.js" as S
 
-// Ações da sessão pelo módulo de sessões do Plasma (privado; o mesmo do lançador padrão,
-// verificado no Plasma 6.8.4). Sair, reiniciar e desligar pedem confirmação do Plasma.
+// Menu "Sistema": abre os aplicativos do sistema. As ações da sessão ficam no botão da ponta
+// direita da barra (org.graphiteblue.power).
 PlasmoidItem {
     id: root
 
@@ -20,9 +19,6 @@ PlasmoidItem {
 
     preferredRepresentation: compactRepresentation
 
-    Sessions.SessionManagement {
-        id: session
-    }
     Plasma5Support.DataSource {
         id: launcher
         engine: "executable"
@@ -35,14 +31,6 @@ PlasmoidItem {
         root.expanded = false;
         if (action in root.apps) {
             launcher.connectSource("kstart --application " + root.apps[action]);
-        } else if (action === "lock") {
-            session.lock();
-        } else if (action === "logout") {
-            session.requestLogout();
-        } else if (action === "reboot") {
-            session.requestReboot();
-        } else if (action === "shutdown") {
-            session.requestShutdown();
         }
     }
 

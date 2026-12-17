@@ -83,7 +83,7 @@ def _parser() -> argparse.ArgumentParser:
         "launcher", help=_("troca o menu de aplicativos da barra pelo lançador do Matiz (com backup)")
     )
     layout_tray = layout_commands.add_parser(
-        "tray", help=_("arruma o lado direito da barra com a bandeja, o relógio e o sino do Matiz (com backup)")
+        "tray", help=_("arruma a barra com a bandeja, o relógio, o sino e a engrenagem da sessão do Matiz (com backup)")
     )
     layout_revert = layout_commands.add_parser("revert", help=_("volta aos painéis de antes do layout"))
 

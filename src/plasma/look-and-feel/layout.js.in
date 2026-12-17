@@ -21,6 +21,7 @@ var OWN = {
     launcher: "org.graphiteblue.launcher",
     places: "org.graphiteblue.places",
     session: "org.graphiteblue.session",
+    power: "org.graphiteblue.power",
     workspaces: "org.graphiteblue.workspaces",
     topclock: "org.graphiteblue.topclock",
     clock: "org.graphiteblue.clock",
@@ -154,6 +155,8 @@ function addTopbar(popups) {
     if (popups) {
         configure(bell, ["General"], { notificationPopups: true });
     }
+    // Na ponta direita, a engrenagem com as ações da sessão (bloquear, sair, reiniciar, desligar).
+    topbar.addWidget(OWN.power);
 }
 
 function addDock() {

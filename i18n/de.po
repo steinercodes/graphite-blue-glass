@@ -343,8 +343,8 @@ msgid "Arraste ícones da barra para cá"
 msgstr "Symbole aus der Leiste hierher ziehen"
 
 #: scripts/matiz_install/installer.py
-msgid "Arrumar o lado direito da barra:"
-msgstr "Rechte Seite der Leiste einrichten:"
+msgid "Arrumar a barra:"
+msgstr "Leiste ordnen:"
 
 #: scripts/matiz_install/installer.py
 msgid "As chaves novas desde o primeiro `{name} apply` também ficam registradas."
@@ -454,17 +454,21 @@ msgstr "Leiste, Karten, Dock und Kurzinfos mit der Deckkraft von Glass und Weich
 msgid "Barra, dock e widgets"
 msgstr "Leiste, Dock und Widgets"
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-msgid "Bloquear"
-msgstr "Sperren"
-
-#: src/plasma/plasmoids/session/contents/ui/SessionView.qml
+#: src/plasma/plasmoids/power/contents/ui/PowerView.qml
 msgid "Bloquear a tela"
 msgstr "Bildschirm sperren"
+
+#: src/plasma/plasmoids/power/contents/ui/main.qml
+msgid "Bloquear a tela, sair, reiniciar ou desligar"
+msgstr "Bildschirm sperren, abmelden, neu starten oder herunterfahren"
 
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Bluetooth"
 msgstr "Bluetooth"
+
+#: src/plasma/plasmoids/power/metadata.json
+msgid "Botão da barra superior: bloquear a tela, sair, reiniciar e desligar"
+msgstr "Schaltfläche der oberen Leiste: Bildschirm sperren, abmelden, neu starten und herunterfahren"
 
 #: editor/matiz_editor/actions.py
 msgid "Breeze com as cores e os botões do tema."
@@ -547,10 +551,6 @@ msgstr "Abbrechen"
 msgid "Caps Lock ativado"
 msgstr "Feststelltaste aktiviert"
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-msgid "Captura de tela"
-msgstr "Bildschirmfoto"
-
 #: vitral/qml/Main.qml
 msgid "Carregando..."
 msgstr "Wird geladen ..."
@@ -596,6 +596,10 @@ msgid "Concluído: ajustes do Dolphin aplicados."
 msgstr "Abgeschlossen: Dolphin-Einstellungen angewendet."
 
 #: scripts/matiz_install/installer.py
+msgid "Concluído: barra arrumada. Para voltar à barra anterior: restore {id}"
+msgstr "Fertig: Leiste geordnet. Zurück zur vorherigen Leiste: restore {id}"
+
+#: scripts/matiz_install/installer.py
 msgid "Concluído: cursores anteriores restaurados."
 msgstr "Abgeschlossen: Vorherige Zeiger wiederhergestellt."
 
@@ -630,10 +634,6 @@ msgstr "Abgeschlossen: Vorherige Schriftarten wiederhergestellt."
 #: scripts/matiz_install/installer.py
 msgid "Concluído: fontes aplicadas."
 msgstr "Abgeschlossen: Schriftarten angewendet."
-
-#: scripts/matiz_install/installer.py
-msgid "Concluído: lado direito da barra arrumado. Para voltar à barra anterior: restore {id}"
-msgstr "Fertig: Rechte Seite der Leiste eingerichtet. Zurück zur vorherigen Leiste: restore {id}"
 
 #: scripts/matiz_install/installer.py
 msgid "Concluído: lançador do Matiz na barra. Para voltar ao menu anterior: restore {id}"
@@ -745,7 +745,6 @@ msgstr "Netzwerkeinstellungen…"
 msgid "Configurações de som…"
 msgstr "Toneinstellungen…"
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/session/contents/ui/SessionView.qml
 msgid "Configurações do Sistema"
 msgstr "Systemeinstellungen"
@@ -892,17 +891,11 @@ msgstr "Aus"
 msgid "Desligado"
 msgstr "Aus"
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/sddm/theme/Main.qml
 msgid "Desligar"
 msgstr "Herunterfahren"
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-msgid "Desligar ou sair"
-msgstr "Ausschalten oder abmelden"
-
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-#: src/plasma/plasmoids/session/contents/ui/SessionView.qml
+#: src/plasma/plasmoids/power/contents/ui/PowerView.qml
 msgid "Desligar…"
 msgstr "Herunterfahren …"
 
@@ -1536,6 +1529,10 @@ msgstr "Matiz: Netzwerk"
 msgid "Matiz: Relógio"
 msgstr "Matiz: Uhr"
 
+#: src/plasma/plasmoids/power/metadata.json
+msgid "Matiz: Sessão (botão)"
+msgstr "Matiz: Sitzung (Schaltfläche)"
+
 #: src/plasma/plasmoids/system/metadata.json
 msgid "Matiz: Sistema"
 msgstr "Matiz: System"
@@ -1566,8 +1563,8 @@ msgid "Menu da barra superior com as pastas do usuário"
 msgstr "Menü der oberen Leiste mit den Ordnern des Benutzers"
 
 #: src/plasma/plasmoids/session/metadata.json
-msgid "Menu da barra superior: configurações, monitor, terminal e sessão"
-msgstr "Menü der oberen Leiste: Einstellungen, Systemmonitor, Terminal und Sitzung"
+msgid "Menu da barra superior: configurações, monitor do sistema e terminal"
+msgstr "Menü der oberen Leiste: Einstellungen, Systemmonitor und Terminal"
 
 #: src/plasma/plasmoids/appicons/contents/ui/MenuView.qml
 msgid "Menu vazio"
@@ -1689,12 +1686,12 @@ msgid "Nada a restaurar: os arquivos já estão como no backup {id}."
 msgstr "Nichts wiederherzustellen: Die Dateien entsprechen bereits der Sicherung {id}."
 
 #: scripts/matiz_install/installer.py
-msgid "Nada a trocar: nenhum painel usa o menu de aplicativos padrão."
-msgstr "Nichts zu tauschen: Keine Leiste verwendet das Standard-Anwendungsmenü."
+msgid "Nada a trocar: a barra já está como o Matiz a quer."
+msgstr "Nichts zu ändern: Die Leiste ist bereits so, wie Matiz sie will."
 
 #: scripts/matiz_install/installer.py
-msgid "Nada a trocar: o lado direito da barra já está como o Matiz o quer."
-msgstr "Nichts zu ändern: Die rechte Seite der Leiste ist bereits so, wie Matiz sie haben will."
+msgid "Nada a trocar: nenhum painel usa o menu de aplicativos padrão."
+msgstr "Nichts zu tauschen: Keine Leiste verwendet das Standard-Anwendungsmenü."
 
 #: src/plasma/plasmoids/appicons/contents/ui/ClipboardView.qml
 msgid "Nada encontrado"
@@ -2125,8 +2122,7 @@ msgstr "Erfassung aus der Zeit vor den Designs: `install --mode {mode}` ersetzt 
 msgid "Reiniciar"
 msgstr "Neu starten"
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-#: src/plasma/plasmoids/session/contents/ui/SessionView.qml
+#: src/plasma/plasmoids/power/contents/ui/PowerView.qml
 msgid "Reiniciar…"
 msgstr "Neu starten …"
 
@@ -2206,8 +2202,7 @@ msgstr "Fehlerhaftes SVG: {error}"
 msgid "Sair da busca"
 msgstr "Suche verlassen"
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-#: src/plasma/plasmoids/session/contents/ui/SessionView.qml
+#: src/plasma/plasmoids/power/contents/ui/PowerView.qml
 msgid "Sair…"
 msgstr "Abmelden …"
 
@@ -2319,6 +2314,10 @@ msgstr "Falsches Passwort. Versuchen Sie es erneut."
 msgid "Serra noturna sobre um lago, desenhada com as cores do tema"
 msgstr "Nächtliche Berge über einem See, gezeichnet in den Farben des Designs"
 
+#: src/plasma/plasmoids/power/contents/ui/main.qml
+msgid "Sessão"
+msgstr "Sitzung"
+
 #: src/sddm/theme/SessionMenu.qml
 msgid "Sessão: %1"
 msgstr "Sitzung: %1"
@@ -2367,7 +2366,6 @@ msgstr "Ersetzen"
 msgid "Substituir por"
 msgstr "Ersetzen durch"
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/sddm/theme/Main.qml
 msgid "Suspender"
 msgstr "Standby"
@@ -2940,8 +2938,8 @@ msgid "arquivos instalados, mas a aplicação na sessão falhou: {error}"
 msgstr "Dateien installiert, aber das Anwenden in der Sitzung ist fehlgeschlagen: {error}"
 
 #: scripts/matiz_install/cli.py
-msgid "arruma o lado direito da barra com a bandeja, o relógio e o sino do Matiz (com backup)"
-msgstr "richtet die rechte Seite der Leiste mit Infobereich, Uhr und Glocke von Matiz ein (mit Sicherung)"
+msgid "arruma a barra com a bandeja, o relógio, o sino e a engrenagem da sessão do Matiz (com backup)"
+msgstr "ordnet die Leiste mit Matiz-Bereich, Uhr, Glocke und Sitzungszahnrad (mit Sicherung)"
 
 #: scripts/matiz_install/cli.py
 msgid "artefatos gerados (padrão: build/)"
@@ -3431,6 +3429,10 @@ msgstr "auf allen Arbeitsflächen (Bild-Plugin von Plasma)"
 #: scripts/matiz_install/installer.py
 msgid "embaixo"
 msgstr "nach unten"
+
+#: scripts/matiz_install/installer.py
+msgid "engrenagem na ponta direita da barra: bloquear a tela, sair, reiniciar e desligar"
+msgstr "Zahnrad am rechten Ende der Leiste: Bildschirm sperren, abmelden, neu starten und herunterfahren"
 
 #: scripts/matiz_install/installer.py
 msgid "erro"

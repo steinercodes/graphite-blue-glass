@@ -4,7 +4,7 @@
     "KPlugin": {
         "Id": "org.graphiteblue.session",
         "Name": "Matiz: Sistema (menu)",
-        "Description": "Menu da barra superior: configurações, monitor, terminal e sessão",
+        "Description": "Menu da barra superior: configurações, monitor do sistema e terminal",
         "Icon": "system-shutdown",
         "Category": "Power Management",
         "Authors": [

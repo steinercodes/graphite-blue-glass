@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.graphiteblue.power",
+        "Name": "Matiz: Sessão (botão)",
+        "Description": "Botão da barra superior: bloquear a tela, sair, reiniciar e desligar",
+        "Icon": "system-shutdown",
+        "Category": "Power Management",
+        "Authors": [
+            {
+                "Name": "Matiz"
+            }
+        ],
+        "License": "LGPL-2.1-or-later",
+        "Version": "0.1.0"
+    }
+}

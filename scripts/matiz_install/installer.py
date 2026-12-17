@@ -449,6 +449,9 @@ QUICK_SETTINGS = "org.graphiteblue.controlcenter"
 STATUS_WIDGETS = (QUICK_SETTINGS,)
 MERGED_WIDGETS = ("org.graphiteblue.connection", "org.graphiteblue.sound")
 LEAD_WIDGETS = ("org.graphiteblue.appicons",)
+# Na ponta direita da barra, depois do sino: a engrenagem com as ações da sessão (saíram do menu
+# "Sistema").
+POWER = "org.graphiteblue.power"
 POPUPS_KEY = "notificationPopups"
 WEATHER_KEY = "weatherSource"
 TRAY_REASON = "antes de trocar a bandeja do Plasma pela do Matiz"
@@ -562,13 +565,14 @@ TRAY_CHANGE_TEXTS = {
     ),
     "popups-extra": N_("um sino a mais deixa de mostrar os avisos na tela: só um os mostra"),
     "weather": N_("clima do widget de Clima no rodapé do relógio"),
+    "power": N_("engrenagem na ponta direita da barra: bloquear a tela, sair, reiniciar e desligar"),
 }
 TRAY_CHANGES = tuple(TRAY_CHANGE_TEXTS)
 
 
 @dataclass(frozen=True)
 class TrayPlan:
-    """O appletsrc com o lado direito da barra arrumado: o texto, os painéis e o que mudou."""
+    """O appletsrc com a barra arrumada: o texto, os painéis e o que mudou."""
 
     text: str
     panels: int
@@ -576,7 +580,7 @@ class TrayPlan:
 
 
 def plan_tray(text: str) -> TrayPlan:
-    """Arruma, no texto do appletsrc, o lado direito de cada painel com o relógio do Matiz.
+    """Arruma, no texto do appletsrc, cada painel com o relógio do Matiz.
 
     Toda bandeja do Plasma do painel sai com os grupos dela (os applets de dentro e a configuração);
     a do Matiz e os widgets de status que faltam entram no lugar da primeira (sem bandeja, antes do
@@ -584,7 +588,8 @@ def plan_tray(text: str) -> TrayPlan:
     configurações rápidas, ela entra no lugar do primeiro deles. Sem o sino do Matiz, ele entra
     depois do relógio. Os avisos na tela ficam com um sino só, e só se nenhum applet de
     notificações do Plasma sobrar no arquivo. O relógio sem fonte de clima recebe a do widget de
-    Clima, se houver. Idempotente; mantém o fim de linha.
+    Clima, se houver. A engrenagem da sessão fica na ponta direita: entra lá, se faltar, ou vai para
+    lá. Idempotente; mantém o fim de linha.
     """
     ini = _Ini.parse(text)
     plugin_of = {name: ini.value(name, "plugin") for name in ini.names()}
@@ -634,13 +639,15 @@ def plan_tray(text: str) -> TrayPlan:
         missing = [widget for widget in (*LEAD_WIDGETS, *STATUS_WIDGETS) if widget not in present]
         needs_bell = NOTIFICATIONS not in present
         needs_weather = bool(weather) and not ini.value(clock_settings, WEATHER_KEY)
+        power = next((name.rsplit("[", 1)[1] for name, plugin in applets.items() if plugin == POWER), None)
+        order = _ini_list(ini.value(f"{panel}][General", "AppletOrder"), ";")
+        needs_power = power is None or not order or order[-1] != power
         clock_panels.add(panel)
         # Os avisos já foram do relógio: a chave dele sai junto com outra mudança (sozinha, o
         # relógio novo não a lê, e não vale parar o Plasma por ela).
         stale_popups = ini.value(clock_settings, POPUPS_KEY) is not None
-        if not (trays or merged or missing or needs_bell or needs_weather):
+        if not (trays or merged or missing or needs_bell or needs_weather or needs_power):
             continue
-        order = _ini_list(ini.value(f"{panel}][General", "AppletOrder"), ";")
         if not order:
             order = sorted((m.group(1) for name in applets if (m := pattern.fullmatch(name))), key=int)
         clock_id = clock.rsplit("[", 1)[1]
@@ -684,6 +691,13 @@ def plan_tray(text: str) -> TrayPlan:
         if needs_weather:
             updates.setdefault(clock_settings, {})[WEATHER_KEY] = weather
             changes.add("weather")
+        if power is None:
+            power = str(next_id)
+            next_id += 1
+            new_widgets.append((power, POWER))
+        if order[-1:] != [power]:
+            order = [i for i in order if i != power] + [power]
+            changes.add("power")
         if stale_popups:
             updates.setdefault(clock_settings, {})[POPUPS_KEY] = None
         updates.setdefault(f"{panel}][General", {})["AppletOrder"] = ";".join(order)
@@ -2270,7 +2284,7 @@ class Installer:
             return 0
 
     def layout_tray(self, *, dry_run: bool = False) -> int:
-        """Arruma o lado direito da barra: bandeja e widgets de status do Matiz, relógio e sino (ADR 0011).
+        """Arruma a barra: bandeja e widgets de status do Matiz, relógio, sino e engrenagem (ADR 0011).
 
         Para layouts aplicados antes desses widgets existirem: `layout apply` também os traria, mas
         recriaria a barra e o dock, e com eles a configuração dos widgets (apps fixos, cidade do clima).
@@ -2294,10 +2308,10 @@ class Installer:
                 )
             plan = plan_tray(target.read_text(encoding="utf-8"))
             if plan.panels == 0:
-                self._say(_("Nada a trocar: o lado direito da barra já está como o Matiz o quer."))
+                self._say(_("Nada a trocar: a barra já está como o Matiz a quer."))
                 return 0
             self._require_tools(("systemctl",))
-            self._say(_("Arrumar o lado direito da barra:"))
+            self._say(_("Arrumar a barra:"))
             self._say("  - " + _("parar o Plasma, ajustar a barra e iniciá-lo de novo"))
             for change in plan.changes:
                 self._say("  - " + _(TRAY_CHANGE_TEXTS[change]))
@@ -2322,11 +2336,7 @@ class Installer:
                     )
                 )
                 return 0
-            self._say(
-                _("Concluído: lado direito da barra arrumado. Para voltar à barra anterior: restore {id}").format(
-                    id=before.id
-                )
-            )
+            self._say(_("Concluído: barra arrumada. Para voltar à barra anterior: restore {id}").format(id=before.id))
             return 0
 
     def layout_revert(self, *, dry_run: bool = False) -> int:

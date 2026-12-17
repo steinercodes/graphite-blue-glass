@@ -29,6 +29,7 @@ WIDGETS = (
     "weather",
     "places",
     "session",
+    "power",
     "workspaces",
     "topclock",
     "dock",
@@ -591,6 +592,7 @@ import QtQuick.Window
 import "__ROOT__/org.graphiteblue.sound/contents/ui" as Snd
 import "__ROOT__/org.graphiteblue.connection/contents/ui" as Con
 import "__ROOT__/org.graphiteblue.controlcenter/contents/ui" as Cc
+import "__ROOT__/org.graphiteblue.power/contents/ui" as Pow
 import "__ROOT__/org.graphiteblue.sound/contents/ui/Sound.js" as Sound
 import "__ROOT__/org.graphiteblue.connection/contents/ui/Connection.js" as Net
 import "__ROOT__/org.graphiteblue.controlcenter/contents/ui/Control.js" as Control
@@ -637,12 +639,16 @@ Window {
             onToggled: function (c) { log.push(["toggle", c.Name, c.ConnectionPath]); }
             onWirelessToggled: function (on) { log.push(["wifi", on]); }
         }
+        Pow.PowerView {
+            id: power; width: 240; canLogout: false
+            onTriggered: function (action) { log.push(["power", action]); }
+        }
         Cc.QuickSettingsView {
             id: cc; width: 360; displays: screens; profiles: ["balanced", "power-saver"]; activeProfile: "balanced"
             hasSound: true; soundLevel: 0.5; outputs: sinks; currentOutput: "a"; hasInput: true
             hasNetwork: true; networkGlyph: "ethernet"; networkConnected: true; networkName: "Cabo"; connections: nets
             hasBluetooth: true; bluetoothEnabled: true; bluetoothConnected: 1; bluetoothName: "Fone"
-            bluetoothDevices: devs; canSuspend: true; canReboot: true; canShutdown: true; canLogout: false
+            bluetoothDevices: devs
             hasMedia: true; mediaTitle: "Faixa"
             onProfileChosen: function (p) { log.push(["profile", p]); }
             onBrightnessSet: function (name, value) { log.push(["brightness", name, value]); }
@@ -656,7 +662,6 @@ Window {
             onOutputChosen: function (device, row) { log.push(["pill-output", row]); }
             onSoundMoved: function (value) { log.push(["pill-volume", value]); }
             onOverAmplifyToggled: function (on) { log.push(["overAmplify", on]); }
-            onSessionRequested: function (action) { log.push(["session", action]); }
             onSettingsRequested: function (module) { log.push(["settings", module]); }
         }
     }
@@ -784,10 +789,15 @@ Window {
             r.wiredOff.push(find(cc, "network").checked);
             cc.networkingEnabled = true;
             cc.networkConnected = true;
-            find(cc, "power").clicked();
-            r.powerMenu = [cc.menu, find(cc, "session-suspend").visible, find(cc, "session-logout").visible];
-            find(cc, "session-suspend").activated();
-            find(cc, "settings").clicked();
+            // A engrenagem da ponta direita: as ações que a sessão permite.
+            r.power = ["lock", "logout", "reboot", "shutdown"].map(function (a) {
+                return find(power, "power-" + a).visible;
+            });
+            find(power, "power-shutdown").activated();
+            // Sem os botões redondos de captura, configurações, bloquear e desligar (ficam na engrenagem).
+            r.roundButtons = ["screenshot", "settings", "lock", "power", "powerMenu"].map(function (name) {
+                return find(cc, name) !== null;
+            });
             cc.profiles = ["balanced"];
             r.energyAlone = cc.tileKeys.indexOf("energy");
             r.log = log;
@@ -836,7 +846,8 @@ def test_status_widgets_logic(token_data: dict[str, Any], tmp_path: Path) -> Non
     assert result["soundMenu"] == [True, True, True]
     assert result["overAmplify"] == [True, False, True, 1.45, "120%", 1, 0]
     assert result["wiredOff"] == [True, False]
-    assert result["powerMenu"] == ["power", True, False]
+    assert result["roundButtons"] == [False, False, False, False, False]
+    assert result["power"] == [True, False, True, True]
     assert result["energyAlone"] == -1
     assert result["log"] == [
         ["volume", 0.67],
@@ -854,8 +865,7 @@ def test_status_widgets_logic(token_data: dict[str, Any], tmp_path: Path) -> Non
         ["pill-output", 1],
         ["overAmplify", True],
         ["pill-volume", 1.5],
-        ["session", "suspend"],
-        ["settings", ""],
+        ["power", "shutdown"],
     ]
 
 

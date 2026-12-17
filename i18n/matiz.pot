@@ -343,7 +343,7 @@ msgid "Arraste ícones da barra para cá"
 msgstr ""
 
 #: scripts/matiz_install/installer.py
-msgid "Arrumar o lado direito da barra:"
+msgid "Arrumar a barra:"
 msgstr ""
 
 #: scripts/matiz_install/installer.py
@@ -454,16 +454,20 @@ msgstr ""
 msgid "Barra, dock e widgets"
 msgstr ""
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-msgid "Bloquear"
+#: src/plasma/plasmoids/power/contents/ui/PowerView.qml
+msgid "Bloquear a tela"
 msgstr ""
 
-#: src/plasma/plasmoids/session/contents/ui/SessionView.qml
-msgid "Bloquear a tela"
+#: src/plasma/plasmoids/power/contents/ui/main.qml
+msgid "Bloquear a tela, sair, reiniciar ou desligar"
 msgstr ""
 
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Bluetooth"
+msgstr ""
+
+#: src/plasma/plasmoids/power/metadata.json
+msgid "Botão da barra superior: bloquear a tela, sair, reiniciar e desligar"
 msgstr ""
 
 #: editor/matiz_editor/actions.py
@@ -547,10 +551,6 @@ msgstr ""
 msgid "Caps Lock ativado"
 msgstr ""
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-msgid "Captura de tela"
-msgstr ""
-
 #: vitral/qml/Main.qml
 msgid "Carregando..."
 msgstr ""
@@ -596,6 +596,10 @@ msgid "Concluído: ajustes do Dolphin aplicados."
 msgstr ""
 
 #: scripts/matiz_install/installer.py
+msgid "Concluído: barra arrumada. Para voltar à barra anterior: restore {id}"
+msgstr ""
+
+#: scripts/matiz_install/installer.py
 msgid "Concluído: cursores anteriores restaurados."
 msgstr ""
 
@@ -629,10 +633,6 @@ msgstr ""
 
 #: scripts/matiz_install/installer.py
 msgid "Concluído: fontes aplicadas."
-msgstr ""
-
-#: scripts/matiz_install/installer.py
-msgid "Concluído: lado direito da barra arrumado. Para voltar à barra anterior: restore {id}"
 msgstr ""
 
 #: scripts/matiz_install/installer.py
@@ -745,7 +745,6 @@ msgstr ""
 msgid "Configurações de som…"
 msgstr ""
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/session/contents/ui/SessionView.qml
 msgid "Configurações do Sistema"
 msgstr ""
@@ -892,17 +891,11 @@ msgstr ""
 msgid "Desligado"
 msgstr ""
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/sddm/theme/Main.qml
 msgid "Desligar"
 msgstr ""
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-msgid "Desligar ou sair"
-msgstr ""
-
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-#: src/plasma/plasmoids/session/contents/ui/SessionView.qml
+#: src/plasma/plasmoids/power/contents/ui/PowerView.qml
 msgid "Desligar…"
 msgstr ""
 
@@ -1536,6 +1529,10 @@ msgstr ""
 msgid "Matiz: Relógio"
 msgstr ""
 
+#: src/plasma/plasmoids/power/metadata.json
+msgid "Matiz: Sessão (botão)"
+msgstr ""
+
 #: src/plasma/plasmoids/system/metadata.json
 msgid "Matiz: Sistema"
 msgstr ""
@@ -1566,7 +1563,7 @@ msgid "Menu da barra superior com as pastas do usuário"
 msgstr ""
 
 #: src/plasma/plasmoids/session/metadata.json
-msgid "Menu da barra superior: configurações, monitor, terminal e sessão"
+msgid "Menu da barra superior: configurações, monitor do sistema e terminal"
 msgstr ""
 
 #: src/plasma/plasmoids/appicons/contents/ui/MenuView.qml
@@ -1689,11 +1686,11 @@ msgid "Nada a restaurar: os arquivos já estão como no backup {id}."
 msgstr ""
 
 #: scripts/matiz_install/installer.py
-msgid "Nada a trocar: nenhum painel usa o menu de aplicativos padrão."
+msgid "Nada a trocar: a barra já está como o Matiz a quer."
 msgstr ""
 
 #: scripts/matiz_install/installer.py
-msgid "Nada a trocar: o lado direito da barra já está como o Matiz o quer."
+msgid "Nada a trocar: nenhum painel usa o menu de aplicativos padrão."
 msgstr ""
 
 #: src/plasma/plasmoids/appicons/contents/ui/ClipboardView.qml
@@ -2125,8 +2122,7 @@ msgstr ""
 msgid "Reiniciar"
 msgstr ""
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-#: src/plasma/plasmoids/session/contents/ui/SessionView.qml
+#: src/plasma/plasmoids/power/contents/ui/PowerView.qml
 msgid "Reiniciar…"
 msgstr ""
 
@@ -2206,8 +2202,7 @@ msgstr ""
 msgid "Sair da busca"
 msgstr ""
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
-#: src/plasma/plasmoids/session/contents/ui/SessionView.qml
+#: src/plasma/plasmoids/power/contents/ui/PowerView.qml
 msgid "Sair…"
 msgstr ""
 
@@ -2319,6 +2314,10 @@ msgstr ""
 msgid "Serra noturna sobre um lago, desenhada com as cores do tema"
 msgstr ""
 
+#: src/plasma/plasmoids/power/contents/ui/main.qml
+msgid "Sessão"
+msgstr ""
+
 #: src/sddm/theme/SessionMenu.qml
 msgid "Sessão: %1"
 msgstr ""
@@ -2367,7 +2366,6 @@ msgstr ""
 msgid "Substituir por"
 msgstr ""
 
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/sddm/theme/Main.qml
 msgid "Suspender"
 msgstr ""
@@ -2940,7 +2938,7 @@ msgid "arquivos instalados, mas a aplicação na sessão falhou: {error}"
 msgstr ""
 
 #: scripts/matiz_install/cli.py
-msgid "arruma o lado direito da barra com a bandeja, o relógio e o sino do Matiz (com backup)"
+msgid "arruma a barra com a bandeja, o relógio, o sino e a engrenagem da sessão do Matiz (com backup)"
 msgstr ""
 
 #: scripts/matiz_install/cli.py
@@ -3430,6 +3428,10 @@ msgstr ""
 
 #: scripts/matiz_install/installer.py
 msgid "embaixo"
+msgstr ""
+
+#: scripts/matiz_install/installer.py
+msgid "engrenagem na ponta direita da barra: bloquear a tela, sair, reiniciar e desligar"
 msgstr ""
 
 #: scripts/matiz_install/installer.py

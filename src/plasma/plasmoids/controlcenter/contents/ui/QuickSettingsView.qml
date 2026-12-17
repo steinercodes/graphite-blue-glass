@@ -20,11 +20,6 @@ ColumnLayout {
     property bool hasBattery: false
     property int batteryPercent: 0
     property bool batteryCharging: false
-    property bool canLock: true
-    property bool canSuspend: false
-    property bool canReboot: false
-    property bool canShutdown: false
-    property bool canLogout: false
 
     property bool hasSound: false
     property real soundLevel: 0
@@ -83,7 +78,7 @@ ColumnLayout {
                                  : { glyph: "play", enabled: view.canPlay, name: S.t("Tocar") };
     }
 
-    // A lista aberta: "power", "sound", "network", "bluetooth", "energy" ou "" (nenhuma).
+    // A lista aberta: "sound", "network", "bluetooth", "energy" ou "" (nenhuma).
     property string menu: ""
 
     signal soundMoved(real value)
@@ -109,11 +104,8 @@ ColumnLayout {
     signal mediaPlayPause()
     signal mediaPrevious()
     signal mediaNext()
-    signal screenshotRequested()
     // "" abre as Configurações do Sistema; senão, o módulo (kcm_networkmanagement, por exemplo).
     signal settingsRequested(string module)
-    // "lock", "suspend", "reboot", "shutdown" ou "logout".
-    signal sessionRequested(string action)
 
     readonly property Style style: Style {}
     readonly property string nextProfile: Control.nextProfile(profiles, activeProfile)
@@ -315,83 +307,24 @@ ColumnLayout {
         Layout.preferredHeight: 1
     }
 
-    // Bateria e os botões redondos.
+    // A bateria (o bloquear e o desligar ficam no widget de sessão da barra).
     RowLayout {
-        spacing: view.style.gap
-        Layout.fillWidth: true
+        objectName: "battery"
+        visible: view.hasBattery
+        spacing: view.style.gapTight
 
-        RowLayout {
-            objectName: "battery"
-            visible: view.hasBattery
-            spacing: view.style.gapTight
-
-            Glyph {
-                name: view.batteryCharging ? "bolt" : "battery"
-                color: view.style.textSecondary
-                Layout.preferredWidth: 16
-                Layout.preferredHeight: 16
-            }
-            Text {
-                text: view.batteryPercent + "%"
-                color: view.style.text
-                font.family: view.style.uiFamily
-                font.pointSize: view.style.uiSize
-                font.features: { "tnum": 1 }
-            }
+        Glyph {
+            name: view.batteryCharging ? "bolt" : "battery"
+            color: view.style.textSecondary
+            Layout.preferredWidth: 16
+            Layout.preferredHeight: 16
         }
-        Item {
-            Layout.fillWidth: true
-        }
-        RoundButton {
-            objectName: "screenshot"
-            glyph: "camera"
-            tip: S.t("Captura de tela")
-            onClicked: view.screenshotRequested()
-        }
-        RoundButton {
-            objectName: "settings"
-            glyph: "gear"
-            tip: S.t("Configurações do Sistema")
-            onClicked: view.settingsRequested("")
-        }
-        RoundButton {
-            objectName: "lock"
-            visible: view.canLock
-            glyph: "lock"
-            tip: S.t("Bloquear")
-            onClicked: view.sessionRequested("lock")
-        }
-        RoundButton {
-            objectName: "power"
-            glyph: "power"
-            tip: S.t("Desligar ou sair")
-            checked: view.menu === "power"
-            onClicked: view.toggleMenu("power")
-        }
-    }
-    MenuCard {
-        objectName: "powerMenu"
-        visible: view.menu === "power"
-        glyph: "power"
-        title: S.t("Desligar")
-        Layout.fillWidth: true
-
-        Repeater {
-            model: [
-                { action: "suspend", glyph: "moon", label: S.t("Suspender"), shown: view.canSuspend },
-                { action: "reboot", glyph: "restart", label: S.t("Reiniciar…"), shown: view.canReboot },
-                { action: "shutdown", glyph: "power", label: S.t("Desligar…"), shown: view.canShutdown },
-                { action: "logout", glyph: "logout", label: S.t("Sair…"), shown: view.canLogout }
-            ]
-            delegate: MenuRow {
-                required property var modelData
-                objectName: "session-" + modelData.action
-                visible: modelData.shown
-                glyph: modelData.glyph
-                label: modelData.label
-                onActivated: view.sessionRequested(modelData.action)
-                Layout.fillWidth: true
-            }
+        Text {
+            text: view.batteryPercent + "%"
+            color: view.style.text
+            font.family: view.style.uiFamily
+            font.pointSize: view.style.uiSize
+            font.features: { "tnum": 1 }
         }
     }
 

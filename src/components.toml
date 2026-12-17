@@ -238,6 +238,11 @@ sources = ["plasma/plasmoids/session", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.session"
 
 [[bundle]]
+id = "plasmoid-power"
+sources = ["plasma/plasmoids/power", "plasma/plasmoids/common"]
+output = "plasma/plasmoids/org.graphiteblue.power"
+
+[[bundle]]
 id = "plasmoid-workspaces"
 sources = ["plasma/plasmoids/workspaces", "plasma/plasmoids/common"]
 output = "plasma/plasmoids/org.graphiteblue.workspaces"

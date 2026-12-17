@@ -248,11 +248,12 @@ TRAY_REBUILT = (
     "[Containments][3]\nplugin=org.kde.panel\nlocation=top\n\n"
     "[Containments][3][Applets][4]\nimmutability=1\nplugin=org.graphiteblue.launcher\n\n"
     "[Containments][3][Applets][8]\nimmutability=1\nplugin=org.graphiteblue.topclock\n\n"
-    "[Containments][3][General]\nAppletOrder=4;9;10;8;11\n\n"
+    "[Containments][3][General]\nAppletOrder=4;9;10;8;11;12\n\n"
     "[Containments][3][Applets][11][Configuration][General]\nnotificationPopups=true\n\n"
     "[Containments][3][Applets][9]\nimmutability=1\nplugin=org.graphiteblue.appicons\n\n"
     "[Containments][3][Applets][10]\nimmutability=1\nplugin=org.graphiteblue.controlcenter\n\n"
-    "[Containments][3][Applets][11]\nimmutability=1\nplugin=org.graphiteblue.notifications\n"
+    "[Containments][3][Applets][11]\nimmutability=1\nplugin=org.graphiteblue.notifications\n\n"
+    "[Containments][3][Applets][12]\nimmutability=1\nplugin=org.graphiteblue.power\n"
 )
 # A barra que a etapa anterior deixava: ícones de rede e de som separados, antes da pílula.
 SEPARATE_ICONS = (
@@ -304,7 +305,7 @@ class TestRebuildTray:
     def test_removes_the_reduced_tray_left_by_an_older_stage(self) -> None:
         rebuilt, changed = rebuild_tray(TRAY_REDUCED)
         assert changed == 1
-        assert "AppletOrder=4;9;12;8;13" in rebuilt
+        assert "AppletOrder=4;9;12;8;13;14" in rebuilt
         assert "systemtray" not in rebuilt.split("[Containments][3]", 1)[1]
         assert "[Containments][3][Applets][13][Configuration][General]\nnotificationPopups=true\n" in rebuilt
         assert rebuilt.count("plugin=org.graphiteblue.appicons") == 1
@@ -315,7 +316,7 @@ class TestRebuildTray:
         rebuilt, changed = rebuild_tray(CLOCK_POPUPS)
         assert changed == 1
         # A pílula que faltava entra antes do relógio, e o sino, depois dele.
-        assert "AppletOrder=9;10;8;11\n" in rebuilt
+        assert "AppletOrder=9;10;8;11;12\n" in rebuilt
         assert "[Containments][3][Applets][8][Configuration][General]\n\n" in rebuilt
         assert rebuilt.count("notificationPopups=true") == 1
         assert "[Containments][3][Applets][11][Configuration][General]\nnotificationPopups=true\n" in rebuilt
@@ -345,7 +346,7 @@ class TestRebuildTray:
         )
         rebuilt, changed = rebuild_tray(partial)
         assert changed == 1
-        assert "AppletOrder=4;11;10;8;12" in rebuilt
+        assert "AppletOrder=4;11;10;8;12;13" in rebuilt
         assert "graphiteblue.sound" not in rebuilt
         assert "[Containments][3][Applets][10]\nimmutability=1\nplugin=org.graphiteblue.controlcenter\n" in rebuilt
         assert rebuild_tray(rebuilt) == (rebuilt, 0)
@@ -353,7 +354,7 @@ class TestRebuildTray:
     def test_merges_the_separate_network_and_sound_icons_into_the_pill(self) -> None:
         rebuilt, changed = rebuild_tray(SEPARATE_ICONS)
         assert changed == 1
-        assert "AppletOrder=9;12;8;13\n" in rebuilt
+        assert "AppletOrder=9;12;8;13;14\n" in rebuilt
         assert "[Containments][3][Applets][10]" not in rebuilt and "[Containments][3][Applets][11]" not in rebuilt
         assert rebuilt.count("plugin=org.graphiteblue.controlcenter") == 1
         assert rebuild_tray(rebuilt) == (rebuilt, 0)
@@ -371,9 +372,9 @@ class TestRebuildTray:
         )
         plan = plan_tray(only_clock)
         # A bandeja do Matiz que faltava entra antes da pílula; o sino, com os avisos, depois do relógio.
-        assert "AppletOrder=10;9;8;11\n" in plan.text
+        assert "AppletOrder=10;9;8;11;12\n" in plan.text
         assert "[Containments][3][Applets][10]\nimmutability=1\nplugin=org.graphiteblue.appicons\n" in plan.text
-        assert plan.changes == ("lead", "bell", "popups-on")
+        assert plan.changes == ("lead", "bell", "popups-on", "power")
         assert rebuild_tray(plan.text) == (plan.text, 0)
 
     def test_removes_every_plasma_tray_of_the_panel(self) -> None:
@@ -384,7 +385,7 @@ class TestRebuildTray:
         rebuilt, changed = rebuild_tray(two)
         assert changed == 1
         assert "systemtray" not in rebuilt.split("[Containments][3]", 1)[1]
-        assert "AppletOrder=4;22;23;8;24\n" in rebuilt
+        assert "AppletOrder=4;22;23;8;24;25\n" in rebuilt
         assert "[Containments][3][Applets][24][Configuration][General]\nnotificationPopups=true\n" in rebuilt
 
     def test_no_popups_while_a_plasma_tray_shows_them_elsewhere(self) -> None:
@@ -411,10 +412,25 @@ class TestRebuildTray:
         assert plan.changes == ("popups-plasma",)
         assert "notificationPopups" not in plan.text
 
+    def test_puts_the_session_gear_at_the_right_end(self) -> None:
+        # Uma barra já arrumada por uma etapa anterior, sem a engrenagem: só ela entra, na ponta direita.
+        without = TRAY_REBUILT.replace("AppletOrder=4;9;10;8;11;12", "AppletOrder=4;9;10;8;11").replace(
+            "\n\n[Containments][3][Applets][12]\nimmutability=1\nplugin=org.graphiteblue.power\n", "\n"
+        )
+        plan = plan_tray(without)
+        assert (plan.text, plan.panels, plan.changes) == (TRAY_REBUILT, 1, ("power",))
+        assert plan_tray(plan.text).panels == 0
+
+    def test_moves_the_session_gear_to_the_right_end(self) -> None:
+        # A engrenagem que uma versão anterior pôs na ponta esquerda vai para a direita, sem outro widget.
+        at_left = TRAY_REBUILT.replace("AppletOrder=4;9;10;8;11;12", "AppletOrder=12;4;9;10;8;11")
+        plan = plan_tray(at_left)
+        assert (plan.text, plan.panels, plan.changes) == (TRAY_REBUILT, 1, ("power",))
+
     def test_keeps_one_owner_of_the_popups(self) -> None:
-        two_bells = TRAY_REBUILT.replace("AppletOrder=4;9;10;8;11", "AppletOrder=4;9;10;8;11;12") + (
-            "\n[Containments][3][Applets][12]\nimmutability=1\nplugin=org.graphiteblue.notifications\n"
-            "\n[Containments][3][Applets][12][Configuration][General]\nnotificationPopups=true\n"
+        two_bells = TRAY_REBUILT.replace("AppletOrder=4;9;10;8;11;12", "AppletOrder=4;9;10;8;11;13;12") + (
+            "\n[Containments][3][Applets][13]\nimmutability=1\nplugin=org.graphiteblue.notifications\n"
+            "\n[Containments][3][Applets][13][Configuration][General]\nnotificationPopups=true\n"
         )
         plan = plan_tray(two_bells)
         assert plan.changes == ("popups-extra",)
@@ -472,13 +488,13 @@ class TestRebuildTray:
             "[Containments][3][General]\nAppletOrder=10;11;8\n"
         )
         # 12 é a pílula, no lugar dos ícones; 13, a bandeja do Matiz, antes dela; 14, o sino.
-        assert "AppletOrder=13;12;8;14\n" in plan_tray(icons).text
+        assert "AppletOrder=13;12;8;14;15\n" in plan_tray(icons).text
 
     def test_new_ids_skip_ids_left_in_the_order(self) -> None:
         stale = TRAY_TOPBAR.replace("AppletOrder=4;5;8", "AppletOrder=4;5;8;9")
         rebuilt = plan_tray(stale).text
         # O 9 da ordem não tem grupo, mas não é reusado.
-        assert "AppletOrder=4;10;11;8;12;9\n" in rebuilt
+        assert "AppletOrder=4;10;11;8;12;9;13\n" in rebuilt
         assert "[Containments][3][Applets][9]\n" not in rebuilt
 
     def test_keeps_values_with_unicode_line_separators(self) -> None:
@@ -489,7 +505,7 @@ class TestRebuildTray:
     def test_orders_by_id_when_the_panel_has_no_order(self) -> None:
         text = TRAY_TOPBAR.replace("\n\n[Containments][3][General]\nAppletOrder=4;5;8\n", "\n")
         rebuilt = rebuild_tray(text)[0]
-        assert "[Containments][3][General]\nAppletOrder=4;9;10;8;11\n" in rebuilt
+        assert "[Containments][3][General]\nAppletOrder=4;9;10;8;11;12\n" in rebuilt
 
 
 class TestTray:

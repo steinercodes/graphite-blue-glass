@@ -157,6 +157,7 @@ DEFAULT_SETUP: dict[str, Any] = {
                 "launcher",
                 "places",
                 "session",
+                "power",
                 "workspaces",
                 "topclock",
                 "clock",
@@ -234,6 +235,7 @@ def test_replaces_panels_with_topbar_and_dock(token_data: dict[str, Any], tmp_pa
         "org.graphiteblue.controlcenter",
         "org.graphiteblue.topclock",
         "org.graphiteblue.notifications",
+        "org.graphiteblue.power",
     ]
     launcher = topbar["widgets"][0]
     assert launcher["shortcut"] == "Alt+F1"

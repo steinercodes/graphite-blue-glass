@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.private.mpris as Mpris
-import org.kde.plasma.private.sessions as Sessions
 import org.kde.notificationmanager as Notifications
 import org.kde.plasma.workspace.dbus as DBus
 import "Control.js" as Control
@@ -118,9 +117,6 @@ PlasmoidItem {
     Mpris.Mpris2Model {
         id: mpris
     }
-    Sessions.SessionManagement {
-        id: session
-    }
     Notifications.Settings {
         id: notificationSettings
         live: true
@@ -215,21 +211,6 @@ PlasmoidItem {
             device.muted = !device.muted;
         }
     }
-    // Sair, reiniciar e desligar pedem confirmação do Plasma; suspender e bloquear, não.
-    function sessionAction(action) {
-        root.expanded = false;
-        if (action === "lock") {
-            session.lock();
-        } else if (action === "suspend") {
-            session.suspend();
-        } else if (action === "reboot") {
-            session.requestReboot();
-        } else if (action === "shutdown") {
-            session.requestShutdown();
-        } else if (action === "logout") {
-            session.requestLogout();
-        }
-    }
     // O botão de rede: com placa Wi-Fi, liga e desliga o Wi-Fi (com a rede toda desligada, religa
     // a rede); sem ela, liga e desliga a rede (como no applet do Plasma).
     function toggleNetwork() {
@@ -284,11 +265,6 @@ PlasmoidItem {
         hasBattery: root.hasBattery
         batteryPercent: root.batteryPercent
         batteryCharging: root.batteryCharging
-        canLock: session.canLock
-        canSuspend: session.canSuspend
-        canReboot: session.canReboot
-        canShutdown: session.canShutdown
-        canLogout: session.canLogout
         hasSound: root.sink !== null
         soundLevel: root.level
         soundMaximum: root.maxLevel
@@ -371,12 +347,8 @@ PlasmoidItem {
         onMediaPlayPause: root.player.PlayPause()
         onMediaPrevious: root.player.Previous()
         onMediaNext: root.player.Next()
-        onScreenshotRequested: root.run("kstart -- spectacle")
         onSettingsRequested: function (module) {
             root.openSettings(module);
-        }
-        onSessionRequested: function (action) {
-            root.sessionAction(action);
         }
 
         // Ao fechar, as listas abertas fecham também.
