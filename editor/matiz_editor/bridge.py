@@ -14,7 +14,7 @@ from matiz.errors import MatizError, ValidationError
 from matiz.i18n import N_, _, translate
 from matiz.themes import available, theme_data
 from matiz.tokens import parse_tokens
-from matiz_editor import actions
+from matiz_editor import actions, appearance
 from matiz_editor.session import GLASS_LEVEL, Field, Report, Session, write_build
 
 # Seções na ordem da barra lateral. `modes` aparece só como o controle do Glass. Os títulos são
@@ -108,6 +108,7 @@ class EditorBridge(QObject):
         self._status_error = ""
         self._log = ""
         self._themes = _theme_list(session.themes_dir)
+        self._accent_cache: tuple[str, list[dict[str, str]]] | None = None
 
     # --- Tema -------------------------------------------------------------------
 
@@ -314,6 +315,47 @@ class EditorBridge(QObject):
         else:
             converted = str(value)
         self._run(lambda: self._session.set(path, converted, merge=merge))
+
+    # --- Aparência (Configurações do Matiz, ADR 0020) ------------------------------
+
+    @Property(str, notify=changed)
+    def accent(self) -> str:
+        """A cor da paleta usada como destaque; "" se ela foi editada à mão."""
+        return appearance.current_accent(self._session) or ""
+
+    @Property(list, notify=changed)
+    def accentChoices(self) -> list[dict[str, str]]:
+        """As cores da paleta que podem ser o destaque sem quebrar o contraste. Guardadas por edição sem o
+        nível do Glass: arrastar o controle do Glass não refaz as contas a cada passo (a escolha ainda é
+        conferida em `setAccent`)."""
+        tokens = self._report.tokens
+        if tokens is None:
+            return []
+        overrides = {k: v for k, v in self._session.overrides_flat().items() if k != GLASS_LEVEL}
+        key = json.dumps({"theme": self._session.theme, "overrides": overrides}, sort_keys=True)
+        if self._accent_cache is None or self._accent_cache[0] != key:
+            choices = appearance.usable_accents(self._session, appearance.accent_choices(tokens))
+            self._accent_cache = (key, choices)
+        return self._accent_cache[1]
+
+    @Slot(str, result=bool)
+    def setAccent(self, name: str) -> bool:
+        """Troca a cor de destaque numa edição só; uma cor que quebre o contraste é recusada e desfeita."""
+        try:
+            changes = appearance.accent_changes(self._session, name)
+            self._session.set_many(changes)
+        except MatizError as exc:
+            self.message.emit(str(exc), True)
+            return False
+        report = self._session.report()
+        if not report.valid:
+            self._session.drop_last()
+            self._refresh()
+            problems = " · ".join(issue.message for issue in report.issues[:2])
+            self.message.emit(_("Essa cor deixaria textos ilegíveis: {problems}").format(problems=problems), True)
+            return False
+        self._refresh()
+        return True
 
     @Slot(str)
     def reset(self, path: str) -> None:

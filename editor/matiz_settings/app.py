@@ -7,12 +7,15 @@ import json
 import os
 import sys
 from collections.abc import Mapping, Sequence
+from functools import partial
 from pathlib import Path
 from typing import Any
 
+from matiz.errors import MatizError
 from matiz.i18n import _
-from matiz.themes import DEFAULT_THEME
-from matiz_editor.app import installed_theme
+from matiz.themes import DEFAULT_THEME, available
+from matiz_editor.app import default_build, default_overrides, installed_theme
+from matiz_editor.session import Session
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 QML_DIR = Path(__file__).resolve().parent / "qml"
@@ -21,6 +24,8 @@ HOST_IMPORT_DIR = REPO_ROOT / "build-settings" / "qml"
 THEME_FILE = "matiz-settings/theme.json"
 # Versão do formato do tema do app (generator/matiz/apptheme.py).
 THEME_FORMAT = 1
+# Páginas do Matiz na lateral; as outras são as categorias dos módulos do KDE.
+MATIZ_PAGES = ("appearance", "editor", "apply", "about")
 
 
 def read_metadata(path: Path) -> Mapping[str, Any] | None:
@@ -64,10 +69,23 @@ def read_theme(path: Path) -> dict[str, Any]:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="matiz-settings", description=_("Configurações do Matiz."))
     parser.add_argument("--theme-json", type=Path, help=_("tema do app (padrão: o instalado)"))
-    parser.add_argument("--page", default="", help=_("página inicial: about, ou a categoria dos módulos do KDE"))
+    parser.add_argument(
+        "--page",
+        default="appearance",
+        help=_("página inicial: appearance, editor, apply, about ou a categoria dos módulos do KDE"),
+    )
     parser.add_argument("--module", default="", help=_("módulo do KDE a abrir (kcm_colors, por exemplo)"))
     parser.add_argument("--screenshot", type=Path, help=_("salva uma captura da janela e sai (verificação)"))
     return parser
+
+
+def open_session(env: dict[str, str]) -> Session:
+    """A edição do tema instalado (ou do padrão), com a sobreposição do usuário, como no editor."""
+    themes_dir = REPO_ROOT / "themes"
+    theme = installed_theme(env) or DEFAULT_THEME
+    if theme not in available(themes_dir):
+        theme = DEFAULT_THEME
+    return Session(themes_dir, theme, default_overrides(env, theme))
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -87,6 +105,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (OSError, ValueError) as exc:
         print(_("Erro: {error}").format(error=exc), file=sys.stderr)
         return 1
+    try:
+        session = open_session(env)
+    except MatizError as exc:
+        print(_("Erro: {error}").format(error=exc), file=sys.stderr)
+        return 1
     if not (HOST_IMPORT_DIR / "org/graphiteblue/settings/qmldir").is_file():
         print(
             _("Erro: falta o módulo QML do app ({path}). Rode `make settings`.").format(path=HOST_IMPORT_DIR),
@@ -101,7 +124,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     from PySide6.QtQuickControls2 import QQuickStyle
     from PySide6.QtWidgets import QApplication
 
-    from matiz_editor.bridge import Translator
+    from matiz_editor.bridge import EditorBridge, Translator
     from matiz_settings.bridge import SettingsBridge
 
     app = QApplication([sys.argv[0]])
@@ -115,7 +138,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     engine = QQmlApplicationEngine()
     engine.addImportPath(str(HOST_IMPORT_DIR))
     engine.rootContext().setContextProperty("i18n", Translator(engine))
-    engine.setInitialProperties({"settings": bridge, "initialPage": args.page, "initialModule": args.module})
+    # O editor de temas (ADR 0004) dentro das Configurações: as páginas Aparência, Editor e Aplicar.
+    editor = EditorBridge(
+        session, REPO_ROOT / "src", default_build(env), REPO_ROOT, overrides_for=partial(default_overrides, env)
+    )
+    # Filhos do motor: vivem até a QML ser destruída (variáveis locais sairiam antes, ao fechar, e as
+    # ligações ainda avaliadas acusariam "null").
+    bridge.setParent(engine)
+    editor.setParent(engine)
+    engine.setInitialProperties(
+        {"settings": bridge, "editor": editor, "initialPage": args.page, "initialModule": args.module}
+    )
     engine.load(QUrl.fromLocalFile(str(QML_DIR / "Main.qml")))
     if not engine.rootObjects():
         print(_("Erro: a interface QML não carregou (veja as mensagens acima)."), file=sys.stderr)

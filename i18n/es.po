@@ -21,6 +21,14 @@ msgstr "  - {path} ({count} archivos de {source})"
 msgid "  - {path}: tema {theme} e cursores {cursors}"
 msgstr "  - {path}: tema {theme} y cursores {cursors}"
 
+#: editor/matiz_settings/qml/EditorPage.qml
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+#: editor/matiz_settings/qml/Main.qml
+msgid "%1 alteração(ões) não salva(s)"
+msgstr "%1 cambio(s) sin guardar"
+
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "%1 aparelhos"
 msgstr "%1 dispositivos"
@@ -143,6 +151,7 @@ msgid "%1% de opacidade"
 msgstr "%1% de opacidad"
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/EditorPage.qml
 msgid "%1:1 (mín. %2)"
 msgstr "%1:1 (mín. %2)"
 
@@ -166,6 +175,14 @@ msgstr "1 nueva"
 #: generator/matiz/tokens.py
 msgid "<raiz>"
 msgstr "<raíz>"
+
+#: editor/matiz_editor/appearance.py
+msgid "A cor de destaque foi editada à mão ({path}); troque-a no editor do tema."
+msgstr "El color de acento se editó a mano ({path}); cámbielo en el editor del tema."
+
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "A cor de destaque foi editada à mão; troque-a no editor do tema."
+msgstr "El color de acento se editó a mano; cámbielo en el editor del tema."
 
 #: editor/matiz_editor/qml/Main.qml
 msgid "A edição atual não pode ser salva: %1 problema(s). %2"
@@ -255,6 +272,11 @@ msgstr "Eliminado"
 msgid "Aparece depois do login, enquanto o Plasma carrega."
 msgstr "Aparece después de iniciar sesión, mientras Plasma se carga."
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+#: editor/matiz_settings/qml/Main.qml
+msgid "Aparência"
+msgstr "Apariencia"
+
 #: editor/matiz_editor/qml/ApplyPage.qml
 msgid "Aplicado"
 msgstr "Aplicado"
@@ -272,12 +294,14 @@ msgid "Aplicando: {step}"
 msgstr "Aplicando: {step}"
 
 #: editor/matiz_editor/actions.py
+#: editor/matiz_settings/qml/Main.qml
 #: editor/matiz_settings/qml/ModulePage.qml
 msgid "Aplicar"
 msgstr "Aplicar"
 
 #: editor/matiz_editor/qml/ApplyPage.qml
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/ApplyPageFrame.qml
 msgid "Aplicar no desktop"
 msgstr "Aplicar en el escritorio"
 
@@ -443,6 +467,10 @@ msgstr "Copias de seguridad: {count} (la más reciente: {id})"
 msgid "Bandeja da barra superior: apps em segundo plano, área de transferência e KDE Connect, arrastáveis entre a barra e o painel da seta"
 msgstr "Bandeja de la barra superior: apps en segundo plano, portapapeles y KDE Connect, que se pueden arrastrar entre la barra y el panel de la flecha"
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Barra e dock com %1% de opacidade; menus com %2%."
+msgstr "Barra y dock con %1% de opacidad; menús con %2%."
+
 #: src/plasma/look-and-feel/metadata.json.in
 msgid "Barra superior, dock e widgets do %1, modo %2"
 msgstr "Barra superior, dock y widgets de %1, modo %2"
@@ -458,6 +486,10 @@ msgstr "Barra, tarjetas, dock y consejos emergentes con la opacidad de Glass y d
 #: editor/matiz_editor/qml/Main.qml
 msgid "Barra, dock e widgets"
 msgstr "Barra, dock y widgets"
+
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Barra, dock, menus e dicas translúcidos, com o desfoque do KWin por trás."
+msgstr "Barra, dock, menús y sugerencias translúcidos, con el desenfoque de KWin detrás."
 
 #: src/plasma/plasmoids/power/contents/ui/PowerView.qml
 msgid "Bloquear a tela"
@@ -544,6 +576,14 @@ msgstr "Cada Palabra"
 msgid "Cada ação gera o tema com a sobreposição gravada e mostra o plano antes de mudar qualquer coisa. O instalador faz backup do que troca, e Desfazer volta ao que havia antes. O que é do sistema (a tela de login) pede a senha de administrador."
 msgstr "Cada acción genera el tema con la superposición guardada y muestra el plan antes de cambiar nada. El instalador hace una copia de seguridad de lo que cambia, y Deshacer vuelve a lo que había antes. Lo que es del sistema (la pantalla de inicio de sesión) pide la contraseña de administrador."
 
+#: editor/matiz_settings/qml/EditorPage.qml
+msgid "Cada cor, medida e fonte do tema %1. Nada é gravado sem Salvar, e nenhuma edição que deixe texto ilegível pode ser salva."
+msgstr "Cada color, medida y fuente del tema %1. Nada se guarda sin Guardar, y ninguna edición que deje texto ilegible se puede guardar."
+
+#: editor/matiz_settings/qml/ApplyPageFrame.qml
+msgid "Cada parte do tema, com o estado atual. Toda ação mostra antes o plano do instalador, que faz backup do que troca."
+msgstr "Cada parte del tema, con su estado actual. Toda acción muestra antes el plan del instalador, que hace copia de seguridad de lo que cambia."
+
 #: vitral/src/operations.cpp
 msgid "Caminho copiado"
 msgstr "Ruta copiada"
@@ -555,8 +595,8 @@ msgid "Cancelado: nada foi alterado."
 msgstr "Cancelado: no se modificó nada."
 
 #: editor/matiz_editor/qml/Preview.qml
+#: editor/matiz_settings/qml/ThemedDialog.qml
 #: vitral/qml/ThemedDialog.qml
-#: vitral/src/operations.cpp
 msgid "Cancelar"
 msgstr "Cancelar"
 
@@ -776,6 +816,7 @@ msgid "Configurações rápidas"
 msgstr "Ajustes rápidos"
 
 #: editor/matiz_editor/qml/Preview.qml
+#: editor/matiz_settings/qml/ThemedDialog.qml
 msgid "Confirmar"
 msgstr "Confirmar"
 
@@ -790,6 +831,7 @@ msgid "Continuar?"
 msgstr "¿Continuar?"
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/EditorPage.qml
 msgid "Contraste"
 msgstr "Contraste"
 
@@ -817,11 +859,16 @@ msgstr "Copiar archivos aquí"
 msgid "Copiar caminho"
 msgstr "Copiar ruta"
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Cor de destaque"
+msgstr "Color de acento"
+
 #: editor/matiz_editor/bridge.py
 msgid "Cores ANSI"
 msgstr "Colores ANSI"
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/AppearancePage.qml
 msgid "Corrija os problemas da edição para ajustar o Glass."
 msgstr "Corrija los problemas de la edición para ajustar Glass."
 
@@ -868,6 +915,7 @@ msgid "Decoração: Breeze do tema; `decoration revert` volta à anterior."
 msgstr "Decoración: Breeze del tema; `decoration revert` vuelve a la anterior."
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/Main.qml
 msgid "Depois de Aplicar, o sistema pede a senha de administrador; nada muda se ela for cancelada."
 msgstr "Después de Aplicar, el sistema pide la contraseña de administrador; no cambia nada si se cancela."
 
@@ -890,6 +938,7 @@ msgstr "Rendimiento"
 
 #: editor/matiz_editor/actions.py
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/Main.qml
 msgid "Desfazer"
 msgstr "Deshacer"
 
@@ -938,6 +987,7 @@ msgid "Disco"
 msgstr "Disco"
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/AppearancePage.qml
 msgid "Discreto"
 msgstr "Discreto"
 
@@ -989,9 +1039,22 @@ msgstr "Descargas"
 msgid "Economia"
 msgstr "Ahorro"
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Editando o tema instalado."
+msgstr "Editando el tema instalado."
+
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Editando outro tema: aplicar troca o tema instalado."
+msgstr "Editando otro tema: aplicar reemplaza el tema instalado."
+
 #: editor/matiz_editor/app.py
 msgid "Editor de temas do Matiz."
 msgstr "Editor de temas de Matiz."
+
+#: editor/matiz_settings/qml/EditorPage.qml
+#: editor/matiz_settings/qml/Main.qml
+msgid "Editor do tema"
+msgstr "Editor del tema"
 
 #: editor/matiz_editor/bridge.py
 msgid "Efeitos"
@@ -1002,6 +1065,7 @@ msgid "Ejetar / desmontar"
 msgstr "Expulsar / desmontar"
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/EditorPage.qml
 msgid "Em superfícies translúcidas vale o pior fundo: a superfície sobre preto ou sobre branco."
 msgstr "En superficies translúcidas cuenta el peor fondo: la superficie sobre negro o sobre blanco."
 
@@ -1116,6 +1180,10 @@ msgid "Esquema de cores, tema do Plasma, perfil do Konsole, ícones, cursores, p
 msgstr "Esquema de color, tema de Plasma, perfil de Konsole, iconos, cursores, fondo de escritorio, Kvantum, Vitral, tema global y tipos de letra, en su carpeta personal; aplica colores, tema de Plasma y Konsole. Con otro tema instalado, cambia de tema y vuelve a aplicar lo que esté aplicado."
 
 #: editor/matiz_editor/bridge.py
+msgid "Essa cor deixaria textos ilegíveis: {problems}"
+msgstr "Ese color dejaría textos ilegibles: {problems}"
+
+#: editor/matiz_editor/bridge.py
 msgid "Estado atualizado."
 msgstr "Estado actualizado."
 
@@ -1187,6 +1255,10 @@ msgstr "Cerrar (Espacio)"
 msgid "Fechar aba (Ctrl+W)"
 msgstr "Cerrar pestaña (Ctrl+W)"
 
+#: editor/matiz_settings/qml/Main.qml
+msgid "Fechar aviso"
+msgstr "Cerrar aviso"
+
 #: vitral/qml/Main.qml
 msgid "Fechar este painel (F3)"
 msgstr "Cerrar este panel (F3)"
@@ -1198,6 +1270,10 @@ msgstr "Cerrar todas"
 #: src/plasma/plasmoids/dock/contents/ui/main.qml
 msgid "Fixar no dock"
 msgstr "Fijar en el dock"
+
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Foco, seleção, itens ativos e barras de progresso. Só aparecem as cores que mantêm o texto legível."
+msgstr "Foco, selección, elementos activos y barras de progreso. Solo aparecen los colores que mantienen el texto legible."
 
 #: editor/matiz_editor/actions.py
 msgid "Fontes"
@@ -1275,9 +1351,21 @@ msgstr "Gestor de inicio de sesión: {manager}"
 msgid "Gerenciador de login: {unit}"
 msgstr "Gestor de inicio de sesión: {unit}"
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Glass"
+msgstr "Glass"
+
 #: vitral/qml/Main.qml
 msgid "Grade (Ctrl+1)"
 msgstr "Cuadrícula (Ctrl+1)"
+
+#: editor/matiz_settings/qml/Main.qml
+msgid "Grava as alterações e mostra o plano do instalador para atualizar o tema no desktop."
+msgstr "Guarda los cambios y muestra el plan del instalador para actualizar el tema en el escritorio."
+
+#: editor/matiz_settings/qml/Main.qml
+msgid "Grava as alterações no seu perfil (%1). Uma cópia da versão anterior fica ao lado."
+msgstr "Guarda los cambios en su perfil (%1). Una copia de la versión anterior queda al lado."
 
 #: scripts/matiz_install/paths.py
 msgid "HOME inválido: {value!r}"
@@ -1361,7 +1449,12 @@ msgstr "Instale primero el tema"
 msgid "Intensidade do Glass"
 msgstr "Intensidad de Glass"
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Intensidade do desfoque"
+msgstr "Intensidad del desenfoque"
+
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/AppearancePage.qml
 msgid "Intenso"
 msgstr "Intenso"
 
@@ -1651,6 +1744,10 @@ msgstr "Modo de energía"
 msgid "Modo de teste: sem o serviço do SDDM, a senha não é conferida."
 msgstr "Modo de prueba: sin el servicio de SDDM, la contraseña no se comprueba."
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Modo visual"
+msgstr "Modo visual"
+
 #: src/plasma/plasmoids/launcher/contents/ui/LauncherView.qml
 msgid "Modo visual:"
 msgstr "Modo visual:"
@@ -1784,6 +1881,10 @@ msgstr "No hay resultados para “%1”"
 msgid "Nenhum resultado. Tente outro nome."
 msgstr "No hay resultados. Pruebe con otro nombre."
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Nenhum tema do Matiz instalado ainda."
+msgstr "Aún no hay ningún tema de Matiz instalado."
+
 #: scripts/matiz_install/installer.py
 msgid "Nenhum tema do Matiz instalado."
 msgstr "No hay ningún tema de Matiz instalado."
@@ -1916,6 +2017,10 @@ msgstr "El archivo de superposición se indicó con {option}: vale para un solo 
 msgid "O atual fica registrado em {path}; `revert` volta a ele."
 msgstr "El actual queda registrado en {path}; `revert` vuelve a él."
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "O desfoque atrás das superfícies é do KWin: ajuste-o no efeito Desfocar."
+msgstr "El desenfoque detrás de las superficies es de KWin: ajústelo en el efecto Desenfocar."
+
 #: scripts/matiz_install/installer.py
 msgid "O estado atual desses arquivos vai antes para um novo backup."
 msgstr "El estado actual de esos archivos se guarda antes en una nueva copia de seguridad."
@@ -1925,6 +2030,7 @@ msgid "O gerenciador de login não muda; use `enable` para trocar."
 msgstr "El gestor de inicio de sesión no cambia; use `enable` para cambiarlo."
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/Main.qml
 msgid "O instalador faz backup do que troca."
 msgstr "El instalador hace una copia de seguridad de lo que cambia."
 
@@ -2133,6 +2239,10 @@ msgstr "Pausar"
 msgid "Permissões"
 msgstr "Permisos"
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Personalize o visual do sistema e a transparência das janelas."
+msgstr "Personalice el aspecto del sistema y la transparencia de las ventanas."
+
 #: scripts/matiz_install/installer.py
 msgid "Plasma {version}"
 msgstr "Plasma {version}"
@@ -2151,6 +2261,7 @@ msgid "Propriedades"
 msgstr "Propiedades"
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/EditorPage.qml
 msgid "Prévia"
 msgstr "Vista previa"
 
@@ -2181,6 +2292,7 @@ msgid "Rede"
 msgstr "Red"
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/Main.qml
 msgid "Refazer"
 msgstr "Rehacer"
 
@@ -2234,9 +2346,9 @@ msgstr "Repita `install --theme {theme} --mode {mode}` para completar el cambio,
 msgid "Repita `install` para tentar de novo ou use `uninstall` para desfazer."
 msgstr "Repita `install` para volver a intentarlo o use `uninstall` para deshacer."
 
+#: editor/matiz_settings/qml/Main.qml
 #: editor/matiz_settings/qml/ModulePage.qml
 #: vitral/qml/DetailsPanel.qml
-#: vitral/qml/Main.qml
 msgid "Restaurar"
 msgstr "Restaurar"
 
@@ -2245,6 +2357,7 @@ msgid "Restaurar o backup {id} ({created}, {reason}):"
 msgstr "Restaurar la copia de seguridad {id} ({created}, {reason}):"
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/Main.qml
 msgid "Restaurar padrões"
 msgstr "Restaurar valores predeterminados"
 
@@ -2253,6 +2366,7 @@ msgid "Restaurar tamanho"
 msgstr "Restaurar tamaño"
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/Main.qml
 msgid "Restaurar todos os padrões?"
 msgstr "¿Restaurar todos los valores predeterminados?"
 
@@ -2284,9 +2398,25 @@ msgstr "Cerrar sesión…"
 msgid "Salva uma captura da janela e sai (verificação)."
 msgstr "Guarda una captura de la ventana y sale (verificación)."
 
+#: editor/matiz_settings/qml/Main.qml
+msgid "Salvar"
+msgstr "Guardar"
+
 #: editor/matiz_editor/qml/Main.qml
 msgid "Salvar a sobreposição?"
 msgstr "¿Guardar la superposición?"
+
+#: editor/matiz_settings/qml/Main.qml
+msgid "Salvar as alterações?"
+msgstr "¿Guardar los cambios?"
+
+#: editor/matiz_settings/qml/Main.qml
+msgid "Salvar e aplicar"
+msgstr "Guardar y aplicar"
+
+#: editor/matiz_settings/qml/Main.qml
+msgid "Salvar e aplicar?"
+msgstr "¿Guardar y aplicar?"
 
 #: editor/matiz_editor/qml/Main.qml
 msgid "Salvar…"
@@ -2420,6 +2550,10 @@ msgstr "Acerca de"
 msgid "Sobreposição: %1"
 msgstr "Superposición: %1"
 
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Solid"
+msgstr "Solid"
+
 #: editor/matiz_editor/qml/Main.qml
 msgid "Solid: todas as superfícies opacas."
 msgstr "Solid: todas las superficies opacas."
@@ -2444,6 +2578,10 @@ msgstr "Reemplazar"
 #: vitral/qml/BatchRenameDialog.qml
 msgid "Substituir por"
 msgstr "Reemplazar por"
+
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Superfícies opacas, sem desfoque: o mais leve e o de leitura mais firme."
+msgstr "Superficies opacas, sin desenfoque: el más ligero y el de lectura más firme."
 
 #: src/sddm/theme/Main.qml
 msgid "Suspender"
@@ -2505,6 +2643,7 @@ msgid "Tela de login: usar o SDDM"
 msgstr "Pantalla de inicio de sesión: usar SDDM"
 
 #: editor/matiz_editor/actions.py
+#: editor/matiz_settings/qml/AppearancePage.qml
 msgid "Tema"
 msgstr "Tema"
 
@@ -2588,6 +2727,10 @@ msgstr "Reproducir"
 msgid "Todos"
 msgstr "Todas"
 
+#: editor/matiz_settings/qml/Main.qml
+msgid "Todos os tokens do tema voltam aos valores do projeto. Dá para desfazer, e nada é gravado sem Salvar."
+msgstr "Todos los tokens del tema vuelven a los valores del proyecto. Se puede deshacer, y nada se guarda sin Guardar."
+
 #: editor/matiz_editor/qml/Main.qml
 msgid "Todos os tokens voltam aos valores do projeto. Dá para desfazer."
 msgstr "Todos los tokens vuelven a los valores del proyecto. Se puede deshacer."
@@ -2597,12 +2740,17 @@ msgid "Tokens que mudam em relação ao arquivo gravado:"
 msgstr "Tokens que cambian respecto al archivo guardado:"
 
 #: editor/matiz_editor/qml/Main.qml
+#: editor/matiz_settings/qml/Main.qml
 msgid "Trabalhando…"
 msgstr "Trabajando…"
 
 #: generator/matiz/cli.py
 msgid "Traduções incompletas: {count} problema(s)."
 msgstr "Traducciones incompletas: {count} problema(s)."
+
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Transparência do Glass"
+msgstr "Transparencia de Glass"
 
 #: editor/matiz_editor/actions.py
 msgid "Troca o gerenciador de login pelo SDDM no próximo boot. Desfazer volta ao anterior e remove o tema do sistema."
@@ -2623,6 +2771,14 @@ msgstr "Cambiar el menú de aplicaciones de la barra por el lanzador de Matiz, e
 #: scripts/matiz_install/installer.py
 msgid "Trocar o tema {old} por {theme} {mode}: {components}"
 msgstr "Cambiar el tema {old} por {theme} {mode}: {components}"
+
+#: editor/matiz_settings/qml/Main.qml
+msgid "Tudo salvo."
+msgstr "Todo guardado."
+
+#: editor/matiz_settings/qml/AppearancePage.qml
+msgid "Um controle só para a barra, o dock, os menus, as dicas e o terminal. O máximo é o nível em que todo texto continua legível."
+msgstr "Un solo control para la barra, el dock, los menús, las sugerencias y la terminal. El máximo es el nivel en el que todo el texto sigue legible."
 
 #: editor/matiz_editor/qml/Main.qml
 msgid "Um único controle regula a translucidez da barra, dos menus, das dicas, dos widgets e do terminal. O limite é o maior nível em que todas as regras de contraste continuam valendo."
@@ -3287,6 +3443,10 @@ msgstr "contenido adicional después de la expresión: {text!r}"
 msgid "contraste[{mode}] {label}"
 msgstr "contraste[{mode}] {label}"
 
+#: editor/matiz_editor/appearance.py
+msgid "cor da paleta inválida: {name!r}"
+msgstr "color de paleta no válido: {name!r}"
+
 #: generator/matiz/cursors.py
 msgid "cor inválida ou selo repetido"
 msgstr "color no válido o sello repetido"
@@ -3567,6 +3727,7 @@ msgstr "extensión sin validador; use .qml, .json, .xml, .svg o .js"
 
 #: editor/matiz_editor/qml/Main.qml
 #: editor/matiz_editor/session.py
+#: editor/matiz_settings/qml/EditorPage.qml
 msgid "falha"
 msgstr "fallo"
 
@@ -4371,8 +4532,8 @@ msgid "página inicial (seção dos tokens, glass, contrast ou apply)"
 msgstr "página inicial (sección de los tokens, glass, contrast o apply)"
 
 #: editor/matiz_settings/app.py
-msgid "página inicial: about, ou a categoria dos módulos do KDE"
-msgstr "página inicial: about, o la categoría de los módulos de KDE"
+msgid "página inicial: appearance, editor, apply, about ou a categoria dos módulos do KDE"
+msgstr "página inicial: appearance, editor, apply, about o la categoría de los módulos de KDE"
 
 #: generator/matiz/cursors.py
 msgid "quadro de cursor animado sem delay"

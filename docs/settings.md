@@ -1,6 +1,6 @@
 # Configurações do Matiz
 
-App de configurações no padrão visual do Matiz (ADR 0020), no lugar da moldura das Configurações do Sistema do KDE, que continuam instaladas. Esta página descreve a etapa 1; as próximas (Aparência com o editor, Papel de parede, Dock e widgets, Atalhos, páginas de sistema e integração com a barra) estão no ADR.
+App de configurações no padrão visual do Matiz (ADR 0020), no lugar da moldura das Configurações do Sistema do KDE, que continuam instaladas. Esta página descreve as etapas 1 (moldura e módulos do KDE) e 2 (Aparência e o editor do tema); as próximas (Papel de parede, Dock e widgets, Atalhos, páginas de sistema e integração com a barra) estão no ADR.
 
 ## Abrir
 
@@ -8,7 +8,7 @@ App de configurações no padrão visual do Matiz (ADR 0020), no lugar da moldur
 make settings         # compila o módulo QML em C++ (editor/settingshost/) em build-settings/
 make settings-run     # gera os temas e abre o app; MODE=solid e THEME=brasa escolhem o tema
 scripts/matiz-settings --module kcm_colors   # abre direto num módulo do KDE
-scripts/matiz-settings --page appearance     # abre numa categoria (o id das categorias do KDE)
+scripts/matiz-settings --page editor         # appearance (padrão), editor, apply, about ou uma categoria do KDE
 ```
 
 Exige PySide6 e o KCMUtils do KF6 (as mesmas bibliotecas das Configurações do Sistema). O tema do app é o `matiz-settings/theme.json` instalado pelo componente `settings` (`matiz-install install`), o do build do repositório ou o de `--theme-json`; trocar entre Glass e Solid regrava o arquivo, e a janela acompanha.
@@ -21,6 +21,20 @@ Exige PySide6 e o KCMUtils do KF6 (as mesmas bibliotecas das Configurações do 
 - Módulos do KDE em QML abertos dentro da página, com **Padrões**, **Restaurar** e **Aplicar** (o cadeado aparece quando o módulo pede senha de administrador). As páginas que o módulo abre por cima voltam pela seta do cabeçalho. Um módulo que não abre mostra o motivo na página.
 - Módulos ainda em Qt Widgets (conexões de rede, data e hora, fontes, Alt+Tab, entre outros) têm a seta de fora na lista e abrem na janela do KDE (`kcmshell6`).
 
+## Páginas do Matiz
+
+As páginas do Matiz usam o editor de temas (`matiz_editor`, `editor.md`): a mesma edição, o mesmo arquivo de sobreposição (`~/.config/matiz/themes/<tema>/overrides.toml`), a mesma validação e o mesmo caminho até o desktop. O app abre no tema instalado.
+
+- **Aparência**, como no modelo do usuário:
+  - **Tema**: Obsidiana ou Brasa (com alterações não salvas, a troca é recusada, como no editor).
+  - **Modo visual**: cartões Solid e Glass, com uma miniatura no modo e as cores da edição atual. O escolhido é o do desktop; clicar no outro pede o plano do instalador para reinstalar no modo novo.
+  - **Transparência do Glass**: o nível do Glass (`modes.glass.level`), limitado ao máximo legível, com a opacidade resultante da barra e dos menus. A intensidade do desfoque é do KWin: a linha abre o módulo de efeitos do KDE dentro do app.
+  - **Cor de destaque**: as cores vivas da paleta com que todas as regras de contraste continuam valendo. Escolher uma troca o acento, o foco e a seleção numa edição só (um Ctrl+Z volta tudo); uma cor que deixaria texto ilegível é recusada.
+- **Editor do tema**: todas as seções de tokens, a página de contraste e a prévia Glass/Solid do editor.
+- **Aplicar no desktop**: a página Aplicar do editor (tema, layout, fontes, decoração, Dolphin, estilo, Vitral, papel de parede, cursores, tela de abertura e tela de login).
+- **Restaurar padrões**, no pé da lateral: todos os tokens voltam aos do projeto, sem gravar nada.
+- Rodapé das páginas Aparência e Editor: alterações não salvas, **Desfazer** (Ctrl+Z), **Refazer** (Ctrl+Shift+Z), **Salvar** (Ctrl+S) e **Salvar e aplicar**. Salvar mostra antes a diferença; aplicar gera o tema, roda o instalador em simulação e só aplica depois da confirmação do plano, que diz o que vai ter backup. Com tudo salvo, o botão principal vira **Aplicar**.
+
 ## Limitações
 
 - O miolo dos módulos do KDE segue o layout do KDE, com as cores, fontes e controles do tema.
@@ -28,6 +42,8 @@ Exige PySide6 e o KCMUtils do KF6 (as mesmas bibliotecas das Configurações do 
 - Mensagens do KF6 no terminal ao abrir módulos estão descritas no ADR 0020; não afetam o módulo.
 
 ## Testes
+
+- `tests/test_settings_appearance.py`: edições em grupo e tentativas na sessão, escolha e troca da cor de destaque nos dois temas (inclusive a recusa da que falha no contraste), a ponte, e o app aberto fora da tela nas páginas Aparência, Editor, Aplicar e numa categoria do KDE, sem avisos de QML e sem gravar nada.
 
 - `tests/test_settings_catalog.py`: idiomas, categorias, filtros do KDE (sem categoria, `FormFactors`, plataforma, página inicial), agrupamento, ordem e busca; e a leitura dos módulos instalados, só leitura.
 - `make settings-test`: o `KcmHost` em C++ abre um módulo do Plasma, troca de módulo, segue o tamanho do item e diz por que um módulo não abriu (QtTest fora da tela, com o D-Bus e o HOME isolados de `vitral/tests/isolated.sh`).

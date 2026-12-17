@@ -1,5 +1,7 @@
 # Aplicativo editor
 
+> As Configurações do Matiz (ADR 0020, `settings.md`) trazem este editor nas páginas Aparência, Editor do tema e Aplicar no desktop; o `matiz-editor` continua abrindo à parte até a etapa 5, que o leva à página Aparência.
+>
 > Tecnologia: PySide6 + QML/Kirigami (ADR 0004). Implementado em `editor/matiz_editor/`: o núcleo (`session.py`), a ponte com a interface (`bridge.py`) e a interface (`qml/`). Estado e evidências em `implementation-status.md`.
 >
 > Diferenças em relação a esta especificação, por ora:

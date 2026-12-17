@@ -11,11 +11,21 @@ ApplicationWindow {
     id: window
 
     required property var settings
+    // O editor de temas (matiz_editor.bridge): páginas Aparência, Editor do tema e Aplicar.
+    required property var editor
     required property string initialPage
     required property string initialModule
 
-    // "about", "category:<id>", "search" ou "module".
-    property string page: initialPage === "" || initialPage === "about" ? "about" : "category:" + initialPage
+    // Uma das páginas do Matiz ("appearance", "editor", "apply", "about"), "category:<id>", "search"
+    // ou "module".
+    readonly property var matizPages: ["appearance", "editor", "apply", "about"]
+    property string page: initialPage === "" ? "appearance"
+        : matizPages.indexOf(initialPage) >= 0 ? initialPage : "category:" + initialPage
+    // Muda a cada edição: as linhas dos tokens releem o valor.
+    property int revision: 0
+    property bool noticeIsError: false
+    // Depois de salvar pelo rodapé, pedir o plano de aplicação.
+    property bool applyAfterSave: false
     property var openModule: null
     // De onde o módulo foi aberto, para o botão de voltar.
     property string returnPage: ""
@@ -60,8 +70,25 @@ ApplicationWindow {
         window.page = "module";
     }
     function goBack() {
-        window.page = window.returnPage !== "" ? window.returnPage : "about";
+        window.page = window.returnPage !== "" ? window.returnPage : "appearance";
         window.openModule = null;
+    }
+    function openModuleById(id) {
+        const module = window.settings.module(id);
+        if (module.id !== undefined)
+            window.choose(module);
+    }
+    function requestSave(apply) {
+        window.applyAfterSave = apply;
+        saveDialog.open();
+    }
+    function saveNow() {
+        if (window.editor.dirty && !window.editor.save())
+            return;
+        if (!window.applyAfterSave)
+            return;
+        // O modo do desktop; numa instalação nova, o Glass.
+        window.editor.prepare("theme", "apply", window.editor.installedMode !== "" ? window.editor.installedMode : "glass");
     }
 
     onWidthChanged: updateBlur()
@@ -69,11 +96,8 @@ ApplicationWindow {
     onVisibilityChanged: updateBlur()
     Component.onCompleted: {
         updateBlur();
-        if (window.initialModule !== "") {
-            const module = window.settings.module(window.initialModule);
-            if (module.id !== undefined)
-                window.choose(module);
-        }
+        if (window.initialModule !== "")
+            window.openModuleById(window.initialModule);
     }
     Connections {
         target: window.settings
@@ -82,7 +106,53 @@ ApplicationWindow {
         }
         function onMessage(text, isError) {
             window.notice = text;
+            window.noticeIsError = isError;
         }
+    }
+    Connections {
+        target: window.editor
+        function onChanged() {
+            window.revision++;
+        }
+        function onMessage(text, isError) {
+            window.notice = text;
+            window.noticeIsError = isError;
+        }
+        function onThemeSwitched() {
+            // Um tema derivado pode ter outras cores: a página relê a lista de tokens.
+            content.active = false;
+            content.active = true;
+        }
+        function onPlanReady(title, plan, needsPassword) {
+            planDialog.title = title;
+            planDialog.plan = plan;
+            planDialog.text = needsPassword
+                ? i18n.t("Depois de Aplicar, o sistema pede a senha de administrador; nada muda se ela for cancelada.")
+                : i18n.t("O instalador faz backup do que troca.");
+            planDialog.open();
+        }
+    }
+    // Um aviso que não é erro some sozinho; o de erro fica até ser fechado.
+    Timer {
+        id: noticeTimer
+        interval: 6000
+        onTriggered: if (!window.noticeIsError) window.notice = ""
+    }
+    onNoticeChanged: if (notice !== "") noticeTimer.restart()
+    Shortcut {
+        sequences: [StandardKey.Undo]
+        enabled: window.editor.canUndo && !window.editor.readOnly
+        onActivated: window.editor.undo()
+    }
+    Shortcut {
+        sequences: [StandardKey.Redo]
+        enabled: window.editor.canRedo && !window.editor.readOnly
+        onActivated: window.editor.redo()
+    }
+    Shortcut {
+        sequences: [StandardKey.Save]
+        enabled: window.editor.dirty && !window.editor.readOnly
+        onActivated: window.requestSave(false)
     }
 
     Rectangle {
@@ -211,7 +281,7 @@ ApplicationWindow {
                                 if (text.trim() !== "")
                                     window.page = "search";
                                 else if (window.page === "search")
-                                    window.page = "about";
+                                    window.page = "appearance";
                             }
                             Keys.onEscapePressed: text = ""
                         }
@@ -227,13 +297,23 @@ ApplicationWindow {
                                 spacing: 2
 
                                 SectionLabel { text: "Matiz" }
-                                NavItem {
-                                    ui: ui
-                                    Layout.fillWidth: true
-                                    glyph: "info"
-                                    text: i18n.t("Sobre")
-                                    selected: window.page === "about"
-                                    onClicked: window.page = "about"
+                                Repeater {
+                                    model: [
+                                        { key: "appearance", glyph: "appearance", text: i18n.t("Aparência") },
+                                        { key: "editor", glyph: "brush", text: i18n.t("Editor do tema") },
+                                        { key: "apply", glyph: "upload", text: i18n.t("Aplicar no desktop") },
+                                        { key: "about", glyph: "info", text: i18n.t("Sobre") }
+                                    ]
+                                    delegate: NavItem {
+                                        required property var modelData
+                                        ui: ui
+                                        Layout.fillWidth: true
+                                        glyph: modelData.glyph
+                                        text: modelData.text
+                                        selected: window.page === modelData.key
+                                                  || (window.page === "module" && window.returnPage === modelData.key)
+                                        onClicked: window.page = modelData.key
+                                    }
                                 }
                                 SectionLabel {
                                     text: i18n.t("Sistema")
@@ -254,6 +334,14 @@ ApplicationWindow {
                                 }
                             }
                         }
+                        NavItem {
+                            ui: ui
+                            Layout.fillWidth: true
+                            glyph: "reset"
+                            text: i18n.t("Restaurar padrões")
+                            enabled: !window.editor.readOnly
+                            onClicked: resetDialog.open()
+                        }
                     }
                     Rectangle {
                         anchors.right: parent.right
@@ -268,24 +356,106 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    Loader {
-                        id: content
+                    ColumnLayout {
                         anchors.fill: parent
                         anchors.margins: 24
-                        sourceComponent: window.page === "about" ? aboutPage
-                                       : window.page === "module" ? modulePage
-                                       : window.page === "search" ? searchPage
-                                       : categoryPage
-                    }
-                    Text {
-                        anchors.bottom: parent.bottom
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottomMargin: 6
-                        visible: window.notice !== ""
-                        text: window.notice
-                        color: ui.color("color.state.negative")
-                        font.family: ui.typography.ui_family
-                        font.pointSize: ui.typography.small_size_pt + 1
+                        spacing: 12
+
+                        Loader {
+                            id: content
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            sourceComponent: window.page === "appearance" ? appearancePage
+                                           : window.page === "editor" ? editorPage
+                                           : window.page === "apply" ? applyPage
+                                           : window.page === "about" ? aboutPage
+                                           : window.page === "module" ? modulePage
+                                           : window.page === "search" ? searchPage
+                                           : categoryPage
+                        }
+                        // Avisos do app e do editor (o último fica até o próximo; o X o fecha).
+                        Rectangle {
+                            visible: window.notice !== ""
+                            Layout.fillWidth: true
+                            implicitHeight: noticeRow.implicitHeight + 16
+                            radius: ui.geometry.radius_medium
+                            color: ui.alpha(window.noticeIsError ? "color.state.negative" : "color.accent.base", 0.12)
+                            border.width: ui.geometry.border_width
+                            border.color: ui.alpha(window.noticeIsError ? "color.state.negative" : "color.accent.base", 0.5)
+                            RowLayout {
+                                id: noticeRow
+                                anchors.fill: parent
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 4
+                                Text {
+                                    text: window.notice
+                                    color: ui.color("color.text.primary")
+                                    font.family: ui.typography.ui_family
+                                    font.pointSize: ui.typography.ui_size_pt
+                                    wrapMode: Text.WordWrap
+                                    Layout.fillWidth: true
+                                }
+                                IconButton {
+                                    ui: ui
+                                    glyph: "close"
+                                    tip: i18n.t("Fechar aviso")
+                                    onClicked: window.notice = ""
+                                }
+                            }
+                        }
+                        // Alterações do tema ainda não gravadas, nas páginas do Matiz.
+                        RowLayout {
+                            visible: (window.page === "appearance" || window.page === "editor")
+                                     && (window.editor.dirty || window.editor.canUndo || window.editor.canRedo || window.editor.busy)
+                            spacing: 8
+                            Layout.fillWidth: true
+
+                            Text {
+                                text: window.editor.busy ? i18n.t("Trabalhando…")
+                                    : window.editor.dirty ? i18n.t("%1 alteração(ões) não salva(s)").arg(window.editor.changes.length)
+                                    : i18n.t("Tudo salvo.")
+                                color: ui.color("color.text.secondary")
+                                font.family: ui.typography.ui_family
+                                font.pointSize: ui.typography.ui_size_pt
+                                Layout.fillWidth: true
+                            }
+                            TextButton {
+                                ui: ui
+                                glyph: "undo"
+                                text: i18n.t("Desfazer")
+                                enabled: window.editor.canUndo && !window.editor.readOnly
+                                onClicked: window.editor.undo()
+                            }
+                            TextButton {
+                                ui: ui
+                                glyph: "redo"
+                                text: i18n.t("Refazer")
+                                enabled: window.editor.canRedo && !window.editor.readOnly
+                                onClicked: window.editor.redo()
+                            }
+                            TextButton {
+                                ui: ui
+                                text: i18n.t("Salvar")
+                                enabled: window.editor.dirty && window.editor.valid && !window.editor.readOnly && !window.editor.busy
+                                onClicked: window.requestSave(false)
+                            }
+                            // Com tudo salvo, aplica o que está gravado (depois de um "Salvar" só, por exemplo).
+                            TextButton {
+                                ui: ui
+                                primary: true
+                                glyph: "check"
+                                text: window.editor.dirty ? i18n.t("Salvar e aplicar") : i18n.t("Aplicar")
+                                enabled: window.editor.valid && !window.editor.readOnly && !window.editor.busy
+                                onClicked: {
+                                    if (window.editor.dirty) {
+                                        window.requestSave(true);
+                                    } else {
+                                        window.applyAfterSave = true;
+                                        window.saveNow();
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -300,6 +470,93 @@ ApplicationWindow {
         Layout.leftMargin: 12
         Layout.topMargin: 2
         Layout.bottomMargin: 4
+    }
+
+    Component {
+        id: appearancePage
+        AppearancePage {
+            ui: ui
+            editor: window.editor
+            onOpenModule: id => window.openModuleById(id)
+        }
+    }
+    Component {
+        id: editorPage
+        EditorPage {
+            ui: ui
+            editor: window.editor
+            revision: window.revision
+        }
+    }
+    Component {
+        id: applyPage
+        ApplyPageFrame {
+            ui: ui
+            editor: window.editor
+        }
+    }
+
+    // --- Diálogos ----------------------------------------------------------------------
+    ThemedDialog {
+        id: saveDialog
+        ui: ui
+        title: window.applyAfterSave ? i18n.t("Salvar e aplicar?") : i18n.t("Salvar as alterações?")
+        text: window.applyAfterSave
+            ? i18n.t("Grava as alterações e mostra o plano do instalador para atualizar o tema no desktop.")
+            : i18n.t("Grava as alterações no seu perfil (%1). Uma cópia da versão anterior fica ao lado.").arg(window.editor.overridesPath)
+        acceptText: window.applyAfterSave ? i18n.t("Salvar e aplicar") : i18n.t("Salvar")
+        onAccepted: window.saveNow()
+
+        Repeater {
+            model: window.editor.changes
+            delegate: Text {
+                required property var modelData
+                text: modelData.path + ": " + modelData.saved + " → " + modelData.edited
+                color: ui.color("color.text.secondary")
+                font.family: ui.typography.mono_family
+                font.pointSize: ui.typography.ui_size_pt - 1
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+        }
+    }
+    // O plano do instalador (--dry-run): nada muda no desktop sem esta confirmação.
+    ThemedDialog {
+        id: planDialog
+        objectName: "planDialog"
+        property string plan: ""
+        ui: ui
+        acceptText: i18n.t("Aplicar")
+        width: Math.min(820, window.width - 80)
+        onAccepted: window.editor.confirm()
+        onRejected: window.editor.cancelPlan()
+
+        ScrollView {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(planText.implicitHeight + 8, window.height * 0.5)
+            contentWidth: availableWidth
+            Text {
+                id: planText
+                text: planDialog.plan
+                color: ui.color("color.text.primary")
+                font.family: ui.typography.mono_family
+                font.pointSize: ui.typography.ui_size_pt - 1
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                width: planDialog.availableWidth - 16
+            }
+        }
+    }
+    ThemedDialog {
+        id: resetDialog
+        ui: ui
+        title: i18n.t("Restaurar todos os padrões?")
+        text: i18n.t("Todos os tokens do tema voltam aos valores do projeto. Dá para desfazer, e nada é gravado sem Salvar.")
+        acceptText: i18n.t("Restaurar")
+        onAccepted: {
+            window.editor.resetAll();
+            window.page = "appearance";
+        }
     }
 
     Component {

@@ -8,7 +8,7 @@
 - Tecnologia: Python com PySide6, como o editor (ADR 0004), que reaproveita o núcleo do editor e o instalador; e um módulo QML pequeno em C++ (`editor/settingshost/`), só com o que não existe em Python: hospedar um módulo do KDE e pedir o blur ao KWin. O PySide6 do sistema usa o mesmo Qt do sistema (6.12.1 no ambiente de referência), o que permite carregar o módulo C++; verificado numa sessão isolada com os módulos de cores, telas e áreas de trabalho.
 - Etapas:
   1. Base: janela, lateral, busca e todos os módulos do KDE por categoria; página Sobre.
-  2. Aparência, com o editor: Solid/Glass, opacidade, desfoque, cor de destaque, temas, e o editor completo dos tokens com a prévia e a aplicação.
+  2. Aparência, com o editor: Solid/Glass, opacidade, desfoque, cor de destaque, temas, e o editor completo dos tokens com a prévia e a aplicação. Feita em 2026-12-17. O modelo do usuário tinha um controle de intensidade do desfoque; o tema não tem esse valor, porque a força do blur é do efeito Desfocar do KWin, para todo o desktop. A página abre esse módulo do KDE em vez de gravar no `kwinrc` por fora do instalador.
   3. Papel de parede, Dock e widgets, Atalhos.
   4. Páginas próprias de sistema: som, rede, Bluetooth, tela e brilho, Luz noturna, energia, notificações.
   5. Integração: lançador, engrenagem e pílula abrem o app; o `matiz-editor` abre a página Aparência.

@@ -207,8 +207,9 @@ class Session:
             else:
                 self._saved = _flatten(data)
         self._overrides: dict[str, Any] = dict(self._saved)
-        self._undo: list[_Edit] = []
-        self._redo: list[_Edit] = []
+        # Cada passo do desfazer é um grupo de edições (uma, ou várias de `set_many`).
+        self._undo: list[tuple[_Edit, ...]] = []
+        self._redo: list[tuple[_Edit, ...]] = []
 
     # --- Leitura ------------------------------------------------------------------
 
@@ -229,6 +230,10 @@ class Session:
     def value(self, path: str) -> Any:
         return self._overrides.get(path, self.default(path))
 
+    def overrides_flat(self) -> dict[str, Any]:
+        """A sobreposição atual, um token por caminho ("color.accent.base")."""
+        return dict(self._overrides)
+
     def overrides(self) -> dict[str, Any]:
         """A sobreposição atual, aninhada como no arquivo."""
         return _nest(self._overrides)
@@ -248,23 +253,39 @@ class Session:
 
     # --- Edição -------------------------------------------------------------------
 
-    def set(self, path: str, value: Any, *, merge: bool = False) -> None:
-        """Muda um token. `merge` junta com a edição anterior do mesmo token (arrastar um controle)."""
-        self._check_writable()
+    def _edit(self, path: str, value: Any) -> _Edit | None:
+        """A edição que levaria `path` a `value`, conferido o tipo; None se nada muda."""
         default = self.default(path)
         if not _same_type(default, value):
             message = _("{path}: esperado {expected}, recebido {received}")
             raise EditorError(message.format(path=path, expected=type(default).__name__, received=type(value).__name__))
         before = self._overrides.get(path)
         after = None if value == default else value
-        if before == after:
+        return None if before == after else _Edit(path, before, after)
+
+    def set(self, path: str, value: Any, *, merge: bool = False) -> None:
+        """Muda um token. `merge` junta com a edição anterior do mesmo token (arrastar um controle)."""
+        self._check_writable()
+        edit = self._edit(path, value)
+        if edit is None:
             return
-        self._put(path, after)
+        self._put(path, edit.after)
         last = self._undo[-1] if self._undo else None
-        if merge and last is not None and last.path == path and not self._redo:
-            self._undo[-1] = _Edit(path, last.before, after)
+        if merge and last is not None and len(last) == 1 and last[0].path == path and not self._redo:
+            self._undo[-1] = (_Edit(path, last[0].before, edit.after),)
         else:
-            self._undo.append(_Edit(path, before, after))
+            self._undo.append((edit,))
+        self._redo.clear()
+
+    def set_many(self, values: Mapping[str, Any]) -> None:
+        """Muda vários tokens numa edição só (um desfazer volta todos). Um tipo errado não muda nenhum."""
+        self._check_writable()
+        edits = [edit for path, value in values.items() if (edit := self._edit(path, value)) is not None]
+        if not edits:
+            return
+        for edit in edits:
+            self._put(edit.path, edit.after)
+        self._undo.append(tuple(edits))
         self._redo.clear()
 
     def reset(self, path: str | None = None) -> None:
@@ -276,17 +297,27 @@ class Session:
     def undo(self) -> bool:
         if not self._undo:
             return False
-        edit = self._undo.pop()
-        self._put(edit.path, edit.before)
-        self._redo.append(edit)
+        group = self._undo.pop()
+        for edit in reversed(group):
+            self._put(edit.path, edit.before)
+        self._redo.append(group)
         return True
 
     def redo(self) -> bool:
         if not self._redo:
             return False
-        edit = self._redo.pop()
-        self._put(edit.path, edit.after)
-        self._undo.append(edit)
+        group = self._redo.pop()
+        for edit in group:
+            self._put(edit.path, edit.after)
+        self._undo.append(group)
+        return True
+
+    def drop_last(self) -> bool:
+        """Desfaz a última edição sem deixá-la para refazer: uma tentativa recusada (ADR 0020)."""
+        if not self._undo:
+            return False
+        for edit in reversed(self._undo.pop()):
+            self._put(edit.path, edit.before)
         return True
 
     @property
@@ -309,9 +340,11 @@ class Session:
 
     # --- Validação ----------------------------------------------------------------
 
-    def report(self) -> Report:
+    def report(self, extra: Mapping[str, Any] | None = None) -> Report:
+        """A validação da edição atual; com `extra`, a de como ela ficaria com esses tokens (sem mudar nada)."""
+        overrides = self.overrides() if not extra else _nest({**self._overrides, **extra})
         try:
-            tokens = parse_tokens(merge_overrides(self._defaults, self.overrides()))
+            tokens = parse_tokens(merge_overrides(self._defaults, overrides))
         except ValidationError as exc:
             return Report(issues=exc.issues, tokens=None, checks=(), glass_max=None)
         checks = tuple(
