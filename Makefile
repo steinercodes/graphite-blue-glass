@@ -4,7 +4,7 @@ export PYTHONPATH := generator:scripts:editor
 # Evita __pycache__ nos fontes durante o desenvolvimento.
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: check test lint format-check typecheck validate build build-check contrast i18n-check i18n-update doctor editor vitral vitral-test vitral-run vitral-install vitral-uninstall clean
+.PHONY: check test lint format-check typecheck validate build build-check contrast i18n-check i18n-update doctor editor settings settings-test settings-run vitral vitral-test vitral-run vitral-install vitral-uninstall clean
 
 check: lint format-check typecheck test validate i18n-check
 
@@ -46,6 +46,20 @@ i18n-update:
 editor:
 	$(PYTHON) -m matiz_editor $(if $(THEME),--theme "$(THEME)") $(if $(OVERRIDES),--overrides "$(OVERRIDES)")
 
+# Configurações do Matiz (ADR 0020): o módulo QML em C++ (editor/settingshost/) compila em
+# build-settings/; `make settings-run` abre o app com o tema gerado em build/.
+SETTINGS_BUILD := build-settings
+settings:
+	@command -v cmake >/dev/null || { echo 'Configurações: falta o cmake (pacotes cmake e extra-cmake-modules).' >&2; exit 2; }
+	cmake -B $(SETTINGS_BUILD) -S editor/settingshost -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=ON
+	cmake --build $(SETTINGS_BUILD) --parallel
+
+settings-test: settings
+	ctest --test-dir $(SETTINGS_BUILD) --output-on-failure
+
+settings-run: settings build
+	scripts/matiz-settings --theme-json build/$(or $(THEME),obsidiana)/$(or $(MODE),glass)/matiz-settings/theme.json
+
 # Vitral (ADR 0014), em C++ com CMake e extra-cmake-modules, como os apps do KDE. Compila em
 # build-vitral/ (fora de build/, que é do gerador). `make vitral-run` abre com o tema gerado
 # em build/; PASTA= escolhe a pasta inicial, MODE=solid o modo e THEME=brasa o tema.
@@ -80,4 +94,4 @@ doctor:
 	$(PYTHON) -m matiz_install doctor
 
 clean:
-	rm -rf -- ./build ./$(VITRAL_BUILD)
+	rm -rf -- ./build ./$(VITRAL_BUILD) ./$(SETTINGS_BUILD)

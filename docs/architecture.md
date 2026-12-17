@@ -28,6 +28,7 @@ themes/<tema>/tokens.toml  src/ (templates e assets escritos à mão)  vendor/ (
 - **vendor:** arquivos de terceiros (fontes) copiados sem alteração, com origem, licença e sha256 registrados (ADR 0010).
 - **build:** saída do gerador, por modo. Não versionada e descartável.
 - **Editor:** interface para editar tokens com prévia e validação. Não aplica o tema; delega ao instalador (`editor.md`).
+- **Configurações do Matiz:** app de configurações (ADR 0020, `settings.md`): a moldura e as páginas do Matiz em Python e QML (`editor/matiz_settings/`), e os módulos do KDE dentro dela por um módulo QML em C++ (`editor/settingshost/`). O tema vem de `[[apptheme]]`, instalado pelo componente `settings`.
 - **Vitral:** gerenciador de arquivos do tema (ADR 0014), em C++ com KIO. O tema vem de `[[apptheme]]` (cores e medidas dos tokens; símbolos de `src/icons/places.toml` e `src/vitral/glyphs.toml`), instalado pelo componente `vitral`.
 - **Scripts:** operações explícitas no ambiente do usuário; não devem ser executadas durante a geração.
 

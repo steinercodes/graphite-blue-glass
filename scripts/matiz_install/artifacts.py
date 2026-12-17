@@ -53,6 +53,8 @@ COMPONENTS = (
     # O tema do Vitral (ADR 0014): só o do modo ativo; trocar de modo o regrava, e o Vitral
     # aberto recarrega sozinho.
     Component("vitral", N_("Tema do gerenciador de arquivos Vitral"), ("vitral/",)),
+    # O tema das Configurações do Matiz (ADR 0020), como o do Vitral: só o do modo ativo.
+    Component("settings", N_("Tema das Configurações do Matiz"), ("matiz-settings/",)),
     Component(
         "global-theme",
         N_("Tema global (layout, widgets e ícone do lançador)"),

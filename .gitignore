@@ -1,7 +1,8 @@
 # Artefatos gerados (ADR 0003)
 /build/
-# Compilação do Vitral (ADR 0014)
+# Compilação do Vitral (ADR 0014) e do módulo das Configurações (ADR 0020)
 /build-vitral/
+/build-settings/
 
 # Python
 __pycache__/

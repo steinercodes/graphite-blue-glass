@@ -114,6 +114,10 @@ msgstr ""
 msgid "%1 pastas"
 msgstr ""
 
+#: editor/matiz_settings/qml/Main.qml
+msgid "%1 resultado(s) para “%2”"
+msgstr ""
+
 #: vitral/src/foldermodel.cpp
 msgid "%1 selecionado"
 msgstr ""
@@ -268,6 +272,7 @@ msgid "Aplicando: {step}"
 msgstr ""
 
 #: editor/matiz_editor/actions.py
+#: editor/matiz_settings/qml/ModulePage.qml
 msgid "Aplicar"
 msgstr ""
 
@@ -478,6 +483,10 @@ msgstr ""
 msgid "Brilho"
 msgstr ""
 
+#: editor/matiz_settings/qml/Main.qml
+msgid "Busca"
+msgstr ""
+
 #: src/plasma/plasmoids/launcher/metadata.json
 msgid "Busca e grade de aplicativos por categoria; abre com a tecla Meta"
 msgstr ""
@@ -504,6 +513,10 @@ msgstr ""
 
 #: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml
 msgid "Buscar cidade:"
+msgstr ""
+
+#: editor/matiz_settings/qml/Main.qml
+msgid "Buscar configurações"
 msgstr ""
 
 #: vitral/qml/Main.qml
@@ -723,6 +736,11 @@ msgstr ""
 msgid "Configuração {path}: {state}"
 msgstr ""
 
+#: editor/matiz_settings/app.py
+#: editor/matiz_settings/qml/Main.qml
+msgid "Configurações"
+msgstr ""
+
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Configurações de Bluetooth…"
 msgstr ""
@@ -743,6 +761,10 @@ msgstr ""
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
 msgid "Configurações de som…"
+msgstr ""
+
+#: editor/matiz_settings/app.py
+msgid "Configurações do Matiz."
 msgstr ""
 
 #: src/plasma/plasmoids/session/contents/ui/SessionView.qml
@@ -1029,8 +1051,13 @@ msgid "Erro: %1"
 msgstr ""
 
 #: editor/matiz_editor/app.py
+#: editor/matiz_settings/app.py
 #: vitral/src/main.cpp
 msgid "Erro: a interface QML não carregou (veja as mensagens acima)."
+msgstr ""
+
+#: editor/matiz_settings/app.py
+msgid "Erro: falta o módulo QML do app ({path}). Rode `make settings`."
 msgstr ""
 
 #: scripts/matiz_install/system.py
@@ -1042,6 +1069,7 @@ msgid "Erro: não foi possível salvar %1"
 msgstr ""
 
 #: editor/matiz_editor/app.py
+#: editor/matiz_settings/app.py
 msgid "Erro: não foi possível salvar {path}"
 msgstr ""
 
@@ -1053,9 +1081,13 @@ msgstr ""
 msgid "Erro: tema do Vitral não encontrado (vitral/theme.json). Instale o tema ou use --theme build/obsidiana/glass/vitral/theme.json."
 msgstr ""
 
+#: editor/matiz_settings/app.py
+msgid "Erro: tema do app não encontrado ({file}). Rode `make build` ou instale o tema."
+msgstr ""
+
 #: editor/matiz_editor/app.py
+#: editor/matiz_settings/app.py
 #: generator/matiz/cli.py
-#: scripts/matiz_install/cli.py
 msgid "Erro: {error}"
 msgstr ""
 
@@ -1141,9 +1173,9 @@ msgstr ""
 msgid "Faixa anterior"
 msgstr ""
 
+#: editor/matiz_settings/qml/Main.qml
 #: src/plasma/plasmoids/dock/contents/ui/main.qml
 #: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
-#: vitral/qml/Main.qml
 msgid "Fechar"
 msgstr ""
 
@@ -1549,6 +1581,7 @@ msgstr ""
 msgid "Matiz: Áreas de trabalho"
 msgstr ""
 
+#: editor/matiz_settings/qml/Main.qml
 #: vitral/qml/Main.qml
 msgid "Maximizar"
 msgstr ""
@@ -1579,6 +1612,7 @@ msgstr ""
 msgid "Microfone"
 msgstr ""
 
+#: editor/matiz_settings/qml/Main.qml
 #: vitral/qml/Main.qml
 msgid "Minimizar"
 msgstr ""
@@ -1591,6 +1625,14 @@ msgstr ""
 #: vitral/qml/Main.qml
 #: vitral/src/foldermodel.cpp
 msgid "Modificado"
+msgstr ""
+
+#: editor/matiz_settings/qml/AboutPage.qml
+msgid "Modo Glass"
+msgstr ""
+
+#: editor/matiz_settings/qml/AboutPage.qml
+msgid "Modo Solid"
 msgstr ""
 
 #: editor/matiz_editor/qml/ApplyPage.qml
@@ -1657,6 +1699,10 @@ msgstr ""
 msgid "Mídia tocando (MPRIS): capa, faixa, progresso e controles"
 msgstr ""
 
+#: editor/matiz_settings/qml/ModulePage.qml
+msgid "Módulo não encontrado: %1"
+msgstr ""
+
 #: src/plasma/plasmoids/places/contents/ui/PlacesView.qml
 msgid "Músicas"
 msgstr ""
@@ -1700,6 +1746,10 @@ msgstr ""
 #: src/plasma/plasmoids/launcher/contents/ui/LauncherView.qml
 #: vitral/qml/FolderPane.qml
 msgid "Nada encontrado para “%1”"
+msgstr ""
+
+#: editor/matiz_settings/qml/Main.qml
+msgid "Nada encontrado."
 msgstr ""
 
 #: scripts/matiz_install/installer.py
@@ -1820,6 +1870,10 @@ msgstr ""
 msgid "Não dá para mover “%1” para dentro de si mesmo."
 msgstr ""
 
+#: editor/matiz_settings/bridge.py
+msgid "Não foi possível abrir {module} ({program})."
+msgstr ""
+
 #: editor/matiz_editor/bridge.py
 msgid "Não há plano para confirmar."
 msgstr ""
@@ -1890,6 +1944,14 @@ msgstr ""
 msgid "O layout pode ter sido aplicado em parte; `layout revert` volta ao backup {id}."
 msgstr ""
 
+#: editor/matiz_settings/qml/ModulePage.qml
+msgid "O módulo não abriu."
+msgstr ""
+
+#: editor/matiz_settings/qml/ModulePage.qml
+msgid "O módulo não abriu: %1"
+msgstr ""
+
 #: vitral/src/text.cpp
 msgid "O nome não pode conter barra (/)."
 msgstr ""
@@ -1928,6 +1990,10 @@ msgstr ""
 
 #: scripts/matiz_install/installer.py
 msgid "O tema atual fica registrado; `cursors revert` e `uninstall` voltam a ele."
+msgstr ""
+
+#: editor/matiz_settings/qml/AboutPage.qml
+msgid "O tema do Matiz e as informações deste sistema."
 msgstr ""
 
 #: editor/matiz_editor/qml/ApplyPage.qml
@@ -1988,6 +2054,10 @@ msgstr ""
 
 #: src/sddm/theme/Main.qml
 msgid "Outro usuário"
+msgstr ""
+
+#: editor/matiz_settings/qml/ModulePage.qml
+msgid "Padrões"
 msgstr ""
 
 #: vitral/qml/Main.qml
@@ -2164,9 +2234,9 @@ msgstr ""
 msgid "Repita `install` para tentar de novo ou use `uninstall` para desfazer."
 msgstr ""
 
+#: editor/matiz_settings/qml/ModulePage.qml
 #: vitral/qml/DetailsPanel.qml
 #: vitral/qml/Main.qml
-#: vitral/src/operations.cpp
 msgid "Restaurar"
 msgstr ""
 
@@ -2176,6 +2246,10 @@ msgstr ""
 
 #: editor/matiz_editor/qml/Main.qml
 msgid "Restaurar padrões"
+msgstr ""
+
+#: editor/matiz_settings/qml/Main.qml
+msgid "Restaurar tamanho"
 msgstr ""
 
 #: editor/matiz_editor/qml/Main.qml
@@ -2332,9 +2406,14 @@ msgid "Sino da barra superior com o histórico de notificações, o Não perturb
 msgstr ""
 
 #: editor/matiz_editor/qml/Preview.qml
+#: editor/matiz_settings/qml/Main.qml
 #: src/plasma/plasmoids/session/contents/ui/main.qml
-#: src/plasma/plasmoids/system/contents/ui/SystemView.qml
 msgid "Sistema"
+msgstr ""
+
+#: editor/matiz_settings/qml/AboutPage.qml
+#: editor/matiz_settings/qml/Main.qml
+msgid "Sobre"
 msgstr ""
 
 #: editor/matiz_editor/qml/Main.qml
@@ -2430,7 +2509,15 @@ msgid "Tema"
 msgstr ""
 
 #: scripts/matiz_install/artifacts.py
+msgid "Tema das Configurações do Matiz"
+msgstr ""
+
+#: scripts/matiz_install/artifacts.py
 msgid "Tema do Plasma"
+msgstr ""
+
+#: editor/matiz_settings/bridge.py
+msgid "Tema do app não recarregado: {error}"
 msgstr ""
 
 #: scripts/matiz_install/artifacts.py
@@ -2643,6 +2730,10 @@ msgstr ""
 
 #: vitral/src/main.cpp
 msgid "Vitral: org.freedesktop.FileManager1 já tem dono (outro gerenciador de arquivos aberto); os pedidos seguem para ele."
+msgstr ""
+
+#: editor/matiz_settings/qml/PageHeader.qml
+msgid "Voltar"
 msgstr ""
 
 #: vitral/qml/Main.qml
@@ -3803,6 +3894,10 @@ msgstr ""
 msgid "muda o dock de borda"
 msgstr ""
 
+#: editor/matiz_settings/app.py
+msgid "módulo do KDE a abrir (kcm_colors, por exemplo)"
+msgstr ""
+
 #: scripts/matiz_install/installer.py
 msgid "na tela de bloqueio ({file})"
 msgstr ""
@@ -4275,6 +4370,10 @@ msgstr ""
 msgid "página inicial (seção dos tokens, glass, contrast ou apply)"
 msgstr ""
 
+#: editor/matiz_settings/app.py
+msgid "página inicial: about, ou a categoria dos módulos do KDE"
+msgstr ""
+
 #: generator/matiz/cursors.py
 msgid "quadro de cursor animado sem delay"
 msgstr ""
@@ -4404,6 +4503,7 @@ msgid "rótulos em widgets"
 msgstr ""
 
 #: editor/matiz_editor/app.py
+#: editor/matiz_settings/app.py
 msgid "salva uma captura da janela e sai (verificação)"
 msgstr ""
 
@@ -4567,6 +4667,10 @@ msgstr ""
 
 #: scripts/matiz_install/installer.py
 msgid "tema do Plasma: nenhum disponível para aplicar; o Plasma usa o embutido"
+msgstr ""
+
+#: editor/matiz_settings/app.py
+msgid "tema do app (padrão: o instalado)"
 msgstr ""
 
 #: scripts/matiz_install/cli.py
@@ -4777,6 +4881,7 @@ msgstr ""
 msgid "todos os campos devem ser texto"
 msgstr ""
 
+#: editor/matiz_settings/qml/Ui.qml
 #: vitral/qml/Main.qml
 msgid "token de cor desconhecido: %1"
 msgstr ""
@@ -5208,6 +5313,10 @@ msgstr ""
 
 #: scripts/matiz_install/installer.py
 msgid "{path}: foi trocado por outro arquivo; remova-o à mão se quiser"
+msgstr ""
+
+#: editor/matiz_settings/app.py
+msgid "{path}: formato de tema desconhecido"
 msgstr ""
 
 #: scripts/matiz_install/artifacts.py

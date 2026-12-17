@@ -370,3 +370,9 @@ output = "icons/{id}"
 id = "vitral-theme"
 glyphs = ["icons/places.toml", "vitral/glyphs.toml"]
 output = "vitral/theme.json"
+
+# Tema das Configurações do Matiz (ADR 0020): o mesmo formato do Vitral, com os símbolos do app.
+[[apptheme]]
+id = "settings-theme"
+glyphs = ["icons/places.toml", "vitral/glyphs.toml", "settings/glyphs.toml"]
+output = "matiz-settings/theme.json"

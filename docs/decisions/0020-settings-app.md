@@ -1,0 +1,19 @@
+# ADR 0020 — Configurações do Matiz
+
+- Status: aceito (2026-12-17).
+- Contexto: as Configurações do Sistema do KDE seguem com a cara do KDE mesmo com o tema aplicado: a moldura (lateral, cabeçalhos, busca, setas) vem do Kirigami e não muda por tema. O usuário pediu um app de configurações no padrão visual do Matiz, com todas as funções, e que o editor de temas (ADR 0004) passe a fazer parte dele. Recriar os 72 módulos do KDE do zero não é viável: cada um é a interface de um serviço (telas, teclado, usuários, energia, atalhos…), mantido pelo KDE e mudado a cada versão do Plasma; uma reimplementação quebraria a cada atualização e poderia deixar o sistema sem como ser configurado.
+- Decisão: um app próprio, em duas camadas.
+  1. **Moldura e páginas do Matiz**: janela sem a decoração do KWin, com barra de título, lateral, busca e cabeçalhos desenhados com o tema do app (`[[apptheme]]`, como o Vitral), e blur no Glass pelo KWin. As páginas próprias (Aparência, Papel de parede, Dock e widgets, Atalhos, Sobre e, depois, as de som, rede, Bluetooth, tela e energia) usam o editor e o instalador; o editor deixa de ser um app à parte.
+  2. **Módulos do KDE dentro da moldura**: os módulos em QML (59 no Plasma 6.8.4) abrem numa página do app pelo carregador oficial do KF6 (`KQuickConfigModuleLoader`, o mesmo das Configurações do Sistema), com Aplicar, Restaurar e Padrões do Matiz. O miolo deles segue o layout do KDE, com as cores, fontes e controles do tema. Os módulos ainda feitos em Qt Widgets (13, entre eles conexões de rede, data e hora, fontes e Alt+Tab) não entram numa página QML: abrem na janela do KDE (`kcmshell6`).
+- Tecnologia: Python com PySide6, como o editor (ADR 0004), que reaproveita o núcleo do editor e o instalador; e um módulo QML pequeno em C++ (`editor/settingshost/`), só com o que não existe em Python: hospedar um módulo do KDE e pedir o blur ao KWin. O PySide6 do sistema usa o mesmo Qt do sistema (6.12.1 no ambiente de referência), o que permite carregar o módulo C++; verificado numa sessão isolada com os módulos de cores, telas e áreas de trabalho.
+- Etapas:
+  1. Base: janela, lateral, busca e todos os módulos do KDE por categoria; página Sobre.
+  2. Aparência, com o editor: Solid/Glass, opacidade, desfoque, cor de destaque, temas, e o editor completo dos tokens com a prévia e a aplicação.
+  3. Papel de parede, Dock e widgets, Atalhos.
+  4. Páginas próprias de sistema: som, rede, Bluetooth, tela e brilho, Luz noturna, energia, notificações.
+  5. Integração: lançador, engrenagem e pílula abrem o app; o `matiz-editor` abre a página Aparência.
+- Consequências:
+  - O app depende de módulos privados do KDE só pela API pública do KCMUtils; um módulo que falhe ao carregar mostra o erro na página, sem derrubar o app.
+  - A lista de módulos vem dos metadados dos plugins e das categorias das Configurações do Sistema (`/usr/share/systemsettings/categories`); a relevância por hardware (esconder o módulo de mesa digitalizadora sem mesa, por exemplo) não é avaliada.
+  - As Configurações do Sistema do KDE continuam instaladas e funcionando.
+  - Mensagens do KF6 ao hospedar um módulo, verificadas no KF 6.33 (etapa 1): `QObject::installEventFilter(): Cannot filter events for objects in a different thread`, uma vez, no primeiro módulo aberto, vinda do construtor do `KLocalizedQmlContext` (ki18n) dentro de `KQuickConfigModule::mainUi`; o `kcmshell6` e as Configurações do Sistema não a mostram, porque o contexto de tradução deles nasce de outro jeito. O efeito é só que esse módulo não troca de idioma com a janela aberta. E `Trying to use rootObject before initialization is completed… Forcing completion` (KCMUtils), nos módulos que adiam a criação da interface; o próprio KCMUtils completa a criação. Nenhuma das duas impede o módulo de abrir, salvar ou voltar.

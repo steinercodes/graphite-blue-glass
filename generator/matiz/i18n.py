@@ -250,8 +250,8 @@ def localize_metadata(
 
 # Pastas do repositório com textos para o usuário, e a linguagem de cada uma.
 SCAN = {
-    "python": ("generator/matiz", "scripts/matiz_install", "editor/matiz_editor"),
-    "qml": ("src", "vitral/qml", "editor/matiz_editor/qml"),
+    "python": ("generator/matiz", "scripts/matiz_install", "editor/matiz_editor", "editor/matiz_settings"),
+    "qml": ("src", "vitral/qml", "editor/matiz_editor/qml", "editor/matiz_settings/qml"),
     "cpp": ("vitral/src",),
     "metadata": ("src",),
 }

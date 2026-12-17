@@ -19,6 +19,9 @@ O `Makefile` define `PYTHONPATH=generator:scripts:editor`, então nada precisa s
 | `make build-check` | Compara `build/` com o que seria gerado; não escreve nada |
 | `make contrast` | Tabela de contraste por tema e modo |
 | `make doctor` | Diagnóstico do instalador; só leitura |
+| `make settings` | Compila o módulo QML das Configurações do Matiz (ADR 0020, `editor/settingshost/`) em `build-settings/`; exige `cmake`, `extra-cmake-modules` e o KCMUtils |
+| `make settings-test` | Compila e roda os testes do módulo (QtTest, fora da tela, isolado como os do Vitral) |
+| `make settings-run` | Gera os temas e abre as Configurações do Matiz (`docs/settings.md`). `MODE=solid` e `THEME=brasa` escolhem o tema |
 | `make vitral` | Compila o Vitral (ADR 0014) em `build-vitral/`; exige `cmake` e `extra-cmake-modules` |
 | `make vitral-test` | Compila e roda os testes do Vitral (QtTest, fora da tela) por `vitral/tests/isolated.sh`: barramento D-Bus próprio, que só ativa os serviços do KIO, e HOME e pastas XDG temporários. Nada chega à sessão do usuário |
 | `make vitral-run` | Gera os temas e abre o Vitral com um deles. `PASTA=` escolhe a pasta inicial, `MODE=solid` o modo e `THEME=brasa` o tema |
