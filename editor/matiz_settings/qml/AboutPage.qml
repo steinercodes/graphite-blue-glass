@@ -1,7 +1,6 @@
 // Sobre: o tema do Matiz e o sistema (o módulo "Sobre este sistema" do KDE, dentro da moldura).
 import QtQuick
 import QtQuick.Layouts
-import org.graphiteblue.settings
 
 ColumnLayout {
     id: root
@@ -65,18 +64,11 @@ ColumnLayout {
             }
         }
     }
-    Rectangle {
+    KcmPanel {
+        ui: root.ui
+        module: "plasma/kcms/kcm_about-distro"
+        showButtons: false
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: root.ui.geometry.radius_large
-        color: root.ui.surface("color.surface.view", "view")
-        border.width: root.ui.geometry.border_width
-        border.color: root.ui.color("color.border.subtle")
-        clip: true
-        KcmHost {
-            anchors.fill: parent
-            anchors.margins: root.ui.geometry.border_width
-            module: "plasma/kcms/kcm_about-distro"
-        }
     }
 }

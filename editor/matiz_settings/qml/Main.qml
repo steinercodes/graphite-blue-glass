@@ -18,7 +18,10 @@ ApplicationWindow {
 
     // Uma das páginas do Matiz ("appearance", "editor", "apply", "about"), "category:<id>", "search"
     // ou "module".
-    readonly property var matizPages: ["appearance", "editor", "apply", "about"]
+    readonly property var matizPages: ["appearance", "wallpaper", "dock", "shortcuts", "editor", "apply", "about"]
+    // Páginas que editam o tema, com o rodapé de salvar, e a ação que "Salvar e aplicar" pede em cada uma.
+    readonly property var editPages: ({ appearance: "theme", editor: "theme", dock: "layout" })
+    readonly property string applyKey: editPages[page] || ""
     property string page: initialPage === "" ? "appearance"
         : matizPages.indexOf(initialPage) >= 0 ? initialPage : "category:" + initialPage
     // Muda a cada edição: as linhas dos tokens releem o valor.
@@ -88,7 +91,8 @@ ApplicationWindow {
         if (!window.applyAfterSave)
             return;
         // O modo do desktop; numa instalação nova, o Glass.
-        window.editor.prepare("theme", "apply", window.editor.installedMode !== "" ? window.editor.installedMode : "glass");
+        window.editor.prepare(window.applyKey || "theme", "apply",
+                              window.editor.installedMode !== "" ? window.editor.installedMode : "glass");
     }
 
     onWidthChanged: updateBlur()
@@ -293,13 +297,17 @@ ApplicationWindow {
                             clip: true
 
                             ColumnLayout {
-                                width: parent.width
+                                // Espaço para a barra de rolagem não cobrir os itens.
+                                width: parent.width - 12
                                 spacing: 2
 
                                 SectionLabel { text: "Matiz" }
                                 Repeater {
                                     model: [
                                         { key: "appearance", glyph: "appearance", text: i18n.t("Aparência") },
+                                        { key: "wallpaper", glyph: "wallpaper", text: i18n.t("Papel de parede") },
+                                        { key: "dock", glyph: "dock", text: i18n.t("Dock e widgets") },
+                                        { key: "shortcuts", glyph: "keyboard", text: i18n.t("Atalhos") },
                                         { key: "editor", glyph: "brush", text: i18n.t("Editor do tema") },
                                         { key: "apply", glyph: "upload", text: i18n.t("Aplicar no desktop") },
                                         { key: "about", glyph: "info", text: i18n.t("Sobre") }
@@ -366,6 +374,9 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             sourceComponent: window.page === "appearance" ? appearancePage
+                                           : window.page === "wallpaper" ? wallpaperPage
+                                           : window.page === "dock" ? dockPage
+                                           : window.page === "shortcuts" ? shortcutsPage
                                            : window.page === "editor" ? editorPage
                                            : window.page === "apply" ? applyPage
                                            : window.page === "about" ? aboutPage
@@ -405,7 +416,7 @@ ApplicationWindow {
                         }
                         // Alterações do tema ainda não gravadas, nas páginas do Matiz.
                         RowLayout {
-                            visible: (window.page === "appearance" || window.page === "editor")
+                            visible: window.applyKey !== ""
                                      && (window.editor.dirty || window.editor.canUndo || window.editor.canRedo || window.editor.busy)
                             spacing: 8
                             Layout.fillWidth: true
@@ -481,6 +492,29 @@ ApplicationWindow {
         }
     }
     Component {
+        id: wallpaperPage
+        WallpaperPage {
+            ui: ui
+            editor: window.editor
+            settings: window.settings
+        }
+    }
+    Component {
+        id: dockPage
+        DockPage {
+            ui: ui
+            editor: window.editor
+            settings: window.settings
+            revision: window.revision
+        }
+    }
+    Component {
+        id: shortcutsPage
+        ShortcutsPage {
+            ui: ui
+        }
+    }
+    Component {
         id: editorPage
         EditorPage {
             ui: ui
@@ -502,7 +536,9 @@ ApplicationWindow {
         ui: ui
         title: window.applyAfterSave ? i18n.t("Salvar e aplicar?") : i18n.t("Salvar as alterações?")
         text: window.applyAfterSave
-            ? i18n.t("Grava as alterações e mostra o plano do instalador para atualizar o tema no desktop.")
+            ? (window.applyKey === "layout"
+               ? i18n.t("Grava as alterações e mostra o plano do instalador para recriar a barra e o dock (com backup do layout atual).")
+               : i18n.t("Grava as alterações e mostra o plano do instalador para atualizar o tema no desktop."))
             : i18n.t("Grava as alterações no seu perfil (%1). Uma cópia da versão anterior fica ao lado.").arg(window.editor.overridesPath)
         acceptText: window.applyAfterSave ? i18n.t("Salvar e aplicar") : i18n.t("Salvar")
         onAccepted: window.saveNow()

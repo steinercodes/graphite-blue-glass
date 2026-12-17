@@ -10,6 +10,8 @@ Popup {
     property string text: ""
     property string acceptText: i18n.t("Confirmar")
     property bool acceptEnabled: true
+    // Sem o Cancelar: diálogos que só mostram ou escolhem algo, sem nada a confirmar.
+    property bool showCancel: true
     default property alias content: extra.data
     signal accepted()
     signal rejected()
@@ -68,6 +70,7 @@ Popup {
             Item { Layout.fillWidth: true }
             TextButton {
                 ui: root.ui
+                visible: root.showCancel
                 text: i18n.t("Cancelar")
                 onClicked: root.close()
             }

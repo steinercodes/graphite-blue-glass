@@ -25,7 +25,7 @@ THEME_FILE = "matiz-settings/theme.json"
 # Versão do formato do tema do app (generator/matiz/apptheme.py).
 THEME_FORMAT = 1
 # Páginas do Matiz na lateral; as outras são as categorias dos módulos do KDE.
-MATIZ_PAGES = ("appearance", "editor", "apply", "about")
+MATIZ_PAGES = ("appearance", "wallpaper", "dock", "shortcuts", "editor", "apply", "about")
 
 
 def read_metadata(path: Path) -> Mapping[str, Any] | None:
@@ -37,7 +37,8 @@ def read_metadata(path: Path) -> Mapping[str, Any] | None:
     return dict(meta) if isinstance(meta, dict) else None
 
 
-def _data_dirs(env: Mapping[str, str]) -> list[Path]:
+def data_dirs(env: Mapping[str, str]) -> list[Path]:
+    """As pastas de dados do XDG, da do usuário às do sistema."""
     home = Path(env.get("HOME") or Path.home())
     data_home = env.get("XDG_DATA_HOME", "")
     dirs = [Path(data_home) if data_home and Path(data_home).is_absolute() else home / ".local/share"]
@@ -49,7 +50,7 @@ def find_theme(env: Mapping[str, str], explicit: Path | None) -> Path | None:
     """O tema do app: o pedido, o instalado (o do modo ativo) ou o do build do repositório."""
     if explicit is not None:
         return explicit
-    for directory in _data_dirs(env):
+    for directory in data_dirs(env):
         candidate = directory / THEME_FILE
         if candidate.is_file():
             return candidate
@@ -72,7 +73,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--page",
         default="appearance",
-        help=_("página inicial: appearance, editor, apply, about ou a categoria dos módulos do KDE"),
+        help=_("página inicial: {pages} ou a categoria dos módulos do KDE").format(pages=", ".join(MATIZ_PAGES)),
     )
     parser.add_argument("--module", default="", help=_("módulo do KDE a abrir (kcm_colors, por exemplo)"))
     parser.add_argument("--screenshot", type=Path, help=_("salva uma captura da janela e sai (verificação)"))

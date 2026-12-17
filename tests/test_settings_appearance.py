@@ -141,7 +141,7 @@ HOST = REPO_ROOT / "build-settings" / "qml" / "org" / "graphiteblue" / "settings
 
 
 @pytest.mark.skipif(not HOST.is_file(), reason="módulo QML das Configurações não compilado (make settings)")
-@pytest.mark.parametrize("page", ["appearance", "editor", "apply", "input-devices"])
+@pytest.mark.parametrize("page", ["appearance", "wallpaper", "dock", "shortcuts", "editor", "apply", "input-devices"])
 def test_app_opens_the_matiz_pages_without_qml_warnings(tmp_path: Path, page: str) -> None:
     pytest.importorskip("PySide6")
     shot = tmp_path / f"{page}.png"

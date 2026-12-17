@@ -9,7 +9,7 @@
 - Etapas:
   1. Base: janela, lateral, busca e todos os módulos do KDE por categoria; página Sobre.
   2. Aparência, com o editor: Solid/Glass, opacidade, desfoque, cor de destaque, temas, e o editor completo dos tokens com a prévia e a aplicação. Feita em 2026-12-17. O modelo do usuário tinha um controle de intensidade do desfoque; o tema não tem esse valor, porque a força do blur é do efeito Desfocar do KWin, para todo o desktop. A página abre esse módulo do KDE em vez de gravar no `kwinrc` por fora do instalador.
-  3. Papel de parede, Dock e widgets, Atalhos.
+  3. Papel de parede, Dock e widgets, Atalhos. Feita em 2026-12-17: o papel de parede do tema pelo instalador e o módulo do KDE para os demais; os tokens do layout com controles próprios e o `layout apply` para aplicar; os atalhos do Matiz e o módulo de atalhos do KDE.
   4. Páginas próprias de sistema: som, rede, Bluetooth, tela e brilho, Luz noturna, energia, notificações.
   5. Integração: lançador, engrenagem e pílula abrem o app; o `matiz-editor` abre a página Aparência.
 - Consequências:

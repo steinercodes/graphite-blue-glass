@@ -7,11 +7,21 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Property, QFileSystemWatcher, QLibraryInfo, QObject, QProcess, Signal, Slot, qVersion
+from PySide6.QtCore import (
+    Property,
+    QFileSystemWatcher,
+    QLibraryInfo,
+    QObject,
+    QProcess,
+    QUrl,
+    Signal,
+    Slot,
+    qVersion,
+)
 
 from matiz.i18n import _
-from matiz_settings import catalog
-from matiz_settings.app import read_metadata, read_theme
+from matiz_settings import apps, catalog
+from matiz_settings.app import REPO_ROOT, data_dirs, read_metadata, read_theme
 
 # Abre um módulo em Qt Widgets na janela do KDE.
 KCMSHELL = "kcmshell6"
@@ -26,6 +36,9 @@ class SettingsBridge(QObject):
         self._theme_path = theme_path
         self._theme = theme
         langs = catalog.languages(env)
+        self._langs = langs
+        self._data_dirs = data_dirs(env)
+        self._apps: dict[str, apps.App] | None = None
         plugins = Path(QLibraryInfo.path(QLibraryInfo.LibraryPath.PluginsPath))
         self._modules = catalog.read_modules([plugins], read_metadata, langs, qt_platform)
         self._sections = catalog.sections(self._modules, catalog.read_categories(catalog.CATEGORY_DIR, langs))
@@ -77,3 +90,28 @@ class SettingsBridge(QObject):
                 _("Não foi possível abrir {module} ({program}).").format(module=module_id, program=KCMSHELL), True
             )
         return ok
+
+    # --- Dock e papel de parede (etapa 3) ------------------------------------------------
+
+    def _installed(self) -> dict[str, apps.App]:
+        """Os apps do menu, lidos na primeira vez que a página Dock e widgets pede."""
+        if self._apps is None:
+            self._apps = {app.id: app for app in apps.installed_apps(self._data_dirs, self._langs)}
+        return self._apps
+
+    @Slot(result=list)
+    def installedApps(self) -> list[dict[str, str]]:
+        return [{"uri": app.uri, "name": app.name, "icon": app.icon} for app in self._installed().values()]
+
+    @Slot(str, result=list)
+    def describeApps(self, lines: str) -> list[dict[str, object]]:
+        """Os atalhos do dock (o valor do token, um por linha) com nome e ícone."""
+        uris = [line.strip() for line in lines.splitlines() if line.strip()]
+        return apps.describe(uris, self._installed())
+
+    @Slot(str, str, result=str)
+    def themeWallpaper(self, theme: str, name: str) -> str:
+        """URL da imagem do papel de parede do tema `theme` (pacote `name`); "" se não houver."""
+        fallback = REPO_ROOT / "build" / theme / "glass" / "wallpapers"
+        found = apps.theme_wallpaper(self._data_dirs, fallback, name)
+        return QUrl.fromLocalFile(str(found)).toString() if found else ""

@@ -122,6 +122,10 @@ msgstr "%1 cartella"
 msgid "%1 pastas"
 msgstr "%1 cartelle"
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "%1 px"
+msgstr "%1 px"
+
 #: editor/matiz_settings/qml/Main.qml
 msgid "%1 resultado(s) para “%2”"
 msgstr "%1 risultato/i per «%2»"
@@ -175,6 +179,10 @@ msgstr "1 nuova"
 #: generator/matiz/tokens.py
 msgid "<raiz>"
 msgstr "<radice>"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "A barra superior, o dock e os widgets da área de trabalho. Aplicar recria a barra e o dock com estes valores; o layout atual vai antes para um backup."
+msgstr "La barra superiore, il dock e i widget del desktop. Applicare ricrea la barra e il dock con questi valori; prima si fa un backup del layout attuale."
 
 #: editor/matiz_editor/appearance.py
 msgid "A cor de destaque foi editada à mão ({path}); troque-a no editor do tema."
@@ -231,14 +239,30 @@ msgstr "Apri in una nuova scheda"
 msgid "Abrir o KDE Connect"
 msgstr "Apri KDE Connect"
 
+#: editor/matiz_settings/qml/ShortcutsPage.qml
+msgid "Abrir o Vitral (com o Vitral como padrão)"
+msgstr "Apri Vitral (con Vitral come predefinito)"
+
 #: src/plasma/plasmoids/appicons/contents/ui/main.qml
 msgid "Abrir o histórico"
 msgstr "Apri la cronologia"
+
+#: editor/matiz_settings/qml/ShortcutsPage.qml
+msgid "Abrir o lançador de aplicativos"
+msgstr "Apri il lanciatore di applicazioni"
 
 #: vitral/qml/Sidebar.qml
 #: vitral/src/operations.cpp
 msgid "Abrir terminal aqui"
 msgstr "Apri terminale qui"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Adicionar ao dock"
+msgstr "Aggiungi al dock"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Adicionar app…"
+msgstr "Aggiungi app…"
 
 #: src/plasma/plasmoids/topclock/contents/ui/AgendaView.qml
 msgid "Agenda · %1"
@@ -259,6 +283,10 @@ msgstr "Attendi il termine dell'attività in corso."
 #: editor/matiz_editor/actions.py
 msgid "Ajustes do tema no Dolphin."
 msgstr "Impostazioni del tema in Dolphin."
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Altura"
+msgstr "Altezza"
 
 #: scripts/matiz_install/system.py
 msgid "Antes, o tema instalado é aberto no greeter de teste ({greeter}, como usuário {user})."
@@ -294,8 +322,8 @@ msgid "Aplicando: {step}"
 msgstr "Applicazione: {step}"
 
 #: editor/matiz_editor/actions.py
+#: editor/matiz_settings/qml/KcmPanel.qml
 #: editor/matiz_settings/qml/Main.qml
-#: editor/matiz_settings/qml/ModulePage.qml
 msgid "Aplicar"
 msgstr "Applica"
 
@@ -330,6 +358,10 @@ msgstr "Punta a"
 #: src/plasma/plasmoids/dock/metadata.json
 msgid "Apps fixos e abertos em cartões tingidos, com indicadores de janela aberta e ativa"
 msgstr "Applicazioni fissate e aperte in schede colorate, con indicatori di finestra aperta e attiva"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Apps fixos no dock"
+msgstr "App fissate nel dock"
 
 #: vitral/qml/Sidebar.qml
 msgid "Armazenamento"
@@ -378,6 +410,11 @@ msgstr "Sistemare la barra:"
 #: scripts/matiz_install/installer.py
 msgid "As chaves novas desde o primeiro `{name} apply` também ficam registradas."
 msgstr "Anche le chiavi nuove dal primo `{name} apply` vengono registrate."
+
+#: editor/matiz_settings/qml/Main.qml
+#: editor/matiz_settings/qml/ShortcutsPage.qml
+msgid "Atalhos"
+msgstr "Scorciatoie"
 
 #: scripts/matiz_install/installer.py
 msgid "Atalhos e efeitos do KWin podem exigir sair e entrar na sessão."
@@ -471,6 +508,10 @@ msgstr "Area di notifica della barra superiore: app in background, appunti e KDE
 msgid "Barra e dock com %1% de opacidade; menus com %2%."
 msgstr "Barra e dock al %1% di opacità; menu al %2%."
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Barra superior"
+msgstr "Barra superiore"
+
 #: src/plasma/look-and-feel/metadata.json.in
 msgid "Barra superior, dock e widgets do %1, modo %2"
 msgstr "Barra superiore, dock e oggetti di %1, modalità %2"
@@ -542,6 +583,10 @@ msgstr "Cerca"
 #: src/plasma/plasmoids/launcher/contents/ui/LauncherView.qml
 msgid "Buscar aplicativos, configurações ou na web…"
 msgstr "Cerca applicazioni, impostazioni o sul web…"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Buscar apps"
+msgstr "Cerca app"
 
 #: src/plasma/plasmoids/weather/contents/ui/ConfigLocation.qml
 msgid "Buscar cidade:"
@@ -999,6 +1044,19 @@ msgstr "Dispositivi"
 msgid "Dividir (F3)"
 msgstr "Dividi (F3)"
 
+#: editor/matiz_settings/qml/ShortcutsPage.qml
+msgid "Do Matiz"
+msgstr "Di Matiz"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Dock"
+msgstr "Dock"
+
+#: editor/matiz_settings/qml/DockPage.qml
+#: editor/matiz_settings/qml/Main.qml
+msgid "Dock e widgets"
+msgstr "Dock e widget"
+
 #: vitral/src/text.cpp
 msgid "Documento"
 msgstr "Documento"
@@ -1069,9 +1127,17 @@ msgstr "Espelli / smonta"
 msgid "Em superfícies translúcidas vale o pior fundo: a superfície sobre preto ou sobre branco."
 msgstr "Sulle superfici traslucide conta lo sfondo peggiore: la superficie sul nero o sul bianco."
 
+#: editor/matiz_settings/qml/WallpaperPage.qml
+msgid "Em uso no desktop."
+msgstr "In uso sul desktop."
+
 #: vitral/src/foldermodel.cpp
 msgid "Em: %1"
 msgstr "In: %1"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Embaixo"
+msgstr "In basso"
 
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Energia"
@@ -1163,6 +1229,14 @@ msgstr "Scegli la città delle previsioni."
 msgid "Escolher a imagem de fundo da prévia"
 msgstr "Scegli l'immagine di sfondo dell'anteprima"
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Esconde sob as janelas"
+msgstr "Si nasconde sotto le finestre"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Esconde sozinho"
+msgstr "Si nasconde da solo"
+
 #: vitral/qml/Main.qml
 msgid "Esconder ocultos (Ctrl+H)"
 msgstr "Nascondi file nascosti (Ctrl+H)"
@@ -1182,6 +1256,10 @@ msgstr "Schema di colori, tema di Plasma, profilo di Konsole, icone, cursori, sf
 #: editor/matiz_editor/bridge.py
 msgid "Essa cor deixaria textos ilegíveis: {problems}"
 msgstr "Quel colore renderebbe il testo illeggibile: {problems}"
+
+#: editor/matiz_settings/qml/WallpaperPage.qml
+msgid "Estado ainda não lido."
+msgstr "Stato non ancora letto."
 
 #: editor/matiz_editor/bridge.py
 msgid "Estado atualizado."
@@ -1241,9 +1319,9 @@ msgstr "ERRORE"
 msgid "Faixa anterior"
 msgstr "Traccia precedente"
 
+#: editor/matiz_settings/qml/DockPage.qml
 #: editor/matiz_settings/qml/Main.qml
 #: src/plasma/plasmoids/dock/contents/ui/main.qml
-#: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
 msgid "Fechar"
 msgstr "Chiudi"
 
@@ -1339,6 +1417,10 @@ msgstr "Gestore di file"
 msgid "Gerenciador de arquivos do Matiz"
 msgstr "Gestore di file di Matiz"
 
+#: editor/matiz_settings/apps.py
+msgid "Gerenciador de arquivos padrão"
+msgstr "Gestore di file predefinito"
+
 #: scripts/matiz_install/installer.py
 msgid "Gerenciador de arquivos: Vitral; `vitral revert` volta ao anterior."
 msgstr "Gestore di file: Vitral; `vitral revert` ripristina il precedente."
@@ -1364,6 +1446,10 @@ msgid "Grava as alterações e mostra o plano do instalador para atualizar o tem
 msgstr "Salva le modifiche e mostra il piano dell'installatore per aggiornare il tema sul desktop."
 
 #: editor/matiz_settings/qml/Main.qml
+msgid "Grava as alterações e mostra o plano do instalador para recriar a barra e o dock (com backup do layout atual)."
+msgstr "Salva le modifiche e mostra il piano dell'installatore per ricreare la barra e il dock (con backup del layout attuale)."
+
+#: editor/matiz_settings/qml/Main.qml
 msgid "Grava as alterações no seu perfil (%1). Uma cópia da versão anterior fica ao lado."
 msgstr "Salva le modifiche nel tuo profilo (%1). Una copia della versione precedente resta accanto."
 
@@ -1374,6 +1460,10 @@ msgstr "HOME non valida: {value!r}"
 #: src/sddm/theme/Main.qml
 msgid "Hibernar"
 msgstr "Iberna"
+
+#: editor/matiz_settings/qml/ShortcutsPage.qml
+msgid "Histórico da área de transferência"
+msgstr "Cronologia degli appunti"
 
 #: src/plasma/plasmoids/topclock/contents/ui/CalendarView.qml
 msgid "Hoje"
@@ -1788,6 +1878,14 @@ msgstr "Spostare il dock {position}."
 msgid "Mover para a lixeira"
 msgstr "Sposta nel cestino"
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Mover para baixo"
+msgstr "Sposta giù"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Mover para cima"
+msgstr "Sposta su"
+
 #: editor/matiz_editor/qml/Main.qml
 msgid "Máximo legível com as cores atuais: %1"
 msgstr "Massimo leggibile con i colori attuali: %1"
@@ -1796,13 +1894,17 @@ msgstr "Massimo leggibile con i colori attuali: %1"
 msgid "Mídia tocando (MPRIS): capa, faixa, progresso e controles"
 msgstr "Contenuto in riproduzione (MPRIS): copertina, traccia, avanzamento e controlli"
 
-#: editor/matiz_settings/qml/ModulePage.qml
+#: editor/matiz_settings/qml/KcmPanel.qml
 msgid "Módulo não encontrado: %1"
 msgstr "Modulo non trovato: %1"
 
 #: src/plasma/plasmoids/places/contents/ui/PlacesView.qml
 msgid "Músicas"
 msgstr "Musica"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Na ordem do dock. Um app que não está instalado fica de fora do dock até ser instalado."
+msgstr "Nell'ordine del dock. Un'app non installata resta fuori dal dock finché non viene installata."
 
 #: scripts/matiz_install/installer.py
 msgid "Na sessão do Plasma:"
@@ -1857,6 +1959,10 @@ msgstr "Non è cambiato nulla: Plasma aveva già lasciato la barra come la vuole
 msgid "Nada tocando"
 msgstr "Nessuna riproduzione"
 
+#: editor/matiz_settings/apps.py
+msgid "Navegador padrão"
+msgstr "Browser predefinito"
+
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Nenhum aparelho pareado"
 msgstr "Nessun dispositivo associato"
@@ -1907,6 +2013,10 @@ msgstr "Nessuna uscita"
 #: src/sddm/theme/Main.qml
 msgid "Nenhuma sessão de desktop instalada: não há o que abrir."
 msgstr "Nessuna sessione desktop installata: non c'è nulla da avviare."
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "No dock"
+msgstr "Nel dock"
 
 #: editor/matiz_editor/qml/ApplyPage.qml
 msgid "No sistema (pede a senha de administrador)"
@@ -1979,6 +2089,10 @@ msgstr "Impossibile aprire {module} ({program})."
 msgid "Não há plano para confirmar."
 msgstr "Non c'è nessun piano da confermare."
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Não instalado"
+msgstr "Non installato"
+
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
 #: src/plasma/plasmoids/notifications/contents/ui/main.qml
@@ -2017,9 +2131,17 @@ msgstr "Il file di sovrapposizione è stato indicato con {option}: vale per un s
 msgid "O atual fica registrado em {path}; `revert` volta a ele."
 msgstr "Quello attuale viene registrato in {path}; `revert` lo ripristina."
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "O botão da tecla Meta, à esquerda da barra."
+msgstr "Il pulsante del tasto Meta, a sinistra della barra."
+
 #: editor/matiz_settings/qml/AppearancePage.qml
 msgid "O desfoque atrás das superfícies é do KWin: ajuste-o no efeito Desfocar."
 msgstr "La sfocatura dietro le superfici è di KWin: regolala nell'effetto Sfocatura."
+
+#: editor/matiz_settings/qml/WallpaperPage.qml
+msgid "O desktop usa outro papel de parede."
+msgstr "Il desktop usa un altro sfondo."
 
 #: scripts/matiz_install/installer.py
 msgid "O estado atual desses arquivos vai antes para um novo backup."
@@ -2050,11 +2172,11 @@ msgstr "La disposizione attuale viene prima salvata in un nuovo backup."
 msgid "O layout pode ter sido aplicado em parte; `layout revert` volta ao backup {id}."
 msgstr "La disposizione potrebbe essere stata applicata in parte; `layout revert` ripristina il backup {id}."
 
-#: editor/matiz_settings/qml/ModulePage.qml
+#: editor/matiz_settings/qml/KcmPanel.qml
 msgid "O módulo não abriu."
 msgstr "Il modulo non si è aperto."
 
-#: editor/matiz_settings/qml/ModulePage.qml
+#: editor/matiz_settings/qml/KcmPanel.qml
 msgid "O módulo não abriu: %1"
 msgstr "Il modulo non si è aperto: %1"
 
@@ -2077,6 +2199,10 @@ msgstr "Lo sfondo attuale viene registrato; `wallpaper revert` e `uninstall` lo 
 #: scripts/matiz_install/installer.py
 msgid "O papel de parede atualizado aparece no próximo login."
 msgstr "Lo sfondo aggiornato appare al prossimo accesso."
+
+#: editor/matiz_settings/qml/WallpaperPage.qml
+msgid "O papel de parede do tema ou qualquer outra imagem, em todas as telas."
+msgstr "Lo sfondo del tema o qualsiasi altra immagine, su tutti gli schermi."
 
 #: editor/matiz_editor/actions.py
 msgid "O pkexec não conseguiu pedir a senha (há um agente de autenticação na sessão?)"
@@ -2138,6 +2264,10 @@ msgstr "I %1 elementi del cestino saranno eliminati definitivamente. L'operazion
 msgid "Os %1 itens serão apagados sem passar pela lixeira. Não dá para desfazer."
 msgstr "I %1 elementi saranno eliminati senza passare dal cestino. L'operazione non può essere annullata."
 
+#: editor/matiz_settings/qml/ShortcutsPage.qml
+msgid "Os atalhos do Matiz e todos os do sistema. Para mudar um, procure-o na lista do KDE abaixo."
+msgstr "Le scorciatoie di Matiz e tutte quelle del sistema. Per cambiarne una, cercala nell'elenco di KDE qui sotto."
+
 #: scripts/matiz_install/installer.py
 msgid "Os backups são mantidos."
 msgstr "I backup vengono mantenuti."
@@ -2162,7 +2292,7 @@ msgstr "I valori attuali vengono registrati; `{name} revert` e `uninstall` li ri
 msgid "Outro usuário"
 msgstr "Altro utente"
 
-#: editor/matiz_settings/qml/ModulePage.qml
+#: editor/matiz_settings/qml/KcmPanel.qml
 msgid "Padrões"
 msgstr "Predefiniti"
 
@@ -2179,12 +2309,18 @@ msgid "Paleta"
 msgstr "Tavolozza"
 
 #: editor/matiz_editor/actions.py
+#: editor/matiz_settings/qml/Main.qml
+#: editor/matiz_settings/qml/WallpaperPage.qml
 msgid "Papel de parede"
 msgstr "Sfondo"
 
 #: scripts/matiz_install/artifacts.py
 msgid "Papel de parede Noite na serra"
 msgstr "Sfondo Notte in montagna"
+
+#: editor/matiz_settings/qml/WallpaperPage.qml
+msgid "Papel de parede do %1"
+msgstr "Sfondo di %1"
 
 #: scripts/matiz_install/installer.py
 msgid "Papel de parede: o do tema; `wallpaper revert` volta ao anterior."
@@ -2254,6 +2390,10 @@ msgstr "Plasma {version} (verificato solo con {verified})"
 #: scripts/matiz_install/installer.py
 msgid "Ponto de retorno: backup {id} (`layout revert`)."
 msgstr "Punto di ripristino: backup {id} (`layout revert`)."
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Posição"
+msgstr "Posizione"
 
 #: vitral/qml/Sidebar.qml
 #: vitral/src/operations.cpp
@@ -2346,8 +2486,8 @@ msgstr "Ripeti `install --theme {theme} --mode {mode}` per completare il cambio,
 msgid "Repita `install` para tentar de novo ou use `uninstall` para desfazer."
 msgstr "Ripeti `install` per riprovare o usa `uninstall` per annullare."
 
+#: editor/matiz_settings/qml/KcmPanel.qml
 #: editor/matiz_settings/qml/Main.qml
-#: editor/matiz_settings/qml/ModulePage.qml
 #: vitral/qml/DetailsPanel.qml
 msgid "Restaurar"
 msgstr "Ripristina"
@@ -2505,6 +2645,10 @@ msgstr "Muto"
 msgid "Sem título"
 msgstr "Senza titolo"
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Sempre visível"
+msgstr "Sempre visibile"
+
 #: src/sddm/theme/LoginCard.qml
 #: src/sddm/theme/PasswordField.qml
 msgid "Senha"
@@ -2605,6 +2749,10 @@ msgstr "TOML non valido: {error}"
 msgid "Tamanho"
 msgstr "Dimensione"
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Tamanho dos ícones"
+msgstr "Dimensione delle icone"
+
 #: vitral/qml/Main.qml
 msgid "Tamanho dos ícones (Ctrl+roda)"
 msgstr "Dimensione delle icone (Ctrl+rotellina)"
@@ -2701,6 +2849,10 @@ msgstr "Mar 15 dic"
 msgid "Terminal"
 msgstr "Terminale"
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Texto do lançador"
+msgstr "Testo del lanciatore"
+
 #: editor/matiz_editor/qml/Preview.qml
 msgid "Texto principal"
 msgstr "Testo principale"
@@ -2718,6 +2870,10 @@ msgstr "Tipo"
 #: editor/matiz_editor/bridge.py
 msgid "Tipografia"
 msgstr "Tipografia"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Tirar do dock"
+msgstr "Togli dal dock"
 
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Tocar"
@@ -2844,6 +3000,10 @@ msgstr "Utente o password errati."
 msgid "Vincular aqui"
 msgstr "Collega qui"
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Visibilidade"
+msgstr "Visibilità"
+
 #: editor/matiz_editor/actions.py
 msgid "Vitral"
 msgstr "Vitral"
@@ -2897,6 +3057,7 @@ msgid "Voltar (Alt+←)"
 msgstr "Indietro (Alt+←)"
 
 #: editor/matiz_editor/actions.py
+#: editor/matiz_settings/qml/WallpaperPage.qml
 msgid "Voltar ao anterior"
 msgstr "Ripristina il precedente"
 
@@ -2966,6 +3127,10 @@ msgstr "Video"
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "Widgets na área de trabalho: relógio, player, monitores do sistema e da rede, e clima"
+msgstr "Widget sul desktop: orologio, lettore, monitor di sistema e di rete, e meteo"
 
 #: generator/matiz/cursors.py
 msgid "XCursor ausente"
@@ -4532,8 +4697,8 @@ msgid "página inicial (seção dos tokens, glass, contrast ou apply)"
 msgstr "pagina iniziale (sezione dei token, glass, contrast o apply)"
 
 #: editor/matiz_settings/app.py
-msgid "página inicial: appearance, editor, apply, about ou a categoria dos módulos do KDE"
-msgstr "pagina iniziale: appearance, editor, apply, about o la categoria dei moduli di KDE"
+msgid "página inicial: {pages} ou a categoria dos módulos do KDE"
+msgstr "pagina iniziale: {pages} o la categoria dei moduli di KDE"
 
 #: generator/matiz/cursors.py
 msgid "quadro de cursor animado sem delay"
@@ -5692,6 +5857,15 @@ msgstr "{where}: voce non valida"
 msgid "{where}: sha256 ou permissões inválidos para {path}"
 msgstr "{where}: sha256 o permessi non validi per {path}"
 
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "À direita"
+msgstr "A destra"
+
+#: editor/matiz_settings/qml/DockPage.qml
+msgid "À esquerda"
+msgstr "A sinistra"
+
+#: editor/matiz_settings/qml/DockPage.qml
 #: src/plasma/plasmoids/places/contents/ui/PlacesView.qml
 msgid "Área de trabalho"
 msgstr "Scrivania"
