@@ -41,7 +41,7 @@ Item {
         id: connectionList
         sourceModel: networks
     }
-    component Row: QtObject {
+    component ConnectionRow: QtObject {
         required property var model
         readonly property int connectionState: model.ConnectionState ?? 0
         readonly property string name: model.Name ?? ""
@@ -51,7 +51,7 @@ Item {
     Instantiator {
         id: rows
         model: connectionList
-        delegate: Row {
+        delegate: ConnectionRow {
             onConnectionStateChanged: Qt.callLater(source.refresh)
             onNameChanged: Qt.callLater(source.refresh)
         }
@@ -61,7 +61,7 @@ Item {
 
     function refresh() {
         for (let i = 0; i < rows.count; i++) {
-            const row = rows.objectAt(i) as Row;
+            const row = rows.objectAt(i) as ConnectionRow;
             if (row && row.connectionState === Net.ACTIVATED) {
                 source.activeName = row.name;
                 source.activeType = row.type;

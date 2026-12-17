@@ -1,6 +1,6 @@
 # Aplicativo editor
 
-> As Configurações do Matiz (ADR 0020, `settings.md`) trazem este editor nas páginas Aparência, Editor do tema e Aplicar no desktop; o `matiz-editor` continua abrindo à parte até a etapa 5, que o leva à página Aparência.
+> As Configurações do Matiz (ADR 0020, `settings.md`) trazem este editor nas páginas Aparência, Editor do tema e Aplicar no desktop; sem argumentos, o `scripts/matiz-editor` abre essa página Aparência (etapa 5); com argumentos, este editor à parte.
 >
 > Tecnologia: PySide6 + QML/Kirigami (ADR 0004). Implementado em `editor/matiz_editor/`: o núcleo (`session.py`), a ponte com a interface (`bridge.py`) e a interface (`qml/`). Estado e evidências em `implementation-status.md`.
 >
@@ -12,7 +12,8 @@
 
 ## Uso
 ```sh
-scripts/matiz-editor            # ou: make editor
+scripts/matiz-editor            # a página Aparência das Configurações do Matiz
+make editor                     # este editor à parte, no tema instalado
 scripts/matiz-editor --theme brasa       # ou: make editor THEME=brasa
 scripts/matiz-editor --theme obsidiana --overrides /outro/overrides.toml --build /outra/pasta
 ```

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Abre o editor do tema (exige PySide6): edita, gera e aplica, com a mesma biblioteca da CLI.
+# Abre o editor do tema (exige PySide6): edita, gera e aplica, com a mesma biblioteca da CLI. Sem
+# argumentos, é a página Aparência das Configurações do Matiz (ADR 0020, etapa 5), que traz o editor;
+# com eles (--theme, --overrides, --build, --page...), o editor à parte, para outro tema ou arquivo.
 set -Eeuo pipefail
 
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -21,5 +23,8 @@ if ! command -v -- "$python" >/dev/null; then
 fi
 export PYTHONPATH="$repo/generator:$repo/scripts:$repo/editor"
 export PYTHONDONTWRITEBYTECODE=1
+if [ "$#" -eq 0 ]; then
+	exec "$repo/scripts/matiz-settings" --page appearance
+fi
 # -P: não acrescenta a pasta atual ao caminho de importação.
 exec "$python" -P -m matiz_editor "$@"

@@ -45,3 +45,13 @@ if(BUILD_TESTING)
              COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../../vitral/tests/isolated.sh $<TARGET_FILE:test_settingshost>)
     set_tests_properties(test_settingshost PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
+
+# `make settings-install`: o comando `matiz-settings` (que chama o app deste repositório) e o
+# .desktop, em ~/.local, como o Vitral. É por ele que a barra e o lançador abrem o app.
+get_filename_component(MATIZ_REPO "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+if(MATIZ_REPO MATCHES "[\"$`\\\\]")
+    message(FATAL_ERROR "O caminho do repositório tem aspas, $, ` ou \\: o comando instalado não o citaria certo (${MATIZ_REPO}).")
+endif()
+configure_file(matiz-settings.in ${CMAKE_BINARY_DIR}/matiz-settings @ONLY)
+install(PROGRAMS ${CMAKE_BINARY_DIR}/matiz-settings DESTINATION bin)
+install(FILES org.graphiteblue.settings.desktop DESTINATION share/applications)

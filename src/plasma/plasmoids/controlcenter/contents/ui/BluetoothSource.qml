@@ -16,7 +16,7 @@ Item {
     property int connectedCount: 0
     property string connectedName: ""
 
-    component Row: QtObject {
+    component DeviceRow: QtObject {
         required property var model
         readonly property bool connected: model.Connected === true
         readonly property string name: model.Name ?? ""
@@ -28,7 +28,7 @@ Item {
     Instantiator {
         id: rows
         model: devicesModel
-        delegate: Row {
+        delegate: DeviceRow {
             onConnectedChanged: Qt.callLater(source.refresh)
         }
         onObjectAdded: Qt.callLater(source.refresh)
@@ -39,7 +39,7 @@ Item {
         let count = 0;
         let first = "";
         for (let i = 0; i < rows.count; i++) {
-            const row = rows.objectAt(i) as Row;
+            const row = rows.objectAt(i) as DeviceRow;
             if (row && row.connected) {
                 count++;
                 first = first || row.name;

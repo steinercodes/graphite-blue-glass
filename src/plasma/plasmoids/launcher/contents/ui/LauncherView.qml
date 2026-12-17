@@ -57,7 +57,8 @@ Item {
     // Enter apertado antes de a busca terminar: abre o primeiro resultado quando ela terminar.
     property bool pendingLaunch: false
 
-    signal launched(var model, int row)
+    // `url`: o endereço do item (o .desktop de um app ou de uma página das Configurações).
+    signal launched(var model, int row, string url)
     // `kind`: "location" ou "web".
     signal optionLaunched(string kind)
     // `actions`: a lista de ações do item (papel actionList), ou null.
@@ -147,7 +148,7 @@ Item {
         } else if (markedOption !== "") {
             launchOption(optionIndex >= 0 ? markedOption : "first");
         } else if (marked && grid.count > 0 && grid.currentIndex >= 0) {
-            launched(currentModel, grid.currentIndex);
+            launched(currentModel, grid.currentIndex, grid.currentItem ? (grid.currentItem as AppCard).url : "");
         }
     }
 
@@ -459,8 +460,9 @@ Item {
                     iconSource: model.decoration ?? ""
                     title: model.display ?? ""
                     description: model.description ?? ""
+                    url: model.url !== undefined ? String(model.url) : ""
                     highlighted: GridView.isCurrentItem && view.marked && view.markedOption === ""
-                    onClicked: view.launched(view.currentModel, index)
+                    onClicked: view.launched(view.currentModel, index, url)
                     onMenuRequested: view.menuRequested(view.currentModel, index, model.actionList ?? null, this)
                 }
             }

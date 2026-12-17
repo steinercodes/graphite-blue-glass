@@ -6,6 +6,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.networkmanagement as PlasmaNM
 import "Connection.js" as Net
+import "Settings.js" as Settings
 import "Strings.js" as S
 
 // Rede pelo módulo do Plasma para o NetworkManager (o mesmo do ícone de rede padrão, verificado
@@ -78,7 +79,7 @@ PlasmoidItem {
         }
         onSettingsRequested: {
             root.expanded = false;
-            launcher.connectSource("kstart -- systemsettings kcm_networkmanagement");
+            launcher.connectSource(Settings.command("kcm_networkmanagement"));
         }
         Layout.preferredWidth: 300
         Layout.preferredHeight: implicitHeight

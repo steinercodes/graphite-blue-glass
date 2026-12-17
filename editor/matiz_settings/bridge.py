@@ -30,6 +30,8 @@ KCMSHELL = "kcmshell6"
 class SettingsBridge(QObject):
     themeChanged = Signal()
     message = Signal(str, bool)  # texto, é erro?
+    # Outro `matiz-settings` pediu uma página ou um módulo (matiz_settings.launch): página, módulo, token.
+    openRequested = Signal(str, str, str)
 
     def __init__(self, env: Mapping[str, str], theme_path: Path, theme: dict[str, Any], qt_platform: str) -> None:
         super().__init__()

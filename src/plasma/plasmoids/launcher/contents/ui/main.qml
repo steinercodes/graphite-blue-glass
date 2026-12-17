@@ -6,6 +6,8 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.private.kicker as Kicker
+import org.kde.plasma.plasma5support as Plasma5Support
+import "Settings.js" as Settings
 import "Strings.js" as S
 
 // Lançador de aplicativos pelos modelos do lançador do Plasma (org.kde.plasma.private.kicker,
@@ -83,6 +85,14 @@ PlasmoidItem {
         runners: ["locations"]
     }
 
+    Plasma5Support.DataSource {
+        id: executable
+        engine: "executable"
+        onNewData: function (source) {
+            disconnectSource(source);
+        }
+    }
+
     Connections {
         target: Plasmoid
         function onActivated() {
@@ -116,8 +126,14 @@ PlasmoidItem {
         tabs = list;
     }
 
-    function launch(model, row) {
-        if (model && model.trigger(row, "", null)) {
+    // Uma página das Configurações achada na busca abre nas Configurações do Matiz (sem elas, nas
+    // do KDE, como o próprio resultado faria); o resto, pelo modelo.
+    function launch(model, row, url) {
+        const module = model === search.modelForRow(0) ? Settings.moduleFromUrl(url ?? "") : "";
+        if (module !== "") {
+            dialog.visible = false;
+            executable.connectSource(Settings.command(module));
+        } else if (model && model.trigger(row, "", null)) {
             dialog.visible = false;
         }
     }
@@ -243,7 +259,7 @@ PlasmoidItem {
                 locationSearch.query = query;
                 webSearch.query = query;
             }
-            onLaunched: (model, row) => root.launch(model, row)
+            onLaunched: (model, row, url) => root.launch(model, row, url)
             onOptionLaunched: kind => root.launch((kind === "web" ? webSearch : locationSearch).modelForRow(0), 0)
             onMenuRequested: (model, row, actions, item) => root.openMenu(model, row, actions, item)
             onCloseRequested: dialog.visible = false

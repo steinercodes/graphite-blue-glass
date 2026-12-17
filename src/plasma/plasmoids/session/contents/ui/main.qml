@@ -4,15 +4,16 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
+import "Settings.js" as Settings
 import "Strings.js" as S
 
-// Menu "Sistema": abre os aplicativos do sistema. As ações da sessão ficam no botão da ponta
-// direita da barra (org.graphiteblue.power).
+// Menu "Sistema": abre os aplicativos do sistema; "Configurações" abre as Configurações do Matiz
+// (sem elas, as do KDE). As ações da sessão ficam no botão da ponta direita da barra
+// (org.graphiteblue.power).
 PlasmoidItem {
     id: root
 
     readonly property var apps: ({
-        settings: "systemsettings",
         monitor: "org.kde.plasma-systemmonitor",
         terminal: "org.kde.konsole"
     })
@@ -29,7 +30,9 @@ PlasmoidItem {
 
     function run(action) {
         root.expanded = false;
-        if (action in root.apps) {
+        if (action === "settings") {
+            launcher.connectSource(Settings.command(""));
+        } else if (action in root.apps) {
             launcher.connectSource("kstart --application " + root.apps[action]);
         }
     }

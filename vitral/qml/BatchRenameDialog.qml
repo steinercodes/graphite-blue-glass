@@ -39,7 +39,7 @@ ThemedDialog {
         }
         onAccepted: if (dialog.acceptEnabled) dialog.accept()
     }
-    component Label: Text {
+    component FieldCaption: Text {
         color: dialog.ui.color("color.text.secondary")
         font.family: dialog.ui.typography.ui_family
         font.pointSize: dialog.ui.typography.small_size_pt + 1
@@ -74,13 +74,13 @@ ThemedDialog {
             columnSpacing: 10
             rowSpacing: 8
             visible: dialog.mode !== "case"
-            Label { text: dialog.mode === "number" ? i18n.t("Modelo") : i18n.t("Localizar") }
+            FieldCaption { text: dialog.mode === "number" ? i18n.t("Modelo") : i18n.t("Localizar") }
             Field {
                 id: first
                 Layout.fillWidth: true
                 placeholderText: dialog.mode === "number" ? i18n.t("Foto ### (# vira o número)") : i18n.t("texto a trocar")
             }
-            Label {
+            FieldCaption {
                 text: dialog.mode === "number" ? i18n.t("Começar em") : i18n.t("Substituir por")
             }
             RowLayout {

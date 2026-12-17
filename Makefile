@@ -4,7 +4,7 @@ export PYTHONPATH := generator:scripts:editor
 # Evita __pycache__ nos fontes durante o desenvolvimento.
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: check test lint format-check typecheck validate build build-check contrast i18n-check i18n-update doctor editor settings settings-test settings-run vitral vitral-test vitral-run vitral-install vitral-uninstall clean
+.PHONY: check test lint format-check typecheck validate build build-check contrast i18n-check i18n-update doctor editor settings settings-test settings-run settings-install settings-uninstall vitral vitral-test vitral-run vitral-install vitral-uninstall clean
 
 check: lint format-check typecheck test validate i18n-check
 
@@ -13,11 +13,11 @@ test:
 
 lint:
 	ruff check generator scripts editor tests
-	shellcheck scripts/matiz-install scripts/matiz-system scripts/matiz-editor scripts/gbg-install scripts/gbg-system scripts/gbg-editor
+	shellcheck scripts/matiz-install scripts/matiz-system scripts/matiz-editor scripts/matiz-settings scripts/gbg-install scripts/gbg-system scripts/gbg-editor
 
 format-check:
 	ruff format --check generator scripts editor tests
-	shfmt -d scripts/matiz-install scripts/matiz-system scripts/matiz-editor scripts/gbg-install scripts/gbg-system scripts/gbg-editor
+	shfmt -d scripts/matiz-install scripts/matiz-system scripts/matiz-editor scripts/matiz-settings scripts/gbg-install scripts/gbg-system scripts/gbg-editor
 
 typecheck:
 	mypy
@@ -59,6 +59,18 @@ settings-test: settings
 
 settings-run: settings build
 	scripts/matiz-settings --theme-json build/$(or $(THEME),obsidiana)/$(or $(MODE),glass)/matiz-settings/theme.json
+
+# Instala o comando `matiz-settings` e o .desktop em ~/.local (bin/ e share/applications/), sem
+# sudo: a barra, o lançador e o `matiz-editor` passam a abrir o app (sem ele, abrem as Configurações
+# do Sistema do KDE). O app continua rodando deste repositório. `make settings-uninstall` remove
+# exatamente os arquivos que a instalação listou.
+SETTINGS_PREFIX := $(HOME)/.local
+settings-install: settings
+	cmake --install $(SETTINGS_BUILD) --prefix "$(SETTINGS_PREFIX)"
+
+settings-uninstall:
+	@test -f $(SETTINGS_BUILD)/install_manifest.txt || { echo 'Configurações: nada instalado por este build (sem install_manifest.txt).' >&2; exit 2; }
+	xargs -d '\n' -r rm -v -- < $(SETTINGS_BUILD)/install_manifest.txt
 
 # Vitral (ADR 0014), em C++ com CMake e extra-cmake-modules, como os apps do KDE. Compila em
 # build-vitral/ (fora de build/, que é do gerador). `make vitral-run` abre com o tema gerado

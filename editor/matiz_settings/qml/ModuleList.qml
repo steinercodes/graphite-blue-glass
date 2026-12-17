@@ -12,6 +12,8 @@ ScrollView {
     signal chosen(var module)
 
     contentWidth: availableWidth
+    // A largura vem do layout (fillWidth), não do conteúdo: evita o ciclo de largura com ele.
+    implicitWidth: 0
     clip: true
 
     ColumnLayout {

@@ -52,6 +52,10 @@ ScrollView {
     }
 
     contentWidth: availableWidth
+    // A página ocupa o que o layout der (sem isso, a largura dela seguiria a do conteúdo, que segue
+    // a dela, e o Qt avisa do ciclo ao voltar de um módulo do KDE).
+    implicitWidth: 0
+    implicitHeight: 0
     clip: true
 
     ColumnLayout {

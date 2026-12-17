@@ -17,7 +17,7 @@ ColumnLayout {
 
     Repeater {
         model: [
-            { glyph: "gear", color: view.style.textSecondary, label: S.t("Configurações do Sistema"), action: "settings" },
+            { glyph: "gear", color: view.style.textSecondary, label: S.t("Configurações"), action: "settings" },
             { glyph: "pulse", color: view.style.violet, label: S.t("Monitor do Sistema"), action: "monitor" },
             { glyph: "term", color: view.style.green, label: S.t("Terminal"), action: "terminal" }
         ]

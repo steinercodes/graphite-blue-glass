@@ -26,3 +26,18 @@ function stepLevel(level, delta, maximum) {
     // Descer de um nível acima do limite anda um passo, sem pular para o limite.
     return delta > 0 ? Math.min(maximum, next) : Math.max(0, next);
 }
+
+// Põe `device` (saída ou entrada do plasma-pa) no nível `value`, de 0 a `maximum` (1 é 100%):
+// abaixar um volume que já estava acima do limite (posto por outro programa) não o faz pular para
+// o limite, e subir o volume tira o mudo, como nos outros sistemas. Usado pela barra e pelas
+// Configurações do Matiz.
+function setLevel(device, value, maximum) {
+    if (!device || !device.volumeWritable) {
+        return;
+    }
+    var level = Math.max(0, Math.min(Math.max(maximum, device.volume / NORMAL_VOLUME), value));
+    device.volume = Math.round(level * NORMAL_VOLUME);
+    if (device.muted && level > 0) {
+        device.muted = false;
+    }
+}

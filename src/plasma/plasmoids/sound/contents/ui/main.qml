@@ -6,6 +6,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.private.volume as Vol
 import "Sound.js" as Sound
+import "Settings.js" as Settings
 import "Strings.js" as S
 
 // Som pelo módulo do Plasma para o PulseAudio e o PipeWire (privado; o mesmo do ícone de som
@@ -37,17 +38,9 @@ PlasmoidItem {
         }
     }
 
-    // Nível de 0 a 1; subir o volume tira o mudo, como nos outros sistemas.
+    // Nível de 0 a 1 (100%), pela regra comum (Sound.setLevel).
     function setLevel(device, value) {
-        if (!device || !device.volumeWritable) {
-            return;
-        }
-        // Até 100%, ou abaixando um volume que já estava acima disso (posto por outro programa).
-        const level = Math.max(0, Math.min(Math.max(1, device.volume / Sound.NORMAL_VOLUME), value));
-        device.volume = Math.round(level * Sound.NORMAL_VOLUME);
-        if (device.muted && level > 0) {
-            device.muted = false;
-        }
+        Sound.setLevel(device, value, 1);
     }
     function toggleMute(device) {
         if (device) {
@@ -94,7 +87,7 @@ PlasmoidItem {
         onInputMuteToggled: root.toggleMute(root.source)
         onSettingsRequested: {
             root.expanded = false;
-            launcher.connectSource("kstart -- systemsettings kcm_pulseaudio");
+            launcher.connectSource(Settings.command("kcm_pulseaudio"));
         }
         Layout.preferredWidth: 300
         Layout.preferredHeight: implicitHeight

@@ -1,11 +1,14 @@
 // Linha da barra lateral: símbolo e nome; a selecionada tem o fundo do item ativo.
 import QtQuick
 import QtQuick.Controls
+import "quicksettings" as Quick
 
 AbstractButton {
     id: root
     required property Ui ui
     property string glyph: ""
+    // Um símbolo das configurações rápidas da barra (o Glyph do widget), nas páginas de sistema.
+    property string quickGlyph: ""
     property bool selected: false
 
     implicitHeight: ui.geometry.control_height + 10
@@ -29,9 +32,17 @@ AbstractButton {
             spacing: root.ui.geometry.spacing_unit * 3
             Glyph {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: root.quickGlyph === ""
                 path: root.ui.glyph(root.glyph)
                 color: root.selected ? root.ui.color("color.accent.base") : root.ui.color("color.text.secondary")
                 size: 16
+            }
+            Quick.Glyph {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.quickGlyph !== ""
+                name: root.quickGlyph
+                color: root.selected ? root.ui.color("color.accent.base") : root.ui.color("color.text.secondary")
+                lineWidth: 1.6
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter

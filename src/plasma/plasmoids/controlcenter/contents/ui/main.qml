@@ -9,6 +9,7 @@ import org.kde.notificationmanager as Notifications
 import org.kde.plasma.workspace.dbus as DBus
 import "Control.js" as Control
 import "Notices.js" as Notices
+import "Settings.js" as Settings
 import "Sound.js" as Sound
 import "Strings.js" as S
 
@@ -163,8 +164,9 @@ PlasmoidItem {
         root.expanded = false;
         launcher.connectSource(command);
     }
+    // As Configurações do Matiz (ou as do KDE, sem elas) no módulo, ou na página dele.
     function openSettings(module) {
-        root.run("kstart -- systemsettings " + module);
+        root.run(Settings.command(module));
     }
     function toggleDnd() {
         root.now = new Date();
@@ -194,17 +196,9 @@ PlasmoidItem {
             console.warn("Matiz: o perfil de energia não mudou:", reply.error ? reply.error.message : "");
         });
     }
-    // Nível de 0 a `maximum` (1 é 100%); subir o volume tira o mudo, como nos outros sistemas.
+    // Nível de 0 a `maximum` (1 é 100%), pela regra comum (Sound.setLevel).
     function setLevel(device, value, maximum) {
-        if (!device || !device.volumeWritable) {
-            return;
-        }
-        // Abaixo do limite, ou abaixando um volume que já estava acima dele (posto por outro programa).
-        const level = Math.max(0, Math.min(Math.max(maximum, device.volume / Sound.NORMAL_VOLUME), value));
-        device.volume = Math.round(level * Sound.NORMAL_VOLUME);
-        if (device.muted && level > 0) {
-            device.muted = false;
-        }
+        Sound.setLevel(device, value, maximum);
     }
     function toggleMute(device) {
         if (device) {

@@ -597,6 +597,7 @@ import "__ROOT__/org.graphiteblue.sound/contents/ui/Sound.js" as Sound
 import "__ROOT__/org.graphiteblue.connection/contents/ui/Connection.js" as Net
 import "__ROOT__/org.graphiteblue.controlcenter/contents/ui/Control.js" as Control
 import "__ROOT__/org.graphiteblue.controlcenter/contents/ui/Notices.js" as Notices
+import "__ROOT__/org.graphiteblue.controlcenter/contents/ui/Settings.js" as Settings
 import "__ROOT__/org.graphiteblue.connection/contents/ui/Strings.js" as S
 
 Window {
@@ -685,6 +686,22 @@ Window {
             r.wheel = [Sound.stepLevel(0.5, 0.05, 1), Sound.stepLevel(1, 0.05, 1), Sound.stepLevel(1.2, 0.05, 1),
                        Sound.stepLevel(1.2, -0.05, 1), Sound.stepLevel(1, 0.1, 1.5), Sound.stepLevel(0.02, -0.05, 1),
                        Sound.stepLevel(0.5, 0, 1)];
+            // Nível de um aparelho (a regra comum da barra e das Configurações): limite, mudo e
+            // um volume já acima do limite que só desce.
+            const dev = (volume, muted, writable) => ({ volume: volume, muted: muted, volumeWritable: writable });
+            const devs = [dev(32768, true, true), dev(65536, false, true), dev(78643, false, true),
+                          dev(78643, false, true), dev(32768, false, false)];
+            Sound.setLevel(devs[0], 0.75, 1);
+            Sound.setLevel(devs[1], 1.4, 1);
+            Sound.setLevel(devs[2], 1.1, 1);
+            Sound.setLevel(devs[3], 1.4, 1.5);
+            Sound.setLevel(devs[4], 1, 1);
+            Sound.setLevel(null, 1, 1);
+            r.setLevel = devs.map(d => [d.volume, d.muted]);
+            r.settings = [Settings.command(""), Settings.command("kcm_pulseaudio"), Settings.command("kcm; rm -rf ~"),
+                          Settings.moduleFromUrl("file:///usr/share/applications/kcm_pulseaudio.desktop"),
+                          Settings.moduleFromUrl("file:///usr/share/applications/org.kde.konsole.desktop"),
+                          Settings.moduleFromUrl("")];
             r.next = [Control.nextProfile(["power-saver", "balanced"], "balanced"),
                       Control.nextProfile(["performance", "power-saver", "balanced"], "performance"),
                       Control.nextProfile(["balanced"], "balanced")];
@@ -827,6 +844,22 @@ def test_status_widgets_logic(token_data: dict[str, Any], tmp_path: Path) -> Non
     assert result["next"] == ["power-saver", "power-saver", ""]
     assert result["media"] == [True, "Tocar", "Pausar"]
     assert result["wheel"] == [0.55, -1, -1, 1.15, 1.1, 0, -1]
+    # As Configurações do Matiz, ou as do KDE sem elas; um nome de módulo estranho não chega ao shell.
+    matiz, kde = (
+        "if command -v matiz-settings >/dev/null; then kstart -- matiz-settings",
+        "else kstart -- systemsettings",
+    )
+    assert result["settings"] == [
+        f"{matiz}; {kde}; fi",
+        f"{matiz} --module kcm_pulseaudio; {kde} kcm_pulseaudio; fi",
+        f"{matiz}; {kde}; fi",
+        "kcm_pulseaudio",
+        "",
+        "",
+    ]
+    # 75% tira o mudo; acima do limite não passa; 120% posto por outro programa desce para 110%
+    # (não pula para 100%); com 150% liberado, vai a 140%; sem escrita, nada muda.
+    assert result["setLevel"] == [[49152, False], [65536, False], [72090, False], [91750, False], [32768, False]]
     assert result["night"] == ["unavailable", "off", "paused", "on"]
     assert result["dnd"] == [True, False, False, True]
     assert result["checked"] == [False, True]
@@ -1599,3 +1632,33 @@ def test_outside_text_is_never_html(token_data: dict[str, Any], tmp_path: Path) 
     assert done.returncode == 0 and "RESULT done" in output, output
     assert "org.graphiteblue" not in output, output
     assert requests == [], requests
+
+
+QT_QML_DIR = Path(QML).resolve().parent.parent / "qml" if QML else None
+
+
+@pytest.mark.skipif(
+    QT_QML_DIR is None or not (QT_QML_DIR / "QtQuick").is_dir(), reason="tipos do QtQuick (qmltypes) não encontrados"
+)
+def test_inline_components_do_not_shadow_qt_types() -> None:
+    """Um `component Row` vira o Row do QtQuick no `as Row` (Qt 6.12): o cast dá nulo e o código
+    segue sem erro. Foi o que deixou o nome da conexão e do aparelho Bluetooth vazios na barra."""
+    assert QT_QML_DIR is not None
+    files = [
+        *QT_QML_DIR.glob("*.qmltypes"),
+        *QT_QML_DIR.glob("QtQuick/**/*.qmltypes"),
+        *QT_QML_DIR.glob("QtQml/**/*.qmltypes"),
+    ]
+    qt_types = {
+        name for path in files for name in re.findall(r'"(?:QML|Qt[A-Za-z.]*)/([A-Z][A-Za-z0-9]*) ', path.read_text())
+    }
+    assert {"Row", "Item", "QtObject", "Timer"} <= qt_types
+    roots = [SRC_DIR, SRC_DIR.parent / "editor", SRC_DIR.parent / "vitral"]
+    sources = [path for root in roots for pattern in ("*.qml", "*.qml.in") for path in root.rglob(pattern)]
+    clashes = [
+        f"{path}: {name}"
+        for path in sources
+        for name in re.findall(r"^\s*component (\w+)\s*:", path.read_text(), re.MULTILINE)
+        if name in qt_types
+    ]
+    assert clashes == []

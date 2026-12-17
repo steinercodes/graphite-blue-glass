@@ -7,6 +7,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.notificationmanager as NotificationManager
 import "Notices.js" as Notices
+import "Settings.js" as Settings
 import "Strings.js" as S
 
 // Sino da barra, à direita do relógio: o histórico de notificações, o Não perturbe e, com a opção
@@ -52,7 +53,7 @@ PlasmoidItem {
         Notices.toggleQuiet(notificationSettings, root.now);
     }
     function openSettings() {
-        launcher.connectSource("kstart -- systemsettings kcm_notifications");
+        launcher.connectSource(Settings.command("kcm_notifications"));
         root.expanded = false;
     }
 

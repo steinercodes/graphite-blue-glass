@@ -8,6 +8,7 @@ import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.workspace.dbus as DBus
 import org.kde.plasma.private.systemtray as SystemTray
 import org.kde.plasma.private.clipboard as Clipboard
+import "Settings.js" as Settings
 import "Strings.js" as S
 import "Tray.js" as Tray
 
@@ -363,7 +364,7 @@ PlasmoidItem {
                 klipper.configure();
             }
         } else {
-            root.run(id === 1 ? "kstart -- kdeconnect-app" : "kstart -- systemsettings kcm_kdeconnect");
+            root.run(id === 1 ? "kstart -- kdeconnect-app" : Settings.command("kcm_kdeconnect"));
         }
     }
 

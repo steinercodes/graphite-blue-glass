@@ -18,7 +18,8 @@ ApplicationWindow {
 
     // Uma das páginas do Matiz ("appearance", "editor", "apply", "about"), "category:<id>", "search"
     // ou "module".
-    readonly property var matizPages: ["appearance", "wallpaper", "dock", "shortcuts", "editor", "apply", "about"]
+    readonly property var matizPages: ["appearance", "wallpaper", "dock", "shortcuts", "editor", "apply", "about",
+        "sound", "network", "bluetooth", "display", "nightlight", "power", "notifications"]
     // Páginas que editam o tema, com o rodapé de salvar, e a ação que "Salvar e aplicar" pede em cada uma.
     readonly property var editPages: ({ appearance: "theme", editor: "theme", dock: "layout" })
     readonly property string applyKey: editPages[page] || ""
@@ -45,6 +46,17 @@ ApplicationWindow {
     title: i18n.t("Configurações")
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
+
+    // O sistema para as páginas Som, Rede, Bluetooth, Tela e brilho, Luz noturna, Energia e
+    // Notificações, criado na primeira vez que uma delas abre e mantido depois (as fontes do Plasma
+    // demoram a ler o estado). Sem os módulos do Plasma, `item` fica nulo e as páginas avisam.
+    Loader {
+        id: systemState
+        active: false
+        source: "SystemState.qml"
+    }
+    readonly property var systemPages: ["sound", "network", "bluetooth", "display", "nightlight", "power", "notifications"]
+    onPageChanged: if (systemPages.indexOf(page) >= 0) systemState.active = true
 
     Ui {
         id: ui
@@ -76,6 +88,18 @@ ApplicationWindow {
         window.page = window.returnPage !== "" ? window.returnPage : "appearance";
         window.openModule = null;
     }
+    // Um módulo pedido de fora (barra, lançador, linha de comando): a categoria dele fica marcada na
+    // lateral, e o Voltar leva a ela.
+    function openRequestedModule(id) {
+        const section = window.settings.sections.find(
+            section => section.groups.some(group => group.modules.some(module => module.id === id)));
+        // A página antes, e só depois o módulo nulo: a página do módulo ainda o leria.
+        if (section) {
+            window.page = "category:" + section.id;
+            window.openModule = null;
+        }
+        window.openModuleById(id);
+    }
     function openModuleById(id) {
         const module = window.settings.module(id);
         if (module.id !== undefined)
@@ -100,11 +124,23 @@ ApplicationWindow {
     onVisibilityChanged: updateBlur()
     Component.onCompleted: {
         updateBlur();
+        if (window.systemPages.indexOf(window.page) >= 0)
+            systemState.active = true;
         if (window.initialModule !== "")
-            window.openModuleById(window.initialModule);
+            window.openRequestedModule(window.initialModule);
     }
     Connections {
         target: window.settings
+        // A barra ou o lançador pediram uma página com o app aberto: vai a ela e vem para a frente.
+        function onOpenRequested(page, module, token) {
+            if (module !== "") {
+                window.openRequestedModule(module);
+            } else if (page !== "") {
+                window.page = window.matizPages.indexOf(page) >= 0 ? page : "category:" + page;
+                window.openModule = null;
+            }
+            WindowEffects.activate(window, token);
+        }
         function onThemeChanged() {
             window.updateBlur();
         }
@@ -324,6 +360,32 @@ ApplicationWindow {
                                     }
                                 }
                                 SectionLabel {
+                                    text: i18n.t("Computador")
+                                    Layout.topMargin: 10
+                                }
+                                Repeater {
+                                    // Os símbolos das configurações rápidas da barra (o Glyph do widget).
+                                    model: [
+                                        { key: "sound", glyph: "volume-high", text: i18n.t("Som") },
+                                        { key: "network", glyph: "wifi", text: i18n.t("Rede") },
+                                        { key: "bluetooth", glyph: "bluetooth", text: i18n.t("Bluetooth") },
+                                        { key: "display", glyph: "sun", text: i18n.t("Tela e brilho") },
+                                        { key: "nightlight", glyph: "moon", text: i18n.t("Luz noturna") },
+                                        { key: "power", glyph: "bolt", text: i18n.t("Energia") },
+                                        { key: "notifications", glyph: "bell", text: i18n.t("Notificações") }
+                                    ]
+                                    delegate: NavItem {
+                                        required property var modelData
+                                        ui: ui
+                                        Layout.fillWidth: true
+                                        quickGlyph: modelData.glyph
+                                        text: modelData.text
+                                        selected: window.page === modelData.key
+                                                  || (window.page === "module" && window.returnPage === modelData.key)
+                                        onClicked: window.page = modelData.key
+                                    }
+                                }
+                                SectionLabel {
                                     text: i18n.t("Sistema")
                                     Layout.topMargin: 10
                                 }
@@ -380,6 +442,13 @@ ApplicationWindow {
                                            : window.page === "editor" ? editorPage
                                            : window.page === "apply" ? applyPage
                                            : window.page === "about" ? aboutPage
+                                           : window.page === "sound" ? soundPage
+                                           : window.page === "network" ? networkPage
+                                           : window.page === "bluetooth" ? bluetoothPage
+                                           : window.page === "display" ? displayPage
+                                           : window.page === "nightlight" ? nightLightPage
+                                           : window.page === "power" ? powerPage
+                                           : window.page === "notifications" ? notificationsPage
                                            : window.page === "module" ? modulePage
                                            : window.page === "search" ? searchPage
                                            : categoryPage
@@ -600,6 +669,69 @@ ApplicationWindow {
         AboutPage {
             ui: ui
             settings: window.settings
+        }
+    }
+    Component {
+        id: soundPage
+        SoundPage {
+            ui: ui
+            settings: window.settings
+            system: systemState.item
+            onOpenModule: id => window.openModuleById(id)
+        }
+    }
+    Component {
+        id: networkPage
+        NetworkPage {
+            ui: ui
+            settings: window.settings
+            system: systemState.item
+            onOpenModule: id => window.openModuleById(id)
+        }
+    }
+    Component {
+        id: bluetoothPage
+        BluetoothPage {
+            ui: ui
+            settings: window.settings
+            system: systemState.item
+            onOpenModule: id => window.openModuleById(id)
+        }
+    }
+    Component {
+        id: displayPage
+        DisplayPage {
+            ui: ui
+            settings: window.settings
+            system: systemState.item
+            onOpenModule: id => window.openModuleById(id)
+        }
+    }
+    Component {
+        id: nightLightPage
+        NightLightPage {
+            ui: ui
+            settings: window.settings
+            system: systemState.item
+            onOpenModule: id => window.openModuleById(id)
+        }
+    }
+    Component {
+        id: powerPage
+        PowerPage {
+            ui: ui
+            settings: window.settings
+            system: systemState.item
+            onOpenModule: id => window.openModuleById(id)
+        }
+    }
+    Component {
+        id: notificationsPage
+        NotificationsPage {
+            ui: ui
+            settings: window.settings
+            system: systemState.item
+            onOpenModule: id => window.openModuleById(id)
         }
     }
     Component {

@@ -10,6 +10,7 @@ ColumnLayout {
 
     spacing: 2
     Text {
+        visible: text !== ""
         text: root.text
         color: root.ui.color("color.text.primary")
         font.family: root.ui.typography.ui_family

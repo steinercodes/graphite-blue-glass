@@ -1,0 +1,4 @@
+#!/bin/sh
+# Instalado por `make settings-install`: abre as Configurações do Matiz deste repositório (o app
+# roda do repositório, com o módulo QML de build-settings/). Remova com `make settings-uninstall`.
+exec "@MATIZ_REPO@/scripts/matiz-settings" "$@"

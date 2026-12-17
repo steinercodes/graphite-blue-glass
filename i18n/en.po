@@ -146,6 +146,8 @@ msgstr "%1 — Night in the Hills"
 msgid "%1 — Vitral"
 msgstr "%1 — Vitral"
 
+#: editor/matiz_settings/qml/LevelRow.qml
+#: editor/matiz_settings/qml/PowerPage.qml
 #: src/plasma/plasmoids/notifications/contents/ui/ToastsView.qml
 msgid "%1%"
 msgstr "%1%"
@@ -153,6 +155,10 @@ msgstr "%1%"
 #: editor/matiz_editor/qml/Main.qml
 msgid "%1% de opacidade"
 msgstr "%1% opacity"
+
+#: editor/matiz_settings/qml/PowerPage.qml
+msgid "%1%, carregando"
+msgstr "%1%, charging"
 
 #: editor/matiz_editor/qml/Main.qml
 #: editor/matiz_settings/qml/EditorPage.qml
@@ -179,6 +185,10 @@ msgstr "1 new"
 #: generator/matiz/tokens.py
 msgid "<raiz>"
 msgstr "<root>"
+
+#: editor/matiz_settings/qml/NightLightPage.qml
+msgid "A Luz noturna não está disponível nesta sessão (precisa do KWin no Wayland)."
+msgstr "Night Light is not available in this session (it needs KWin on Wayland)."
 
 #: editor/matiz_settings/qml/DockPage.qml
 msgid "A barra superior, o dock e os widgets da área de trabalho. Aplicar recria a barra e o dock com estes valores; o layout atual vai antes para um backup."
@@ -207,6 +217,10 @@ msgstr "The edit has changed since the plan; request the plan again."
 #: vitral/qml/FolderPane.qml
 msgid "A lixeira está vazia"
 msgstr "The Trash is empty"
+
+#: editor/matiz_settings/qml/NetworkPage.qml
+msgid "A rede precisa do módulo do Plasma para o NetworkManager (plasma-nm)."
+msgstr "Network needs the Plasma module for NetworkManager (plasma-nm)."
 
 #: editor/matiz_editor/actions.py
 msgid "A senha de administrador não foi confirmada. Nada foi alterado."
@@ -299,6 +313,10 @@ msgstr "Deleted"
 #: editor/matiz_editor/actions.py
 msgid "Aparece depois do login, enquanto o Plasma carrega."
 msgstr "Shown after login, while Plasma loads."
+
+#: editor/matiz_settings/qml/BluetoothPage.qml
+msgid "Aparelhos pareados"
+msgstr "Paired devices"
 
 #: editor/matiz_settings/qml/AppearancePage.qml
 #: editor/matiz_settings/qml/Main.qml
@@ -444,6 +462,10 @@ msgstr "Update {theme} {mode}: {components}"
 msgid "Avançar (Alt+→)"
 msgstr "Forward (Alt+→)"
 
+#: editor/matiz_settings/app.py
+msgid "Aviso: sem janela única ({error}); cada chamada abre outra janela."
+msgstr "Warning: no single window ({error}); each call opens another window."
+
 #: scripts/matiz_install/system.py
 msgid "Aviso: {config} escolhe outro tema (Current=) e vence este arquivo."
 msgstr "Warning: {config} selects another theme (Current=) and overrides this file."
@@ -532,6 +554,10 @@ msgstr "Bar, dock and widgets"
 msgid "Barra, dock, menus e dicas translúcidos, com o desfoque do KWin por trás."
 msgstr "Translucent bar, dock, menus and tooltips, with KWin's blur behind them."
 
+#: editor/matiz_settings/qml/PowerPage.qml
+msgid "Bateria"
+msgstr "Battery"
+
 #: src/plasma/plasmoids/power/contents/ui/PowerView.qml
 msgid "Bloquear a tela"
 msgstr "Lock Screen"
@@ -540,6 +566,8 @@ msgstr "Lock Screen"
 msgid "Bloquear a tela, sair, reiniciar ou desligar"
 msgstr "Lock the screen, log out, restart or shut down"
 
+#: editor/matiz_settings/qml/BluetoothPage.qml
+#: editor/matiz_settings/qml/Main.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Bluetooth"
 msgstr "Bluetooth"
@@ -552,9 +580,18 @@ msgstr "Top bar button: lock the screen, log out, restart and shut down"
 msgid "Breeze com as cores e os botões do tema."
 msgstr "Breeze with the theme's colors and buttons."
 
+#: editor/matiz_settings/qml/DisplayPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Brilho"
 msgstr "Brightness"
+
+#: editor/matiz_settings/qml/DisplayPage.qml
+msgid "Brilho das telas; resolução, escala e posição no módulo do KDE."
+msgstr "Screen brightness; resolution, scale and position in the KDE module."
+
+#: editor/matiz_settings/qml/DisplayPage.qml
+msgid "Brilho de %1"
+msgstr "Brightness of %1"
 
 #: editor/matiz_settings/qml/Main.qml
 msgid "Busca"
@@ -681,6 +718,10 @@ msgstr "Columns (Ctrl+3)"
 msgid "Começar em"
 msgstr "Start at"
 
+#: editor/matiz_settings/qml/Main.qml
+msgid "Computador"
+msgstr "Computer"
+
 #: scripts/matiz_install/installer.py
 msgid "Concluído. Para desfazer: restore {id}"
 msgstr "Done. To undo: restore {id}"
@@ -789,20 +830,26 @@ msgstr "Done: theme removed. Backups in {folder}."
 msgid "Concluído: {theme} {mode} instalado."
 msgstr "Done: {theme} {mode} installed."
 
+#: editor/matiz_settings/qml/BluetoothPage.qml
+#: editor/matiz_settings/qml/NetworkPage.qml
 #: src/plasma/plasmoids/connection/contents/ui/main.qml
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Conectado"
 msgstr "Connected"
 
+#: editor/matiz_settings/qml/NetworkPage.qml
 #: src/plasma/plasmoids/connection/contents/ui/ConnectionView.qml
 #: src/plasma/plasmoids/connection/contents/ui/main.qml
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Conectando…"
 msgstr "Connecting…"
 
+#: editor/matiz_settings/qml/NetworkPage.qml
 #: src/plasma/plasmoids/connection/contents/ui/ConnectionView.qml
 msgid "Conexões"
 msgstr "Connections"
+
+#: editor/matiz_settings/qml/NetworkPage.qml
+msgid "Conexões com fio e Wi-Fi."
+msgstr "Wired and Wi-Fi connections."
 
 #: src/plasma/plasmoids/weather/contents/ui/WeatherView.qml
 msgid "Configurar"
@@ -823,6 +870,7 @@ msgstr "Configuration {path}: {state}"
 
 #: editor/matiz_settings/app.py
 #: editor/matiz_settings/qml/Main.qml
+#: src/plasma/plasmoids/session/contents/ui/SessionView.qml
 msgid "Configurações"
 msgstr "Settings"
 
@@ -851,10 +899,6 @@ msgstr "Sound settings…"
 #: editor/matiz_settings/app.py
 msgid "Configurações do Matiz."
 msgstr "Matiz Settings."
-
-#: src/plasma/plasmoids/session/contents/ui/SessionView.qml
-msgid "Configurações do Sistema"
-msgstr "System Settings"
 
 #: src/plasma/plasmoids/controlcenter/contents/ui/main.qml
 msgid "Configurações rápidas"
@@ -911,6 +955,10 @@ msgstr "Accent color"
 #: editor/matiz_editor/bridge.py
 msgid "Cores ANSI"
 msgstr "ANSI Colors"
+
+#: editor/matiz_settings/qml/NightLightPage.qml
+msgid "Cores mais quentes à noite, para cansar menos a vista."
+msgstr "Warmer colors at night, to ease eye strain."
 
 #: editor/matiz_editor/qml/Main.qml
 #: editor/matiz_settings/qml/AppearancePage.qml
@@ -972,11 +1020,13 @@ msgstr "Disabled"
 msgid "Desatualizado: {count} diferença(s) em {target}."
 msgstr "Out of date: {count} difference(s) in {target}."
 
+#: editor/matiz_settings/qml/BluetoothPage.qml
+#: editor/matiz_settings/qml/NetworkPage.qml
 #: src/plasma/plasmoids/connection/contents/ui/main.qml
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Desconectado"
 msgstr "Disconnected"
 
+#: editor/matiz_settings/qml/PowerPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Desempenho"
 msgstr "Performance"
@@ -999,6 +1049,7 @@ msgstr "Undone"
 msgid "Desinstalar"
 msgstr "Uninstall"
 
+#: editor/matiz_settings/qml/NightLightPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Desligada"
 msgstr "Off"
@@ -1093,9 +1144,14 @@ msgstr "Download, upload and traffic graph"
 msgid "Downloads"
 msgstr "Downloads"
 
+#: editor/matiz_settings/qml/PowerPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Economia"
 msgstr "Power saver"
+
+#: editor/matiz_settings/qml/PowerPage.qml
+msgid "Economia gasta menos e esquenta menos; Desempenho deixa tudo mais rápido."
+msgstr "Power Save uses less energy and runs cooler; Performance makes everything faster."
 
 #: editor/matiz_settings/qml/AppearancePage.qml
 msgid "Editando o tema instalado."
@@ -1139,6 +1195,8 @@ msgstr "In: %1"
 msgid "Embaixo"
 msgstr "Bottom"
 
+#: editor/matiz_settings/qml/Main.qml
+#: editor/matiz_settings/qml/PowerPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Energia"
 msgstr "Power"
@@ -1151,6 +1209,7 @@ msgstr "Enter to open"
 msgid "Enter: buscar também nas subpastas"
 msgstr "Enter: also search in subfolders"
 
+#: editor/matiz_settings/qml/SoundPage.qml
 #: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
 msgid "Entrada"
 msgstr "Input"
@@ -1160,6 +1219,7 @@ msgstr "Input"
 msgid "Entrar"
 msgstr "Log In"
 
+#: editor/matiz_settings/qml/PowerPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Equilibrado"
 msgstr "Balanced"
@@ -1187,8 +1247,16 @@ msgid "Erro: a interface QML não carregou (veja as mensagens acima)."
 msgstr "Error: the QML interface did not load (see the messages above)."
 
 #: editor/matiz_settings/app.py
+msgid "Erro: as Configurações abertas não responderam ({error})."
+msgstr "Error: the open Settings did not respond ({error})."
+
+#: editor/matiz_settings/app.py
 msgid "Erro: falta o módulo QML do app ({path}). Rode `make settings`."
 msgstr "Error: the app's QML module is missing ({path}). Run `make settings`."
+
+#: editor/matiz_settings/app.py
+msgid "Erro: faltam os widgets do Matiz ({widget}). Rode `make build` ou instale o tema."
+msgstr "Error: the Matiz widgets are missing ({widget}). Run `make build` or install the theme."
 
 #: scripts/matiz_install/system.py
 msgid "Erro: nome de tema inválido: {name!r}"
@@ -1229,6 +1297,10 @@ msgstr "Choose the city for the forecast."
 msgid "Escolher a imagem de fundo da prévia"
 msgstr "Choose the preview background image"
 
+#: editor/matiz_settings/qml/NotificationsPage.qml
+msgid "Esconde os avisos até ser desligado; desligar também encerra o pedido de silêncio dos aplicativos (vídeo, jogo)."
+msgstr "Hides notifications until turned off; turning it off also ends the quiet requests from applications (video, games)."
+
 #: editor/matiz_settings/qml/DockPage.qml
 msgid "Esconde sob as janelas"
 msgstr "Hides under windows"
@@ -1256,6 +1328,10 @@ msgstr "Color scheme, Plasma theme, Konsole profile, icons, cursors, wallpaper, 
 #: editor/matiz_editor/bridge.py
 msgid "Essa cor deixaria textos ilegíveis: {problems}"
 msgstr "That color would make text illegible: {problems}"
+
+#: editor/matiz_settings/qml/SystemPage.qml
+msgid "Esta página precisa de um módulo do Plasma que não está instalado."
+msgstr "This page needs a Plasma module that is not installed."
 
 #: editor/matiz_settings/qml/WallpaperPage.qml
 msgid "Estado ainda não lido."
@@ -1352,6 +1428,10 @@ msgstr "Pin to Dock"
 #: editor/matiz_settings/qml/AppearancePage.qml
 msgid "Foco, seleção, itens ativos e barras de progresso. Só aparecem as cores que mantêm o texto legível."
 msgstr "Focus, selection, active items and progress bars. Only colors that keep text legible are shown."
+
+#: editor/matiz_settings/qml/BluetoothPage.qml
+msgid "Fones, teclados e outros aparelhos sem fio."
+msgstr "Headphones, keyboards and other wireless devices."
 
 #: editor/matiz_editor/actions.py
 msgid "Fontes"
@@ -1618,6 +1698,7 @@ msgstr "Reminder"
 msgid "Lendo o estado da instalação…"
 msgstr "Reading the installation status…"
 
+#: editor/matiz_settings/qml/NightLightPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Ligada"
 msgstr "On"
@@ -1625,6 +1706,10 @@ msgstr "On"
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Ligado"
 msgstr "On"
+
+#: editor/matiz_settings/qml/NightLightPage.qml
+msgid "Ligue e agende abaixo."
+msgstr "Turn it on and schedule it below."
 
 #: src/plasma/plasmoids/appicons/contents/ui/ClipboardView.qml
 #: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
@@ -1676,6 +1761,8 @@ msgstr "Original location"
 msgid "Localizar"
 msgstr "Find"
 
+#: editor/matiz_settings/qml/Main.qml
+#: editor/matiz_settings/qml/NightLightPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Luz noturna"
 msgstr "Night Light"
@@ -1687,6 +1774,10 @@ msgstr "UPPERCASE"
 #: src/plasma/plasmoids/topclock/contents/ui/CalendarView.qml
 msgid "MMMM yyyy"
 msgstr "MMMM yyyy"
+
+#: editor/matiz_settings/qml/SystemPage.qml
+msgid "Mais opções"
+msgstr "More options"
 
 #: vitral/qml/BatchRenameDialog.qml
 msgid "Maiúsculas"
@@ -1795,6 +1886,10 @@ msgstr "Menus and popups"
 msgid "Microfone"
 msgstr "Microphone"
 
+#: editor/matiz_settings/qml/SoundPage.qml
+msgid "Microfone desligado"
+msgstr "Microphone muted"
+
 #: editor/matiz_settings/qml/Main.qml
 #: vitral/qml/Main.qml
 msgid "Minimizar"
@@ -1822,6 +1917,7 @@ msgstr "Solid mode"
 msgid "Modo ao instalar:"
 msgstr "Mode when installing:"
 
+#: editor/matiz_settings/qml/NetworkPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Modo avião"
 msgstr "Airplane mode"
@@ -1963,9 +2059,17 @@ msgstr "Nothing playing"
 msgid "Navegador padrão"
 msgstr "Default web browser"
 
+#: editor/matiz_settings/qml/BluetoothPage.qml
+msgid "Nenhum adaptador Bluetooth encontrado."
+msgstr "No Bluetooth adapter found."
+
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Nenhum aparelho pareado"
 msgstr "No paired devices"
+
+#: editor/matiz_settings/qml/BluetoothPage.qml
+msgid "Nenhum aparelho pareado. Para parear um novo, abra o módulo do KDE abaixo."
+msgstr "No paired devices. To pair a new one, open the KDE module below."
 
 #: scripts/matiz_install/installer.py
 msgid "Nenhum arquivo foi removido."
@@ -1978,6 +2082,10 @@ msgstr "No backups in {folder}."
 #: src/plasma/plasmoids/topclock/contents/ui/AgendaView.qml
 msgid "Nenhum lembrete neste dia"
 msgstr "No reminders on this day"
+
+#: editor/matiz_settings/qml/SoundPage.qml
+msgid "Nenhum microfone encontrado."
+msgstr "No microphone found."
 
 #: vitral/qml/FolderPane.qml
 msgid "Nenhum resultado para “%1”"
@@ -2000,6 +2108,10 @@ msgstr "No Matiz theme installed."
 msgid "Nenhuma conexão disponível"
 msgstr "No connection available"
 
+#: editor/matiz_settings/qml/NetworkPage.qml
+msgid "Nenhuma conexão disponível."
+msgstr "No connections available."
+
 #: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
 msgid "Nenhuma notificação"
 msgstr "No notifications"
@@ -2013,6 +2125,10 @@ msgstr "No output"
 #: src/sddm/theme/Main.qml
 msgid "Nenhuma sessão de desktop instalada: não há o que abrir."
 msgstr "No desktop session installed: there is nothing to start."
+
+#: editor/matiz_settings/qml/DisplayPage.qml
+msgid "Nenhuma tela com brilho ajustável (monitores externos precisam de DDC/CI)."
+msgstr "No screen with adjustable brightness (external monitors need DDC/CI)."
 
 #: editor/matiz_settings/qml/DockPage.qml
 msgid "No dock"
@@ -2043,8 +2159,9 @@ msgstr "Reserved name: %1"
 msgid "Nomes"
 msgstr "Names"
 
+#: editor/matiz_settings/qml/Main.qml
+#: editor/matiz_settings/qml/NotificationsPage.qml
 #: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
-#: src/plasma/plasmoids/notifications/contents/ui/main.qml
 msgid "Notificações"
 msgstr "Notifications"
 
@@ -2093,11 +2210,15 @@ msgstr "There is no plan to confirm."
 msgid "Não instalado"
 msgstr "Not installed"
 
+#: editor/matiz_settings/qml/NotificationsPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/notifications/contents/ui/NotificationsView.qml
-#: src/plasma/plasmoids/notifications/contents/ui/main.qml
 msgid "Não perturbe"
 msgstr "Do Not Disturb"
+
+#: editor/matiz_settings/qml/NotificationsPage.qml
+msgid "Não perturbe e os avisos de cada aplicativo."
+msgstr "Do Not Disturb and each application's notifications."
 
 #: generator/matiz/cli.py
 msgid "Nível Glass: {level} (faixa {low} a {high}; máximo legível: {safe})"
@@ -2106,6 +2227,10 @@ msgstr "Glass level: {level} (range {low} to {high}; maximum legible: {safe})"
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "O Bluetooth está desligado"
 msgstr "Bluetooth is off"
+
+#: editor/matiz_settings/qml/BluetoothPage.qml
+msgid "O Bluetooth precisa do módulo do Plasma para o BlueZ (bluez-qt)."
+msgstr "Bluetooth needs the Plasma module for BlueZ (bluez-qt)."
 
 #: scripts/matiz_install/installer.py
 msgid "O Clima pede a cidade na primeira vez (botão Configurar no cartão)."
@@ -2134,6 +2259,10 @@ msgstr "The current one is recorded in {path}; `revert` returns to it."
 #: editor/matiz_settings/qml/DockPage.qml
 msgid "O botão da tecla Meta, à esquerda da barra."
 msgstr "The Meta key button, on the left of the bar."
+
+#: editor/matiz_settings/qml/DisplayPage.qml
+msgid "O brilho precisa do PowerDevil, o serviço de energia do Plasma."
+msgstr "Brightness needs PowerDevil, Plasma's power service."
 
 #: editor/matiz_settings/qml/AppearancePage.qml
 msgid "O desfoque atrás das superfícies é do KWin: ajuste-o no efeito Desfocar."
@@ -2204,6 +2333,10 @@ msgstr "The updated wallpaper appears at the next login."
 msgid "O papel de parede do tema ou qualquer outra imagem, em todas as telas."
 msgstr "The theme's wallpaper or any other image, on every screen."
 
+#: editor/matiz_settings/qml/PowerPage.qml
+msgid "O perfil de energia precisa do power-profiles-daemon, que não respondeu."
+msgstr "The power profile needs power-profiles-daemon, which did not respond."
+
 #: editor/matiz_editor/actions.py
 msgid "O pkexec não conseguiu pedir a senha (há um agente de autenticação na sessão?)"
 msgstr "pkexec could not ask for the password (is there an authentication agent in the session?)"
@@ -2215,6 +2348,10 @@ msgstr "pkexec could not ask for the password (is there an authentication agent 
 #: src/sddm/theme/LoginCard.qml
 msgid "O sistema de login não respondeu. Tente de novo."
 msgstr "The login system did not respond. Try again."
+
+#: editor/matiz_settings/qml/SoundPage.qml
+msgid "O som precisa do módulo do Plasma para o PulseAudio (plasma-pa)."
+msgstr "Sound needs the Plasma module for PulseAudio (plasma-pa)."
 
 #: scripts/matiz_install/system.py
 msgid "O tema abriu sem erros no greeter de teste ({greeter}, como usuário {user})."
@@ -2275,6 +2412,10 @@ msgstr "Backups are kept."
 #: editor/matiz_editor/actions.py
 msgid "Os cursores do tema."
 msgstr "The theme's cursors."
+
+#: editor/matiz_settings/qml/SystemPage.qml
+msgid "Os módulos do KDE com o resto das configurações."
+msgstr "The KDE modules with the rest of the settings."
 
 #: scripts/matiz_install/installer.py
 msgid "Os pontos de volta continuam os de antes do primeiro `install` e de cada `apply`."
@@ -2362,6 +2503,7 @@ msgstr "Folders"
 msgid "Pastas a abrir, uma aba para cada (padrão: a pasta pessoal)."
 msgstr "Folders to open, one tab each (default: the home folder)."
 
+#: editor/matiz_settings/qml/NightLightPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Pausada"
 msgstr "Paused"
@@ -2369,6 +2511,14 @@ msgstr "Paused"
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Pausar"
 msgstr "Pause"
+
+#: editor/matiz_settings/qml/PowerPage.qml
+msgid "Perfil de energia"
+msgstr "Power profile"
+
+#: editor/matiz_settings/qml/PowerPage.qml
+msgid "Perfil de energia e bateria; suspensão e tela no módulo do KDE."
+msgstr "Power profile and battery; sleep and screen in the KDE module."
 
 #: vitral/qml/DetailsPanel.qml
 #: vitral/src/foldermodel.cpp
@@ -2425,9 +2575,9 @@ msgstr "Reapply"
 msgid "Recortar"
 msgstr "Cut"
 
+#: editor/matiz_settings/qml/Main.qml
+#: editor/matiz_settings/qml/NetworkPage.qml
 #: src/plasma/plasmoids/connection/contents/ui/ConnectionView.qml
-#: src/plasma/plasmoids/connection/contents/ui/main.qml
-#: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Rede"
 msgstr "Network"
 
@@ -2578,6 +2728,7 @@ msgstr "Saved to {path}."
 msgid "Salvo em {path}; versão anterior em {backup}."
 msgstr "Saved to {path}; previous version in {backup}."
 
+#: editor/matiz_settings/qml/SoundPage.qml
 #: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
 msgid "Saída"
 msgstr "Output"
@@ -2634,9 +2785,9 @@ msgstr "Without {tool}, the Meta+E shortcut was left as it was."
 msgid "Sem senha: aperte Enter"
 msgstr "No password: press Enter"
 
+#: editor/matiz_settings/qml/SoundPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/main.qml
 #: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
-#: src/plasma/plasmoids/sound/contents/ui/main.qml
 msgid "Sem som"
 msgstr "Muted"
 
@@ -2702,8 +2853,9 @@ msgstr "Solid"
 msgid "Solid: todas as superfícies opacas."
 msgstr "Solid: all surfaces opaque."
 
+#: editor/matiz_settings/qml/Main.qml
+#: editor/matiz_settings/qml/SoundPage.qml
 #: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
-#: src/plasma/plasmoids/sound/contents/ui/main.qml
 msgid "Som"
 msgstr "Sound"
 
@@ -2790,6 +2942,11 @@ msgstr "Login screen: theme"
 msgid "Tela de login: usar o SDDM"
 msgstr "Login screen: use SDDM"
 
+#: editor/matiz_settings/qml/DisplayPage.qml
+#: editor/matiz_settings/qml/Main.qml
+msgid "Tela e brilho"
+msgstr "Display and brightness"
+
 #: editor/matiz_editor/actions.py
 #: editor/matiz_settings/qml/AppearancePage.qml
 msgid "Tema"
@@ -2835,6 +2992,10 @@ msgstr "Theme {name} opened."
 msgid "Tema {path}: instalado"
 msgstr "Theme {path}: installed"
 
+#: editor/matiz_settings/qml/NightLightPage.qml
+msgid "Temperatura agora: %1 K"
+msgstr "Temperature now: %1 K"
+
 #: src/plasma/plasmoids/weather/metadata.json
 msgid "Temperatura, condição e previsão de três dias pelo motor de clima do Plasma"
 msgstr "Temperature, conditions and three-day forecast from the Plasma weather engine"
@@ -2878,6 +3039,10 @@ msgstr "Remove from the dock"
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Tocar"
 msgstr "Play"
+
+#: editor/matiz_settings/qml/SoundPage.qml
+msgid "Tocar em"
+msgstr "Play on"
 
 #: src/plasma/plasmoids/launcher/contents/ui/main.qml
 msgid "Todos"
@@ -3097,14 +3262,24 @@ msgstr "Back to the user list"
 msgid "Voltar às fontes de antes do `fonts apply`:"
 msgstr "Return to the fonts from before `fonts apply`:"
 
+#: editor/matiz_settings/qml/SoundPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 #: src/plasma/plasmoids/sound/contents/ui/SoundView.qml
 msgid "Volume"
 msgstr "Volume"
 
+#: editor/matiz_settings/qml/SoundPage.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Volume acima de 100%"
 msgstr "Volume above 100%"
+
+#: editor/matiz_settings/qml/SoundPage.qml
+msgid "Volume do microfone"
+msgstr "Microphone volume"
+
+#: editor/matiz_settings/qml/SoundPage.qml
+msgid "Volume, saída de som e microfone."
+msgstr "Volume, sound output and microphone."
 
 #: src/plasma/plasmoids/sound/metadata.json
 msgid "Volume, saída de áudio e microfone na barra superior"
@@ -3123,6 +3298,7 @@ msgstr "Video"
 msgid "Vídeos"
 msgstr "Videos"
 
+#: editor/matiz_settings/qml/NetworkPage.qml
 #: src/plasma/plasmoids/connection/contents/ui/ConnectionView.qml
 #: src/plasma/plasmoids/controlcenter/contents/ui/QuickSettingsView.qml
 msgid "Wi-Fi"
@@ -4697,8 +4873,8 @@ msgid "página inicial (seção dos tokens, glass, contrast ou apply)"
 msgstr "start page (token section, glass, contrast or apply)"
 
 #: editor/matiz_settings/app.py
-msgid "página inicial: {pages} ou a categoria dos módulos do KDE"
-msgstr "start page: {pages} or the category of KDE modules"
+msgid "página inicial: {pages} ou uma categoria do KDE (padrão: Aparência; com o app aberto, a atual)"
+msgstr "start page: {pages} or a KDE category (default: Appearance; with the app open, the current one)"
 
 #: generator/matiz/cursors.py
 msgid "quadro de cursor animado sem delay"

@@ -14,6 +14,8 @@ Item {
     property var iconSource: ""
     property string title: ""
     property string description: ""
+    // O .desktop do item; a busca o usa para abrir as páginas das Configurações no app do Matiz.
+    property string url: ""
     property bool highlighted: false
     signal clicked()
     signal menuRequested()

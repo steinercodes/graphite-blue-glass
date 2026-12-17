@@ -104,7 +104,7 @@ ColumnLayout {
     signal mediaPlayPause()
     signal mediaPrevious()
     signal mediaNext()
-    // "" abre as Configurações do Sistema; senão, o módulo (kcm_networkmanagement, por exemplo).
+    // "" abre as Configurações (as do Matiz, ou as do KDE sem elas); senão, o módulo (kcm_networkmanagement, por exemplo).
     signal settingsRequested(string module)
 
     readonly property Style style: Style {}
@@ -214,7 +214,7 @@ ColumnLayout {
     }
 
     // Botão redondo da linha de cima (captura, configurações, bloqueio, energia).
-    component RoundButton: Rectangle {
+    component CircleButton: Rectangle {
         id: round
 
         property string glyph: ""
@@ -347,7 +347,7 @@ ColumnLayout {
             onGlyphClicked: view.soundMuteToggled()
             Layout.fillWidth: true
         }
-        RoundButton {
+        CircleButton {
             objectName: "soundMenuButton"
             glyph: view.menu === "sound" ? "chev-down" : "chev-right"
             tip: S.t("Saídas de som")
